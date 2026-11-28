@@ -2,7 +2,7 @@
 
 ## Purpose and status
 
-Working Phase 3B schedule for Step 9 manual acceptance preparation, created November 28, 2026. Companion to [MANUAL_TEST_DATASET.md](MANUAL_TEST_DATASET.md) (reference environment and content pool) and [MANUAL_ACCEPTANCE.md](MANUAL_ACCEPTANCE.md) (execution scenarios). This revision includes candidate schedules for the three raised beds, tomato/herb containers, the hypothetical South Side Outdoor Garden and perennial fruit; subsequent growing environments remain pending. Review before treating rows as approved UI inputs. No fixture or application data has been created.
+Working Phase 3B schedule for Step 9 manual acceptance preparation, created November 28, 2026. Companion to [MANUAL_TEST_DATASET.md](MANUAL_TEST_DATASET.md) (reference environment and content pool) and [MANUAL_ACCEPTANCE.md](MANUAL_ACCEPTANCE.md) (execution scenarios). This revision includes candidate schedules for the three raised beds, tomato/herb containers, the hypothetical South Side Outdoor Garden, perennial fruit, and ornamental/companion plantings; the remaining growing environments are pending. Review before treating rows as approved UI inputs. No fixture or application data has been created.
 
 ## 1. Scheduling conventions
 
@@ -21,7 +21,7 @@ Working Phase 3B schedule for Step 9 manual acceptance preparation, created Nove
 | 3B.2 | Tomato and herb containers | Candidate schedule below |
 | 3B.3 | South Side Outdoor Garden (larger in-ground plots) | Candidate schedule below |
 | 3B.4 | Perennial fruit | Candidate schedule below |
-| 3B.5 | Ornamental and companion plantings | Pending |
+| 3B.5 | Ornamental and companion plantings | Candidate schedule below |
 | 3B.6 | Greenhouse, indoor, hydroponic and other environments | Pending |
 
 ## 3. 3B.1 — Raised beds
@@ -262,6 +262,82 @@ Elderberries spread by suckers/runners in the developer's experience and can occ
 - Future 8J subjects include paired trees, fences, young fig growth, blueberry netting, grape trellises and elderberry boundary development. Future 8P scenarios can represent dormancy, vegetative growth, flowering and fruiting without requiring every perennial to reach harvest or restart annually. Current acceptance remains data-only.
 - Six candidate Gardens, all continuing across the reference history once established. Exact establishment dates, grouping decisions and lifecycle/identity inputs remain subject to review.
 
-## 7. Remaining work
+## 7. 3B.5 — Ornamental and companion plantings
 
-Complete 3B.5–3B.6, review actual application field contracts and population coverage (3C), finalize Garden inputs (3D), supporting records (3E), acceptance scenarios (3F), and build/capture via UI (3G). Preserve stable IDs when refining; no alpha compatibility work or premature milestone implementation. 
+The developer's ornamental growing areas are distinct from the vegetable plots. Preserve the actual groupings: The Bee Garden and Center Island are continuing mixed-species landscape Gardens; Shade Garden and Front Walkway Petunias are separate annually replanted container areas; the Japanese boxwood hedge is a continuing landscape Garden. No separate Garden per species inside the two mixed areas. Home is the candidate Location for all rows.
+
+### Garden schedule
+
+E = established planting; N = nursery-grown young plants purchased and transplanted; T = greenhouse seed start followed by transplant; S = direct seed. Establishment and flowering dates are synthetic, not actual observations in the specified years. Flowering/display windows are representative planning periods rather than fixed days-to-harvest estimates. No edible harvest is required. Blank end dates represent continuing Gardens; annual end dates represent synthetic first-hard-frost/cleanup dates, not measured weather events. September 15, 2026 remains the proposed review date.
+
+| ID | Garden candidate | Growing area / candidate Types | Method | Start | Outdoor establishment | Flowering / display or purpose | End |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| OR-001 | The Bee Garden | Mixed pollinator area; In-Ground, Outdoor | E | 2024-04-20 | 2024-04-20 | Goal: continuous spring–fall flowering | — |
+| OR-002 | Shade Garden | Large shaded containers; Container, Outdoor | N | 2025-05-03 | 2025-05-03 | June–September color; late-season deer grazing | 2025-10-26 |
+| OR-003 | Shade Garden | Same container area; Container, Outdoor | N | 2026-05-02 | 2026-05-02 | June–September color; late-season deer grazing | 2026-10-27 |
+| OR-004 | Center Island | Mixed landscape planting; In-Ground, Outdoor | E | 2024-03-23 | 2024-03-23 | Returning flowers, foliage and shrubs | — |
+| OR-005 | Front Walkway Petunias | Sunny large containers near sidewalk/driveway; Container, Outdoor | N | 2025-05-04 | 2025-05-04 | Summer ornamental color | 2025-10-26 |
+| OR-006 | Front Walkway Petunias | Same sunny container area; Container, Outdoor | N | 2026-05-03 | 2026-05-03 | Summer ornamental color | 2026-10-27 |
+| OR-007 | Japanese Boxwood Hedge | Established hedgerow; In-Ground, Outdoor | E | 2024-03-16 | 2024-03-16 | Landscape foliage and occasional trimming | — |
+| OR-008 | Four O'Clocks | Separate companion/trap border; In-Ground, Outdoor | S | 2025-05-10 | 2025-05-10 | Summer flowers and insect observations | 2025-10-26 |
+| OR-009 | Four O'Clocks | Same companion/trap border; In-Ground, Outdoor | S | 2026-05-12 | 2026-05-12 | Summer flowers and insect observations | 2026-10-27 |
+| OR-010 | Marigolds | Companion group near vegetable containers; Container, Outdoor | T | 2025-03-28 | 2025-05-09 | Summer–fall color and intended companion function | 2025-10-26 |
+| OR-011 | Marigolds | Same companion group; Container, Outdoor | T | 2026-03-30 | 2026-05-11 | Summer–fall color and intended companion function | 2026-10-27 |
+| OR-012 | Sunflowers | Separate garden perimeter group; In-Ground, Outdoor | S | 2025-05-07 | 2025-05-07 | Summer flowers and pollinator observations | 2025-09-20 |
+| OR-013 | Sunflowers | Same perimeter group; In-Ground, Outdoor | S | 2026-05-09 | 2026-05-09 | Summer flowers and pollinator observations | 2026-09-25 |
+
+The Bee Garden is approximately three years old in the developer's account and still being established; its 2024 start is a synthetic third-growing-season convention. The Shade Garden uses flats of young nursery plants each spring, primarily impatiens, in large containers; plants die after the first hard frost. Petunias occupy sunny large containers near the front sidewalk by the driveway, not the shaded area. Nursery acquisition for petunias is a candidate assumption, not an observed purchase history. Neither annual flower area is routinely protected from deer. The 2025 annual records can be Completed or Archived; 2026 counterparts are candidates for Active at the proposed review date. Final lifecycle states remain for 3C/3D.
+
+### The Bee Garden — continuing mixed inventory
+
+| Plant | Reference role / observation |
+| --- | --- |
+| Peonies | Established flowering perennials; candidate spring flowering |
+| Roses | Flowering shrubs; flowering periods depend on cultivar |
+| Marigolds | Annual flowers, may self-seed |
+| Calla lilies | Rhizomatous plants; winter survival varies |
+| Lemongrass | Tender perennial foliage; winter survival varies |
+| Sage | Flowering herb; species/cultivar unspecified |
+| Zinnias | Annual flowers, may self-seed |
+| Hydrangea | Flowering shrub; flowering periods vary |
+| Yarrow | Flowering perennial |
+| Phlox | Flowering plants; species unspecified |
+| Poppies (historical) | Grew for a couple of seasons, then disappeared; cause unknown |
+
+The objective is sustained flowering through spring, summer and fall rather than literal winter-long bloom. Different species flower at different times; no claim that all listed plants return annually or that a flowering calendar is already complete. Preserve evolving composition, natural reseeding, gaps in flowering and establishment work as observations. Candidate synthetic history: establish in 2024, observe flowering and returning poppies in 2025, note absent poppies in 2026. Failure to self-seed and deer grazing are possibilities, not confirmed causes. Candidate activities: inspect emerging plants, mulch, identify bloom gaps, collect seeds, observe pollinators, consider additional spring flowers or replacement poppy seeds. The Garden remains Active even when individual plants disappear or go dormant.
+
+### Center Island — continuing mixed inventory
+
+| Plant | Reference role / observation |
+| --- | --- |
+| Mums | Returning ornamental flowers |
+| Garlic chives | Established replacement for tulips; culinary/ornamental/pollinator uses |
+| Dusty miller | Established foliage planting; persistence reflects local observation |
+| Azaleas | Established flowering shrubs |
+| Daffodils | Returning spring bulbs; generally avoided by deer locally |
+| Irises | Returning flowers; generally avoided by deer locally |
+| Easter lily (historical) | Eaten by deer |
+| Tulips (historical) | Deer damaged plants and dug up bulbs; replaced by garlic chives |
+
+Record historical lily/tulip losses and replacement through Notes on OR-004, not separate Archived Gardens. Garlic chives belong to Center Island, not an additional standalone record. Routine maintenance is watering, occasional mulching and trimming. Deer avoidance is a local observation, not a guarantee. Do not fabricate separate planting dates for individual species. Preserve the contrast with the still-developing Bee Garden.
+
+### Companion and trap planting arrangements
+
+OR-008–OR-013 are proposed distinct growing groups outside the mixed ornamental areas. The developer uses onions, marigolds and four o'clocks for intended companion/trap purposes; actual placement and counts were not supplied. Separate marigolds near vegetable containers are distinct from marigolds within The Bee Garden. Represent onions as border companions within existing vegetable Garden descriptions or Notes rather than redundant standalone records for this section; existing basil records already cover basil. Nasturtiums remain optional hypothetical content-pool candidates, not prescribed additions. Sunflowers are a distinct perimeter planting candidate. Record intended purpose and observations, not confirmed pest-control efficacy.
+
+### General landscape maintenance
+
+The yard also contains established bushes, oak, hickory, pine and other trees (developer description includes sugargum/maple; exact species unresolved). Treat these as general property-maintenance context, not individual Garden records. Associate occasional hedge trimming with OR-007. Independent Task candidates: collect fallen branches, rake leaves, mulch shrubs, inspect storm damage, maintain hedge trimmers and rakes. Exact tree identification is unnecessary for current QA.
+
+### Scenario anchors
+
+- OR-001 and OR-004 demonstrate continuing mixed-species Gardens with no end dates and evolving composition. Future 8O/8P can distinguish references, plant groups, differing bloom phases, natural reseeding, loss and replacement without requiring the Garden itself to end.
+- OR-002/OR-003 and OR-005/OR-006 demonstrate separate annual container cycles, repeat names, nursery-grown plants and potential Template reuse. Observe late impatiens grazing without assuming deer intent or requiring intervention. Contrast shade and sun in descriptions and maintenance.
+- OR-007 supports low-frequency landscape maintenance; not all Gardens need harvesting or regular activity.
+- OR-008–OR-013 support independent and associated seasonal Tasks/Notes, insect observations, and comparisons between years. Do not fabricate annual interventions for every planting.
+- Future 8J photo candidates: seasonal flowers, returning plants, nursery flats, shaded and sunny containers, center island and hedge. Media collection/licensing remains deferred.
+- 13 candidate Gardens: three continuing landscape groups and ten seasonal plantings (five starts in each core year). Annual same-area dates do not overlap; the historical species inventories are not additional records. Dates, companion layouts and exact flowering intervals remain synthetic/approximate. Final identities, associations and status assignments remain for 3C/3D.
+
+## 8. Remaining work
+
+Complete 3B.6, review actual application field contracts and population coverage (3C), finalize Garden inputs (3D), supporting records (3E), acceptance scenarios (3F), and build/capture via UI (3G). Preserve stable IDs when refining; no alpha compatibility work or premature milestone implementation. 
