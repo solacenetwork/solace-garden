@@ -2,7 +2,7 @@
 
 ## Purpose and evidence
 
-Phase 3C of Step 9 preparation. This living matrix connects implemented contracts to the candidate dataset in [MASTER_PLANTING_SCHEDULE.md](MASTER_PLANTING_SCHEDULE.md), the reference content pool in [MANUAL_TEST_DATASET.md](MANUAL_TEST_DATASET.md), and eventual scenarios in [MANUAL_ACCEPTANCE.md](MANUAL_ACCEPTANCE.md). Initial revision: November 28, 2026, **3C.1 data contract inventory complete as a targeted static review; 3C.2 provisional lifecycle distribution prepared; 3C.3 population plan prepared**. Source pinned to [9a4ab9d](https://github.com/solacenetwork/solace-garden/tree/9a4ab9d9ba19ae94447d9683e022a74a978c8e03). The 118 schedule rows were recounted; no fixture created, tests run, browser behavior independently verified, or production code changed. Candidate mappings are not executed acceptance results. Later 3C steps establish actual distributions and remaining gaps; 3D/3E prescribe inputs, 3F assigns scenario IDs. Use stable MC identifiers below as coverage references, not new roadmap milestones or scenario IDs.
+Phase 3C of Step 9 preparation. This living matrix connects implemented contracts to the candidate dataset in [MASTER_PLANTING_SCHEDULE.md](MASTER_PLANTING_SCHEDULE.md), the reference content pool in [MANUAL_TEST_DATASET.md](MANUAL_TEST_DATASET.md), and eventual scenarios in [MANUAL_ACCEPTANCE.md](MANUAL_ACCEPTANCE.md). Initial revision: November 28, 2026, **3C.1 data contract inventory complete as a targeted static review; 3C.2 provisional lifecycle distribution prepared; 3C.3 population plan prepared; 3C.4 creation workflow allocation prepared**. Source pinned to [9a4ab9d](https://github.com/solacenetwork/solace-garden/tree/9a4ab9d9ba19ae94447d9683e022a74a978c8e03). The 118 schedule rows were recounted; no fixture created, tests run, browser behavior independently verified, or production code changed. Candidate mappings are not executed acceptance results. Later 3C steps establish actual distributions and remaining gaps; 3D/3E prescribe inputs, 3F assigns scenario IDs. Use stable MC identifiers below as coverage references, not new roadmap milestones or scenario IDs.
 
 Read [TEST_COVERAGE_AUDIT.md](TEST_COVERAGE_AUDIT.md) for prior automated audit and baseline developer-reported 727 Vitest / 57 Playwright / build passes; no new test run is implied. Static review covers the named validators, services, repositories and selected UI paths below, not every component or every failure path. Preserve the current alpha data contract directly; no obsolete-format migration work. Operational integrity, autosave and transactions remain required.
 
@@ -336,7 +336,77 @@ Notes group headings exist only for Gardens with matching saved Notes; applicati
 
 The 125 unique candidate IDs were recounted after adding PL-001–007. Existing lifecycle distribution retained and new states added mathematically. Proposed support/draft counts are not yet prescribed records. No UI execution, fixture authoring, performance benchmark or acceptance result. Actual grid widths, carousel overflow, physical-device behavior, and exact support record counts must be verified during combined authoring. Source-derived population expectations do not prove rendering performance at these counts. No application change, migrations or separate acceptance pass.
 
-## 11. Next work
+## 11. Phase 3C.4 — Creation workflow allocation
 
-- 3C.4 creation methods, draft/editor flow allocations; 3C.5 configuration and identity coverage; 3C.6 supporting records; 3C.7 reconcile gaps and superseded examples in content pool.
+Working allocation, November 28, 2026. Sources: [Quick Start and chooser](../src/pages/Gardens/CreateGarden.jsx), [full creation](../src/pages/Gardens/FullGardenCreation.jsx), [dispatcher](../src/pages/Gardens/creationNavigation.js), [Wizard steps](../src/pages/Gardens/gardenWizardSteps.jsx), [lifecycle UI](../src/pages/Gardens/GardenLifecycle.jsx), and MC-010, MC-017–023. Preserve the 125 saved candidates and 3C.3 population checkpoints. Allocation is a proposed authoring route, not a persisted Garden property. Advanced is intentionally the default for bulk manual historical entry (one page, direct status/lock selection); no bulk insertion, storage injection or new production tooling. Exact order/values and objective acceptance actions remain 3D/3F.
+
+| Creation entry | Count | Candidate IDs |
+| --- | ---: | --- |
+| Quick Start | 6 | PF-001, OR-001, SS-013, RB-036, RB-016, RB-023 |
+| Guided Wizard | 12 | RB-032, RB-034, RB-038, RB-037, RB-041, CT-001, CT-008, OR-002, PF-004, GE-009, PL-002, PL-005 |
+| From Template → Wizard | 4 | CT-007, OR-003, GE-010, PL-003 |
+| From Template → Advanced | 6 | CT-009, CT-010, OR-006, GE-004, PL-004, PL-007 |
+| Advanced Form | 97 | All remaining schedule IDs (explicit list below) |
+
+Advanced Form IDs (direct, not From Template): RB-001, RB-002, RB-003, RB-004, RB-005, RB-006, RB-007, RB-008, RB-009, RB-010, RB-011, RB-012, RB-013, RB-014, RB-015, RB-017, RB-018, RB-019, RB-020, RB-021, RB-022, RB-024, RB-025, RB-026, RB-027, RB-028, RB-029, RB-030, RB-031, RB-033, RB-035, RB-039, RB-040, RB-042, RB-043, RB-044, RB-045, RB-046, RB-047, RB-048, RB-049, RB-050, RB-051, RB-052, RB-053, CT-002, CT-003, CT-004, CT-005, CT-006, CT-011, CT-012, CT-013, CT-014, CT-015, CT-016, SS-001, SS-002, SS-003, SS-004, SS-005, SS-006, SS-007, SS-008, SS-009, SS-010, SS-011, SS-012, SS-014, SS-015, SS-016, SS-017, SS-018, SS-019, SS-020, PF-002, PF-003, PF-005, PF-006, OR-004, OR-005, OR-007, OR-008, OR-009, OR-010, OR-011, OR-012, OR-013, GE-001, GE-002, GE-003, GE-005, GE-006, GE-007, GE-008, PL-001, PL-006.
+
+### Quick Start and Wizard anchors
+
+| Candidate | Initial workflow | Additional acceptance action / final state |
+| --- | --- | --- |
+| PF-001 | Quick Start Active, protected default before custom Locations | Minimal creation, default In-Ground; saved edit adds intended dates/details/types |
+| OR-001 | Quick Start Active with identity | Reload/resume changed draft then finalize; saved edit adds details, verify identity persists |
+| SS-013 | Quick Start Active | Required name validation; saved edit to intended configuration |
+| RB-036 | Quick Start Planned | Saved edit Raised Bed/date; temporary lock/unlock and status change, restore Planned open |
+| RB-016 | Quick Start Active | Saved edit dates/type; complete open, preserve sole associated Note later |
+| RB-023 | Quick Start Active | Saved edit dates/type and failure description, archive through confirmation; final Archived locked |
+| RB-032 | Wizard Active | All five steps, Back/Continue/browser history, complete/reopen/restore Active as in 3C.2 |
+| RB-034 | Wizard Active | Complete open, close/reopen as prescribed; final Completed open |
+| RB-038 | Wizard Active | Complete with Lock checkbox and optional Garden Notes; final Completed locked |
+| RB-037 | Wizard Planned | Date validation (reversed interval then correct), step recovery |
+| RB-041 | Wizard Active | Optional Types / dates validation and restore final prescribed fields |
+| CT-001 | Wizard Active | Save-as-Template at finalization; complete then lock; template prerequisite for CT-007/009/010 |
+| CT-008 | Wizard Active | Identity Number 2/Red, duplicate name; final Active open |
+| OR-002 | Wizard Active | Save or create Template from saved Garden before locking; complete/lock |
+| PF-004 | Wizard Active | Long/multiline description, continuing blank end; separate grape identity |
+| GE-009 | Wizard Active | Custom Community Garden Location; template snapshot then complete/lock |
+| PL-002 | Wizard Planned | Continuing blank end, seedling/container plan |
+| PL-005 | Wizard Planned | Required identity and native date controls; leave/resume before finish |
+
+Quick Start name/subtitle/icon/color/status only; default Location + In-Ground at creation. All additional fields via saved edit before locking/archive. Wizard ordinary create Planned/Active only and open; lifecycle changes after creation. Do not demand historical status or locking directly in ordinary editors. Advanced direct entry uses assigned final lifecycle except when notes/edit/Template scenario needs open state first. Select Archived forces lock; verify other states and invalid fields with representative records, not all 97 direct records. GE-005/007 direct Archived; GE-008 direct Completed open; RB-007 direct Completed locked; CT-013 direct Active open; GE-006 direct Planned. Keep direct Advanced draft recovery and invalid whole-form checks on representative records, e.g. PL-001 (date correction) and GE-006 (reload/resume). Final state from sections 9–10 authoritative.
+
+### Template-driven creation (MC-017–019)
+
+Templates snapshot name/description/location/types only, not subtitle, dates, identity or lifecycle. Every target must receive its own exact remaining fields; adjust inherited fields where target differs. No implied source link on saved Garden. Create prerequisites before targets, including before locking if UI eligibility requires. Source IDs below are candidates; names and exact retained Template records in 3E.
+
+| Source Garden | Target Garden | Entry / purpose |
+| --- | --- | --- |
+| CT-001 | CT-007 | From Template → Wizard; new dates, identity Number 1/Red, save Active open then lock |
+| CT-001 | CT-009, CT-010 | From Template → Advanced; distinct varieties/containers, change name/subtitle and dates as prescribed |
+| OR-002 | OR-003 | From Template → Wizard; repeat Shade Garden |
+| OR-005 | OR-006 | From Template → Advanced; repeat Front Walkway Petunias |
+| GE-009 | GE-010 | From Template → Wizard; repeat Community Garden configuration |
+| RB-026 | PL-003 | From Template → Wizard; new broccoli plan, update raised bed subtitle/description |
+| RB-052 | PL-004 | From Template → Advanced; new cauliflower plan, future dates |
+| GE-002 | GE-004 | From Template → Advanced; repeat portable greenhouse, direct Completed locked/open per final allocation (GE-004 open) |
+| OR-002 | PL-007 | From Template → Advanced; shade containers, change plant/name/dates |
+
+Source OR-005 and RB-026 are historical Archived locked; create open, save snapshot, then archive if needed to satisfy UI prerequisites; GE-002 Completed locked likewise may save snapshot before lock. At least six retained Templates from the population plan; exact count driven by these sources, duplicate name and temporary missing-Location scenarios, not capped at six. Use CT-001 save-as-Template during Wizard finalization, RB-052 save-as-Template during Advanced creation (exercise cancel/invalid name then confirm), and saved-Garden action for other sources. Template chooser empty before first snapshot; select from chooser and from Templates workspace where supported. Missing Template direct URL and deleted source after a draft is established are separate cases. Missing Location fallback and stale non-Template Location recovery use temporary UI-created Location/source/template/draft as needed; no new retained saved Garden required solely for this negative path. Review current UI for precise flow and avoid inventing in-form controls.
+
+### Draft and navigation workflow anchors
+
+The current full creation render has no in-form Template switch/apply control or editor-switch button: From Template is selected at chooser or Templates entry, before editing. Earlier audit/legacy wording about applying a template into an already edited draft must not be taken as a current UI requirement; verify current route behavior instead. Wizard/Advanced route owns editor mode and draft ID; targeted direct URL switch on an established Wizard/Advanced draft can test mode persistence if supported, not an advertised switch button. Quick Start is separate and must not be assumed convertible to other editors. No need for new UI to satisfy historic scenarios.
+
+- Retained 13 drafts: 3 Quick Start, 5 Wizard (identity/details/types/dates/options), 5 Advanced (including GE-D01); define exact projects in 3E, retain the 13 target independent from saved records. One Wizard/Advanced draft may be Template-derived, one changed but unnamed, one invalid editable input. Establish actual saved draft before reload, record exact resume route and step.
+- Transient drafts: OR-001 (Quick Start resume then consume), RB-037 (Wizard validation/history/resume then consume), GE-006 (Advanced recovery then consume), CT-007 (Template initialization then consume); additionally one discard/cancel-confirm per editor as needed, re-open discarded link to verify unavailable without resurrection. Test untouched direct entry and leave without phantom draft, including Quick Start and full editors; Template-based entry explicitly creates a draft on initialization.
+- Keep IDs stable across reload; use valid draft URLs for Wizard history and targeted direct Advanced/Wizard mode switch, verify same fields and no stale snapshot, and restore intended mode/step before checkpoint. Do not force incompatible archived/locked values into ordinary Wizard finalization. Invalid step URL and missing draft link should show recoverable error rather than overwrite fields.
+- Preserve field changes and explicit draft-save status before navigation, use browser Back/Forward where appropriate, confirm finalization creates one saved Garden (plus optional one Template) and removes only matching draft. Double-submit protection deterministic automated coverage; no artificial races required. Actual browser/offline behavior verified during combined execution.
+- Population ordering: begin with pristine chooser and default-only Location; first Quick Start and Wizard checks before custom Locations where feasible; add Community Garden before GE-009; prerequisite Template sources before targets; pause at POP checkpoints for each Hub group as records reach them. Avoid creating all retained drafts before first saved Garden if that obscures empty/single checks. Exact sequence in 3F, not strict numeric-ID order. Intermediate counts may differ from final because ordinary creation begins open and later transitions.
+- 3C.3 supporting record and draft totals remain provisional; no additions to 125 saved candidates, no final data inputs yet. No separate acceptance rerun.
+
+Static verification: all 125 unique schedule IDs assigned exactly once across five entry categories (From Template is a chooser route, not a fourth persisted editor). Final lifecycle remains unchanged; no actual UI operations or tests performed. Direct Advanced assignment favors efficiency; representative ordinary creation covers transitions. Current UI absence of an in-form switch was identified from source; reconcile historical references in 3C.7 and verify remaining route/UI assumptions during scenario execution. No code or fixture changes.
+
+## 12. Next work
+
+- 3C.5 configuration and identity coverage; 3C.6 supporting records; 3C.7 reconcile gaps and superseded examples in content pool.
 - 3D/3E exact inputs and record IDs; 3F prescribed manual actions/expected results in MANUAL_ACCEPTANCE.md; 3G combined manual acceptance and UI dataset authoring/capture sample-data.json. Per November 28 developer decision, prescribed scenario execution through the UI satisfies Step 9 manual acceptance; no duplicate comprehensive pass afterward. Incorporate applicable checks into that sequence, record actual outcomes/coverage, resolve blockers and verify capture before closure. No new milestones, no source modifications, no future-feature implementation, no alpha compatibility work.
