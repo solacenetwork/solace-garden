@@ -6,7 +6,7 @@ Working entry specification, November 28, 2026. Derived from [MASTER_PLANTING_SC
 
 - Enter Name, Subtitle, Description exactly as shown. Em dash alone means leave blank/unset (null), not literal text. Description is in the second table for each group; line breaks indicated by separate block below. Types listed in selection order, None means deselect all. Ring color named palette value or exact custom hex; blank means reset/unset. Icon names refer to actual curated/numbered options. Default leaf/gray render for nulls.
 - Entry column is initial creation choice; final status/lock is retained checkpoint, not always available at creation. Quick Start begins at protected Default/Home with In-Ground, dates and description absent; add intended fields through saved edit while open. Wizard and Template Wizard create Active or Planned open; complete/archive/lock later as specified in coverage matrix. Advanced can create final states directly. PF-001 initial minimal name-only Active, then set final identity and details. Source Templates required before target entries; exact dependency sequence in 3F, not table order. No extra saved records from transient drafts.
-- Garden Notes blank except RB-038 (below). Do not confuse with associated Notes from 3E. All media fields null; no media work yet. No UUID entry, system-clock manipulation, storage injection or alpha compatibility work.
+- Garden Notes blank except the seven retained embedded Notes specified below. Do not confuse with associated Notes from 3E. All media fields null; no media work yet. No UUID entry, system-clock manipulation, storage injection or alpha compatibility work.
 - All final dates and statuses preserve the earlier schedule/matrix. Names/subtitles/descriptions are newly prescribed choices for review; avoid writing reference IDs into user-visible fields. Duplicate Tomato and Grape Vines names deliberate. Location Home is renamed Default, Community Garden is separate. Actual detailed scenario ordering and temporary tests in 3F.
 
 ## Raised beds (53)
@@ -339,7 +339,31 @@ The vines have performed well in local clay soil in my experience.
 
 ## Garden Notes and temporary boundary values
 
-RB-038 retained Garden Notes (enter during complete-and-lock): `Finished the spring Nantes carrot planting and cleared the bed for the next crop.` All other retained Garden Notes blank. RB-034 saved edit test uses two lines, then clears before final capture:
+### Retained embedded Garden Notes (seven)
+
+These are the Garden record's own notes field, not associated Note records. Enter exact text below. All other 118 Gardens retain blank embedded Notes. Archive directly does not prompt for Notes; enter them before archival through saved Edit. GE-007 remains an Advanced entry, but create Completed open first rather than directly Archived, then edit and archive; final allocation unchanged. GE-005 remains the direct Archived creation representative. No additional records or Template fields.
+
+| Garden ID | Exact embedded Garden Notes | Entry action |
+| --- | --- | --- |
+| RB-038 | Finished the spring Nantes carrot planting and cleared the bed for the next crop. | Complete and Lock dialog |
+| CT-001 | Successful container planting. Reuse this configuration next season. | Complete, then Lock dialog |
+| CT-007 | Lock this record while retaining its Active status. | Lock dialog; final Active locked |
+| RB-023 | Severe insect damage ended the planting before harvest. | Saved Edit before archiving |
+| GE-007 | Successful experiment. Consider a commercial recirculating system for future use. | Advanced create Completed open; saved Edit, then archive |
+| OR-002 | Impatiens provided summer color until late-season deer grazing and frost. | Complete, then Lock dialog |
+| OR-001 | Continuing mixed planting. Aim for flowers throughout spring, summer and fall. | Saved Edit; final Active open |
+
+### Lifecycle and independence checks for 3F
+
+- CT-007: cancel Lock after typing temporary text, confirm status/lock/Notes unchanged; lock again with prescribed text. Unlock and confirm Notes survive; reopen Lock dialog and verify prepopulation, then lock again retaining exact text and Active status.
+- RB-038: Complete and Lock with prescribed text; verify read-only display and persistence. Use RB-007 or another blank-Notes representative to exercise lock with no text (temporarily unlock if necessary, then restore final state).
+- RB-034: edit, save, reload and clear embedded Notes using the multiline temporary input below. OR-001: verify embedded Notes independent of NT-021–023; editing either must not alter the other. Restore retained text after any temporary changes.
+- CT-001: TP-001 created during Wizard finalization before embedded Notes entered; additionally save a disposable Template after Notes exist (for example from CT-007), apply and verify the new Garden has no inherited embedded Notes. Remove temporary Template and draft/Garden. Existing retained snapshots and final counts unchanged.
+- RB-023 and GE-007: confirm pre-existing embedded Notes survive archive, reload and (if temporarily unarchived) rearchive; restore final Archived locked state. No Notes prompt expected on direct archive.
+
+### Temporary boundary values
+
+RB-034 saved edit test uses two lines, then clears before final capture:
 
 ```text
 Summer squash planting finished.
