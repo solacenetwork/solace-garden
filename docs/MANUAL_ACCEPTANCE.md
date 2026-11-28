@@ -4,7 +4,9 @@
 
 This living specification establishes the repeatable manual acceptance and regression testing process for SOLACE Garden. UI Redesign Step 9 is its first comprehensive execution; subsequent milestones extend it as product requirements evolve.
 
-This initial revision defines the testing foundation. The actual scenarios, prescribed dataset and execution results will be developed separately. It does not record a completed acceptance run.
+This specification defines the testing foundation. The actual scenarios, prescribed dataset and execution results are developed incrementally. It does not yet record a completed acceptance run.
+
+**Step 9 execution decision (November 28, 2026):** The developer will execute the prescribed Manual Testing Scenarios through the actual application UI while constructing the standardized reference dataset. That combined execution is the Step 9 manual acceptance activity; do not schedule a second full acceptance pass over the same workflows after authoring. Incorporate validation, edits, recovery, lifecycle, navigation, responsive/visual and other applicable checks into the scenario sequence itself, including temporary checkpoints or targeted checks that do not create retained records. Capture the expected results and unexpected observations during the same execution. Verify the completed dataset and capture the isolated fixture. If a specific required check was not exercised, record its actual coverage status and address it with a targeted check as part of the combined execution, not an additional comprehensive acceptance pass. Do not infer untested platform coverage or a pass merely from populated records. Existing automated baseline evidence remains in TEST_COVERAGE_AUDIT.md; retest relevant changes or blockers as necessary. Close Step 9 once combined execution and capture are accepted, blocking findings resolved, and closure documentation synchronized; no separate duplicate manual acceptance milestone. This decision does not close Step 9 now or change later release acceptance milestones.
 
 ## 1. Testing methodology
 
