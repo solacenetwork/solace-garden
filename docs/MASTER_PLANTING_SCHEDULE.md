@@ -1,0 +1,128 @@
+# SOLACE Garden — Master Planting Schedule
+
+## Purpose and status
+
+Working Phase 3B schedule for Step 9 manual acceptance preparation, created November 28, 2026. Companion to [MANUAL_TEST_DATASET.md](MANUAL_TEST_DATASET.md) (reference environment and content pool) and [MANUAL_ACCEPTANCE.md](MANUAL_ACCEPTANCE.md) (execution scenarios). This revision completes a candidate schedule for the three raised beds; subsequent growing environments remain pending. Review before treating rows as approved UI inputs. No fixture or application data has been created.
+
+## 1. Scheduling conventions
+
+- Greensboro / Piedmont Triad, zone 8a; synthetic frost boundaries April 15 and October 15. Cool Weather October–March and Warm Weather February–September are broad cultivation cycles, not hard cutoffs. Fall crops can start earlier and garlic can finish later. The core years are 2025 and 2026 with cross-year crops allowed.
+- Dates are arbitrary fixed synthetic choices within plausible seasonal windows; do not optimize individual days or claim actual historical observations. A proposed simulated review date is September 15, 2026; lifecycle states and planned vs actual end dates will be assigned during functional coverage review, not inferred from today's clock.
+- S = direct seed; T = greenhouse seed start followed by transplant; B = directly planted cloves/bulbs. Start is the beginning of cultivation, bed entry is outdoor sowing/planting or transplant. For this planning table only, days to first harvest are counted from bed entry (seed for S, transplant for T, cloves for B). Start Date mapping is proposed pending field-contract review.
+- First harvest is estimated by adding a representative maturity interval, not a precise cultivar prediction. End is a separate proposed crop termination/bed release date; ongoing harvests may extend well beyond first harvest. Dates are planning attributes, not additional application fields. Future harvest/phase/media/Calendar records are out of scope for current acceptance.
+- Primary source: [NC State Extension central North Carolina planting calendar](https://content.ces.ncsu.edu/central-north-carolina-planting-calendar-for-annual-vegetables-fruits-and-herbs), Table 1, reviewed November 28, 2026. See also regional references in MANUAL_TEST_DATASET.md. Representative maturity intervals below are selected from or approximated using its crop-level ranges; variety-specific estimates are not independently verified. Direct-sown cabbage is retained to reflect developer practice; the source prefers indoor starts/transplants for standard cabbage, so the direct-sown rows are deliberate local-practice exceptions with approximate seed-based maturity. Greenhouse starts generally allow around six to eight weeks; actual timing depends on species and conditions.
+- All raised beds are within a permanent deer fence at Home; no annual fence installation for them. IDs are stable planning references, not database UUIDs. No required record total; review population and functional coverage before finalizing.
+
+## 2. Growing areas and section status
+
+| Section | Area | Status |
+| --- | --- | --- |
+| 3B.1 | Three raised beds (8 × 4 ft each) | Candidate schedule below |
+| 3B.2 | Tomato and herb containers | Pending |
+| 3B.3 | Larger in-ground vegetable plots | Pending |
+| 3B.4 | Perennial fruit | Pending |
+| 3B.5 | Ornamental and companion plantings | Pending |
+| 3B.6 | Greenhouse, indoor, hydroponic and other environments | Pending |
+
+## 3. 3B.1 — Raised beds
+
+Bed 1 uses three small crop groups (A/B/C); Bed 2 two groups (A/B); Bed 3 two side groups (A/C) and central trellis (B). Zones are conceptual occupancy partitions, not fields or exact planting diagrams. Limit plant counts to fit available space (particularly squash, tomatoes, cabbage and eggplant); train trellised crops vertically and allow squash foliage to extend outward where practical. The schedule checks exclusive occupancy within each zone, not detailed spacing, shading or crop counts. Greenhouse propagation may overlap outdoor occupancy. Vacant intervals are intentional; no requirement to keep every zone planted continuously.
+
+### 2025 plantings
+
+#### Bed 1 — 2025
+
+| ID | Zone | Crop / variety | Method | Start | Bed entry | Days to first harvest | Estimated first harvest | End / bed release |
+| --- | --- | --- | --- | --- | --- | ---: | --- | --- |
+| RB-001 | A | Beets — Detroit Dark Red | S | 2025-02-20 | 2025-02-20 | 58 | 2025-04-19 | 2025-05-02 |
+| RB-002 | B | Spinach — Bloomsdale | S | 2025-02-18 | 2025-02-18 | 55 | 2025-04-14 | 2025-04-28 |
+| RB-003 | C | Carrots — Danvers | S | 2025-03-01 | 2025-03-01 | 78 | 2025-05-18 | 2025-05-29 |
+| RB-004 | A | Tomato — Early Girl | T | 2025-03-10 | 2025-05-05 | 75 | 2025-07-19 | 2025-08-24 |
+| RB-005 | B | Basil — Genovese | T | 2025-03-25 | 2025-05-08 | 25 | 2025-06-02 | 2025-08-24 |
+| RB-006 | C | Bush Beans — Provider | S | 2025-06-03 | 2025-06-03 | 53 | 2025-07-26 | 2025-08-10 |
+| RB-007 | C | Carrots — Nantes | S | 2025-08-15 | 2025-08-15 | 78 | 2025-11-01 | 2025-11-15 |
+| RB-008 | A | Kale — Dwarf Blue Curled | S | 2025-08-29 | 2025-08-29 | 45 | 2025-10-13 | 2026-01-25 |
+| RB-009 | B | Radishes — Cherry Belle | S | 2025-09-03 | 2025-09-03 | 23 | 2025-09-26 | 2025-10-03 |
+| RB-010 | B | Spinach — Bloomsdale | S | 2025-10-07 | 2025-10-07 | 55 | 2025-12-01 | 2026-02-10 |
+
+#### Bed 2 — 2025
+
+| ID | Zone | Crop / variety | Method | Start | Bed entry | Days to first harvest | Estimated first harvest | End / bed release |
+| --- | --- | --- | --- | --- | --- | ---: | --- | --- |
+| RB-011 | A | Lettuce — Black Seeded Simpson | S | 2025-02-14 | 2025-02-14 | 45 | 2025-03-31 | 2025-04-25 |
+| RB-012 | B | Kale — Lacinato | S | 2025-02-22 | 2025-02-22 | 45 | 2025-04-08 | 2025-05-01 |
+| RB-013 | A | Peppers — California Wonder | T | 2025-03-03 | 2025-05-04 | 78 | 2025-07-21 | 2025-10-05 |
+| RB-014 | B | Eggplant — Black Beauty | T | 2025-03-10 | 2025-05-08 | 92 | 2025-08-08 | 2025-09-04 |
+| RB-015 | B | Turnips — Purple Top White Globe | S | 2025-09-08 | 2025-09-08 | 58 | 2025-11-05 | 2025-11-06 |
+| RB-016 | B | Garlic — Gifted cloves; variety unknown | B | 2025-11-12 | 2025-11-12 | 195 | 2026-05-26 | 2026-06-01 |
+| RB-017 | A | Spinach — Bloomsdale | S | 2025-10-10 | 2025-10-10 | 55 | 2025-12-04 | 2026-03-20 |
+
+#### Bed 3 — 2025
+
+| ID | Zone | Crop / variety | Method | Start | Bed entry | Days to first harvest | Estimated first harvest | End / bed release |
+| --- | --- | --- | --- | --- | --- | ---: | --- | --- |
+| RB-018 | A | Turnips — Purple Top White Globe | S | 2025-02-22 | 2025-02-22 | 58 | 2025-04-21 | 2025-05-02 |
+| RB-019 | B | Peas — Sugar Snap | S | 2025-02-19 | 2025-02-19 | 65 | 2025-04-25 | 2025-05-15 |
+| RB-020 | C | Cabbage — Early Jersey Wakefield | S | 2025-02-10 | 2025-02-10 | 100 | 2025-05-21 | 2025-05-28 |
+| RB-021 | A | Bush Beans — Blue Lake | S | 2025-05-07 | 2025-05-07 | 53 | 2025-06-29 | 2025-07-12 |
+| RB-022 | B | Cucumbers — Marketmore | S | 2025-05-20 | 2025-05-20 | 60 | 2025-07-19 | 2025-08-05 |
+| RB-023 | C | Summer Squash — Yellow Crookneck | S | 2025-06-02 | 2025-06-02 | 55 | None (failed before 2025-07-27) | 2025-07-20 |
+| RB-024 | A | Bush Beans — Provider | S | 2025-07-17 | 2025-07-17 | 53 | 2025-09-08 | 2025-09-20 |
+| RB-025 | B | Peas — Sugar Snap | S | 2025-08-20 | 2025-08-20 | 65 | 2025-10-24 | 2025-11-10 |
+| RB-026 | C | Broccoli — Calabrese | T | 2025-06-28 | 2025-08-15 | 75 | 2025-10-29 | 2025-11-12 |
+| RB-027 | A | Spinach — Bloomsdale | S | 2025-10-01 | 2025-10-01 | 55 | 2025-11-25 | 2026-02-05 |
+
+### 2026 plantings
+
+#### Bed 1 — 2026
+
+| ID | Zone | Crop / variety | Method | Start | Bed entry | Days to first harvest | Estimated first harvest | End / bed release |
+| --- | --- | --- | --- | --- | --- | ---: | --- | --- |
+| RB-028 | A | Lettuce — Red Sails | S | 2026-02-10 | 2026-02-10 | 45 | 2026-03-27 | 2026-04-18 |
+| RB-029 | B | Radishes — French Breakfast | S | 2026-02-16 | 2026-02-16 | 23 | 2026-03-11 | 2026-03-17 |
+| RB-030 | B | Beets — Detroit Dark Red | S | 2026-03-20 | 2026-03-20 | 58 | 2026-05-17 | 2026-05-25 |
+| RB-031 | C | Peas — Little Marvel (bush) | S | 2026-02-22 | 2026-02-22 | 57 | 2026-04-20 | 2026-05-05 |
+| RB-032 | A | Peppers — California Wonder | T | 2026-03-01 | 2026-05-03 | 78 | 2026-07-20 | 2026-10-06 |
+| RB-033 | B | Eggplant — Black Beauty | T | 2026-03-30 | 2026-05-29 | 92 | 2026-08-29 | 2026-09-28 |
+| RB-034 | C | Summer Squash — Zucchini | S | 2026-05-10 | 2026-05-10 | 55 | 2026-07-04 | 2026-07-28 |
+| RB-035 | C | Carrots — Danvers | S | 2026-08-06 | 2026-08-06 | 78 | 2026-10-23 | 2026-11-05 |
+| RB-036 | A | Spinach — Bloomsdale | S | 2026-10-09 | 2026-10-09 | 55 | 2026-12-03 | 2027-03-12 |
+| RB-037 | B | Radishes — Cherry Belle | S | 2026-10-01 | 2026-10-01 | 23 | 2026-10-24 | 2026-10-31 |
+
+#### Bed 2 — 2026
+
+| ID | Zone | Crop / variety | Method | Start | Bed entry | Days to first harvest | Estimated first harvest | End / bed release |
+| --- | --- | --- | --- | --- | --- | ---: | --- | --- |
+| RB-038 | A | Carrots — Nantes | S | 2026-03-24 | 2026-03-24 | 78 | 2026-06-10 | 2026-06-17 |
+| RB-039 | A | Tomato — Roma | T | 2026-04-23 | 2026-06-22 | 80 | 2026-09-10 | 2026-10-10 |
+| RB-040 | B | Bush Beans — Provider | S | 2026-06-05 | 2026-06-05 | 53 | 2026-07-28 | 2026-08-16 |
+| RB-041 | B | Beets — Detroit Dark Red | S | 2026-08-20 | 2026-08-20 | 58 | 2026-10-17 | 2026-10-31 |
+| RB-042 | A | Spinach — Bloomsdale | S | 2026-10-13 | 2026-10-13 | 55 | 2026-12-07 | 2027-03-15 |
+| RB-043 | B | Garlic — Softneck; variety unspecified | B | 2026-11-14 | 2026-11-14 | 195 | 2027-05-28 | 2027-06-02 |
+
+#### Bed 3 — 2026
+
+| ID | Zone | Crop / variety | Method | Start | Bed entry | Days to first harvest | Estimated first harvest | End / bed release |
+| --- | --- | --- | --- | --- | --- | ---: | --- | --- |
+| RB-044 | A | Beets — Chioggia | S | 2026-02-12 | 2026-02-12 | 58 | 2026-04-11 | 2026-04-25 |
+| RB-045 | B | Peas — Sugar Snap | S | 2026-02-20 | 2026-02-20 | 65 | 2026-04-26 | 2026-05-15 |
+| RB-046 | C | Cabbage — Early Jersey Wakefield | S | 2026-02-12 | 2026-02-12 | 100 | 2026-05-23 | 2026-05-30 |
+| RB-047 | A | Bush Beans — Blue Lake | S | 2026-05-02 | 2026-05-02 | 53 | 2026-06-24 | 2026-07-10 |
+| RB-048 | B | Pole Beans — Kentucky Wonder | S | 2026-05-20 | 2026-05-20 | 68 | 2026-07-27 | 2026-08-14 |
+| RB-049 | C | Summer Squash — Yellow Crookneck | S | 2026-06-04 | 2026-06-04 | 55 | 2026-07-29 | 2026-08-20 |
+| RB-050 | A | Bush Beans — Provider | S | 2026-07-15 | 2026-07-15 | 53 | 2026-09-06 | 2026-09-22 |
+| RB-051 | B | Peas — Sugar Snap | S | 2026-08-19 | 2026-08-19 | 65 | 2026-10-23 | 2026-11-08 |
+| RB-052 | C | Cauliflower — Snowball | T | 2026-07-05 | 2026-08-25 | 60 | 2026-10-24 | 2026-11-05 |
+| RB-053 | A | Spinach — Bloomsdale | S | 2026-10-02 | 2026-10-02 | 55 | 2026-11-26 | 2027-03-10 |
+
+### Scenario anchors and exceptions
+
+- RB-016 Garlic: November 2025 gifted cloves, harvest in 2026. Sole associated Note about receiving/planting cloves; zero Tasks, zero Wish List, zero intermediate records. Harvest photograph deferred to 8J. RB-043 is a separate candidate repeat planting, not a requirement to duplicate the minimal-interaction scenario.
+- RB-023 Summer Squash: synthetic severe insect damage; ends before expected first harvest. Retain as a candidate unsuccessful historical Garden, not a normal maturity estimate.
+- Cross-year rows are listed once under their start year; 2026 occupancy accounts for carry-over from 2025. No full 2024 crop schedule is required. 2026 fall/winter rows may become planned records or drafts according to the reference date and coverage review.
+- Early Girl and Roma are candidate distinct tomato varieties; cultivar names throughout are synthetic examples. Repeat crop names naturally across years and zones, but do not decide final names/subtitles, status, identity, template or lock fields yet.
+- The schedule has 53 planting candidates (27 started in 2025; 26 in 2026). This is an initial horticultural schedule, not a fixture count or cap. Same-zone outdoor date intervals were checked for non-overlap and estimated first harvest for chronological consistency (except deliberate failure). Physical capacity and crop-specific choices remain subject to review.
+
+## 4. Remaining work
+
+Complete 3B.2–3B.6, review actual application field contracts and population coverage (3C), finalize Garden inputs (3D), supporting records (3E), acceptance scenarios (3F), and build/capture via UI (3G). Preserve stable IDs when refining; no alpha compatibility work or premature milestone implementation. 
