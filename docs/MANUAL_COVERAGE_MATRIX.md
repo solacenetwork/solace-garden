@@ -2,7 +2,7 @@
 
 ## Purpose and evidence
 
-Phase 3C of Step 9 preparation. This living matrix connects implemented contracts to the candidate dataset in [MASTER_PLANTING_SCHEDULE.md](MASTER_PLANTING_SCHEDULE.md), the reference content pool in [MANUAL_TEST_DATASET.md](MANUAL_TEST_DATASET.md), and eventual scenarios in [MANUAL_ACCEPTANCE.md](MANUAL_ACCEPTANCE.md). Initial revision: November 28, 2026, **3C.1 data contract inventory complete as a targeted static review; 3C.2 provisional lifecycle distribution prepared; 3C.3 population plan prepared; 3C.4 creation workflow allocation prepared; 3C.5 configuration allocation prepared; 3C.6 supporting record allocation prepared**. Source pinned to [9a4ab9d](https://github.com/solacenetwork/solace-garden/tree/9a4ab9d9ba19ae94447d9683e022a74a978c8e03). The 118 schedule rows were recounted; no fixture created, tests run, browser behavior independently verified, or production code changed. Candidate mappings are not executed acceptance results. Later 3C steps establish actual distributions and remaining gaps; 3D/3E prescribe inputs, 3F assigns scenario IDs. Use stable MC identifiers below as coverage references, not new roadmap milestones or scenario IDs.
+Phase 3C of Step 9 preparation. This living matrix connects implemented contracts to the candidate dataset in [MASTER_PLANTING_SCHEDULE.md](MASTER_PLANTING_SCHEDULE.md), the reference content pool in [MANUAL_TEST_DATASET.md](MANUAL_TEST_DATASET.md), and eventual scenarios in [MANUAL_ACCEPTANCE.md](MANUAL_ACCEPTANCE.md). Initial revision: November 28, 2026, **3C.1 data contract inventory complete as a targeted static review; 3C.2 provisional lifecycle distribution prepared; 3C.3 population plan prepared; 3C.4 creation workflow allocation prepared; 3C.5 configuration allocation prepared; 3C.6 supporting record allocation prepared; 3C.7 gap review complete**. Source pinned to [9a4ab9d](https://github.com/solacenetwork/solace-garden/tree/9a4ab9d9ba19ae94447d9683e022a74a978c8e03). The original 118 schedule rows and revised 125 candidate IDs were recounted; no fixture created, tests run, browser behavior independently verified, or production code changed. Candidate mappings are not executed acceptance results. Later 3C steps establish actual distributions and remaining gaps; 3D/3E prescribe inputs, 3F assigns scenario IDs. Use stable MC identifiers below as coverage references, not new roadmap milestones or scenario IDs.
 
 Read [TEST_COVERAGE_AUDIT.md](TEST_COVERAGE_AUDIT.md) for prior automated audit and baseline developer-reported 727 Vitest / 57 Playwright / build passes; no new test run is implied. Static review covers the named validators, services, repositories and selected UI paths below, not every component or every failure path. Preserve the current alpha data contract directly; no obsolete-format migration work. Operational integrity, autosave and transactions remain required.
 
@@ -391,7 +391,7 @@ Templates snapshot name/description/location/types only, not subtitle, dates, id
 | GE-002 | GE-004 | From Template → Advanced; repeat portable greenhouse, direct Completed locked/open per final allocation (GE-004 open) |
 | OR-002 | PL-007 | From Template → Advanced; shade containers, change plant/name/dates |
 
-Source OR-005 and RB-026 are historical Archived locked; create open, save snapshot, then archive if needed to satisfy UI prerequisites; GE-002 Completed locked likewise may save snapshot before lock. At least six retained Templates from the population plan; exact count driven by these sources, duplicate name and temporary missing-Location scenarios, not capped at six. Use CT-001 save-as-Template during Wizard finalization, RB-052 save-as-Template during Advanced creation (exercise cancel/invalid name then confirm), and saved-Garden action for other sources. Template chooser empty before first snapshot; select from chooser and from Templates workspace where supported. Missing Template direct URL and deleted source after a draft is established are separate cases. Missing Location fallback and stale non-Template Location recovery use temporary UI-created Location/source/template/draft as needed; no new retained saved Garden required solely for this negative path. Review current UI for precise flow and avoid inventing in-form controls.
+Source OR-005 and RB-026 are historical Archived locked; GE-002 Completed locked. Current saved-Garden Template action and repository allow valid locked/archived sources; save after direct creation unless another scenario requires an open state. Verify actual UI. At least six retained Templates from the population plan; exact count driven by these sources, duplicate name and temporary missing-Location scenarios, not capped at six. Use CT-001 save-as-Template during Wizard finalization, RB-052 save-as-Template during Advanced creation (exercise cancel/invalid name then confirm), and saved-Garden action for other sources. Template chooser empty before first snapshot; select from chooser and from Templates workspace where supported. Missing Template direct URL and deleted source after a draft is established are separate cases. Missing Location fallback and stale non-Template Location recovery use temporary UI-created Location/source/template/draft as needed; no new retained saved Garden required solely for this negative path. Review current UI for precise flow and avoid inventing in-form controls.
 
 ### Draft and navigation workflow anchors
 
@@ -444,7 +444,7 @@ Type coverage counts (overlapping selections): Raised Bed 55; Outdoor 113; Conta
 
 ### Garden identity allocations
 
-All unlisted saved candidates retain both null (default leaf-fill and gray #6B7280 render), minimizing authoring effort. Listed null means unset rather than a selected gray palette entry. Palette names/hex and curated icons verified against current source. These choices are illustrative, not required gardening symbolism. All 16 palette colors and all nine numbered icons represented; numbered CT-007/008 deliberately share Red but remain distinct UUIDs; PF-004/005 same Purple, different numbers, same name and status. Other numbered crop choices are deliberate QA variety, not physical bed numbers; consider descriptive subtitles in 3D. Source Template identity never inherited; explicitly choose target badge where listed.
+All unlisted saved candidates and CT-014 retain both null (default leaf-fill and gray #6B7280 render), minimizing authoring effort. Listed null means unset rather than a selected gray palette entry. Palette names/hex and curated icons verified against current source. These choices are illustrative, not required gardening symbolism. All 16 palette colors and all nine numbered icons represented; numbered CT-007/008 deliberately share Red but remain distinct UUIDs; PF-004/005 same Purple, different numbers, same name and status. Other numbered crop choices are deliberate QA variety, not physical bed numbers; consider descriptive subtitles in 3D. Source Template identity never inherited; explicitly choose target badge where listed.
 
 | Candidate | Icon | Ring color |
 | --- | --- | --- |
@@ -516,7 +516,7 @@ Schedule dates remain canonical final inputs except any later explicitly approve
 
 ### Verification
 
-All 125 schedule IDs assigned Location and Type group once; 43 explicit identity choices, remaining 82 both default. Source palette coverage 16/16; numbered icon coverage 9/9. Current UI/source distinction recorded; no application changes or tests executed. Exact final names, descriptions, notes, temporary operation strings and retained Locations/drafts/support records remain 3D/3E.
+All 125 schedule IDs assigned Location and Type group once; 43 explicitly listed identity assignments (42 nondefault, one both null); 83 both default overall. Source palette coverage 16/16; numbered icon coverage 9/9. Current UI/source distinction recorded; no application changes or tests executed. Exact final names, descriptions, notes, temporary operation strings and retained Locations/drafts/support records remain 3D/3E.
 
 ## 13. Phase 3C.6 — Supporting functionality allocation
 
@@ -637,11 +637,11 @@ Saved subject remains at original text until explicit Save Note; edit drafts not
 | --- | --- | --- | --- |
 | TP-001 | Patio Tomato Container | CT-001 | Wizard save-as; CT-007/009/010 |
 | TP-002 | Shade Garden Containers | OR-002 | Saved Garden snapshot; OR-003/PL-007 |
-| TP-003 | Front Walkway Containers | OR-005 | Saved snapshot before archiving; OR-006 |
+| TP-003 | Front Walkway Containers | OR-005 | Saved snapshot from archived Garden; OR-006 |
 | TP-004 | Community Garden Setup | GE-009 | Saved snapshot before lock; GE-010 |
-| TP-005 | Cool Weather Raised Bed | RB-026 | Saved snapshot before archival; PL-003 |
+| TP-005 | Cool Weather Raised Bed | RB-026 | Saved snapshot from archived Garden; PL-003 |
 | TP-006 | Cool Weather Raised Bed | RB-052 | Advanced save-as; PL-004; duplicate name, distinct suggested crop/UUID |
-| TP-007 | Greenhouse Seedlings | GE-002 | Saved snapshot before lock; GE-004 |
+| TP-007 | Greenhouse Seedlings | GE-002 | Saved snapshot from locked Garden; GE-004 |
 | TP-008 | Patio Herbs | CT-014 | Independent snapshot, retained for future reuse |
 | TP-009 | Temporary Garden Setup | temporary source Garden at LOC-T01 | Preserve snapshot after source removal and Location deletion; fallback to Home on application |
 
@@ -690,7 +690,49 @@ Retain LOC-01 Home, LOC-02 Community Garden, LOC-03 Greenhouse blank zone as unu
 
 Counts exclude transient records, not a quota. Check saved/draft counts and exact associations during authoring; all temporary operations restore expected final counts. Keep prior automated fixture unchanged. 3E will finalize text/ordering/metadata and adjust counts only for demonstrated requirements; 3F combines acceptance and construction, no duplicate comprehensive run. Static mapping checked references against 125 schedule IDs; no actual UI test or fixture created. Supporting themes and choices are synthetic unless explicitly based on developer observations; dates and purchase/completion examples are not assertions of real history.
 
-## 14. Next work
+## 14. Phase 3C.7 — Gap analysis and reconciliation
 
-- 3C.7 reconcile gaps and superseded examples in content pool.
+November 28, 2026. Reviewed current matrix, [master schedule](MASTER_PLANTING_SCHEDULE.md), [content pool](MANUAL_TEST_DATASET.md), [automated audit](TEST_COVERAGE_AUDIT.md), [manual methodology](MANUAL_ACCEPTANCE.md), [Step 9 requirements](UI_REDESIGN.md), [UI conventions](UI_CONVENTIONS.md), current identity, creation and Template source paths, and [fixture validation](../tests/scripts/fixture-state.mjs). This is planning closure, not acceptance. No runtime execution or new implementation authorized.
+
+### Inventory consistency
+
+Programmatic comparison of schedule IDs against sections 9–12 found 125 distinct saved candidates, each assigned exactly once in lifecycle (including PL additions), creation and Type allocations, with no missing or duplicate assignments. Retained state totals: 39 Active (38 open, 1 locked), 13 Planned open, 45 Completed (11 open, 34 locked), 28 Archived locked. Hub 38/13/74; Home 51/74. Creation entry 6 Quick Start, 12 direct Wizard, 4 Template Wizard, 6 Template Advanced, 97 direct Advanced. Type selections: 1 empty, 8 single, 116 multiple. Identity table has 43 explicitly listed records, one of which (CT-014) has both null; actual allocation is 42 nondefault and 83 both-default. All 16 curated icons, 9 numbered icons and 16 palette colors represented in listed choices. Corrected identity count wording. 125 saved + 13 Garden drafts + 4 Note drafts + 9 Templates + 24 Tasks + 24 Wish List + 29 Notes + 3 Locations + 8 Types = 239 data records, plus 1 control configuration = 240. Counts exclude temporary records. No new population gap requiring retained records.
+
+### Reconciliation and remaining work
+
+| Gap ID | Finding | Disposition |
+| --- | --- | --- |
+| GAP-01 | Older content pool names, example crops and equipment assumptions conflict with later schedule | Supersede via explicit content-pool reconciliation; use South Side Outdoor Garden, Center Island history, actual past hydroponic/mushroom experience, individual herb records and current matrix assignments |
+| GAP-02 | 43 identity table rows incorrectly equated to 43 nondefault badges | Correct to 42 nondefault / 83 default; keep all assignments |
+| GAP-03 | Older UI descriptions imply in-form Template selection, editor switch control or separate identity save actions | Current chooser/Template routes and Save Identity dialog authoritative; intentional creation-only curated/numbered icons, custom text entry in saved editor. No missing-feature defect. Direct Wizard/Advanced route switch only targeted if supported |
+| GAP-04 | Template sources were proposed to be created open before snapshot even where unnecessary | GardenSaveTemplate action and repository permit snapshot from valid locked/archived Garden; no status restriction in reviewed code. Allow direct historical creation and save afterward, except where ordinary lifecycle or edit test requires open state. Confirm actual UI during scenario |
+| GAP-05 | Duplicate association labels may obscure UUID choice | Keep MC-013 observation and parked Combobox; use visible status distinction where feasible for assignment, verify exact Garden detail links, record QA if ambiguous; no production change now |
+| GAP-06 | Some field boundary states are only temporary, including blank dates, end-only, equal and reverse dates | Preserve final gardening dates; explicitly test temporary valid saves/reload and rejected input, restore intended values. Exact strings in 3D/3E; invalid native color/date strings inaccessible through normal UI remain automated cases |
+| GAP-07 | Non-curated valid icon still not verified against installed catalog | Use known default leaf-fill with bi- prefix for normalization, verify a non-curated candidate locally before prescribing exact retained/test value; no claim installed sunrise verified |
+| GAP-08 | TP-009 deliberately references removed Location | Fixture validator emits supported missing-Location Template warning, not fatal; explicitly expect one such warning if no other transient references remain. Never suppress unexpected warnings or accept missing finalized references. Draft invalid form values structurally valid; verify exact fixture on capture |
+| GAP-09 | Exact list/Notes ordering and newest Home previews depend on UI operation sequence | Prescribe creation/reorder/edit sequence and expected relative order, not synthetic database timestamps; Note filter match counts in 3E/3F |
+| GAP-10 | Shell/responsive/visual/installed-PWA checks cannot be demonstrated by record counts | Add targeted checkpoints during combined authoring, see below; do not require second full dataset construction or claim untested devices passed |
+| GAP-11 | Existing automated fixture dependencies and audit limitations | Keep sample-garden.json unchanged; new sample-data.json capture/restore verification with isolated profile. Existing automated baseline accepted by developer; routine coverage expansion deferred V1.5, relevant regressions after changes only. No instrumented coverage claim |
+| GAP-12 | Exact dataset inputs not yet prescribed | Proceed to 3D saved Gardens, 3E support records, then 3F combined execution instructions; preserve stable IDs, exact inputs, prerequisites and checkpoint expectations |
+
+### Non-record acceptance checkpoints (integrate into 3F)
+
+| Area | Required scenario coverage | Audit / requirement |
+| --- | --- | --- |
+| Clean startup and Welcome | First-run Welcome artwork and actions, startup preference, Default-only Location, correct empty states; reload and Settings return | PW001–003; Step 9/10D |
+| Shell and navigation | Automatic/Simple/Standard at representative phone, tablet portrait/landscape, desktop; manually selected modes at non-default widths; all four AppDrawer placements through existing supported UI/test surface, Standard overlay, Escape/backdrop, focus entry/return and breakpoint changes; Add New, Search placeholder, contextual links and deep-link errors | PW004–012, VT009, Step 9 |
+| Shared visual conventions | PageHeader and long titles, typography/contrast, action hierarchy, focus/invalid feedback, paired fields and Locations alignment, responsive dialog/drawer/accordion and identity colors | PW009–023; deferred 10D checks |
+| Creation and editing | Non-disruptive autosave, native picker/keyboard, route/history, valid/invalid draft, save/cancel, no unintended draft from untouched form, lifecycle/dialog and locked state | PW024–039, VT001–006 |
+| Contextual workspaces | Notes missing-Garden recovery, filter and preference restoration, lists collapsed focus and reverse completion, drag/keyboard order, exact UUID delete, Settings return | PW040–053, VT007–009 |
+| Installed/offline PWA | Supported production-like build and installed startup, offline create/edit/reload persistence, reconnection/update behavior where a real update is available; preserve current data, do not manufacture service worker versions or implement future diagnostics | VT015; Step 9 |
+| Capture and closure | Confirm saves, capture dedicated Chromium profile, validate records/expected warning/counts, restore in isolated context, verify sample content and original profile isolation; report actual device/browser coverage and blockers | FD001–011; FU-M01–04 baseline |
+
+Use already accepted focused coverage where applicable, but document actual combined run checks and any unexercised cases. If a placement is only available through an existing dev route, label that evidence separately from production behavior. No new preview or route required. Keep deferred forced-Standard short-height limitation, UI-020, parked selector/refactor and nonblocking visual improvements out of implementation scope unless a new functional/accessibility blocker is confirmed. No new feature work in 8G–8U, no alpha migration. Do not rerun complete acceptance after combined authoring; targeted missing/failed checks within that execution are sufficient.
+
+### Phase 3C exit
+
+All seven 3C planning subdivisions complete. No confirmed new application defect or planning blocker preventing 3D. Remaining issues are explicit prescription/verification tasks, not passed tests. Preserve the 125 saved candidates and 239-data-record working checkpoint; adjust only for demonstrated coverage or meaningful content. For 3D use schedule IDs and fixed dates, matrix lifecycle/creation/location/type/identity assignments, name/subtitle conventions and Garden Notes cases. Produce exact human-enterable inputs (not generated UUIDs/timestamps), distinguish blank/null, and distinguish temporary validation actions from retained data. 3E completes supporting exact records; 3F produces a sequential execution guide with dependency order and audit mappings. 3G is combined authoring/manual acceptance and capture. Step 9 remains open.
+
+## 15. Next work
+
 - 3D/3E exact inputs and record IDs; 3F prescribed manual actions/expected results in MANUAL_ACCEPTANCE.md; 3G combined manual acceptance and UI dataset authoring/capture sample-data.json. Per November 28 developer decision, prescribed scenario execution through the UI satisfies Step 9 manual acceptance; no duplicate comprehensive pass afterward. Incorporate applicable checks into that sequence, record actual outcomes/coverage, resolve blockers and verify capture before closure. No new milestones, no source modifications, no future-feature implementation, no alpha compatibility work.
