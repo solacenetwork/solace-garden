@@ -2,7 +2,7 @@
 
 ## Purpose and status
 
-Working Phase 3B schedule for Step 9 manual acceptance preparation, created November 28, 2026. Companion to [MANUAL_TEST_DATASET.md](MANUAL_TEST_DATASET.md) (reference environment and content pool) and [MANUAL_ACCEPTANCE.md](MANUAL_ACCEPTANCE.md) (execution scenarios). This revision completes a candidate schedule for the three raised beds; subsequent growing environments remain pending. Review before treating rows as approved UI inputs. No fixture or application data has been created.
+Working Phase 3B schedule for Step 9 manual acceptance preparation, created November 28, 2026. Companion to [MANUAL_TEST_DATASET.md](MANUAL_TEST_DATASET.md) (reference environment and content pool) and [MANUAL_ACCEPTANCE.md](MANUAL_ACCEPTANCE.md) (execution scenarios). This revision includes candidate schedules for the three raised beds and tomato/herb containers; subsequent growing environments remain pending. Review before treating rows as approved UI inputs. No fixture or application data has been created.
 
 ## 1. Scheduling conventions
 
@@ -18,7 +18,7 @@ Working Phase 3B schedule for Step 9 manual acceptance preparation, created Nove
 | Section | Area | Status |
 | --- | --- | --- |
 | 3B.1 | Three raised beds (8 × 4 ft each) | Candidate schedule below |
-| 3B.2 | Tomato and herb containers | Pending |
+| 3B.2 | Tomato and herb containers | Candidate schedule below |
 | 3B.3 | Larger in-ground vegetable plots | Pending |
 | 3B.4 | Perennial fruit | Pending |
 | 3B.5 | Ornamental and companion plantings | Pending |
@@ -123,6 +123,53 @@ Bed 1 uses three small crop groups (A/B/C); Bed 2 two groups (A/B); Bed 3 two si
 - Early Girl and Roma are candidate distinct tomato varieties; cultivar names throughout are synthetic examples. Repeat crop names naturally across years and zones, but do not decide final names/subtitles, status, identity, template or lock fields yet.
 - The schedule has 53 planting candidates (27 started in 2025; 26 in 2026). This is an initial horticultural schedule, not a fixture count or cap. Same-zone outdoor date intervals were checked for non-overlap and estimated first harvest for chronological consistency (except deliberate failure). Physical capacity and crop-specific choices remain subject to review.
 
-## 4. Remaining work
+## 4. 3B.2 — Tomato and herb containers
 
-Complete 3B.2–3B.6, review actual application field contracts and population coverage (3C), finalize Garden inputs (3D), supporting records (3E), acceptance scenarios (3F), and build/capture via UI (3G). Preserve stable IDs when refining; no alpha compatibility work or premature milestone implementation. 
+Separate exposed tomato containers from aromatic patio herbs near the house. Both use Home, Container and Outdoor as candidate Location/Types. Greenhouse propagation precedes final-container occupancy; potting up and hardening need not be separate Gardens. Tomato container groups T1–T4 and herb containers H1–H6 are synthetic planning identifiers, not new fields or claims about the developer's actual pot count. Each group has sufficient appropriately sized containers for its crop; do not imply a fixed pot volume or plant count. Tomato groups may receive seasonal deer protection as needed; aromatic patio herbs generally receive no extra fence.
+
+T retains its greenhouse-start meaning; E indicates acquisition/establishment of a nursery plant. Dates and maturity intervals are representative synthetic estimates, not verified cultivar-specific predictions. For leafy herbs, first harvest means a modest first cutting after establishment rather than final maturity; parsley is treated as a biennial leaf crop replaced after overwintering. Herb fennel (not bulb fennel), oregano, thyme and rosemary are retained as perennial candidates without end dates, subject to overwintering conditions. Rosemary may require winter protection. Refer to the regional and container planting guides in MANUAL_TEST_DATASET.md; no precision horticultural advice is intended.
+
+### Annual and biennial container plantings — 2025
+
+| ID | Container | Crop / variety | Method | Start | Container entry | Days to first harvest | Estimated first harvest | End |
+| --- | --- | --- | --- | --- | --- | ---: | --- | --- |
+| CT-001 | T1 | Tomato — Early Girl | T | 2025-03-02 | 2025-04-27 | 65 | 2025-07-01 | 2025-08-19 |
+| CT-002 | T2 | Tomato — Better Boy | T | 2025-03-12 | 2025-05-04 | 75 | 2025-07-18 | 2025-09-28 |
+| CT-003 | T3 | Tomato — Sweet 100 | T | 2025-03-08 | 2025-05-01 | 65 | 2025-07-05 | 2025-10-08 |
+| CT-004 | T4 | Tomato — Roma | T | 2025-04-19 | 2025-06-15 | 80 | 2025-09-03 | 2025-10-10 |
+| CT-005 | H4 | Basil — Genovese | T | 2025-03-20 | 2025-05-06 | 30 | 2025-06-05 | 2025-09-29 |
+| CT-006 | H5 | Parsley — Italian flat leaf | T | 2025-02-24 | 2025-04-20 | 45 | 2025-06-04 | 2026-04-10 |
+
+### Annual and biennial container plantings — 2026
+
+| ID | Container | Crop / variety | Method | Start | Container entry | Days to first harvest | Estimated first harvest | End |
+| --- | --- | --- | --- | --- | --- | ---: | --- | --- |
+| CT-007 | T1 | Tomato — Early Girl | T | 2026-03-04 | 2026-04-28 | 65 | 2026-07-02 | 2026-09-20 |
+| CT-008 | T2 | Tomato — Better Boy | T | 2026-03-11 | 2026-05-03 | 75 | 2026-07-17 | 2026-10-06 |
+| CT-009 | T3 | Tomato — Sweet 100 | T | 2026-03-09 | 2026-05-02 | 65 | 2026-07-06 | 2026-10-09 |
+| CT-010 | T4 | Tomato — Roma | T | 2026-04-21 | 2026-06-17 | 80 | 2026-09-05 | 2026-10-10 |
+| CT-011 | H4 | Basil — Genovese | T | 2026-03-23 | 2026-05-09 | 30 | 2026-06-08 | 2026-09-30 |
+| CT-012 | H5 | Parsley — Italian flat leaf | T | 2026-02-26 | 2026-04-22 | 45 | 2026-06-06 | 2027-04-09 |
+
+### Continuing perennial herb containers
+
+| ID | Container | Crop / variety | Method | Start | Container entry | Days to first harvest | Estimated first harvest | End |
+| --- | --- | --- | --- | --- | --- | ---: | --- | --- |
+| CT-013 | H6 | Fennel — herb fennel | T | 2025-03-15 | 2025-05-01 | 60 | 2025-06-30 | — |
+| CT-014 | H1 | Oregano — Greek | T | 2025-03-05 | 2025-05-01 | 45 | 2025-06-15 | — |
+| CT-015 | H2 | Thyme — common | T | 2025-03-07 | 2025-05-03 | 60 | 2025-07-02 | — |
+| CT-016 | H3 | Rosemary — established nursery plant | E | 2025-04-25 | 2025-04-25 | — | As established; no fixed date | — |
+
+### Scenario anchors
+
+- CT-007 and CT-008: two concurrent 2026 Gardens with the same candidate display name Tomato, different varieties/containers and distinct IDs. Preserve the proposed Number 1/Number 2 identities, common red ring, and one locked/one open for 3D review; do not prescribe unsupported controls. Associate duplicate-name Tasks and Notes independently by record ID.
+- CT-001 and CT-007 provide a repeat configuration for the Patio Tomato Container Template candidate; reuse through the currently supported editors during later scenario design.
+- CT-004 and CT-010 illustrate late tomato starts in separate pots while early tomatoes are still producing; no forced replacement of healthy plants.
+- CT-005 and CT-011 provide distinct annual basil records. CT-006 and CT-012 illustrate overwintered parsley and replacement in the same container group without overlap.
+- CT-013–CT-016 remain continuing Gardens across the two-year history, with blank end dates. Repotting, drainage checks, pruning and winter protection are occasional candidate activities, not obligatory records. Use CT-014 or another suitable herb for Water herbs and related associations when exact inputs are prescribed; reconcile earlier generic Herb Garden examples at 3E rather than adding redundant Gardens solely for association names.
+- Potential later media examples (8J only): seedlings, container transplant, tomato blossoms and fruit, repotting and established herbs. User may supply original or stock photos later; media acquisition and licensing are outside current scope.
+- 16 container candidates: 12 annual/biennial plantings (six starts each year) and four continuing perennial herbs established in 2025. Container occupancy and chronological harvest estimates checked programmatically; cultivar-specific maturity and exact container capacities remain unverified.
+
+## 5. Remaining work
+
+Complete 3B.3–3B.6, review actual application field contracts and population coverage (3C), finalize Garden inputs (3D), supporting records (3E), acceptance scenarios (3F), and build/capture via UI (3G). Preserve stable IDs when refining; no alpha compatibility work or premature milestone implementation. 
