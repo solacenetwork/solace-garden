@@ -2,7 +2,7 @@
 
 ## Purpose and evidence
 
-Phase 3C of Step 9 preparation. This living matrix connects implemented contracts to the candidate dataset in [MASTER_PLANTING_SCHEDULE.md](MASTER_PLANTING_SCHEDULE.md), the reference content pool in [MANUAL_TEST_DATASET.md](MANUAL_TEST_DATASET.md), and eventual scenarios in [MANUAL_ACCEPTANCE.md](MANUAL_ACCEPTANCE.md). Initial revision: November 28, 2026, **3C.1 data contract inventory complete as a targeted static review; 3C.2 provisional lifecycle distribution prepared**. Source pinned to [9a4ab9d](https://github.com/solacenetwork/solace-garden/tree/9a4ab9d9ba19ae94447d9683e022a74a978c8e03). The 118 schedule rows were recounted; no fixture created, tests run, browser behavior independently verified, or production code changed. Candidate mappings are not executed acceptance results. Later 3C steps establish actual distributions and remaining gaps; 3D/3E prescribe inputs, 3F assigns scenario IDs. Use stable MC identifiers below as coverage references, not new roadmap milestones or scenario IDs.
+Phase 3C of Step 9 preparation. This living matrix connects implemented contracts to the candidate dataset in [MASTER_PLANTING_SCHEDULE.md](MASTER_PLANTING_SCHEDULE.md), the reference content pool in [MANUAL_TEST_DATASET.md](MANUAL_TEST_DATASET.md), and eventual scenarios in [MANUAL_ACCEPTANCE.md](MANUAL_ACCEPTANCE.md). Initial revision: November 28, 2026, **3C.1 data contract inventory complete as a targeted static review; 3C.2 provisional lifecycle distribution prepared; 3C.3 population plan prepared**. Source pinned to [9a4ab9d](https://github.com/solacenetwork/solace-garden/tree/9a4ab9d9ba19ae94447d9683e022a74a978c8e03). The 118 schedule rows were recounted; no fixture created, tests run, browser behavior independently verified, or production code changed. Candidate mappings are not executed acceptance results. Later 3C steps establish actual distributions and remaining gaps; 3D/3E prescribe inputs, 3F assigns scenario IDs. Use stable MC identifiers below as coverage references, not new roadmap milestones or scenario IDs.
 
 Read [TEST_COVERAGE_AUDIT.md](TEST_COVERAGE_AUDIT.md) for prior automated audit and baseline developer-reported 727 Vitest / 57 Playwright / build passes; no new test run is implied. Static review covers the named validators, services, repositories and selected UI paths below, not every component or every failure path. Preserve the current alpha data contract directly; no obsolete-format migration work. Operational integrity, autosave and transactions remain required.
 
@@ -163,7 +163,7 @@ Exercise clean defaults, independent accordion states, reload, auto responsive t
 | MC-024–028 | RB-016 minimal interaction; CT-007/008 duplicate associated Tasks; PF-006 boundary work; OR-001/004 long Notes; independent yard tasks and full Wish List metadata | PW040–053, VT007–009, FD011 |
 | MC-029 | Explicit settings and accordion checkpoints; not tied to growing dates | PW004–012, PW040–053 |
 
-All mappings are provisional. The schedule's 118 unique saved-Garden candidate IDs exclude drafts and support records. Counts may change with coverage review; avoid unnecessary records and do not require full cross-product of fields. Source-derived observations are not defects until tested. Specific gaps: sufficient unlocked Planned/Active and Previous populations (including lock state), retained draft overflow, single/empty Types, optional start/end combinations, actual editor allocations, exact boundary strings and timestamps/order expectations, temporary deletion and fallback sequences, duplicate selector ambiguity, supported responsive states. These are next-step review items, not implementation tasks.
+All mappings are provisional. The original schedule's 118 unique saved-Garden candidate IDs exclude drafts and support records; 3C.3 adds seven Planned candidates (125 total). Counts may change with coverage review; avoid unnecessary records and do not require full cross-product of fields. Source-derived observations are not defects until tested. Specific gaps: sufficient unlocked Planned/Active and Previous populations (including lock state), retained draft overflow, single/empty Types, optional start/end combinations, actual editor allocations, exact boundary strings and timestamps/order expectations, temporary deletion and fallback sequences, duplicate selector ambiguity, supported responsive states. These are next-step review items, not implementation tasks.
 
 ## 9. Phase 3C.2 — Lifecycle and lock distribution
 
@@ -258,8 +258,85 @@ No drafts included; GE-D01 remains an unfinished draft candidate. The six unlock
 
 Static verification: every one of 118 unique source IDs classified once, no archived unlocked, no ended candidates assigned Active or future starts historical. This is a working distribution, not final fixture prescription, actual UI test or completed acceptance. No schedule rows or application code changed.
 
-## 10. Next work
+## 10. Phase 3C.3 — Population coverage and checkpoints
 
-- 3C.3 population checkpoints (empty/single/partial/exact/overflow; wide filmstrip up to six; independent sections; grid rows; list and accordion populations); review actual Home/Hub/UI code.
+Working population plan, November 28, 2026. Sources reviewed: [CardCarousel JSX](../src/components/CardCarousel.jsx), [container CSS](../src/components/CardCarousel.css), [Gardens Hub and Drafts](../src/pages/Gardens/index.jsx), [Garden grid CSS](../src/pages/Gardens/style.css), [Home Dashboard](../src/pages/Home/HomeDashboard.jsx), [dashboard ordering](../src/pages/Home/dashboardData.js), [Garden grouping](../src/pages/Gardens/viewModel.js), [Notes workspace](../src/pages/Notes/workspace.js), [Notes UI](../src/pages/Notes/index.jsx), [Lists UI](../src/pages/Lists/index.jsx), [completion collections](../src/pages/Lists/completionState.js), [Templates UI](../src/pages/Templates/index.jsx) and [Locations UI](../src/pages/Locations/index.jsx). Static source review; no browser measurements or runtime tests. This extends MC-011–013, MC-017–029; audit PW013–017, PW040–053 and FD003–006. Combined authoring/acceptance execution as approved November 28, not a second duplicate pass.
+
+### Filmstrip and grid behavior to verify
+
+Carousel uses container width, not viewport breakpoint alone. CSS sets nominal visible items to 2 below 34rem, 2.5 from 34rem, 3.5 from 42rem, 4.5 from 58rem and 6 from 64rem; gap .75rem, peek .25rem. Actual overflow is scrollWidth > clientWidth + 1, not a fixed count; use observed rendered capacity and overflow at each width. Controls hidden when no overflow; keyboard enabled, autoplay off, ends stop. ResizeObserver updates overflow; MutationObserver reinitializes on child-list change. Test responsive changes with populated collections and verify no missing/duplicated cards, reachable last card, stopped ends, reverse direction, touch/keyboard controls, and independent section expansion. Do not assume six full cards never overflow because of spacing/peek; check actual geometry.
+
+| Surface | Expected behavior |
+| --- | --- |
+| Hub Current / Planned / Previous | Empty message when zero; filmstrip otherwise; View All when overflow or expanded, Collapse returns to filmstrip; each section independent |
+| Hub Drafts | Empty message at zero; View All link whenever nonempty, even without overflow; goes to /gardens/drafts, not inline toggle |
+| Drafts route | All draft cards in grid; responsive columns; discard/resume available; no saved Gardens in grid |
+| Home Current / Previous | Shared carousel; View all link to /gardens even when empty; Current combines open Active and Planned |
+| Home Tasks / Wish List | At most five newest by createdAt, not sortOrder/updatedAt; completed items may appear; read-only preview |
+| Saved Garden grid | Auto-fill columns with minimum 13rem (bounded by available width); no fixed six-column assumption |
+| Draft grid | Base auto-fill min/max 18rem, CSS also provides two-column/narrow variants; verify actual columns at test widths |
+
+### Planned additions and revised saved-Garden checkpoint
+
+The original six Planned candidates are retained. Add PL-001–PL-007 as specified in [MASTER_PLANTING_SCHEDULE.md](MASTER_PLANTING_SCHEDULE.md), all Planned/open. These use the developer's suggested crops and nonconflicting proposed future growing groups. No original assignment or date changed. 13 Planned cards span more than two nominal maximum-width groups of six, giving a partial final group and multiple navigation positions. The original six are an intermediate checkpoint, not necessarily exactly no-overflow on all devices. No more saved Gardens needed solely to increase filmstrip population.
+
+| Surface | Original 3C.2 | Revised 3C.3 |
+| --- | ---: | ---: |
+| Saved Gardens | 118 | 125 |
+| Active open / locked | 38 / 1 | 38 / 1 |
+| Planned open / locked | 6 / 0 | 13 / 0 |
+| Completed open / locked | 11 / 34 | 11 / 34 |
+| Archived locked | 28 | 28 |
+| Hub Current | 38 | 38 |
+| Hub Planned | 6 | 13 |
+| Hub Previous | 74 | 74 |
+| Home Current | 44 | 51 |
+| Home Previous | 74 | 74 |
+
+Final fixture targets remain provisional until 3D/3E. Drafts excluded from saved counts. Planned additions are extra coverage candidates, not a seventh 3B section.
+
+### Population checkpoints during authoring (MC-011–013)
+
+Use existing intended records to build these states progressively. Do not create/delete dozens of temporary records or repeat the entire authoring pass merely to reach small populations. Exact order and inputs to be prescribed in 3D/3F, including prerequisites for Templates and associations.
+
+| Checkpoint | Target | Checks |
+| --- | --- | --- |
+| POP-00 | Pristine app; zero saved Gardens/drafts/Notes/list items/Templates, one protected Location, eight system Types | Empty messages, Home create links, no phantom cards or draft View All; explicit clean startup |
+| POP-01 | First retained record in each collection (separately) | Single card/row, correct link/identity, controls based on actual overflow, Drafts View All even at one |
+| POP-02 | 2–5 records in each saved section and Drafts, as they grow | Narrow overflow, wider partial fill, resize, no stretched/clipped inaccessible content |
+| POP-03 | Six records in each saved section/Drafts before seventh | Nominal maximum capacity; verify actual scroll geometry and View All behavior, not assumed fit |
+| POP-04 | Seven records in each collection | Maximum-width overflow candidate, final card reachable, keyboard/touch and stop ends |
+| POP-05 | Final saved populations 38/13/74; draft population below | Repeated navigation, final partial group, grid multirow, independent toggles, correct IDs/order, lifecycle moves and reload |
+| POP-06 | Temporary lock/reopen, completion, archive/unarchive, draft finalize/discard | Collection counts move precisely; no duplicate or stale cards; restore intended final state |
+
+Home combined Current may reach these counts at different times than Hub sections; record actual Home/Hub counts at each relevant checkpoint rather than assuming synchronization of checkpoint counts. For wide coverage measure actual container >=64rem (use sufficiently wide desktop or an appropriate interface mode); phone/tablet portrait and landscape plus Standard/Simple/Automatic as applicable. Verify current/previous Home counts and recent list previews during same execution. Actual scroll increments are library behavior, not assumed page jumps.
+
+### Draft population target (MC-020–023)
+
+Propose 13 retained Garden drafts to meet the same multi-position widest-filmstrip requirement as Planned, using genuinely unfinished future projects, not copies of already saved Gardens. GE-D01 is one of these, not an extra. Candidate distribution: 3 Quick Start, 5 Wizard (one at each stable step), 5 Advanced, including GE-D01. Include untitled-but-changed draft, partially entered invalid input, default/custom identities, Template-derived draft and editor switch/recovery. Do not force pristine unchanged forms into storage. Exact content, valid structural fields and recoverable references assigned in 3E. During authoring establish 0,1,partial,6,7,13 checkpoints; use additional transient drafts that finalize into intended saved Gardens or are discarded for the draft consumption/cancel-confirm tests. Revisit if actual UI width or coverage shows fewer retained drafts sufficient, rather than treating 13 as a universal record quota. Note drafts separate; no Garden drafts counted as Planned.
+
+### Supporting collections: proposed coverage floors, not quotas (MC-015–029)
+
+Counts below are working minimum useful populations or checkpoint patterns to guide 3E. Use the content pool and real seasonal tasks; keep many Gardens without support records. Final exact counts depend on inputs/scenarios. Do not multiply records per Garden mechanically.
+
+| Collection | Proposed populated target / pattern | Coverage |
+| --- | --- | --- |
+| Tasks | At least 12 outstanding + 6 completed | Empty, one, all complete temporarily early, mixed, drag and up/down within both groups, reverse completion, duplicate associated text, independent items |
+| Wish List | At least 12 outstanding + 6 purchased | Same list behavior plus quantity text, optional blanks, URLs, notes and distinct metadata |
+| Home list previews | Both kinds 0, 1, 5, 6+ total during authoring | Five newest created, mixed completion; reorder/edit older item without making it newest by creation; link to workspace, not inline checkbox interaction |
+| Saved Notes | At least 6 independent and 12 associated across at least 6 Gardens, including one group with 3+ and RB-016 with exactly one | Empty application group, multiple groups, single/multiple Notes, order, duplicate Garden names, filter match by text/name, no result, clear, preference restoration |
+| Note drafts | At least 4 retained (new/edit, independent/associated) plus transient save/discard | Hidden at zero, count, expanded/collapsed, filter matches both saved/drafts, contextual highlight and recovered association |
+| Templates | At least 6 retained, including duplicate names, ordinary reusable and missing-Location snapshot | Empty chooser/page, single, multiple, sort, select both editors, delete independently; temporary extra template if needed |
+| Locations | Home (protected), Community Garden, blank-zone site if useful; temporary site created/deleted for fallback | Default-only before adding locations, multiple locations, rename, deletion protection and optional zone |
+| Garden associations | Several Gardens with zero links, one with exactly one Note (RB-016), one with several of each kind, duplicate names and independent records | Correct UUID targeting, refresh, links, deletion unlinks, no fabricated obligatory records |
+
+Notes group headings exist only for Gardens with matching saved Notes; application Notes accordion remains available unless no-results view replaces saved groups, drafts accordion only if matching drafts exist. Filter matches text and Garden name, case-insensitive; does not imply subtitle search. Filtering expands matches without overwriting preferences. Garden groups sorted by name (case-insensitive then name/id); Notes/drafts newest updated first with tie-break ID in workspace. Lists separate collections by completed; reorder preserves positions of other collection in combined sequence. Completed/Purchased accordion conditional on nonzero completed; verify focus when moving items into collapsed group, expansion preference and reverse action. Do not require fabricated error injection or obsolete alpha fixtures. Template/Location lists are ordinary lists, not carousels. Detailed boundary values and counts remain for 3E/3F.
+
+### Verification and limitations
+
+The 125 unique candidate IDs were recounted after adding PL-001–007. Existing lifecycle distribution retained and new states added mathematically. Proposed support/draft counts are not yet prescribed records. No UI execution, fixture authoring, performance benchmark or acceptance result. Actual grid widths, carousel overflow, physical-device behavior, and exact support record counts must be verified during combined authoring. Source-derived population expectations do not prove rendering performance at these counts. No application change, migrations or separate acceptance pass.
+
+## 11. Next work
+
 - 3C.4 creation methods, draft/editor flow allocations; 3C.5 configuration and identity coverage; 3C.6 supporting records; 3C.7 reconcile gaps and superseded examples in content pool.
 - 3D/3E exact inputs and record IDs; 3F prescribed manual actions/expected results in MANUAL_ACCEPTANCE.md; 3G combined manual acceptance and UI dataset authoring/capture sample-data.json. Per November 28 developer decision, prescribed scenario execution through the UI satisfies Step 9 manual acceptance; no duplicate comprehensive pass afterward. Incorporate applicable checks into that sequence, record actual outcomes/coverage, resolve blockers and verify capture before closure. No new milestones, no source modifications, no future-feature implementation, no alpha compatibility work.
