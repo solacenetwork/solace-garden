@@ -2,7 +2,7 @@
 
 ## Purpose and status
 
-Working Phase 3B schedule for Step 9 manual acceptance preparation, created November 28, 2026. Companion to [MANUAL_TEST_DATASET.md](MANUAL_TEST_DATASET.md) (reference environment and content pool) and [MANUAL_ACCEPTANCE.md](MANUAL_ACCEPTANCE.md) (execution scenarios). This revision includes candidate schedules for the three raised beds, tomato/herb containers and the hypothetical South Side Outdoor Garden; subsequent growing environments remain pending. Review before treating rows as approved UI inputs. No fixture or application data has been created.
+Working Phase 3B schedule for Step 9 manual acceptance preparation, created November 28, 2026. Companion to [MANUAL_TEST_DATASET.md](MANUAL_TEST_DATASET.md) (reference environment and content pool) and [MANUAL_ACCEPTANCE.md](MANUAL_ACCEPTANCE.md) (execution scenarios). This revision includes candidate schedules for the three raised beds, tomato/herb containers, the hypothetical South Side Outdoor Garden and perennial fruit; subsequent growing environments remain pending. Review before treating rows as approved UI inputs. No fixture or application data has been created.
 
 ## 1. Scheduling conventions
 
@@ -20,7 +20,7 @@ Working Phase 3B schedule for Step 9 manual acceptance preparation, created Nove
 | 3B.1 | Three raised beds (8 × 4 ft each) | Candidate schedule below |
 | 3B.2 | Tomato and herb containers | Candidate schedule below |
 | 3B.3 | South Side Outdoor Garden (larger in-ground plots) | Candidate schedule below |
-| 3B.4 | Perennial fruit | Pending |
+| 3B.4 | Perennial fruit | Candidate schedule below |
 | 3B.5 | Ornamental and companion plantings | Pending |
 | 3B.6 | Greenhouse, indoor, hydroponic and other environments | Pending |
 
@@ -219,6 +219,49 @@ Methods S and T retain their earlier meanings; P = direct planting of seed potat
 - Future 8J media candidates: fenced plot, corn rows, watermelon development, squash and pumpkin harvests. No media files or future functionality are required for this stage.
 - 20 candidate plantings, ten starts in each year. Same-zone occupancy, including cross-year carry-over, and first-harvest chronology checked programmatically. Plot dimensions, plant counts and exact variety maturity are not verified or prescribed.
 
-## 6. Remaining work
+## 6. 3B.4 — Perennial fruit
 
-Complete 3B.4–3B.6, review actual application field contracts and population coverage (3C), finalize Garden inputs (3D), supporting records (3E), acceptance scenarios (3F), and build/capture via UI (3G). Preserve stable IDs when refining; no alpha compatibility work or premature milestone implementation. 
+Represent the developer's actual growing arrangements as continuing Gardens at Home, with In-Ground and Outdoor as candidate Garden Types. The two apple trees grow near one another, as do the two young fig trees; each pair has deer fencing. Blueberry bushes grow together with temporary spring/summer deer fencing and bird netting. Two grape trellises support Catawba grapes (standard spelling of the cultivar name); the developer selected them for their suitability to local conditions and reports good performance against pests and in clay soil. This is a local observation, not a verified general resistance claim. The elderberry patch is on the east side of the house.
+
+One Garden per shared growing group is appropriate for the paired trees and blueberry/elderberry patches. Use separate Garden records for the two grape trellises as a candidate association test: same cultivar, distinct physical support structures and independent maintenance histories. Do not infer the number of individual grape vines or blueberry/elderberry bushes. All establishment dates below are synthetic placeholders, not actual planting dates. Existing plants may have been established before the reference period; dates are chosen to give a continuing history across both core years. E = established plant/planting, without assuming propagation method or purchase history.
+
+### Continuing perennial Gardens
+
+| ID | Garden candidate | Growing arrangement | Method | Reference establishment | End | Fruit production / harvest planning |
+| --- | --- | --- | --- | --- | --- | --- |
+| PF-001 | Apple Trees | Two trees together; permanently fenced | E | 2023-11-18 | — | Actual cultivar, bearing status and maturity unspecified; no prescribed harvest |
+| PF-002 | Fig Trees | Two young trees together; permanently fenced | E | 2025-04-26 | — | No fruit yet; vegetative growth only |
+| PF-003 | Blueberry Bushes | Grouped bushes; seasonal deer fencing and bird netting | E | 2024-03-16 | — | Summer fruit observations; candidate June–July harvest window, cultivar unspecified |
+| PF-004 | Grape Vines | Trellis 1 — Catawba | E | 2024-03-23 | — | Candidate late-summer/early-fall ripening observations |
+| PF-005 | Grape Vines | Trellis 2 — Catawba | E | 2024-03-30 | — | Candidate late-summer/early-fall ripening observations |
+| PF-006 | Elderberry Bushes | Young patch east of house | E | 2025-03-22 | — | Some fruit, substantial mockingbird losses; no prescribed human harvest |
+
+Unlike annual crop rows, do not calculate a fixed days-to-first-harvest interval from establishment. Woody perennial bearing age, cultivar, growing conditions and seasonal development are variable; no actual harvest dates were supplied. Broad fruit windows are illustrative planning assumptions only. Preserve blank end dates and continuing Active status as candidates for 3D; no annual recreation of these Gardens is needed.
+
+### Seasonal protection and maintenance
+
+| Period / trigger | Candidate activity | Association |
+| --- | --- | --- |
+| Dormant season / as needed | Inspect permanent deer fencing; inspect trees and prune only as appropriate | PF-001, PF-002 separately |
+| Spring and summer | Install temporary deer fencing around blueberry group; inspect and maintain | PF-003 |
+| Before and during blueberry ripening | Install/check bird netting; remove after fruit season when appropriate | PF-003 |
+| Before and during grape ripening | Hang reflective deterrents if desired; inspect bird netting and trellis supports | PF-004, PF-005 separately |
+| June and other insect-active periods | Observe Japanese beetles and other pest damage; record differences between trellises | PF-004, PF-005 |
+| Growing season / as needed | Check young fig growth and fence integrity; no harvest records | PF-002 |
+| Growing season / as needed | Establish intended fixed boundary around east-side elderberry patch; inspect and trim/remove shoots outside boundary | PF-006 |
+| Elderberry fruit development | Observe mockingbird losses; no existing fruit protection; future netting only a candidate | PF-006 |
+
+Elderberries spread by suckers/runners in the developer's experience and can occupy unintended yard space if unchecked. The fixed boundary is a planned improvement, not an existing installed barrier. Do not assume a particular edging or root-barrier material or that trimming alone permanently stops underground spread. Candidate Tasks: mark intended patch boundary, inspect for new shoots beyond it, trim/remove unwanted growth; candidate Wish List: boundary markers or edging (material and quantity to be determined). Preserve a Note about the reason for containment and follow-up observations across years. No new Garden record for each runner.
+
+### Scenario anchors
+
+- PF-001 and PF-002 test group-level records for multiple trees; PF-002 explicitly has no fruit history despite ongoing cultivation.
+- PF-003 contrasts seasonal deer protection and ripening-stage bird netting with permanent tree fencing. Old CDs and pie tins are observed deterrent attempts, not substitutes for netting efficacy in the developer's experience.
+- PF-004 and PF-005 are duplicate-name, same-variety Gardens with distinct trellis subtitles/reference IDs. Repeated Tasks such as Inspect trellis or Check bird netting must remain independently associated. Cultivar suitability, pest observations and clay soil are possible future 8O reference/observation use cases, not approved new data fields or verified horticultural claims.
+- PF-006 illustrates a continuing Garden with a planned containment improvement and bird damage accepted while bushes establish. Do not invent a successful elderberry harvest or installed netting.
+- Future 8J subjects include paired trees, fences, young fig growth, blueberry netting, grape trellises and elderberry boundary development. Future 8P scenarios can represent dormancy, vegetative growth, flowering and fruiting without requiring every perennial to reach harvest or restart annually. Current acceptance remains data-only.
+- Six candidate Gardens, all continuing across the reference history once established. Exact establishment dates, grouping decisions and lifecycle/identity inputs remain subject to review.
+
+## 7. Remaining work
+
+Complete 3B.5–3B.6, review actual application field contracts and population coverage (3C), finalize Garden inputs (3D), supporting records (3E), acceptance scenarios (3F), and build/capture via UI (3G). Preserve stable IDs when refining; no alpha compatibility work or premature milestone implementation. 
