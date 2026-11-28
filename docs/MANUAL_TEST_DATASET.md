@@ -1,0 +1,136 @@
+# SOLACE Garden — Manual Test Dataset
+
+## Purpose and status
+
+Working reference content pool for the Two-Year Reference Garden Dataset, established November 28, 2026 during Step 9 preparation. The objective is to represent how a gardener actually uses SOLACE Garden over two years, not to minimize record counts or generate meaningless filler.
+
+This initial revision preserves brainstorming, not an approved record-by-record specification. Example names, quantities, crop schedules, associations, identities and dates are candidates until prescribed in this document and linked to [MANUAL_ACCEPTANCE.md](MANUAL_ACCEPTANCE.md). No fixture has been generated. The examples draw on actual gardening practices described by the developer, supplemented by hypothetical environments for coverage. They are test data, not horticultural or pesticide-use recommendations.
+
+## 1. Design principles
+
+- Cover current implemented functionality through 8F and the UI Redesign, including all three Garden creation methods, draft recovery, identities, lifecycle and locking, Templates, Locations, Garden Types, Notes, Tasks, Wish List, preferences and associations.
+- Derive record counts from functional **and population** requirements. Ten drafts and earlier small dataset totals were illustrative, not limits. More records are appropriate when they serve navigation, layout or usability testing.
+- Exercise empty, single, partially filled, exactly filled and overflowing filmstrips; multiple scroll positions, repeated carousel navigation, final-card reachability, touch swipes, responsive sizing and multi-row View All grids. CardCarousel can show up to six cards depending on container width, so a few records are insufficient for wide layouts. Populate applicable status sections and Drafts independently; also exercise substantial lists and accordions.
+- Include deliberate duplicate names, distinct UUIDs, optional blanks, long and multiline text, fixed dates, exact palette values and custom hexadecimal colors, all supported lifecycle states, locked/open records and independent/associated items. Preserve invalid-but-structurally-valid unfinished drafts and supported recoverable references where useful.
+- Assign stable specification IDs separate from generated application UUIDs. Record exact inputs and expected checkpoint counts when the dataset is formalized. Build through actual UI interactions, not direct database insertion or dev seeds.
+- Review existing sample data and scenarios at meaningful development milestones before adding records; revise or replace obsolete or redundant alpha samples. See the Periodic Dataset and Scenario Review Policy in MANUAL_ACCEPTANCE.md. Preserve historical execution results and scenario identifiers.
+- Use current fields only. Seasonal labels and rotations can be represented through existing names, subtitles, descriptions and dates; do not invent new fields or implement recurrence, media, Journal, harvest, Calendar or other future functionality ahead of its roadmap milestone.
+
+## 2. Two-year gardening history
+
+Proposed reference years: 2025 (historical) and 2026 (second year), using fixed dates to be agreed. Two distinct growing seasons, Cool Weather and Warm Weather, with Early and Late crops and potentially two crop rotations per season. Early/Late varieties and rotations are separate concepts where useful; the exact schedule is not yet determined.
+
+Historical seasonal Gardens may be Completed or Archived; second-year records can span all supported states. Perennial Gardens may remain Active throughout both years with no end date. Future planting plans can be Planned or unfinished drafts. Reuse successful configurations through Templates from the first year in the second year. Repeated Garden names should naturally occur across beds, varieties, rotations and years.
+
+### Physical raised beds
+
+Three outdoor raised beds, each 8 ft × 4 ft, with two or three plant groups depending on size. A pea trellis runs through the middle of Bed 3, with other vegetables on either side. Individual crop groups may be separate Garden records sharing a bed-identifying subtitle, while other Gardens may represent an entire mixed growing area.
+
+| Illustrative planting period | Bed 1 | Bed 2 | Bed 3 |
+| --- | --- | --- | --- |
+| Early Cool | Beets, Spinach, Carrots | Lettuce, Kale | Peas (central trellis), Turnips, Cabbage |
+| Late Cool | Radishes, Beets, Carrots | Lettuce, Spinach | Peas, Broccoli |
+| Early Warm | Tomatoes, Basil | Peppers, Eggplants | Cucumbers, Bush Beans |
+| Late Warm | Tomatoes, Summer Squash | Okra, Peppers | Pole Beans, Cucumbers |
+
+Vary crop placement and varieties in the second year. The illustrative estimate of 56 raised-bed crop records (seven per planting period × four periods × two years) is not a target or a cap. Determine actual population after mapping requirements.
+
+### Other growing environments
+
+| Environment | Candidate Gardens | Garden Type coverage |
+| --- | --- | --- |
+| Outdoor raised beds | Seasonal vegetables | Raised Bed, Outdoor |
+| Patio containers | Early/Late tomatoes, basil, parsley, thyme, oregano, mixed herbs | Container, Outdoor |
+| In-ground plantings | Sunflowers, potatoes, pumpkins | In-Ground, Outdoor |
+| Perennial fruit | Blueberry Bushes, Grape Vines, Apple Trees, Elderberry Bushes | In-Ground, Outdoor |
+| The Bee Garden | Mixed pollinator flowers (about ten types; exact species not supplied) | In-Ground, Outdoor |
+| Shade Garden | Impatiens and other shade-loving container flowers | Container, Outdoor |
+| Greenhouse (hypothetical) | Seedlings, peppers, overwintering plants | Greenhouse |
+| Indoor growing area (hypothetical) | Herbs, microgreens | Indoor, Container |
+| Hydroponics (hypothetical) | Lettuce | Hydroponic |
+| Experimental growing area (hypothetical) | Mushrooms | Other |
+| Community Garden (hypothetical) | Additional seasonal vegetables | Appropriate supported types |
+
+Exercise all eight built-in types, no selection, single selection and multiple selections where supported. Candidate Locations: Home (renamed protected Default, proposed zone 8a), Community Garden (7b), Greenhouse (blank zone), Temporary Garden (8b; deletion and Template fallback). These are synthetic test values, not statements about actual local hardiness zones.
+
+### Identity and draft candidates
+
+Earlier examples to retain as candidates: two Gardens named Tomato with Number 1 and Number 2 icons and the same red ring, distinct identities, one locked and one open; Herb Garden with flower/Forest; Winter Vegetables with snowflake/default; Summer Squash with sun/custom; Potato Bed with default identity; Greenhouse with default icon/custom ring; Strawberry Patch with heart/curated red; Orchard with tree/Forest; Flower Garden with flower/custom; Container Garden with bucket/default; Tomato Bed with default identity. The Bee Garden can use flower/Gold, Shade Garden flower/Forest, Sunflowers sun/Gold, Apple Trees tree/Forest; perennial fruit can exercise custom colors. Verify exact supported icon names and palette hex values before prescribing.
+
+Create enough drafts across Quick Start, Guided Wizard and Advanced Form to exercise draft filmstrip overflow, independent resume/discard, editor switching and persisted Wizard steps. Some drafts become saved Gardens, others remain unfinished. Quick Start only uses its supported fields; do not prescribe unsupported identity controls in that editor. Exact draft counts and final distribution remain open.
+
+## 3. Templates
+
+Candidate reusable configurations: Cool Weather Raised Bed; Warm Weather Raised Bed; Raised Bed Tomatoes; Patio Tomato Container; Container Vegetables; Container Herbs; Trellised Vegetables; In-Ground Flower Garden; Greenhouse Seedlings; Perennial Fruit; Community Garden Setup; Temporary Garden Setup.
+
+Exercise saving from existing Gardens, saving at creation where supported, applying through Wizard and Advanced Form, duplicate Template names, deletion without modifying source or derived Gardens, and fallback after deleting a Template-only custom Location. Template identity inheritance is not part of the current contract.
+
+## 4. Tasks and Wish List content pool
+
+The following examples preserve the brainstorming pool. Associations, ordering, completion/purchase state, exact quantities, optional descriptions and URLs will be prescribed later. Include repeated names in different years and for different Garden UUIDs, plus independent items. Quantities are sample inventory text, never treatment application rates.
+
+| Activity | Task candidates | Wish List candidates (example quantity) |
+| --- | --- | --- |
+| Seasonal preparation and planting | Clear old plant material; prepare raised beds; plant seeds; sow carrots and sunflowers; replenish soil; fill containers; move containers; clean/store unused containers | Raised bed soil (10 bags); topsoil (6 bags); potting soil (3 bags or 6 bags); carrot seeds (3 packets); sunflower seeds (2 packets); seed starting trays (2); container plant caddies (4) |
+| Deer protection | Inspect deer damage; install metal T-posts; attach netting; repair fencing; apply deer repellent; remove temporary fencing; trim around fencing | Metal T-posts (12); deer netting (2 rolls); UV-resistant zip ties (100); deer repellent (1 bottle); garden twine (3 spools); replacement fence posts (6) |
+| Insects and wildlife | Inspect leaves; set up/check Japanese beetle traps; inspect for ground-nesting yellowjackets and hornet nests; inspect for mole/vole activity; check rodent traps | Diatomaceous earth (1 bag); neem oil (16 oz); Sevin insecticide (1 bottle); Japanese beetle traps (4); replacement trap bags (10); garden sprayer (1); wasp/hornet spray (2 cans); mole/vole traps (4); rodent control supplies including poison (blank quantity candidate) |
+| Soil and fertilization | Test soil pH; review soil tests; add compost; replenish soil; fertilize container tomatoes and blueberries; mulch beds and flowers | Fertilizer (1, URL https://example.com); tomato fertilizer (5 lbs); blueberry fertilizer (4 lbs); baking soda (1 box); garden lime (1 bag); garden sulfur (1 bag); borax (blank); hardwood mulch (8 bags); mulch (3 bags) |
+| Routine care and harvest | Weed raised beds; water containers; water herbs; prune lower tomato leaves; remove suckers; prune apple trees, blueberry/elderberry bushes and grape vines; remove spent flowers; divide perennials; collect seeds; pick blueberries; harvest carrots | Tomato cages (8); tomato stakes (12); watering wand (1); pollinator flower seeds; garden edging |
+| Trellises, support and labels | Install tomato cages and stakes; repair pea trellis; reinforce grape trellis; tie plants to supports; label tomato varieties; replace faded labels; make herb markers; collect/store unused stakes | Replacement trellis panels (2); support clips (25); bamboo stakes (20); garden twist ties (1 roll); plant labels (50); outdoor Sharpie markers (3); wooden plant markers (25); twine (2 spools) |
+| Watering and irrigation | Inspect hoses for leaks; replace nozzle gaskets; repair hoses; replace nozzle; install drip irrigation; repair irrigation connections; inspect/clean sprayers; check leaks | Garden hose (blank); repair kit (2 kits); rubber hose gaskets (12); adjustable hose nozzle (2); drip hose (50 ft); irrigation tubing (25 ft); replacement sprayer heads (4); hose washers (1 pack) |
+| Tools and yard maintenance | Mow paths; trim around Gardens; clean gardening tools; inspect/oil/sharpen shears, clippers, trimmers and hoes; inspect shovel handles; remove rust; replace worn trowel/rake; organize tools | Pruning shears (1); pruning saw blade (1); sharpening stone (1); tool lubricating oil (1 bottle); shovel handle (1); wire brush (1); trowel (2); storage hooks (6); garden file (1); trimmer line (1 or 2 spools); rake (1); hoes, shovels, clippers and trimmers |
+| Garden cart and repairs | Inspect cart; check/inflate tires; inspect bearings; replace pins/washers; repair handle; clean cart; repair equipment | Tire pressure gauge (1); lubricating grease (1 tube); cotter pins (1 assortment); flat washers (8); replacement hardware (blank); cleaning rags (1 pack); duct tape (2 rolls) |
+| Clothing and personal supplies | Wash garden clothing; replace worn gloves; restock outdoor supplies | Wide-brimmed hat (1); gardening gloves (3 pairs); rubber boots (1 pair); cotton bandanas (4); rags (1 bundle); insect repellent (2 bottles); sunscreen (1 bottle); calamine lotion (1 bottle); hand lotion (blank); Chapstick (2); foam kneeling pad (1); outdoor drinking water bottle (1) |
+| Future planning | Order spring seeds; compare prior-year varieties; prepare next rotation | Seeds and replacement supplies for the next season |
+
+Soapy water in a sprayer is also part of the developer's gardening context; preserve as a candidate maintenance observation without prescribing treatment instructions. Pest-control items are inventory examples, not safety or application guidance.
+
+Example association cases: Install tomato cages → Tomato 1; Prune lower tomato leaves → Tomato 2; Water herbs → Herb Garden; Clean gardening tools and Order spring seeds → independent. Tomato Stakes → Tomato 1; Potting Soil → Tomato 2; Seed Starting Trays → Herb Garden. Repeat “Water containers” for distinct Tomato plantings, Shade Garden and an independent item, with different completion states. Repeated activities are individual records, not recurring-task functionality.
+
+## 5. Notes content pool
+
+Use original reproducible text rather than copied articles. Include short observations, longer multiline notes with numbered observations, Unicode/special characters, and both independent and associated unfinished Note drafts. Exact long text will be authored when scenarios are prescribed.
+
+| Candidate Note | Association |
+| --- | --- |
+| First blossoms appeared today. | Tomato 1 |
+| Leaves showing signs of yellowing. | Tomato 2 |
+| Remember to rotate crops next season. | None |
+| Deer damaged the plants along the eastern edge of the garden. | Sunflowers |
+| Temporary fencing installed around all three raised beds. | None |
+| First ripe blueberries harvested today. | Blueberry Bushes |
+| Japanese beetles observed on several leaves. | Grape Vines |
+| Container tomatoes require more frequent watering during hot weather. | Tomato |
+| Carrot germination was uneven in the southern portion of Bed 1. | Carrots |
+| Compare this year's tomato varieties with last year's results. | None |
+| Review soil test results before making amendments. | None |
+| Observed yellowjackets entering a hole near the southern fence. Marked the area to avoid disturbing it. | None |
+| Found several mole tunnels between Raised Beds 1 and 2. | None |
+| Soil level has dropped approximately two inches since last season. | None |
+| Several trellis connections have deteriorated after a year outdoors. | Peas |
+| Moved the impatiens containers to an area receiving less afternoon sunlight. | Shade Garden |
+| Deer damaged the netting along the western side of the yard. | None |
+| Several older branches need pruning before the next growing season. | Apple Trees |
+| Mulch has helped retain moisture during the warmer months. | The Bee Garden |
+| The hose nozzle was leaking at the connection. Replacing the rubber gasket resolved the problem. | None |
+| The drip hose in Raised Bed 2 appears to have several blocked sections. | None |
+| Some plant labels faded after prolonged exposure to sunlight. Try outdoor permanent markers next season. | None |
+| The garden cart's left tire gradually loses pressure. Inspect it before transporting another load of soil. | None |
+| Cleaned and sharpened all pruning tools before putting them away for winter. | None |
+| The foam kneeling pad is beginning to deteriorate after two seasons of use. | None |
+
+Long-note themes: temporary fencing maintenance history, end-of-season assessment, comparison of early/late tomato varieties, Summer Squash growing observations, pollinator activity and flowering periods in The Bee Garden, Shade Garden container maintenance, and perennial fruit development. Record pruning, bird protection, insect damage and harvest observations as Notes or Tasks using current features only.
+
+## 6. From content pool to prescribed dataset
+
+Next design work:
+
+1. Inventory current requirements and persisted fields, including population needs for each applicable filmstrip, grid, list and accordion.
+2. Establish the master planting schedule, physical environments and stable record IDs; reconcile early/late crops with rotations and the two-year timeline.
+3. Assign exact supported inputs, creation methods, identities, dates, lifecycle/lock states, Templates, associations, list order and completion/purchase states.
+4. Determine record counts from coverage; preserve enough records for multiple carousel positions and grid rows at supported widths.
+5. Map records to ordered scenarios and checkpoints in MANUAL_ACCEPTANCE.md. Include clean initialization, configuration, draft creation/recovery, finalization, Templates, Notes/lists, lifecycle/deletion and final verification. Temporary records need not survive into the final fixture.
+6. Execute through the UI in the dedicated Chromium authoring profile, confirm pending saves, capture and verify tests/fixtures/sample-data.json using the accepted fixture utilities. Keep sample-garden.json unchanged until a separate approved fixture transition.
+7. Repeat appropriate manual scenarios on other browsers/devices using prescribed inputs. Playwright storage-state files are developer fixtures, not portable application backups; cross-device backup/restore and portable checkpoints belong to 8H.
+
+The dataset specification describes **what** to create; MANUAL_ACCEPTANCE.md describes **how** to create and verify it; sample-data.json is the captured result. Execution history belongs in [TESTING_NOTES.md](TESTING_NOTES.md), coverage findings in [TEST_COVERAGE_AUDIT.md](TEST_COVERAGE_AUDIT.md), observations/evidence in SOLACE QA. No new roadmap milestone or machine-readable dataset specification is required at this stage.
