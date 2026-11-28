@@ -2,7 +2,7 @@
 
 ## Purpose and status
 
-Working Phase 3B schedule for Step 9 manual acceptance preparation, created November 28, 2026. Companion to [MANUAL_TEST_DATASET.md](MANUAL_TEST_DATASET.md) (reference environment and content pool) and [MANUAL_ACCEPTANCE.md](MANUAL_ACCEPTANCE.md) (execution scenarios). This revision includes candidate schedules for the three raised beds, tomato/herb containers, the hypothetical South Side Outdoor Garden, perennial fruit, and ornamental/companion plantings; the remaining growing environments are pending. Review before treating rows as approved UI inputs. No fixture or application data has been created.
+Working Phase 3B schedule for Step 9 manual acceptance preparation, created November 28, 2026. Companion to [MANUAL_TEST_DATASET.md](MANUAL_TEST_DATASET.md) (reference environment and content pool) and [MANUAL_ACCEPTANCE.md](MANUAL_ACCEPTANCE.md) (execution scenarios). This revision completes all six candidate growing-environment schedules for Phase 3B; functional coverage and final record prescription remain pending. Review before treating rows as approved UI inputs. No fixture or application data has been created.
 
 ## 1. Scheduling conventions
 
@@ -22,7 +22,7 @@ Working Phase 3B schedule for Step 9 manual acceptance preparation, created Nove
 | 3B.3 | South Side Outdoor Garden (larger in-ground plots) | Candidate schedule below |
 | 3B.4 | Perennial fruit | Candidate schedule below |
 | 3B.5 | Ornamental and companion plantings | Candidate schedule below |
-| 3B.6 | Greenhouse, indoor, hydroponic and other environments | Pending |
+| 3B.6 | Greenhouse, indoor, hydroponic and other environments | Candidate schedule below |
 
 ## 3. 3B.1 — Raised beds
 
@@ -338,6 +338,73 @@ The yard also contains established bushes, oak, hickory, pine and other trees (d
 - Future 8J photo candidates: seasonal flowers, returning plants, nursery flats, shaded and sunny containers, center island and hedge. Media collection/licensing remains deferred.
 - 13 candidate Gardens: three continuing landscape groups and ten seasonal plantings (five starts in each core year). Annual same-area dates do not overlap; the historical species inventories are not additional records. Dates, companion layouts and exact flowering intervals remain synthetic/approximate. Final identities, associations and status assignments remain for 3C/3D.
 
-## 8. Remaining work
+## 8. 3B.6 — Greenhouse, indoor, hydroponic and other growing environments
 
-Complete 3B.6, review actual application field contracts and population coverage (3C), finalize Garden inputs (3D), supporting records (3E), acceptance scenarios (3F), and build/capture via UI (3G). Preserve stable IDs when refining; no alpha compatibility work or premature milestone implementation. 
+This section uses the developer's actual portable greenhouse arrangement, existing indoor grow tent, historical DIY hydroponic experiment and successful oyster mushroom kit as its basis. The Community Garden remains hypothetical for separate Location coverage. Exact historical dates, crops not explicitly identified, and proposed future reuse are synthetic test choices. Do not imply that seldom-used equipment is currently operating.
+
+### Candidate Garden schedule
+
+| ID | Garden candidate | Location | Candidate Types | Start | End | Cultivation / purpose | Lifecycle candidate |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| GE-001 | Portable Greenhouse 1 | Home | Greenhouse | 2025-02-15 | 2025-06-20 | Vegetable seed trays; spring propagation | Completed |
+| GE-002 | Portable Greenhouse 2 | Home | Greenhouse | 2025-02-20 | 2025-06-20 | Herbs and flowers; spring propagation | Completed |
+| GE-003 | Portable Greenhouse 1 | Home | Greenhouse | 2026-02-15 | 2026-06-20 | Repeat vegetable propagation | Completed |
+| GE-004 | Portable Greenhouse 2 | Home | Greenhouse | 2026-02-20 | 2026-06-20 | Repeat herb and flower propagation | Completed |
+| GE-005 | Indoor Grow Tent | Home | Indoor, Container | 2025-01-12 | 2025-03-23 | Soil-based lettuce and herbs; LED lights | Archived |
+| GE-006 | Indoor Grow Tent | Home | Indoor, Container | 2026-11-08 | 2027-02-14 | Proposed winter reuse; soil-based herbs | Planned |
+| GE-007 | Hydroponic Lettuce | Home | Hydroponic, Indoor | 2025-01-18 | 2025-03-15 | DIY recirculating channels; successful lettuce harvest | Archived |
+| GE-008 | Oyster Mushrooms | Home | Indoor, Other | 2025-02-08 | 2025-03-15 | Purchased mushroom kit; successful harvest | Completed |
+| GE-009 | Community Garden Vegetables | Community Garden | In-Ground, Outdoor | 2025-05-10 | 2025-09-28 | Hypothetical mixed bush beans and summer squash | Completed |
+| GE-010 | Community Garden Vegetables | Community Garden | In-Ground, Outdoor | 2026-05-09 | 2026-10-03 | Hypothetical repeat mixed planting | Active |
+
+The proposed September 15, 2026 review date remains the reference for lifecycle candidates; exact supported status and field inputs will be reviewed in 3C/3D. All greenhouse and indoor arrangements are at Home, not necessarily separate custom Locations. A blank-zone Greenhouse Location remains a configuration coverage candidate if needed in 3C. Do not create an artificial physical location merely to duplicate the same greenhouse. Dates are cultivation/operation intervals; no fixed harvest date for propagation operations. Representative indoor leaf lettuce harvest can occur around 5–7 weeks from sowing under suitable conditions; use February 28, 2025 as a synthetic first harvest observation for GE-007. For GE-008 use February 22, 2025 as a synthetic first harvest observation; actual kit timing was not supplied. GE-009/010 mixed groups can use representative first harvest windows in July (beans/squash), with crop-specific observations rather than a single artificial maturity interval.
+
+### Portable greenhouse operations
+
+Two small dismantlable covered greenhouses stand against the south side of the house for sunlight and reduced wind exposure. The attached reference photograph illustrates a portable walk-in covered frame with shelves, not an exact inventory or property photograph. Set up seasonally, use for seed trays and young plants, and dismantle when no longer needed. Assign vegetable propagation to Greenhouse 1 and herb/flower propagation to Greenhouse 2 as a synthetic organizational choice, not an actual division of use. Some crops in the wider schedule start after June 20; those later starts can use other suitable protected seed-starting arrangements, or extend seasonal greenhouse operation if needed during 3C. Do not assume every T-method crop must pass through these exact spring operations. The four records represent shared propagation operations, not duplicate individual crop records. Candidate Tasks: assemble frames/shelves, inspect covers, secure structures, fill trays, label seeds, monitor temperatures, harden seedlings and dismantle/store equipment. No claim of heating or frost-proof operation; early propagation may require additional protection.
+
+### Indoor grow tent
+
+Existing indoor tent uses LED grow lights and is not itself a hydroponic system. The developer does not use it much now. GE-005 is a hypothetical historical soil/potting-mix growing experiment, and GE-006 is a proposed future winter reuse (not an assertion of actual lettuce/herb cultivation in the tent). Candidate maintenance: check lights, clean tent, prepare pots and potting mix. Do not assign Hydroponic Type simply because a tent could accommodate a hydroponic installation.
+
+### DIY recirculating hydroponic lettuce
+
+Preserve the successful historical experiment as GE-007. The developer built a metal shelving system using square PVC covers designed for 4 × 4 fence posts, cut into channels, drilled for cups, and sealed at both ends with end caps and PVC cement. Two channels per shelf held cups with clay beads (commonly called expanded clay aggregate/LECA). Fluorescent grow lights were mounted above, and pumps, tubing and drains circulated nutrient water through the channels from a shared master reservoir. Nutrients were added to that reservoir. Lettuce grew well, with a substantial root system in the circulating solution by harvest. The number of shelves, cup count, dimensions, flow depth, nutrient formulation and exact hydraulic classification are unspecified. Describe as a DIY recirculating channel system; do not label it definitively NFT or reproduce an engineering specification.
+
+Candidate Tasks: inspect pump, clean reservoir/channels/cups, inspect drains and tubing, check lighting, clean clay beads. Wish List candidates: nutrients, net cups, clay beads, pump, tubing/connectors, pH testing kit and commercial hydroponic system. A proposed unfinished Garden draft (GE-D01, future commercial hydroponic system) can exercise Hydroponic/Indoor configuration and recovery, with exact editor and fields assigned in 3E. GE-D01 is not counted as a saved Garden. Do not assert the developer purchased a commercial system.
+
+### Oyster mushroom grow kit
+
+GE-008 replaces the previous hypothetical mushroom example with an actual successful experience. The developer used a purchased box kit containing inoculated substrate: opened the access hole, cut the plastic, misted the substrate and placed it in a warm location with some light. Large usable oyster mushrooms grew and were harvested and enjoyed. Preserve this as historical cultivation rather than a vegetable seed/seedling lifecycle. Candidate Tasks: prepare kit, mist substrate; Notes: mushrooms emerging, harvested large mushrooms with good flavor; Wish List: another oyster mushroom kit. Actual kit variety beyond oyster mushrooms, flush count, yield and dates are unknown. This is a QA scenario, not cultivation or food-safety instructions. Future 8P may consider non-plant growing workflows; no new phase contract is approved here.
+
+### Hypothetical Community Garden
+
+GE-009/010 represent the same mixed outdoor plot in successive years at the proposed Community Garden Location (synthetic zone 7b from the content pool). Dates are plausible warm-season choices, not an actual regional calendar or participation history. Mixed beans and squash occupy separate portions of an adequately sized plot. Reuse configuration as a Template candidate, independently associate notes and Tasks, and retain a separate Location from Home. This is the only newly invented growing environment in this section; no implication of real membership or plot dimensions.
+
+### Scenario anchors and coverage
+
+- GE-001–004: repeated seasonal setup and teardown, two physical structures, duplicate names across years and Template reuse, with crop propagation represented without duplicating destination Gardens.
+- GE-005/006: indoor non-hydroponic growing, historical and Planned states, optional end-date and draft-related inputs to review against actual contracts.
+- GE-007 and GE-D01: historical successful alternative growing method and future draft using distinct equipment; do not assume active use.
+- GE-008: Other plus Indoor, successful harvest without conventional plant phases.
+- GE-009/010: distinct Location, repeated Garden name and configuration, separate associated histories.
+- Future 8J photo candidates: portable greenhouse frames and trays, indoor tent, hydroponic channels/reservoir/roots and mushroom harvest. User may supply original or appropriate stock photos later; no media acquisition/licensing now. Future Calendar/Journal/Plant Group use cases remain deferred.
+- Ten saved-Garden candidates plus one draft candidate. All listed start/end intervals are chronological; repeated physical-area cultivation intervals do not overlap. Equipment capacity, actual historical dates, indoor maturity estimates and hypothetical Community Garden arrangements are not independently verified.
+
+## 9. Master schedule inventory and transition to coverage review
+
+| Section | Saved-Garden candidates |
+| --- | ---: |
+| 3B.1 Raised beds | 53 |
+| 3B.2 Tomato and herb containers | 16 |
+| 3B.3 South Side Outdoor Garden | 20 |
+| 3B.4 Perennial fruit | 6 |
+| 3B.5 Ornamental and companion plantings | 13 |
+| 3B.6 Greenhouse and other environments | 10 |
+| Total | 118 |
+
+All six schedule sections are prepared for review. The total is a candidate inventory, not an approved fixture count or limit; GE-D01 and other eventual drafts are excluded. 3C must check current persisted fields, all supported Garden Types (including optional empty/single/multiple selections), Locations, lifecycle distributions, filmstrip/grid population and other functional requirements. Review existing candidates before adding more; adjust or remove redundant rows as needed, retain stable IDs, and resolve inconsistent or superseded examples in MANUAL_TEST_DATASET.md. No actual fixture has been built. Do not begin future feature implementation as part of this review.
+
+## 10. Remaining work
+
+Review actual application field contracts and population coverage (3C), finalize Garden inputs (3D), supporting records (3E), acceptance scenarios (3F), and build/capture via UI (3G). Preserve stable IDs when refining; no alpha compatibility work or premature milestone implementation. 
