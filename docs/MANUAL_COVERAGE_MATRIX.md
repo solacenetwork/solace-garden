@@ -2,7 +2,7 @@
 
 ## Purpose and evidence
 
-Phase 3C of Step 9 preparation. This living matrix connects implemented contracts to the candidate dataset in [MASTER_PLANTING_SCHEDULE.md](MASTER_PLANTING_SCHEDULE.md), the reference content pool in [MANUAL_TEST_DATASET.md](MANUAL_TEST_DATASET.md), and eventual scenarios in [MANUAL_ACCEPTANCE.md](MANUAL_ACCEPTANCE.md). Initial revision: November 28, 2026, **3C.1 data contract inventory complete as a targeted static review; 3C.2 provisional lifecycle distribution prepared; 3C.3 population plan prepared; 3C.4 creation workflow allocation prepared; 3C.5 configuration allocation prepared**. Source pinned to [9a4ab9d](https://github.com/solacenetwork/solace-garden/tree/9a4ab9d9ba19ae94447d9683e022a74a978c8e03). The 118 schedule rows were recounted; no fixture created, tests run, browser behavior independently verified, or production code changed. Candidate mappings are not executed acceptance results. Later 3C steps establish actual distributions and remaining gaps; 3D/3E prescribe inputs, 3F assigns scenario IDs. Use stable MC identifiers below as coverage references, not new roadmap milestones or scenario IDs.
+Phase 3C of Step 9 preparation. This living matrix connects implemented contracts to the candidate dataset in [MASTER_PLANTING_SCHEDULE.md](MASTER_PLANTING_SCHEDULE.md), the reference content pool in [MANUAL_TEST_DATASET.md](MANUAL_TEST_DATASET.md), and eventual scenarios in [MANUAL_ACCEPTANCE.md](MANUAL_ACCEPTANCE.md). Initial revision: November 28, 2026, **3C.1 data contract inventory complete as a targeted static review; 3C.2 provisional lifecycle distribution prepared; 3C.3 population plan prepared; 3C.4 creation workflow allocation prepared; 3C.5 configuration allocation prepared; 3C.6 supporting record allocation prepared**. Source pinned to [9a4ab9d](https://github.com/solacenetwork/solace-garden/tree/9a4ab9d9ba19ae94447d9683e022a74a978c8e03). The 118 schedule rows were recounted; no fixture created, tests run, browser behavior independently verified, or production code changed. Candidate mappings are not executed acceptance results. Later 3C steps establish actual distributions and remaining gaps; 3D/3E prescribe inputs, 3F assigns scenario IDs. Use stable MC identifiers below as coverage references, not new roadmap milestones or scenario IDs.
 
 Read [TEST_COVERAGE_AUDIT.md](TEST_COVERAGE_AUDIT.md) for prior automated audit and baseline developer-reported 727 Vitest / 57 Playwright / build passes; no new test run is implied. Static review covers the named validators, services, repositories and selected UI paths below, not every component or every failure path. Preserve the current alpha data contract directly; no obsolete-format migration work. Operational integrity, autosave and transactions remain required.
 
@@ -518,7 +518,179 @@ Schedule dates remain canonical final inputs except any later explicitly approve
 
 All 125 schedule IDs assigned Location and Type group once; 43 explicit identity choices, remaining 82 both default. Source palette coverage 16/16; numbered icon coverage 9/9. Current UI/source distinction recorded; no application changes or tests executed. Exact final names, descriptions, notes, temporary operation strings and retained Locations/drafts/support records remain 3D/3E.
 
-## 13. Next work
+## 13. Phase 3C.6 — Supporting functionality allocation
 
-- 3C.6 supporting records; 3C.7 reconcile gaps and superseded examples in content pool.
+November 28, 2026. Working content mapping from [MANUAL_TEST_DATASET.md](MANUAL_TEST_DATASET.md), current Notes/Lists/Templates UI and Garden draft service, MC-013 and MC-017–029. These are proposed retained record themes and stable reference IDs, not final prescribed text or actual gardening history. Exact strings, metadata, ordering, operation sequence and UUID tracking in 3E/3F. No automatic recurrence, due date, harvest, media or plant-group fields. Tasks and Wish List quick-add then edit for association/metadata. Do not fill every Garden with support records. Use reference date September 15, 2026 for narrative consistency; distinguish historical observations from future intentions. No actual record entry now.
+
+### Tasks (24 candidates)
+
+| ID | Task theme | Garden reference | Final completion |
+| --- | --- | --- | --- |
+| TK-001 | Water containers | CT-007 | Done |
+| TK-002 | Water containers | CT-008 | Open |
+| TK-003 | Water containers | OR-003 | Open |
+| TK-004 | Water containers | — | Done |
+| TK-005 | Install tomato cages | CT-008 | Done |
+| TK-006 | Inspect lower tomato leaves | CT-008 | Open |
+| TK-007 | Check tomato support ties | CT-008 | Open |
+| TK-008 | Inspect permanent raised-bed fence | — | Done |
+| TK-009 | Repair pea trellis connections | RB-051 | Open |
+| TK-010 | Check temporary deer fencing | SS-013 | Open |
+| TK-011 | Inspect bird netting | PF-003 | Done |
+| TK-012 | Reinforce grape trellis | PF-004 | Open |
+| TK-013 | Inspect fig tree fencing | PF-002 | Open |
+| TK-014 | Mark elderberry patch boundary | PF-006 | Open |
+| TK-015 | Remove elderberry suckers outside boundary | PF-006 | Open |
+| TK-016 | Trim around the boxwood hedge | OR-007 | Open |
+| TK-017 | Remove spent flowers | OR-001 | Open |
+| TK-018 | Inspect hose connections | — | Open |
+| TK-019 | Clean gardening tools | — | Done |
+| TK-020 | Check garden cart tire pressure | — | Open |
+| TK-021 | Prepare frost covers | RB-036 | Open |
+| TK-022 | Inspect grow tent lights | GE-006 | Open |
+| TK-023 | Order spring seeds | — | Open |
+| TK-024 | Prepare pansy containers after petunias finish | PL-001 | Open |
+
+18 outstanding and 6 completed. Repeated Water containers entries deliberately distinct, one locked Garden, one open Garden, one ornamental Garden, one independent. Lock affects Garden editing, not assumed to restrict independent associated records; verify actual behavior. CT-008 has several tasks. Verify association UUID via detail refresh, not ambiguous label alone; if indistinguishable options obstruct assignment, record QA and use a supported temporary status distinction if practical, restoring final state. Do not silently modify selector. Test first item all completed, reopen, reorder both groups, edit/cancel, delete temporary duplicate, focus on collapsed summary and reload persistence. Home previews check newest created (not reorder or edit). Exact final list order follows prescribed creation/reorder sequence in 3E/3F.
+
+### Wish List (24 candidates)
+
+| ID | Item theme | Garden reference | Final purchase | Quantity candidate |
+| --- | --- | --- | --- | --- |
+| WL-001 | Potting soil | CT-008 | Open | 3 bags |
+| WL-002 | Potting soil | OR-003 | Done | 6 bags |
+| WL-003 | Tomato stakes | CT-007 | Done | 12 |
+| WL-004 | Tomato support clips | CT-008 | Open | 25 |
+| WL-005 | Tomato fertilizer | CT-008 | Open | 5 lbs |
+| WL-006 | Deer netting | SS-013 | Done | 2 rolls |
+| WL-007 | UV-resistant zip ties | PF-002 | Open | 100 |
+| WL-008 | Metal T-posts | — | Done | 12 |
+| WL-009 | Bird netting | PF-003 | Done | 1 roll |
+| WL-010 | Netting clips | PF-004 | Open | 1 pack |
+| WL-011 | Garden edging | PF-006 | Open | blank |
+| WL-012 | Hardwood mulch | OR-001 | Open | 8 bags |
+| WL-013 | Frost fabric | RB-036 | Open | blank |
+| WL-014 | Drip hose | — | Open | 50 ft |
+| WL-015 | Rubber hose gaskets | — | Done | 12 |
+| WL-016 | Gardening gloves | — | Open | 3 pairs |
+| WL-017 | Garden hose | — | Open | blank |
+| WL-018 | Seed starting trays | GE-006 | Open | 2 |
+| WL-019 | Commercial hydroponic system | — | Open | blank |
+| WL-020 | Oyster mushroom kit | — | Open | 1 kit |
+| WL-021 | Pansy flats | PL-001 | Open | 2 flats |
+| WL-022 | Strawberry plants | PL-002 | Open | blank |
+| WL-023 | Broccoli seeds | PL-003 | Open | 1 packet |
+| WL-024 | Bok choy seeds | PL-005 | Open | 1 packet |
+
+18 unpurchased and 6 purchased. Quantity is text, blanks null; no numeric restriction. WL-001/002 duplicate names with separate associations/states. CT-008 several items. WL-001 full metadata using reserved illustrative HTTPS URL (https://example.com/potting-soil) and original note; WL-017 all optional metadata blank; WL-014 unit text; WL-016 pairs. In 3E prescribe another valid HTTP URL, invalid scheme/host attempt, 200-character item text, 100-character quantity, 1,000-character notes and 2,048-character URL boundary where useful and practical; test exceeding applicable limits via ordinary input, no DOM injection. No claim illustrative links represent real products. Use temporary edit/revert for artificial boundary strings rather than retaining filler. Purchased/Completed same boolean, test independently persisted accordion preferences and correct focus. No pesticide treatment rates or invented purchasing history.
+
+### Saved Notes (29 candidates)
+
+| ID | Note theme (exact text in 3E) | Garden reference |
+| --- | --- | --- |
+| NT-001 | Crop rotation reminder | — |
+| NT-002 | Permanent raised-bed fence inspection | — |
+| NT-003 | Soil test follow-up | — |
+| NT-004 | Hose gasket repair | — |
+| NT-005 | Cart tire slowly losing pressure | — |
+| NT-006 | Faded outdoor labels | — |
+| NT-007 | Seasonal insect observations | — |
+| NT-008 | Winter tool maintenance | — |
+| NT-009 | Gifted garlic cloves planted in November | RB-016 |
+| NT-010 | First blossoms | CT-007 |
+| NT-011 | Watering observations | CT-008 |
+| NT-012 | Lower leaves yellowing | CT-008 |
+| NT-013 | Comparison with previous tomato variety | CT-008 |
+| NT-014 | Blueberry reflective deterrents | PF-003 |
+| NT-015 | Blueberry netting observation | PF-003 |
+| NT-016 | Grape netting observation | PF-004 |
+| NT-017 | Grape trellis maintenance | PF-005 |
+| NT-018 | Young figs not fruiting | PF-002 |
+| NT-019 | Mockingbird losses | PF-006 |
+| NT-020 | Elderberry boundary planning | PF-006 |
+| NT-021 | Bee Garden flowering history — multiline | OR-001 |
+| NT-022 | Poppies disappeared; cause unknown | OR-001 |
+| NT-023 | Mulch and moisture observations | OR-001 |
+| NT-024 | Center Island deer damage and replacement history — multiline | OR-004 |
+| NT-025 | 2025 impatiens summer color and October grazing | OR-002 |
+| NT-026 | Failed squash insect damage | RB-023 |
+| NT-027 | DIY hydroponic lettuce roots and harvest | GE-007 |
+| NT-028 | Oyster mushroom kit harvest | GE-008 |
+| NT-029 | Community Garden plot observation | GE-010 |
+
+8 independent, 21 associated across 15 distinct Gardens. RB-016 exactly NT-009, zero Tasks/Wish List and no extra intermediate Note. OR-001 and CT-008 three Notes each; OR-004 and OR-001 multiline, use original text with Unicode and internal spacing. Historic failed squash/figs/elderberries/poppies preserve uncertainty and do not imply successful harvest. OR-002 October grazing historical 2025, not future relative to reference. Note timestamps actual UI operations, narrative may mention synthetic historical date. No Garden Notes field conflation. Filter by text or Garden name, case-insensitive; exact matched counts prescribed later; filter clear restores accordion preferences. Test independent → associated → independent, edit/cancel, deleted saved Note and its edit draft, missing association recovery. Saved Garden detail links and refresh verify exact references, including locked/archived associations as supported.
+
+### Retained Note drafts (4)
+
+| ID | New/edit | Subject | Association at checkpoint | Theme |
+| --- | --- | --- | --- | --- |
+| ND-001 | New | none | none | Unfinished spring supply inventory |
+| ND-002 | New | none | CT-008 | Unfinished container tomato comparison |
+| ND-003 | Edit | NT-004 | none | Additional hose repair details |
+| ND-004 | Edit | NT-020 | PF-006 | Additional elderberry boundary notes |
+
+Saved subject remains at original text until explicit Save Note; edit drafts not extra saved Notes. Test reload/resume, contextual highlight, save and discard with transient drafts, association-only change and empty editable text where supported. Temporary missing-Garden recovery: create temporary Garden and associated new Note draft, delete Garden through supported workflow, resume and verify feedback/unlinked recovery; save/discard as prescribed, remove any temporary saved Note. No fabricated stale storage. Retain four above with original saved subjects intact.
+
+### Templates (9 retained candidates)
+
+| ID | Display name candidate | Source | Intended use |
+| --- | --- | --- | --- |
+| TP-001 | Patio Tomato Container | CT-001 | Wizard save-as; CT-007/009/010 |
+| TP-002 | Shade Garden Containers | OR-002 | Saved Garden snapshot; OR-003/PL-007 |
+| TP-003 | Front Walkway Containers | OR-005 | Saved snapshot before archiving; OR-006 |
+| TP-004 | Community Garden Setup | GE-009 | Saved snapshot before lock; GE-010 |
+| TP-005 | Cool Weather Raised Bed | RB-026 | Saved snapshot before archival; PL-003 |
+| TP-006 | Cool Weather Raised Bed | RB-052 | Advanced save-as; PL-004; duplicate name, distinct suggested crop/UUID |
+| TP-007 | Greenhouse Seedlings | GE-002 | Saved snapshot before lock; GE-004 |
+| TP-008 | Patio Herbs | CT-014 | Independent snapshot, retained for future reuse |
+| TP-009 | Temporary Garden Setup | temporary source Garden at LOC-T01 | Preserve snapshot after source removal and Location deletion; fallback to Home on application |
+
+Seven source dependencies from 3C.4 preserved. TP-008 additional useful herb configuration; TP-009 missing Location intentionally retained; not a dangling finalized Garden reference. Temporary source created via ordinary UI, save Template, remove source (or reassign, then remove for final count), delete Location; confirm snapshot unchanged and fallback UI. Apply via temporary draft, verify Home resolved, discard or finalize a temporary Garden then remove; no added retained Garden. Additional transient Template deletion test: create separate snapshot, establish derived draft, delete Template, verify independent draft fields remain, missing direct source URL handled; discard temporary draft after checks. Existing derived Garden unaffected on deletion, use an extra snapshot from an intended Garden if necessary; avoid deleting retained prerequisites. Actual eligibility and route behavior in 3F. Template names do not identify records; use technical ID display and distinct configuration, no identity inheritance. No in-form switch assumed.
+
+### Garden drafts (13 retained)
+
+| ID | Editor | Resume step | Candidate project / state |
+| --- | --- | --- | --- |
+| GD-001 | Quick Start | — | Ginger containers, Planned intent |
+| GD-002 | Quick Start | — | Globe artichoke trial, name/subtitle only |
+| GD-003 | Quick Start | — | Untitled but changed subtitle (future seed trial), no required name yet |
+| GD-004 | Wizard | identity | Spring pollinator border, partially entered identity |
+| GD-005 | Wizard | details | Future rosemary propagation, incomplete details |
+| GD-006 | Wizard | types | Future indoor microgreens, types not finalized |
+| GD-007 | Wizard | dates | Future lettuce container trial, reversed dates retained before correction |
+| GD-008 | Wizard | options | Future patio herb propagation from TP-008, changed suggested name |
+| GD-009 (GE-D01) | Advanced | — | Proposed commercial hydroponic system, not purchased |
+| GD-010 | Advanced | — | Future seed-saving plot, partial dates |
+| GD-011 | Advanced | — | Future shade fern containers, custom ring color |
+| GD-012 | Advanced | — | Future community herb plot, custom Location |
+| GD-013 | Advanced | — | Future winter protected greens trial, editor route recovery candidate |
+
+All distinct unfinished projects, not committed physical occupancy or claims of actual plantings. Drafts may omit required fields or contain invalid-but-structural inputs; no finalization until corrected. Wizard steps established by valid navigation through preceding steps, leave invalid dates on dates step; no fabricated invalid step IDs. Quick Start use supported fields only. GD-008 source snapshot may prefill, preserve source ID and own edited values. GD-013 targeted Wizard/Advanced route recovery only if supported, final Advanced; no invented Switch UI. Use 3C.4 transient draft finalization and discard scenarios; retain population checkpoints 0/1/partial/6/7/13. GE-D01 alias not extra record.
+
+### Locations and cleanup
+
+Retain LOC-01 Home, LOC-02 Community Garden, LOC-03 Greenhouse blank zone as unused synthetic selector example. LOC-T01 deleted after snapshot/source cleanup; create another temporary ordinary draft referencing a site before deletion if needed to distinguish fallback from ordinary missing Location validation. No retained saved Garden outside schedule. Separate temporary deletion Garden with one Note, Task and Wish List tests unlinking; verify all three survive independently, then remove temporary support records to return counts. Test deletion cancel first and exact UUID target. Temporary records may serve multiple compatible checks; do not create unnecessary copies. No changes to eight protected Type definitions.
+
+### Expected retained checkpoint (provisional)
+
+| Store/category | Count |
+| --- | ---: |
+| Gardens | 125 |
+| Garden drafts | 13 |
+| Note drafts | 4 |
+| Templates | 9 |
+| Tasks | 24 (18 open / 6 completed) |
+| Wish List | 24 (18 open / 6 purchased) |
+| Notes | 29 (8 independent / 21 associated) |
+| Locations | 3 |
+| Garden Types | 8 |
+| Total data records | 239 |
+| Control configuration | 1 |
+| Total including configuration | 240 |
+
+Counts exclude transient records, not a quota. Check saved/draft counts and exact associations during authoring; all temporary operations restore expected final counts. Keep prior automated fixture unchanged. 3E will finalize text/ordering/metadata and adjust counts only for demonstrated requirements; 3F combines acceptance and construction, no duplicate comprehensive run. Static mapping checked references against 125 schedule IDs; no actual UI test or fixture created. Supporting themes and choices are synthetic unless explicitly based on developer observations; dates and purchase/completion examples are not assertions of real history.
+
+## 14. Next work
+
+- 3C.7 reconcile gaps and superseded examples in content pool.
 - 3D/3E exact inputs and record IDs; 3F prescribed manual actions/expected results in MANUAL_ACCEPTANCE.md; 3G combined manual acceptance and UI dataset authoring/capture sample-data.json. Per November 28 developer decision, prescribed scenario execution through the UI satisfies Step 9 manual acceptance; no duplicate comprehensive pass afterward. Incorporate applicable checks into that sequence, record actual outcomes/coverage, resolve blockers and verify capture before closure. No new milestones, no source modifications, no future-feature implementation, no alpha compatibility work.
