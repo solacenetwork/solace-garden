@@ -71,7 +71,7 @@ Vary crop placement and varieties in the second year. The illustrative estimate 
 | --- | --- | --- |
 | Outdoor raised beds | Seasonal vegetables | Raised Bed, Outdoor |
 | Patio containers | Early/Late tomatoes, basil, parsley, thyme, oregano, mixed herbs | Container, Outdoor |
-| In-ground plantings | Sunflowers, potatoes, pumpkins | In-Ground, Outdoor |
+| In-ground plantings | Sunflowers, potatoes, okra, watermelon, summer/winter squash, pumpkins, sweet corn | In-Ground, Outdoor |
 | Perennial fruit | Blueberry Bushes, Grape Vines, Apple Trees, Elderberry Bushes | In-Ground, Outdoor |
 | The Bee Garden | Mixed pollinator flowers (about ten types; exact species not supplied) | In-Ground, Outdoor |
 | Shade Garden | Impatiens and other shade-loving container flowers | Container, Outdoor |
@@ -82,6 +82,37 @@ Vary crop placement and varieties in the second year. The illustrative estimate 
 | Community Garden (hypothetical) | Additional seasonal vegetables | Appropriate supported types |
 
 Exercise all eight built-in types, no selection, single selection and multiple selections where supported. Candidate Locations: Home (renamed protected Default, proposed zone 8a), Community Garden (7b), Greenhouse (blank zone), Temporary Garden (8b; deletion and Template fallback). These are synthetic test values, not statements about actual local hardiness zones.
+
+### Additional warm-weather crops and larger growing plots
+
+The developer reports that okra, watermelon, squash, pumpkins and corn grow well in the local Piedmont Triad environment. Include these as candidate crops alongside the existing raised-bed and container plantings. A hypothetical larger in-ground growing area, provisionally named South Garden Plot, can accommodate crops that need more room than the three raised beds.
+
+| Candidate crop | Candidate growing environment | Dataset variation |
+| --- | --- | --- |
+| Okra | Raised bed or in-ground | Tall plants, extended warm-weather season |
+| Watermelon | Larger in-ground plot | Sprawling vines and fruit development |
+| Summer squash | Raised bed or in-ground | Zucchini and yellow crookneck; successive plantings |
+| Winter squash | Larger in-ground plot | Butternut and acorn; longer growing period and fall harvest |
+| Pumpkin | Larger in-ground plot | Late-season harvest and completion |
+| Sweet corn | Larger in-ground plot | Distinct planting dates and crop rotation |
+| Onions | Raised-bed borders or separate crop group | Food crop and companion planting |
+
+Commercial tobacco is also grown in nearby fields, but the developer does not grow it. Retain it only as regional agricultural context; do not include tobacco Gardens in the home gardening dataset.
+
+### Companion and trap planting
+
+Some plantings have purposes other than food production: ornamental display, pollinator support, intended pest deterrence or attracting insects away from vegetable crops. The developer uses onions, marigolds and four o'clocks for companion or trap planting. Include these practices as realistic gardening records, without treating the intended pest-control effect as established efficacy.
+
+| Candidate plant | Intended purpose in test data | Candidate placement |
+| --- | --- | --- |
+| Onions | Food crop and companion planting | Raised-bed borders |
+| Marigolds | Companion planting and ornamental flowers | Tomato and pepper borders or containers |
+| Four o'clocks | Experimental trap planting, including observations of Japanese beetles | Separate border planting |
+| Basil | Culinary herb and companion planting | Near tomatoes |
+| Nasturtiums (hypothetical addition) | Experimental trap planting | Vegetable garden borders |
+| Sunflowers | Ornamental and pollinator planting | Garden perimeter |
+
+Use existing Garden names, subtitles, descriptions, dates and associations to express these purposes. Compare observations across the two reference years; do not invent companion-planting fields or assume a beneficial outcome. These are candidate records, not pest-management recommendations.
 
 ### Identity and draft candidates
 
@@ -112,6 +143,8 @@ The following examples preserve the brainstorming pool. Associations, ordering, 
 | Garden cart and repairs | Inspect cart; check/inflate tires; inspect bearings; replace pins/washers; repair handle; clean cart; repair equipment | Tire pressure gauge (1); lubricating grease (1 tube); cotter pins (1 assortment); flat washers (8); replacement hardware (blank); cleaning rags (1 pack); duct tape (2 rolls) |
 | Clothing and personal supplies | Wash garden clothing; replace worn gloves; restock outdoor supplies | Wide-brimmed hat (1); gardening gloves (3 pairs); rubber boots (1 pair); cotton bandanas (4); rags (1 bundle); insect repellent (2 bottles); sunscreen (1 bottle); calamine lotion (1 bottle); hand lotion (blank); Chapstick (2); foam kneeling pad (1); outdoor drinking water bottle (1) |
 | Future planning | Order spring seeds; compare prior-year varieties; prepare next rotation | Seeds and replacement supplies for the next season |
+| Larger warm-weather plots | Prepare corn planting area; install deer fencing around South Garden Plot; inspect squash for insect damage; check watermelon development; monitor pumpkin maturity; remove spent corn stalks; collect seeds; prepare plot for fall planting | Sweet corn, okra, watermelon, summer squash, winter squash and pumpkin seeds (quantities to be prescribed) |
+| Companion and trap planting | Plant marigolds around tomato containers; inspect four o'clocks for Japanese beetle activity; plant onions along raised-bed borders; compare insect damage between plantings | Marigold seeds (3 packets); four o'clock seeds (2 packets); onion sets (50) |
 
 Soapy water in a sprayer is also part of the developer's gardening context; preserve as a candidate maintenance observation without prescribing treatment instructions. Pest-control items are inventory examples, not safety or application guidance.
 
@@ -148,6 +181,10 @@ Use original reproducible text rather than copied articles. Include short observ
 | The garden cart's left tire gradually loses pressure. Inspect it before transporting another load of soil. | None |
 | Cleaned and sharpened all pruning tools before putting them away for winter. | None |
 | The foam kneeling pad is beginning to deteriorate after two seasons of use. | None |
+| Compare insect damage between tomato plantings with and without companion flowers. | Tomato (specific planting to be assigned) |
+| Record Japanese beetle activity on the four o'clocks and nearby vegetable crops. | Four O'Clocks |
+| Compare watermelon fruit development and pumpkin maturity with last year's observations. | None |
+| Record bed preparation and removal of spent corn stalks before the next planting. | Sweet Corn |
 
 Long-note themes: temporary fencing maintenance history, end-of-season assessment, comparison of early/late tomato varieties, Summer Squash growing observations, pollinator activity and flowering periods in The Bee Garden, Shade Garden container maintenance, and perennial fruit development. Record pruning, bird protection, insect damage and harvest observations as Notes or Tasks using current features only.
 
