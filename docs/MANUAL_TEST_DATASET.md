@@ -22,6 +22,36 @@ Proposed reference years: 2025 (historical) and 2026 (second year), using fixed 
 
 Historical seasonal Gardens may be Completed or Archived; second-year records can span all supported states. Perennial Gardens may remain Active throughout both years with no end date. Future planting plans can be Planned or unfinished drafts. Reuse successful configurations through Templates from the first year in the second year. Repeated Garden names should naturally occur across beds, varieties, rotations and years.
 
+### Geographic baseline and reference growing calendar
+
+Use the Greensboro area of North Carolina's Piedmont Triad, USDA hardiness zone 8a, as the reference environment. The developer reports typical first fall frost around mid-October and last spring frost around mid-April. For repeatable scenarios, use April 15 and October 15 as fixed synthetic frost boundaries in both 2025 and 2026, not observed weather records or forecasts. Zone 8a describes winter hardiness rather than frost dates. The approximately six-month frost-free window is a planning assumption; weather, cultivar maturity, soil temperature and protection can alter actual growing conditions.
+
+Retain the two broad seasons (Cool Weather and Warm Weather) and use these more specific planning periods for the reference records:
+
+| Season | Planning period | Approximate establishment / growing period | Candidate crops |
+| --- | --- | --- | --- |
+| Cool Weather | Early spring | February–April | Peas, spinach, radishes, lettuce |
+| Cool Weather | Late spring | March–May | Carrots, beets, cabbage, potatoes |
+| Warm Weather | Early warm | Mid-April–July | Early tomatoes, peppers, cucumbers, beans |
+| Warm Weather | Late warm | June–October | Later tomatoes, successive beans, squash, okra |
+| Cool Weather | Fall | August–November | Broccoli, cauliflower, kale, turnips, beets |
+| Cool Weather | Overwintering | October–March (following year) | Garlic, hardy or protected greens |
+
+These are overlapping synthetic growing periods, not instructions to plant every listed crop throughout the entire interval. For each record, select a crop-specific outdoor sowing or transplanting date and a plausible crop termination date using the regional guides. Do not equate days to first harvest with the end of a Garden. Warm-weather outdoor establishment should respect the reference frost boundary and crop-specific temperature needs. Longer-lived peppers, eggplants and tomatoes need not be replaced for every rotation. Shorter-lived beans, cucumbers, squash and cool-weather crops offer succession opportunities. Confirm bed availability before scheduling replacements.
+
+Include cross-calendar-year Gardens for overwintering crops, established perennial Gardens without an end date, and early/late varieties in different plantings. Frost-protection activities provide additional Tasks, Wish List items and Notes: install hoops or winter tents, cover plants ahead of frost, inspect covers and clips, ventilate or remove protection as conditions permit, and remove winter protection in spring. Candidate supplies include frost fabric, row covers, hoops, cover clips, outdoor thermometers and greenhouse plastic.
+
+### Regional planting references
+
+Primary sources checked November 28, 2026:
+
+- [Central North Carolina Planting Calendar for Annual Vegetables, Fruits, and Herbs — NC State Extension](https://content.ces.ncsu.edu/central-north-carolina-planting-calendar-for-annual-vegetables-fruits-and-herbs): primary crop-specific outdoor planting windows, maturity estimates, spacing and seed/transplant distinctions.
+- [Estimated Planting Dates for the NC Piedmont — NC State Extension](https://growingsmallfarms.ces.ncsu.edu/growingsmallfarms-peregrineplantdates/): regional succession and bed turnover guidance, including spring establishment February 1–April 15, main warm-season establishment April 15–June 1, summer succession June 1–July 1, fall establishment August 15–September 15 and overwintering establishment September 15–November 1. These broad source windows inform the synthetic schedule but do not replace crop-specific guidance.
+- [Extension Gardener Handbook: Vegetable Gardening](https://content.ces.ncsu.edu/extension-gardener-handbook/16-vegetable-gardening): general garden organization, succession planting and care.
+- [Container Garden Planting Calendar for Edibles in the Piedmont](https://content.ces.ncsu.edu/container-garden-planting-calendar-for-edibles-in-the-piedmont): supplementary publication for container planting; consult its linked calendar when assigning exact container dates.
+
+The schedule is a QA reference, not a personalized planting prescription. The raised-bed rotation examples below remain candidates; reconcile them against crop-specific planting windows and actual bed turnover during master schedule design.
+
 ### Physical raised beds
 
 Three outdoor raised beds, each 8 ft × 4 ft, with two or three plant groups depending on size. A pea trellis runs through the middle of Bed 3, with other vegetables on either side. Individual crop groups may be separate Garden records sharing a bed-identifying subtitle, while other Gardens may represent an entire mixed growing area.
