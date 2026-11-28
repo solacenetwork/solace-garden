@@ -1,6 +1,6 @@
 # SOLACE Garden — Exact Supporting Record Inputs (3E)
 
-Working specification, November 28, 2026. Companion to [MANUAL_GARDEN_INPUTS.md](MANUAL_GARDEN_INPUTS.md), [MANUAL_COVERAGE_MATRIX.md](MANUAL_COVERAGE_MATRIX.md) and [MANUAL_ACCEPTANCE.md](MANUAL_ACCEPTANCE.md). Prescribes 106 additional retained data records (including 8 automatically seeded Types and the existing protected Location); 125 saved Gardens remain unchanged. Reference date September 15, 2026, not a mocked clock. All IDs are planning references, never entered as application UUIDs. Historical examples are synthetic except developer-reported experiences; no claims of actual dates, purchases or yields. Em dash alone = blank/unset/no association. Text quantities are literal strings. Final records differ from temporary acceptance inputs; restore values before capture. Use ordinary UI only.
+Working specification, November 28, 2026. Companion to [MANUAL_GARDEN_INPUTS.md](MANUAL_GARDEN_INPUTS.md), [MANUAL_COVERAGE_MATRIX.md](MANUAL_COVERAGE_MATRIX.md) and [MANUAL_ACCEPTANCE.md](MANUAL_ACCEPTANCE.md). Prescribes 114 additional retained data records (including 8 automatically seeded Types and the existing protected Location); 125 saved Gardens remain unchanged. Reference date September 15, 2026, not a mocked clock. All IDs are planning references, never entered as application UUIDs. Historical examples are synthetic except developer-reported experiences; no claims of actual dates, purchases or yields. Em dash alone = blank/unset/no association. Text quantities are literal strings. Final records differ from temporary acceptance inputs; restore values before capture. Use ordinary UI only.
 
 ## 1. Locations and system Types
 
@@ -89,7 +89,7 @@ Home preview newest first: WL-024, WL-023, WL-022, WL-021, WL-020. Confirm five 
 
 ### Temporary list validation inputs
 
-Use ordinary UI, restore final values after testing; native maxlength or URL input may prevent invalid entry. Blank text and three spaces rejected; temporary valid maximum-length strings supplied below, attempt an extra X and record whether blocked/truncated/rejected. Test URL `ftp://example.com/item` and `https://localhost/item` invalid, then restore WL-001. Do not visit invalid or synthetic long URLs. Use TK-018 for text boundary and WL-001 for quantity/notes/URL boundaries. Each literal line has exact character count, no trailing newline.
+Use ordinary UI, restore final values after testing; native maxlength or URL input may prevent invalid entry. Blank text and three spaces rejected; temporary valid maximum-length strings supplied below, attempt an extra X and record whether blocked/truncated/rejected. Test URL `ftp://example.com/item` and `https://localhost/item` invalid, then restore WL-001. Do not visit invalid or synthetic long URLs. Use TK-018 for text boundary and WL-001 for quantity/notes/URL boundaries. Each literal line has exact character count, no trailing newline. If a boundary string ends in a space, the stored value may be shorter after normalization; the input length, rather than normalized length, is the boundary under test.
 
 **Item text (200)**
 
