@@ -2,7 +2,7 @@
 
 ## Purpose and status
 
-Working Phase 3B schedule for Step 9 manual acceptance preparation, created November 28, 2026. Companion to [MANUAL_TEST_DATASET.md](MANUAL_TEST_DATASET.md) (reference environment and content pool) and [MANUAL_ACCEPTANCE.md](MANUAL_ACCEPTANCE.md) (execution scenarios). This revision includes candidate schedules for the three raised beds and tomato/herb containers; subsequent growing environments remain pending. Review before treating rows as approved UI inputs. No fixture or application data has been created.
+Working Phase 3B schedule for Step 9 manual acceptance preparation, created November 28, 2026. Companion to [MANUAL_TEST_DATASET.md](MANUAL_TEST_DATASET.md) (reference environment and content pool) and [MANUAL_ACCEPTANCE.md](MANUAL_ACCEPTANCE.md) (execution scenarios). This revision includes candidate schedules for the three raised beds, tomato/herb containers and the hypothetical South Side Outdoor Garden; subsequent growing environments remain pending. Review before treating rows as approved UI inputs. No fixture or application data has been created.
 
 ## 1. Scheduling conventions
 
@@ -19,7 +19,7 @@ Working Phase 3B schedule for Step 9 manual acceptance preparation, created Nove
 | --- | --- | --- |
 | 3B.1 | Three raised beds (8 × 4 ft each) | Candidate schedule below |
 | 3B.2 | Tomato and herb containers | Candidate schedule below |
-| 3B.3 | Larger in-ground vegetable plots | Pending |
+| 3B.3 | South Side Outdoor Garden (larger in-ground plots) | Candidate schedule below |
 | 3B.4 | Perennial fruit | Pending |
 | 3B.5 | Ornamental and companion plantings | Pending |
 | 3B.6 | Greenhouse, indoor, hydroponic and other environments | Pending |
@@ -170,6 +170,55 @@ T retains its greenhouse-start meaning; E indicates acquisition/establishment of
 - Potential later media examples (8J only): seedlings, container transplant, tomato blossoms and fruit, repotting and established herbs. User may supply original or stock photos later; media acquisition and licensing are outside current scope.
 - 16 container candidates: 12 annual/biennial plantings (six starts each year) and four continuing perennial herbs established in 2025. Container occupancy and chronological harvest estimates checked programmatically; cultivar-specific maturity and exact container capacities remain unverified.
 
-## 5. Remaining work
+## 5. 3B.3 — South Side Outdoor Garden
 
-Complete 3B.3–3B.6, review actual application field contracts and population coverage (3C), finalize Garden inputs (3D), supporting records (3E), acceptance scenarios (3F), and build/capture via UI (3G). Preserve stable IDs when refining; no alpha compatibility work or premature milestone implementation. 
+The South Side Outdoor Garden is the hypothetical larger in-ground growing area previously called South Garden Plot in the reference content pool. Use this agreed area name in subsequent scenario design; Home is the candidate Location, with In-Ground and Outdoor Garden Types. This is not a separate Location or a new application field. It supplements, rather than replaces, the three permanently fenced raised beds.
+
+Allocate six conceptual plot zones A–F, each large enough for the assigned crop group. No physical dimensions, plant counts or yields are prescribed. Reserve ample room for spreading vines and use a block of several short rows for sweet corn rather than a single isolated row. Rotation examples switch corn and watermelon between zones A and B in year two; other crops also change areas, although this is not a fully optimized disease-management rotation. Successive squash plantings occupy the same zone only after the preceding planting ends. Allow space for vines without assuming that exclusive date intervals guarantee adequate physical clearance.
+
+Methods S and T retain their earlier meanings; P = direct planting of seed potatoes (tubers). Watermelon is a short greenhouse-start candidate (approximately four weeks before transplant); squash, corn, okra, pumpkins and beans are direct-sown. Dates and days to harvest are representative synthetic crop-level estimates following the regional reference approach in section 1, not verified cultivar-specific recommendations. First harvest for pumpkin and winter squash means estimated mature fruit, not flowering; end may include a short harvest/cleanup interval.
+
+### 2025 plantings
+
+| ID | Zone | Crop / variety | Method | Start | Plot entry | Days to first harvest | Estimated first harvest | End / plot release |
+| --- | --- | --- | --- | --- | --- | ---: | --- | --- |
+| SS-001 | A | Sweet Corn — Silver Queen | S | 2025-04-28 | 2025-04-28 | 92 | 2025-07-29 | 2025-08-05 |
+| SS-002 | B | Watermelon — Crimson Sweet | T | 2025-04-10 | 2025-05-08 | 85 | 2025-08-01 | 2025-09-05 |
+| SS-003 | C | Summer Squash — Zucchini | S | 2025-05-03 | 2025-05-03 | 55 | 2025-06-27 | 2025-07-15 |
+| SS-004 | D | Okra — Clemson Spineless | S | 2025-05-15 | 2025-05-15 | 60 | 2025-07-14 | 2025-10-05 |
+| SS-005 | E | Pumpkin — Connecticut Field | S | 2025-06-12 | 2025-06-12 | 110 | 2025-09-30 | 2025-10-12 |
+| SS-006 | F | Potatoes — Kennebec | P | 2025-03-12 | 2025-03-12 | 100 | 2025-06-20 | 2025-06-25 |
+| SS-007 | C | Summer Squash — Yellow Crookneck | S | 2025-07-20 | 2025-07-20 | 55 | 2025-09-13 | 2025-10-03 |
+| SS-008 | F | Winter Squash — Waltham Butternut | S | 2025-06-29 | 2025-06-29 | 100 | 2025-10-07 | 2025-10-12 |
+| SS-009 | A | Turnips — Purple Top White Globe | S | 2025-08-20 | 2025-08-20 | 55 | 2025-10-14 | 2025-10-25 |
+| SS-010 | B | Kale — Lacinato | S | 2025-09-10 | 2025-09-10 | 55 | 2025-11-04 | 2026-02-15 |
+
+### 2026 plantings
+
+| ID | Zone | Crop / variety | Method | Start | Plot entry | Days to first harvest | Estimated first harvest | End / plot release |
+| --- | --- | --- | --- | --- | --- | ---: | --- | --- |
+| SS-011 | A | Watermelon — Sugar Baby | T | 2026-04-12 | 2026-05-10 | 80 | 2026-07-29 | 2026-09-03 |
+| SS-012 | B | Sweet Corn — Silver Queen | S | 2026-04-27 | 2026-04-27 | 92 | 2026-07-28 | 2026-08-05 |
+| SS-013 | C | Okra — Clemson Spineless | S | 2026-05-16 | 2026-05-16 | 60 | 2026-07-15 | 2026-10-04 |
+| SS-014 | D | Summer Squash — Zucchini | S | 2026-05-05 | 2026-05-05 | 55 | 2026-06-29 | 2026-07-21 |
+| SS-015 | E | Potatoes — Red Pontiac | P | 2026-03-10 | 2026-03-10 | 100 | 2026-06-18 | 2026-06-23 |
+| SS-016 | F | Pumpkin — Jack O'Lantern | S | 2026-06-10 | 2026-06-10 | 105 | 2026-09-23 | 2026-10-10 |
+| SS-017 | D | Summer Squash — Yellow Crookneck | S | 2026-07-25 | 2026-07-25 | 55 | 2026-09-18 | 2026-10-07 |
+| SS-018 | E | Winter Squash — Table Queen Acorn | S | 2026-06-28 | 2026-06-28 | 85 | 2026-09-21 | 2026-10-03 |
+| SS-019 | B | Bush Beans — Provider | S | 2026-08-09 | 2026-08-09 | 53 | 2026-10-01 | 2026-10-10 |
+| SS-020 | A | Turnips — Purple Top White Globe | S | 2026-09-07 | 2026-09-07 | 55 | 2026-11-01 | 2026-11-12 |
+
+### Seasonal protection and scenario anchors
+
+- Install temporary deer fencing around the South Side Outdoor Garden in March–April each year (candidate installation dates March 8, 2025 and March 7, 2026, before planting potatoes). Inspect and repair fencing throughout cultivation; retain protection around fall crops until they finish, including cross-year kale where needed. Do not remove a common perimeter fence while protected crops still occupy it. Fencing dates and arrangements are synthetic scenario inputs, not an actual installation history.
+- SS-001 and SS-012 provide repeated sweet corn configurations and opportunities for an In-Ground Garden Template; preparation, harvest and stalk removal are candidate activities. A shared fencing Task can be independent; crop-specific Tasks and Notes can be associated with the relevant record.
+- SS-002 and SS-011 provide distinct watermelon varieties and seasonal fruit-development observations. SS-005 and SS-016 illustrate pumpkins reaching maturity near the fall frost boundary.
+- SS-003/SS-007 and SS-014/SS-017 provide early and late summer squash successions. Unlike the intentionally unsuccessful raised-bed squash RB-023, these candidates reach harvest; vary observed insect pressure and maintenance intensity without fabricating a crop failure for every pest encounter.
+- SS-006 and SS-015 provide potato records with direct tuber planting and early-summer harvest, followed by winter squash in the same zone. SS-009, SS-010 and SS-020 provide cool-weather rotations after summer crops; kale continues into 2026.
+- The proposed September 15, 2026 review date naturally separates completed corn/potato/watermelon records from continuing okra, squash, beans, pumpkins and turnips. Final lifecycle and locking assignments remain for 3C/3D.
+- Future 8J media candidates: fenced plot, corn rows, watermelon development, squash and pumpkin harvests. No media files or future functionality are required for this stage.
+- 20 candidate plantings, ten starts in each year. Same-zone occupancy, including cross-year carry-over, and first-harvest chronology checked programmatically. Plot dimensions, plant counts and exact variety maturity are not verified or prescribed.
+
+## 6. Remaining work
+
+Complete 3B.4–3B.6, review actual application field contracts and population coverage (3C), finalize Garden inputs (3D), supporting records (3E), acceptance scenarios (3F), and build/capture via UI (3G). Preserve stable IDs when refining; no alpha compatibility work or premature milestone implementation. 
