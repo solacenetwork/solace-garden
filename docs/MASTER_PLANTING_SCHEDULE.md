@@ -401,10 +401,28 @@ GE-009/010 represent the same mixed outdoor plot in successive years at the prop
 | 3B.4 Perennial fruit | 6 |
 | 3B.5 Ornamental and companion plantings | 13 |
 | 3B.6 Greenhouse and other environments | 10 |
-| Total | 118 |
+| Original 3B subtotal | 118 |
+| 3C.3 Planned additions | 7 |
+| Total | 125 |
 
 All six schedule sections are prepared for review. The total is a candidate inventory, not an approved fixture count or limit; GE-D01 and other eventual drafts are excluded. 3C must check current persisted fields, all supported Garden Types (including optional empty/single/multiple selections), Locations, lifecycle distributions, filmstrip/grid population and other functional requirements. Review existing candidates before adding more; adjust or remove redundant rows as needed, retain stable IDs, and resolve inconsistent or superseded examples in MANUAL_TEST_DATASET.md. No actual fixture has been built. Do not begin future feature implementation as part of this review.
 
-## 10. Remaining work
+## 10. Phase 3C.3 — Additional Planned Garden candidates
+
+Seven additions address wide-filmstrip overflow, without changing the original 118 candidates or their dates. All are Planned/open relative to September 15, 2026. Dates are synthetic future plans, not actual cultivation history. Extend the reference schedule into spring 2027 where needed; do not move the reference date. Representative harvest intervals for brassicas and rutabaga use the [central NC Extension calendar](https://content.ces.ncsu.edu/central-north-carolina-planting-calendar-for-annual-vegetables-fruits-and-herbs); [container reference](https://content.ces.ncsu.edu/extension-gardener-handbook/18-plants-grown-in-containers) supports spring strawberry planting with potentially limited first-year yield. Exact cultivars, quantities and seasonal results remain unverified. New container groups are proposed additional containers, not claims of existing equipment.
+
+| ID | Garden / crop | Physical group | Method | Start | Outdoor entry | Expected first harvest/display | End |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| PL-001 | Pansies | Front walkway containers, after OR-006 | N | 2026-11-01 | 2026-11-01 | Fall/spring display, weather dependent | 2027-04-25 |
+| PL-002 | Strawberries | Separate proposed fruit containers | N | 2027-03-01 | 2027-03-01 | May–June, limited first-year crop possible | — |
+| PL-003 | Broccoli — Calabrese | Bed 1 C, after RB-035 | T | 2027-01-20 | 2027-03-01 | 2027-05-15 (75 days) | 2027-05-29 |
+| PL-004 | Cauliflower — Snowball | Bed 3 C, after RB-052 | T | 2027-01-25 | 2027-03-08 | 2027-05-07 (60 days) | 2027-05-15 |
+| PL-005 | Bok Choy | Bed 1 B, after RB-037 | T | 2027-02-01 | 2027-03-08 | 2027-04-17 (40 days) | 2027-04-25 |
+| PL-006 | Rutabagas | South Side zone B, after SS-019 | S | 2027-02-20 | 2027-02-20 | 2027-05-06 (75 days) | 2027-05-15 |
+| PL-007 | Begonias | Shade Garden containers, after OR-003 | N | 2027-05-02 | 2027-05-02 | Summer display | 2027-10-26 |
+
+T starts require suitable protected conditions, not an assumption that unheated portable greenhouses are frost-proof in January. Pansy winter display and begonia end date are synthetic planning choices, not actual weather or guaranteed blooming. Rutabaga is a spring trial; no implied planting success. Strawberries are continuing candidate with no end date; all other end dates are intended termination dates. Ginger and globe artichoke remain optional future candidates, not required additions. Occupancy is checked against the prior same-zone/group end dates; no detailed spacing or growing capacity guarantee. No media, actual harvest records or future-feature changes.
+
+## 11. Remaining work
 
 Review actual application field contracts and population coverage (3C), finalize Garden inputs (3D), supporting records (3E), acceptance scenarios (3F), and build/capture via UI (3G). Preserve stable IDs when refining; no alpha compatibility work or premature milestone implementation. 
