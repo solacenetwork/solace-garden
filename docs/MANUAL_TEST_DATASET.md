@@ -114,6 +114,37 @@ Some plantings have purposes other than food production: ornamental display, pol
 
 Use existing Garden names, subtitles, descriptions, dates and associations to express these purposes. Compare observations across the two reference years; do not invent companion-planting fields or assume a beneficial outcome. These are candidate records, not pest-management recommendations.
 
+### Propagation and growing workflows
+
+The developer commonly starts vegetables and herbs from seed in the greenhouse. After approximately a week of seedling growth following emergence, plants may begin daytime outdoor hardening, be potted into larger containers, or be transplanted when sufficiently established and outdoor conditions permit. Tomatoes and peppers are examples of greenhouse-started crops that may ultimately grow in raised beds or containers. Carrots, spinach, peas, lettuce, cabbage and squash are examples of crops the developer directly sows in raised beds. These descriptions reflect actual gardening practices, not universal crop-specific timing recommendations.
+
+| Workflow | Conceptual progression |
+| --- | --- |
+| Greenhouse to raised bed | Sow seed → germination and seedling growth → hardening as appropriate → transplant → growth → maturity → harvest |
+| Greenhouse to container | Sow seed → seedling growth → potting up and hardening as appropriate → growth in final container → maturity → harvest |
+| Direct sowing | Prepare bed → sow seed → germination → growth → maturity → harvest |
+| Established perennial | Dormancy → renewed growth → flowering → fruit development → harvest, with seasonal variation |
+
+Hardening and potting up may overlap or occur in a different order; not every crop follows every stage. These are conceptual workflows, not approved application phase names or transition rules.
+
+For the master planting schedule, distinguish the full cultivation period from occupancy of the final growing area. Greenhouse seedlings can develop while cool-weather crops still occupy a raised bed. Record crop/variety, propagation method, seed-start or direct-sowing date, transplant date where applicable, final growing area, expected harvest period and end of cultivation. These are planning attributes, not new application fields. Select fixed dates using regional guidance and realistic bed availability. A proposed convention is one Garden record per distinct planting across propagation and final growth, with Garden Start Date representing the beginning of cultivation; confirm this mapping when prescribing the actual scenarios. For current acceptance, record intermediate activities using supported descriptions, Tasks and Notes rather than implementing future phases or plant records.
+
+### Future use in milestones 8O and 8P
+
+The workflows above provide practical use cases for the later [roadmap](ROADMAP.md) milestones:
+
+- **8O — Plant reference integration in Garden:** inform browsing, searching and selecting plant species/varieties and distinguishing reference information from individual cultivation experiences. Review the existing generated plants.json artifact and early prototypes when scoping the milestone; do not assume that all suggested propagation or maturity information is present in its current contract.
+- **8P — Plant Groups and Growing Phases:** inform linking plant references and local plant records to Garden workflows and manually controlled phases, including greenhouse-to-bed/container transitions, direct sowing, long-lived perennials and variable progression. The dataset can later exercise associated Search and ZIP coverage as planned.
+
+| Plant reference concept (potential 8O use case) | Actual cultivation observation (potential 8P use case) |
+| --- | --- |
+| Species and variety | A particular planting or plant group |
+| Typical germination or maturity interval | Actual germination or maturity observation |
+| Recommended propagation method or planting window | Actual sowing, hardening and transplant activities |
+| General growing characteristics | Observed development, conditions and harvest experience |
+
+Reference guidance is not evidence that a plant has reached a particular stage. Actual phase progression depends on the gardener's observations and conditions, consistent with the roadmap's manually controlled phases. Repeated plantings of the same variety may progress differently. Preserve the reference dataset as the basis for future milestone scenarios, extending it only when the corresponding functionality exists. This section records use cases for later scoping; it neither changes the roadmap nor approves new fields, phase definitions, automatic transitions or implementation work in 8O or 8P now.
+
 ### Identity and draft candidates
 
 Earlier examples to retain as candidates: two Gardens named Tomato with Number 1 and Number 2 icons and the same red ring, distinct identities, one locked and one open; Herb Garden with flower/Forest; Winter Vegetables with snowflake/default; Summer Squash with sun/custom; Potato Bed with default identity; Greenhouse with default icon/custom ring; Strawberry Patch with heart/curated red; Orchard with tree/Forest; Flower Garden with flower/custom; Container Garden with bucket/default; Tomato Bed with default identity. The Bee Garden can use flower/Gold, Shade Garden flower/Forest, Sunflowers sun/Gold, Apple Trees tree/Forest; perennial fruit can exercise custom colors. Verify exact supported icon names and palette hex values before prescribing.
