@@ -6,6 +6,17 @@ Working reference content pool for the Two-Year Reference Garden Dataset, establ
 
 This initial revision preserves brainstorming, not an approved record-by-record specification. Example names, quantities, crop schedules, associations, identities and dates are candidates until prescribed in this document and linked to [MANUAL_ACCEPTANCE.md](MANUAL_ACCEPTANCE.md). No fixture has been generated. The examples draw on actual gardening practices described by the developer, supplemented by hypothetical environments for coverage. They are test data, not horticultural or pesticide-use recommendations.
 
+### Reconciliation at Phase 3C closure (November 28, 2026)
+
+The content pool remains a source of gardening themes and historical brainstorming, not a second record specification. For 3D/3E, [MASTER_PLANTING_SCHEDULE.md](MASTER_PLANTING_SCHEDULE.md) controls the 125 candidate cultivation records and dates, and [MANUAL_COVERAGE_MATRIX.md](MANUAL_COVERAGE_MATRIX.md) controls current workflow, configuration, supporting allocations and coverage checkpoints. The reference date is September 15, 2026; the core years are 2025–2026, with selected 2027 plans. Earlier illustrative counts and configurations are superseded, not additional records. In particular:
+
+- South Side Outdoor Garden is the approved name for the hypothetical larger plot.
+- Center Island (OR-004) represents the mixed landscape and historical Easter lily/tulip damage and garlic chive replacement; no separate saved Gardens for those historical examples.
+- The Bee Garden (OR-001) is a continuing mixed pollinator planting; retain the later species and observation details in the master schedule.
+- Individual herb containers replace the generic Herb Garden as association targets. The historical DIY hydroponic lettuce and oyster mushroom kit reflect developer experience, while dates are synthetic; the proposed future commercial hydroponic system is an unfinished draft. The existing indoor grow tent is real equipment, its proposed uses synthetic.
+- The original 118 saved candidates plus seven Planned additions are the current working inventory. Ginger and artichoke are unfinished projects; not extra saved Gardens. Current identity choices, Template names, associations and supporting counts come from the matrix; use stable IDs rather than ambiguous example names.
+- Creation and acceptance are one UI execution per the November 28 decision in MANUAL_ACCEPTANCE.md. Incorporate targeted device/responsive/offline checks during that sequence; no second comprehensive run. No fixture generated yet.
+
 ## 1. Design principles
 
 - Cover current implemented functionality through 8F and the UI Redesign, including all three Garden creation methods, draft recovery, identities, lifecycle and locking, Templates, Locations, Garden Types, Notes, Tasks, Wish List, preferences and associations.
@@ -74,20 +85,20 @@ Vary crop placement and varieties in the second year. The illustrative estimate 
 | Tomato containers (separate exposed area as needed) | Early/Late tomatoes | Container, Outdoor |
 | In-ground plantings | Sunflowers, potatoes, okra, watermelon, summer/winter squash, pumpkins, sweet corn | In-Ground, Outdoor |
 | Perennial fruit | Blueberry Bushes, Grape Vines, Apple Trees, Fig Trees (two young trees), Elderberry Bushes | In-Ground, Outdoor |
-| The Bee Garden | Mixed pollinator flowers (about ten types; exact species not supplied) | In-Ground, Outdoor |
+| The Bee Garden | Mixed pollinator flowers (species examples documented in master schedule) | In-Ground, Outdoor |
 | Shade Garden | Impatiens and other shade-loving container flowers | Container, Outdoor |
 | Ornamental flowers and borders | Petunias, daffodils, irises, historical Easter lily and tulip plantings, garlic chives | Container or In-Ground, Outdoor |
 | Greenhouse | Seed starting and seedling growth (actual practice); peppers and overwintering plants (additional candidates) | Greenhouse |
-| Indoor growing area (hypothetical) | Herbs, microgreens | Indoor, Container |
-| Hydroponics (hypothetical) | Lettuce | Hydroponic |
-| Experimental growing area (hypothetical) | Mushrooms | Other |
+| Existing indoor grow tent (synthetic uses) | Herbs, microgreens | Indoor, Container |
+| Historical DIY hydroponics | Lettuce | Hydroponic |
+| Historical oyster mushroom kit | Mushrooms | Other |
 | Community Garden (hypothetical) | Additional seasonal vegetables | Appropriate supported types |
 
 Exercise all eight built-in types, no selection, single selection and multiple selections where supported. Candidate Locations: Home (renamed protected Default, proposed zone 8a), Community Garden (7b), Greenhouse (blank zone), Temporary Garden (8b; deletion and Template fallback). These are synthetic test values, not statements about actual local hardiness zones.
 
 ### Additional warm-weather crops and larger growing plots
 
-The developer reports that okra, watermelon, squash, pumpkins and corn grow well in the local Piedmont Triad environment. Include these as candidate crops alongside the existing raised-bed and container plantings. A hypothetical larger in-ground growing area, provisionally named South Garden Plot, can accommodate crops that need more room than the three raised beds.
+The developer reports that okra, watermelon, squash, pumpkins and corn grow well in the local Piedmont Triad environment. Include these as candidate crops alongside the existing raised-bed and container plantings. A hypothetical larger in-ground growing area, provisionally named South Side Outdoor Garden, can accommodate crops that need more room than the three raised beds.
 
 | Candidate crop | Candidate growing environment | Dataset variation |
 | --- | --- | --- |
@@ -152,7 +163,7 @@ The following local observations come from the developer's gardening experience,
 | --- | --- |
 | Raised Beds 1–3 | Permanent surrounding deer fence; inspection/repair rather than annual installation. |
 | Patio herb containers | Near the house; aromatic herbs including oregano, thyme, rosemary, fennel and basil are generally avoided by deer in the developer's experience. No routine additional fence. |
-| Exposed outdoor vegetables / hypothetical South Garden Plot | Seasonal deer fencing, installed around March–April. |
+| Exposed outdoor vegetables / hypothetical South Side Outdoor Garden | Seasonal deer fencing, installed around March–April. |
 | Exposed tomato containers | Protection as needed (candidate arrangement). |
 | Apple Trees | Surrounded by deer fencing. |
 | Fig Trees | Two young small trees, surrounded by deer fencing; deer eat them if accessible. Neither has produced fruit yet. |
@@ -170,7 +181,7 @@ Perennial records should include both fruit-producing plants and young vegetativ
 
 The developer grows impatiens annually in the unfenced Shade Garden, providing color June–September. Deer usually graze them around October, near the end of flowering and before frost. Preserve this observed timing without assigning intent or knowledge to the animals. Petunias also provide summer color without deliberate deer protection. Daffodils and irises are selected because deer tend to avoid them locally. An Easter lily was eaten, and tulips suffered severe damage, including deer digging up bulbs. The developer replaced tulips with garlic chives, which deer seem to avoid. Garlic chives can serve culinary, ornamental and pollinator purposes; avoid assuming a plant has only one use.
 
-Candidate synthetic history: archive an unsuccessful 2025 Tulips planting and establish an Active 2026 Garlic Chives Garden in the same growing area; retain a Note explaining the replacement. An unsuccessful Easter Lily Garden may also be retained as Completed or Archived. Represent recurring impatiens and petunias as annual plantings, and daffodils, irises and garlic chives as perennial or returning plantings where appropriate. Flowering can be the desired outcome rather than harvest. Accept late-season ornamental grazing without automatically creating a remedial Task. Actual observations motivate the synthetic history; assigned years and dates are not claims about when real events occurred.
+Superseded earlier candidate: separate historical Tulips, Garlic Chives and Easter Lily Gardens. Instead retain the damage and replacement history in a Note associated with continuing Center Island (OR-004). Represent recurring impatiens and petunias as annual plantings, and daffodils, irises and garlic chives as perennial or returning plantings where appropriate. Flowering can be the desired outcome rather than harvest. Accept late-season ornamental grazing without automatically creating a remedial Task. Actual observations motivate the synthetic history; assigned years and dates are not claims about when real events occurred.
 
 ### Variation in maintenance intensity and minimal-interaction garlic
 
@@ -200,7 +211,7 @@ Reference guidance is not evidence that a plant has reached a particular stage. 
 
 Earlier examples to retain as candidates: two Gardens named Tomato with Number 1 and Number 2 icons and the same red ring, distinct identities, one locked and one open; Herb Garden with flower/Forest; Winter Vegetables with snowflake/default; Summer Squash with sun/custom; Potato Bed with default identity; Greenhouse with default icon/custom ring; Strawberry Patch with heart/curated red; Orchard with tree/Forest; Flower Garden with flower/custom; Container Garden with bucket/default; Tomato Bed with default identity. The Bee Garden can use flower/Gold, Shade Garden flower/Forest, Sunflowers sun/Gold, Apple Trees tree/Forest; perennial fruit can exercise custom colors. Verify exact supported icon names and palette hex values before prescribing.
 
-Create enough drafts across Quick Start, Guided Wizard and Advanced Form to exercise draft filmstrip overflow, independent resume/discard, editor switching and persisted Wizard steps. Some drafts become saved Gardens, others remain unfinished. Quick Start only uses its supported fields; do not prescribe unsupported identity controls in that editor. Exact draft counts and final distribution remain open.
+Create enough drafts across Quick Start, Guided Wizard and Advanced Form to exercise draft filmstrip overflow, independent resume/discard, editor switching and persisted Wizard steps. Some drafts become saved Gardens, others remain unfinished. Quick Start only uses its supported fields; do not prescribe unsupported identity controls in that editor. Current working draft allocation is 13 Garden drafts (3 Quick Start, 5 Wizard, 5 Advanced); see matrix for projects and resume steps.
 
 ## 3. Templates
 
@@ -225,14 +236,14 @@ The following examples preserve the brainstorming pool. Associations, ordering, 
 | Garden cart and repairs | Inspect cart; check/inflate tires; inspect bearings; replace pins/washers; repair handle; clean cart; repair equipment | Tire pressure gauge (1); lubricating grease (1 tube); cotter pins (1 assortment); flat washers (8); replacement hardware (blank); cleaning rags (1 pack); duct tape (2 rolls) |
 | Clothing and personal supplies | Wash garden clothing; replace worn gloves; restock outdoor supplies | Wide-brimmed hat (1); gardening gloves (3 pairs); rubber boots (1 pair); cotton bandanas (4); rags (1 bundle); insect repellent (2 bottles); sunscreen (1 bottle); calamine lotion (1 bottle); hand lotion (blank); Chapstick (2); foam kneeling pad (1); outdoor drinking water bottle (1) |
 | Future planning | Order spring seeds; compare prior-year varieties; prepare next rotation | Seeds and replacement supplies for the next season |
-| Larger warm-weather plots | Prepare corn planting area; install deer fencing around South Garden Plot; inspect squash for insect damage; check watermelon development; monitor pumpkin maturity; remove spent corn stalks; collect seeds; prepare plot for fall planting | Sweet corn, okra, watermelon, summer squash, winter squash and pumpkin seeds (quantities to be prescribed) |
+| Larger warm-weather plots | Prepare corn planting area; install deer fencing around South Side Outdoor Garden; inspect squash for insect damage; check watermelon development; monitor pumpkin maturity; remove spent corn stalks; collect seeds; prepare plot for fall planting | Sweet corn, okra, watermelon, summer squash, winter squash and pumpkin seeds (quantities to be prescribed) |
 | Companion and trap planting | Plant marigolds around tomato containers; inspect four o'clocks for Japanese beetle activity; plant onions along raised-bed borders; compare insect damage between plantings | Marigold seeds (3 packets); four o'clock seeds (2 packets); onion sets (50) |
 | Bird protection | Hang old CDs or pie tins; install netting for blueberries and grapes; inspect gaps; remove/store netting after harvest | Bird netting; support poles; netting clips; reflective tape; storage container; prospective elderberry netting/support frame |
 | Perennial and ornamental care | Inspect apple and fig fences; check young fig growth; install summer blueberry deer fencing; repot oregano; prune rosemary; check drainage; prepare and clean ornamental containers | Replacement deer fencing; T-posts; zip ties; potting soil; ornamental seeds/bulbs as appropriate |
 
 Soapy water in a sprayer is also part of the developer's gardening context; preserve as a candidate maintenance observation without prescribing treatment instructions. Pest-control items are inventory examples, not safety or application guidance.
 
-Example association cases: Install tomato cages → Tomato 1; Prune lower tomato leaves → Tomato 2; Water herbs → Herb Garden; Clean gardening tools and Order spring seeds → independent. Tomato Stakes → Tomato 1; Potting Soil → Tomato 2; Seed Starting Trays → Herb Garden. Repeat “Water containers” for distinct Tomato plantings, Shade Garden and an independent item, with different completion states. Repeated activities are individual records, not recurring-task functionality.
+Example association cases: Install tomato cages → Tomato 1; Prune lower tomato leaves → Tomato 2; Water herbs → individual herb container candidate; Clean gardening tools and Order spring seeds → independent. Tomato Stakes → Tomato 1; Potting Soil → Tomato 2; Seed Starting Trays → appropriate propagation project. Repeat “Water containers” for distinct Tomato plantings, Shade Garden and an independent item, with different completion states. Repeated activities are individual records, not recurring-task functionality.
 
 ## 5. Notes content pool
 
@@ -278,8 +289,8 @@ Use original reproducible text rather than copied articles. Include short observ
 | Impatiens provided color throughout summer; deer began grazing them in October. | Shade Garden |
 | Petunias provided summer color without fencing. | Petunias |
 | Daffodils and irises returned without apparent deer damage. | Ornamental Garden (specific record to be assigned) |
-| Deer ate the Easter lily. | Easter Lily |
-| Replaced the damaged tulip planting with garlic chives. | Garlic Chives |
+| Deer ate the Easter lily. | Center Island (OR-004) |
+| Replaced the damaged tulip planting with garlic chives. | Center Island (OR-004) |
 | Received a handful of garlic cloves from someone and planted them in the raised bed in November. | Garlic (sole associated Note; no intermediate records) |
 
 Long-note themes: temporary fencing maintenance history, end-of-season assessment, comparison of early/late tomato varieties, Summer Squash growing observations, pollinator activity and flowering periods in The Bee Garden, Shade Garden container maintenance, and perennial fruit development. Record pruning, bird protection, insect damage and harvest observations as Notes or Tasks using current features only.
@@ -294,6 +305,6 @@ Next design work:
 4. Determine record counts from coverage; preserve enough records for multiple carousel positions and grid rows at supported widths.
 5. Map records to ordered scenarios and checkpoints in MANUAL_ACCEPTANCE.md. Include clean initialization, configuration, draft creation/recovery, finalization, Templates, Notes/lists, lifecycle/deletion and final verification. Temporary records need not survive into the final fixture.
 6. Execute through the UI in the dedicated Chromium authoring profile, confirm pending saves, capture and verify tests/fixtures/sample-data.json using the accepted fixture utilities. Keep sample-garden.json unchanged until a separate approved fixture transition.
-7. Repeat appropriate manual scenarios on other browsers/devices using prescribed inputs. Playwright storage-state files are developer fixtures, not portable application backups; cross-device backup/restore and portable checkpoints belong to 8H.
+7. Integrate applicable targeted browser/device checks into the combined authoring and acceptance sequence; record actual coverage, not a separate full pass. Playwright storage-state files are developer fixtures, not portable application backups; cross-device backup/restore and portable checkpoints belong to 8H.
 
 The dataset specification describes **what** to create; MANUAL_ACCEPTANCE.md describes **how** to create and verify it; sample-data.json is the captured result. Execution history belongs in [TESTING_NOTES.md](TESTING_NOTES.md), coverage findings in [TEST_COVERAGE_AUDIT.md](TEST_COVERAGE_AUDIT.md), observations/evidence in SOLACE QA. No new roadmap milestone or machine-readable dataset specification is required at this stage.
