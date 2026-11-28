@@ -26,7 +26,7 @@ Historical seasonal Gardens may be Completed or Archived; second-year records ca
 
 Use the Greensboro area of North Carolina's Piedmont Triad, USDA hardiness zone 8a, as the reference environment. The developer reports typical first fall frost around mid-October and last spring frost around mid-April. For repeatable scenarios, use April 15 and October 15 as fixed synthetic frost boundaries in both 2025 and 2026, not observed weather records or forecasts. Zone 8a describes winter hardiness rather than frost dates. The approximately six-month frost-free window is a planning assumption; weather, cultivar maturity, soil temperature and protection can alter actual growing conditions.
 
-Retain the two broad seasons (Cool Weather and Warm Weather) and use these more specific planning periods for the reference records:
+The developer's practical annual cultivation cycle is **Cool Weather: October–March** and **Warm Weather: February–September**, including greenhouse propagation. These are organizing periods, not hard crop cutoffs. Fall preparation and sowing may begin in August or September, spring cool crops and overwintered garlic may continue past March, and warm crops may continue into October. February–March overlap allows greenhouse seedlings and outdoor cool-weather crops to coexist. Organize reference records by growing season rather than calendar year alone: Cool 2024–2025 (carry-in), Warm 2025, Cool 2025–2026, Warm 2026, and Cool 2026–2027 (carry-out, including plans/drafts). The core reference years remain 2025–2026; adjacent-year dates support realistic cross-year records, not a requirement for complete additional years. Early/late varieties and rotations remain subdivisions within the two seasons. Use the following more specific crop windows as candidates, not separate primary seasons:
 
 | Season | Planning period | Approximate establishment / growing period | Candidate crops |
 | --- | --- | --- | --- |
@@ -54,7 +54,7 @@ The schedule is a QA reference, not a personalized planting prescription. The ra
 
 ### Physical raised beds
 
-Three outdoor raised beds, each 8 ft × 4 ft, with two or three plant groups depending on size. A pea trellis runs through the middle of Bed 3, with other vegetables on either side. Individual crop groups may be separate Garden records sharing a bed-identifying subtitle, while other Gardens may represent an entire mixed growing area.
+Three outdoor raised beds within a permanent deer fence, each 8 ft × 4 ft, with two or three plant groups depending on size. A pea trellis runs through the middle of Bed 3, with other vegetables on either side. Individual crop groups may be separate Garden records sharing a bed-identifying subtitle, while other Gardens may represent an entire mixed growing area.
 
 | Illustrative planting period | Bed 1 | Bed 2 | Bed 3 |
 | --- | --- | --- | --- |
@@ -70,12 +70,14 @@ Vary crop placement and varieties in the second year. The illustrative estimate 
 | Environment | Candidate Gardens | Garden Type coverage |
 | --- | --- | --- |
 | Outdoor raised beds | Seasonal vegetables | Raised Bed, Outdoor |
-| Patio containers | Early/Late tomatoes, basil, parsley, thyme, oregano, mixed herbs | Container, Outdoor |
+| Patio herb containers near the house | Oregano, thyme, rosemary, fennel, basil, parsley, mixed herbs | Container, Outdoor |
+| Tomato containers (separate exposed area as needed) | Early/Late tomatoes | Container, Outdoor |
 | In-ground plantings | Sunflowers, potatoes, okra, watermelon, summer/winter squash, pumpkins, sweet corn | In-Ground, Outdoor |
-| Perennial fruit | Blueberry Bushes, Grape Vines, Apple Trees, Elderberry Bushes | In-Ground, Outdoor |
+| Perennial fruit | Blueberry Bushes, Grape Vines, Apple Trees, Fig Trees (two young trees), Elderberry Bushes | In-Ground, Outdoor |
 | The Bee Garden | Mixed pollinator flowers (about ten types; exact species not supplied) | In-Ground, Outdoor |
 | Shade Garden | Impatiens and other shade-loving container flowers | Container, Outdoor |
-| Greenhouse (hypothetical) | Seedlings, peppers, overwintering plants | Greenhouse |
+| Ornamental flowers and borders | Petunias, daffodils, irises, historical Easter lily and tulip plantings, garlic chives | Container or In-Ground, Outdoor |
+| Greenhouse | Seed starting and seedling growth (actual practice); peppers and overwintering plants (additional candidates) | Greenhouse |
 | Indoor growing area (hypothetical) | Herbs, microgreens | Indoor, Container |
 | Hydroponics (hypothetical) | Lettuce | Hydroponic |
 | Experimental growing area (hypothetical) | Mushrooms | Other |
@@ -129,6 +131,53 @@ Hardening and potting up may overlap or occur in a different order; not every cr
 
 For the master planting schedule, distinguish the full cultivation period from occupancy of the final growing area. Greenhouse seedlings can develop while cool-weather crops still occupy a raised bed. Record crop/variety, propagation method, seed-start or direct-sowing date, transplant date where applicable, final growing area, expected harvest period and end of cultivation. These are planning attributes, not new application fields. Select fixed dates using regional guidance and realistic bed availability. A proposed convention is one Garden record per distinct planting across propagation and final growth, with Garden Start Date representing the beginning of cultivation; confirm this mapping when prescribing the actual scenarios. For current acceptance, record intermediate activities using supported descriptions, Tasks and Notes rather than implementing future phases or plant records.
 
+### Seasonal pest pressure and maintenance calendar
+
+The following local observations come from the developer's gardening experience, not historical weather/pest measurements or a regional forecast. Overlay this timeline on the cultivation schedule so that maintenance records arise naturally from season, crop development and observed need.
+
+| Period | Local observations and candidate activities |
+| --- | --- |
+| Year-round | Deer are present throughout the year; exposed crops are vulnerable. Inspect permanent fencing as needed. |
+| January–February | Candidate equipment inspection and supply inventory; greenhouse preparation. |
+| March–April | Install temporary fencing around exposed outdoor crops; inspect and repair existing permanent fences. |
+| May | Insects begin emerging; prevalence increases in late May and early June. Begin inspections. |
+| June | Japanese beetle month in the developer's experience; substantial plant damage is possible. Monitor beetles, traps and companion plantings. |
+| July–August | Whiteflies, other beetles, caterpillars, worms, aphids, ants and other pests are prevalent. Inspect plants and respond as needed. |
+| September–October | Insect pressure may persist into fall. Finish warm crops, observe late deer grazing, remove seasonal protection after crops finish where appropriate. |
+| November–December | Candidate cleanup, repair and storage of equipment; cool-weather cultivation. |
+
+### Wildlife protection and perennial fruit
+
+| Growing area | Actual practice or explicitly proposed test arrangement |
+| --- | --- |
+| Raised Beds 1–3 | Permanent surrounding deer fence; inspection/repair rather than annual installation. |
+| Patio herb containers | Near the house; aromatic herbs including oregano, thyme, rosemary, fennel and basil are generally avoided by deer in the developer's experience. No routine additional fence. |
+| Exposed outdoor vegetables / hypothetical South Garden Plot | Seasonal deer fencing, installed around March–April. |
+| Exposed tomato containers | Protection as needed (candidate arrangement). |
+| Apple Trees | Surrounded by deer fencing. |
+| Fig Trees | Two young small trees, surrounded by deer fencing; deer eat them if accessible. Neither has produced fruit yet. |
+| Blueberry Bushes | Summer deer fencing; birds are a major fruit-loss concern. |
+| Grape Vines | Birds are a major fruit-loss concern; deer arrangement unspecified. |
+| Elderberry Bushes | Young bushes not yet full-sized, producing some fruit; mockingbirds consume berries. No fruit protection currently installed; deer arrangement unspecified. |
+| Shade Garden and ornamental flowers | Generally unprotected from deer. |
+| Greenhouse | Enclosed propagation environment. |
+
+The developer has tried dangling old CDs and pie tins to deter birds from grapes and blueberries, but reports netting as the effective physical protection. Candidate activities include installing and inspecting bird netting before/during fruit ripening and removing/storing it after harvest. Do not infer that every fruit Garden has netting or fencing. Preserve differences between permanent infrastructure, seasonal deer fences, ripening-stage bird protection, and unprotected plantings. Proposed future elderberry netting/support frames belong in the Wish List content pool, not a claim of existing protection.
+
+Perennial records should include both fruit-producing plants and young vegetative plants. Fig Trees can remain Active with no end date and no fruit or harvest records; record new growth and fence inspections. Elderberry observations can compare establishment and bird losses across years; potential future protection is a planning idea, not a completed intervention. Do not assume every perennial produces fruit each year. Oregano, thyme and rosemary are candidates for long-lived container Gardens; fennel depends on variety, and basil can be represented by successive warm-season annual Gardens. Candidate perennial herb activities include pruning, repotting, replenishing soil, checking drainage and cold protection as needed.
+
+### Ornamental plantings and adaptation
+
+The developer grows impatiens annually in the unfenced Shade Garden, providing color June–September. Deer usually graze them around October, near the end of flowering and before frost. Preserve this observed timing without assigning intent or knowledge to the animals. Petunias also provide summer color without deliberate deer protection. Daffodils and irises are selected because deer tend to avoid them locally. An Easter lily was eaten, and tulips suffered severe damage, including deer digging up bulbs. The developer replaced tulips with garlic chives, which deer seem to avoid. Garlic chives can serve culinary, ornamental and pollinator purposes; avoid assuming a plant has only one use.
+
+Candidate synthetic history: archive an unsuccessful 2025 Tulips planting and establish an Active 2026 Garlic Chives Garden in the same growing area; retain a Note explaining the replacement. An unsuccessful Easter Lily Garden may also be retained as Completed or Archived. Represent recurring impatiens and petunias as annual plantings, and daffodils, irises and garlic chives as perennial or returning plantings where appropriate. Flowering can be the desired outcome rather than harvest. Accept late-season ornamental grazing without automatically creating a remedial Task. Actual observations motivate the synthetic history; assigned years and dates are not claims about when real events occurred.
+
+### Variation in maintenance intensity and minimal-interaction garlic
+
+Not every Garden needs Tasks, Wish List items, Notes or continual phase updates. Include a mix of zero associated records, sparse histories, occasional maintenance and heavily documented plantings. The developer received garlic cloves from someone, planted them directly in the raised bed around November, forgot about them, and found a successful crop of bulbs the following spring. No intervening activity was recorded or needed in the example.
+
+Prescribed intent for a candidate Garlic Garden: direct planting in November 2025 (exact day and bed to be assigned), successful harvest in 2026 (exact date pending), Completed, Raised Bed and Outdoor. One associated Note about receiving the cloves; **zero Tasks, zero Wish List items, zero intermediate records**. The desired harvest photograph is a future 8J Media/Gallery scenario, not part of the current fixture. Completion can be recorded without inventing intermediate maintenance or phase events. Do not use the earlier October planting or intermediate maintenance-note example. Other Gardens can have no associations at all. Recording gardening activity is optional; the application should support both minimal-interaction and detailed-recording workflows.
+
 ### Future use in milestones 8O and 8P
 
 The workflows above provide practical use cases for the later [roadmap](ROADMAP.md) milestones:
@@ -142,6 +191,8 @@ The workflows above provide practical use cases for the later [roadmap](ROADMAP.
 | Typical germination or maturity interval | Actual germination or maturity observation |
 | Recommended propagation method or planting window | Actual sowing, hardening and transplant activities |
 | General growing characteristics | Observed development, conditions and harvest experience |
+
+Additional later use cases: 8O may evaluate ornamental characteristics, multiple plant purposes and wildlife resistance against the existing PlantDB contract; 8P should accommodate flowering as an outcome, dormant/returning perennials, young plants that do not fruit for years, and long gaps in user-recorded activities. Future 8J Media/Gallery can add the garlic harvest photo; future Calendar and Journal scenarios can draw on annual maintenance, ripening-stage protection and as-needed observations. These are use cases, not scope changes or requirements for automatic recurrence.
 
 Reference guidance is not evidence that a plant has reached a particular stage. Actual phase progression depends on the gardener's observations and conditions, consistent with the roadmap's manually controlled phases. Repeated plantings of the same variety may progress differently. Preserve the reference dataset as the basis for future milestone scenarios, extending it only when the corresponding functionality exists. This section records use cases for later scoping; it neither changes the roadmap nor approves new fields, phase definitions, automatic transitions or implementation work in 8O or 8P now.
 
@@ -176,6 +227,8 @@ The following examples preserve the brainstorming pool. Associations, ordering, 
 | Future planning | Order spring seeds; compare prior-year varieties; prepare next rotation | Seeds and replacement supplies for the next season |
 | Larger warm-weather plots | Prepare corn planting area; install deer fencing around South Garden Plot; inspect squash for insect damage; check watermelon development; monitor pumpkin maturity; remove spent corn stalks; collect seeds; prepare plot for fall planting | Sweet corn, okra, watermelon, summer squash, winter squash and pumpkin seeds (quantities to be prescribed) |
 | Companion and trap planting | Plant marigolds around tomato containers; inspect four o'clocks for Japanese beetle activity; plant onions along raised-bed borders; compare insect damage between plantings | Marigold seeds (3 packets); four o'clock seeds (2 packets); onion sets (50) |
+| Bird protection | Hang old CDs or pie tins; install netting for blueberries and grapes; inspect gaps; remove/store netting after harvest | Bird netting; support poles; netting clips; reflective tape; storage container; prospective elderberry netting/support frame |
+| Perennial and ornamental care | Inspect apple and fig fences; check young fig growth; install summer blueberry deer fencing; repot oregano; prune rosemary; check drainage; prepare and clean ornamental containers | Replacement deer fencing; T-posts; zip ties; potting soil; ornamental seeds/bulbs as appropriate |
 
 Soapy water in a sprayer is also part of the developer's gardening context; preserve as a candidate maintenance observation without prescribing treatment instructions. Pest-control items are inventory examples, not safety or application guidance.
 
@@ -191,7 +244,7 @@ Use original reproducible text rather than copied articles. Include short observ
 | Leaves showing signs of yellowing. | Tomato 2 |
 | Remember to rotate crops next season. | None |
 | Deer damaged the plants along the eastern edge of the garden. | Sunflowers |
-| Temporary fencing installed around all three raised beds. | None |
+| Inspected the permanent fence around all three raised beds. | None |
 | First ripe blueberries harvested today. | Blueberry Bushes |
 | Japanese beetles observed on several leaves. | Grape Vines |
 | Container tomatoes require more frequent watering during hot weather. | Tomato |
@@ -216,6 +269,18 @@ Use original reproducible text rather than copied articles. Include short observ
 | Record Japanese beetle activity on the four o'clocks and nearby vegetable crops. | Four O'Clocks |
 | Compare watermelon fruit development and pumpkin maturity with last year's observations. | None |
 | Record bed preparation and removal of spent corn stalks before the next planting. | Sweet Corn |
+| Hung old CDs near the blueberry bushes; birds are still eating the berries. | Blueberry Bushes |
+| Netting was more effective than the reflective deterrents. | Grape Vines |
+| Mockingbirds are eating the elderberries; bushes are still young. | Elderberry Bushes |
+| Consider bird netting when the elderberry bushes are larger. | Elderberry Bushes |
+| Both fig trees remain small and have not produced fruit. | Fig Trees |
+| Maintaining deer protection while the fig trees become established. | Fig Trees |
+| Impatiens provided color throughout summer; deer began grazing them in October. | Shade Garden |
+| Petunias provided summer color without fencing. | Petunias |
+| Daffodils and irises returned without apparent deer damage. | Ornamental Garden (specific record to be assigned) |
+| Deer ate the Easter lily. | Easter Lily |
+| Replaced the damaged tulip planting with garlic chives. | Garlic Chives |
+| Received a handful of garlic cloves from someone and planted them in the raised bed in November. | Garlic (sole associated Note; no intermediate records) |
 
 Long-note themes: temporary fencing maintenance history, end-of-season assessment, comparison of early/late tomato varieties, Summer Squash growing observations, pollinator activity and flowering periods in The Bee Garden, Shade Garden container maintenance, and perennial fruit development. Record pruning, bird protection, insect damage and harvest observations as Notes or Tasks using current features only.
 
@@ -224,7 +289,7 @@ Long-note themes: temporary fencing maintenance history, end-of-season assessmen
 Next design work:
 
 1. Inventory current requirements and persisted fields, including population needs for each applicable filmstrip, grid, list and accordion.
-2. Establish the master planting schedule, physical environments and stable record IDs; reconcile early/late crops with rotations and the two-year timeline.
+2. Establish the master planting schedule, physical environments and stable record IDs; reconcile early/late crops with rotations, full cultivation versus final-area occupancy, the two-year timeline and the seasonal pest/maintenance overlay. Include sparse and zero-association Gardens deliberately.
 3. Assign exact supported inputs, creation methods, identities, dates, lifecycle/lock states, Templates, associations, list order and completion/purchase states.
 4. Determine record counts from coverage; preserve enough records for multiple carousel positions and grid rows at supported widths.
 5. Map records to ordered scenarios and checkpoints in MANUAL_ACCEPTANCE.md. Include clean initialization, configuration, draft creation/recovery, finalization, Templates, Notes/lists, lifecycle/deletion and final verification. Temporary records need not survive into the final fixture.
