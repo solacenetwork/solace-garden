@@ -11,6 +11,23 @@ After the current A–F implementation work, we could do a documentation cleanup
 4. Avoid treating tentative version numbers as commitments.
 
 
+## Future prototype: Searchable Garden association selector with Bootstrap 6 Combobox
+
+**Status (November 28, 2026):** Parked during Step 9 preparation, Phase 3C.1; no assigned milestone, production change or Step 9 blocker. See [MANUAL_COVERAGE_MATRIX.md](MANUAL_COVERAGE_MATRIX.md), MC-013, for the source-derived association-label ambiguity.
+
+The current shared `GardenAssociationSelector` uses a native select with labels constructed from Garden name, lifecycle status and Location. Two Gardens with the same name, status and Location can display identical options despite their distinct UUIDs. Prefer **Garden Name — Subtitle (Location)**, omitting the subtitle and separator if blank (and Location parentheses if unavailable). The developer proposes eventually including the existing Garden visual identity badge. The 118 candidate Gardens in the manual reference schedule also motivate searchable selection.
+
+**Bootstrap 6 research to retain:** The earlier documentation review identified the new Combobox component, built on Bootstrap Menu, as a candidate for rich HTML options containing icons, images, descriptions and badges. It supports single/multiple selection, searchable options, button/editable variants and chips for multiple selection. Garden associations remain optional **single selection**; multiple selection and chips are capabilities for possible other use cases, not requirements here. A button-based combobox with search inside the popup is a promising pattern.
+
+- [Bootstrap 6 full documentation for agents](https://getbootstrap.com/llms-full.txt)
+- [Combobox](https://getbootstrap.com/docs/6.0/forms/combobox/)
+- [Custom content](https://getbootstrap.com/docs/6.0/forms/combobox/#custom-content)
+- [Button examples](https://getbootstrap.com/docs/6.0/forms/combobox/#button-examples)
+
+Prototype in isolation before replacing the production selector. Explore a compact option row with the existing Garden identity badge, name, subtitle and Location; search these text fields, retain an explicit No Garden option, and keep the selected value as the Garden UUID. Check the pinned Bootstrap 6 alpha distribution/API (documentation may describe a different revision), Preact lifecycle/event integration, selected-value rendering, keyboard navigation, screen-reader labels, focus restoration, Escape, touch/mobile popup positioning and virtual keyboard, large option sets and offline behavior. Compare with native select usability; native mobile picker behavior is not automatically preserved. No extra dependency should be introduced without demonstrated need.
+
+Preserve existing optional association, validation, draft recovery and saved-record behavior in Notes, Tasks and Wish List. No schema changes, new association semantics, automatic selection or migrations. Exact identical name/subtitle/Location combinations may still need a later disambiguation strategy. The simpler text-only label adjustment is an alternative if rich selection is not appropriate. This entry records both ideas; neither is authorized for implementation during current acceptance preparation. Continue 3C.2 next.
+
 ## Future prototype: On-demand Simple Mode workspace launcher drawer
 
 **Status (November 26, 2026):** Developer approved parking this idea after discussing an independent Grok design review. Prototype candidate only; no assigned implementation milestone or approved production change.
