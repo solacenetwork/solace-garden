@@ -2,7 +2,7 @@
 
 ## Purpose and evidence
 
-Phase 3C of Step 9 preparation. This living matrix connects implemented contracts to the candidate dataset in [MASTER_PLANTING_SCHEDULE.md](MASTER_PLANTING_SCHEDULE.md), the reference content pool in [MANUAL_TEST_DATASET.md](MANUAL_TEST_DATASET.md), and eventual scenarios in [MANUAL_ACCEPTANCE.md](MANUAL_ACCEPTANCE.md). Initial revision: November 28, 2026, **3C.1 data contract inventory complete as a targeted static review; 3C.2 provisional lifecycle distribution prepared; 3C.3 population plan prepared; 3C.4 creation workflow allocation prepared**. Source pinned to [9a4ab9d](https://github.com/solacenetwork/solace-garden/tree/9a4ab9d9ba19ae94447d9683e022a74a978c8e03). The 118 schedule rows were recounted; no fixture created, tests run, browser behavior independently verified, or production code changed. Candidate mappings are not executed acceptance results. Later 3C steps establish actual distributions and remaining gaps; 3D/3E prescribe inputs, 3F assigns scenario IDs. Use stable MC identifiers below as coverage references, not new roadmap milestones or scenario IDs.
+Phase 3C of Step 9 preparation. This living matrix connects implemented contracts to the candidate dataset in [MASTER_PLANTING_SCHEDULE.md](MASTER_PLANTING_SCHEDULE.md), the reference content pool in [MANUAL_TEST_DATASET.md](MANUAL_TEST_DATASET.md), and eventual scenarios in [MANUAL_ACCEPTANCE.md](MANUAL_ACCEPTANCE.md). Initial revision: November 28, 2026, **3C.1 data contract inventory complete as a targeted static review; 3C.2 provisional lifecycle distribution prepared; 3C.3 population plan prepared; 3C.4 creation workflow allocation prepared; 3C.5 configuration allocation prepared**. Source pinned to [9a4ab9d](https://github.com/solacenetwork/solace-garden/tree/9a4ab9d9ba19ae94447d9683e022a74a978c8e03). The 118 schedule rows were recounted; no fixture created, tests run, browser behavior independently verified, or production code changed. Candidate mappings are not executed acceptance results. Later 3C steps establish actual distributions and remaining gaps; 3D/3E prescribe inputs, 3F assigns scenario IDs. Use stable MC identifiers below as coverage references, not new roadmap milestones or scenario IDs.
 
 Read [TEST_COVERAGE_AUDIT.md](TEST_COVERAGE_AUDIT.md) for prior automated audit and baseline developer-reported 727 Vitest / 57 Playwright / build passes; no new test run is implied. Static review covers the named validators, services, repositories and selected UI paths below, not every component or every failure path. Preserve the current alpha data contract directly; no obsolete-format migration work. Operational integrity, autosave and transactions remain required.
 
@@ -406,7 +406,119 @@ The current full creation render has no in-form Template switch/apply control or
 
 Static verification: all 125 unique schedule IDs assigned exactly once across five entry categories (From Template is a chooser route, not a fourth persisted editor). Final lifecycle remains unchanged; no actual UI operations or tests performed. Direct Advanced assignment favors efficiency; representative ordinary creation covers transitions. Current UI absence of an in-form switch was identified from source; reconcile historical references in 3C.7 and verify remaining route/UI assumptions during scenario execution. No code or fixture changes.
 
-## 12. Next work
+## 12. Phase 3C.5 — Garden configurations and field coverage
 
-- 3C.5 configuration and identity coverage; 3C.6 supporting records; 3C.7 reconcile gaps and superseded examples in content pool.
+Working configuration allocation, November 28, 2026. Source review: [Garden validation](../src/storage/gardenValidation.js), [Location validation](../src/storage/locationValidation.js), [Type validation](../src/storage/gardenTypeValidation.js), [Type selector](../src/components/GardenTypeSelector.jsx), [identity definitions](../src/gardenIdentity.js), [creation identity choices](../src/components/GardenIdentityChoices.jsx), [saved identity editor](../src/components/GardenIdentity.jsx). Extends MC-002–016 and MC-029; no application edits, runtime tests, new saved candidates or changes to dates/lifecycle/creation allocation. Values are provisional until 3D. Do not add an artificial record per combination.
+
+### Locations
+
+| Reference | Name | Zone | Retained use |
+| --- | --- | --- | --- |
+| LOC-01 | Home | 8a | Rename protected Default, preserve reserved ID; 123 saved candidates |
+| LOC-02 | Community Garden | 7b | GE-009/010, synthetic separate site |
+| LOC-03 | Greenhouse | blank | Optional geographic configuration example, no retained saved Garden assigned; may be retained for selector/blank-zone coverage without asserting a separate real greenhouse site |
+| LOC-T01 | Temporary Garden | 8b | Temporary UI-created site used for Template snapshot and missing-Location draft scenarios, then deleted; no retained saved Garden may reference it |
+
+All saved candidates except GE-009/010 use Home, including portable greenhouses physically at the south side of the house. LOC-03 is a synthetic unused Location option, not a second physical growing site or requirement to reassign the portable greenhouses. Revisit its retention in 3E. Start PF-001 Quick Start before adding custom Locations; first Wizard default-only visibility check before creating LOC-02 where sequencing permits. Rename Default to Home using Settings/Locations; confirm existing references unchanged and deletion unavailable/rejected. Add Community Garden before GE-009. Validate blank/whitespace name, invalid zone 14a and normalize uppercase 8A to 8a through UI where permitted. Test in-use deletion with Community Garden; test temporary Location deletion only after removing/reassigning every saved Garden referencing it, leaving legitimate Template/draft references as planned. Missing ordinary draft Location requires user correction; Template fallback follows existing behavior. Do not inject invalid persisted references.
+
+### Garden Type allocation
+
+Defaults apply to all IDs in each group; explicit overrides included in groups below. Select in displayed intended order for reproducibility, not by guessed hierarchy. Type IDs remain the built-in values in section 3. Quick Start starts In-Ground; update other selections via saved Edit before closing. All eight built-in types covered; zero/single/multiple states retained. RB-041 deliberately has no Type selected despite known physical bed in reference plan (user omitted optional classification); no change to physical schedule. PF-001 retains In-Ground only, RB-016 Raised Bed only, CT-013 Container only, GE-006 Indoor only. These are intentional partial descriptions, not claims that other types are inapplicable.
+
+| Types | Count | Candidate IDs |
+| --- | ---: | --- |
+| Raised Bed + Outdoor | 54 | RB-001, RB-002, RB-003, RB-004, RB-005, RB-006, RB-007, RB-008, RB-009, RB-010, RB-011, RB-012, RB-013, RB-014, RB-015, RB-017, RB-018, RB-019, RB-020, RB-021, RB-022, RB-023, RB-024, RB-025, RB-026, RB-027, RB-028, RB-029, RB-030, RB-031, RB-032, RB-033, RB-034, RB-035, RB-036, RB-037, RB-038, RB-039, RB-040, RB-042, RB-043, RB-044, RB-045, RB-046, RB-047, RB-048, RB-049, RB-050, RB-051, RB-052, RB-053, PL-003, PL-004, PL-005 |
+| Raised Bed | 1 | RB-016 |
+| None | 1 | RB-041 |
+| Container + Outdoor | 24 | CT-001, CT-002, CT-003, CT-004, CT-005, CT-006, CT-007, CT-008, CT-009, CT-010, CT-011, CT-012, CT-014, CT-015, CT-016, OR-002, OR-003, OR-005, OR-006, OR-010, OR-011, PL-001, PL-002, PL-007 |
+| Container | 1 | CT-013 |
+| In-Ground + Outdoor | 35 | SS-001, SS-002, SS-003, SS-004, SS-005, SS-006, SS-007, SS-008, SS-009, SS-010, SS-011, SS-012, SS-013, SS-014, SS-015, SS-016, SS-017, SS-018, SS-019, SS-020, PF-002, PF-003, PF-004, PF-005, PF-006, OR-001, OR-004, OR-007, OR-008, OR-009, OR-012, OR-013, GE-009, GE-010, PL-006 |
+| In-Ground | 1 | PF-001 |
+| Greenhouse | 4 | GE-001, GE-002, GE-003, GE-004 |
+| Indoor + Container | 1 | GE-005 |
+| Indoor | 1 | GE-006 |
+| Hydroponic + Indoor | 1 | GE-007 |
+| Indoor + Other | 1 | GE-008 |
+
+Type coverage counts (overlapping selections): Raised Bed 55; Outdoor 113; Container 26; In-Ground 36; Greenhouse 4; Indoor 4; Hydroponic 1; Other 1. 1 unclassified; 8 single; 116 multiple. Test toggling and deselection in RB-041 Wizard, add/remove in saved Edit and verify persistence; no requirement to select all eight contradictory classifications on a retained record. Unknown/duplicate IDs belong to automated validation, not UI injection.
+
+### Garden identity allocations
+
+All unlisted saved candidates retain both null (default leaf-fill and gray #6B7280 render), minimizing authoring effort. Listed null means unset rather than a selected gray palette entry. Palette names/hex and curated icons verified against current source. These choices are illustrative, not required gardening symbolism. All 16 palette colors and all nine numbered icons represented; numbered CT-007/008 deliberately share Red but remain distinct UUIDs; PF-004/005 same Purple, different numbers, same name and status. Other numbered crop choices are deliberate QA variety, not physical bed numbers; consider descriptive subtitles in 3D. Source Template identity never inherited; explicitly choose target badge where listed.
+
+| Candidate | Icon | Ring color |
+| --- | --- | --- |
+| PF-001 | tree-fill | Forest #287D46 |
+| PF-002 | tree-fill | Sage #769B72 |
+| PF-003 | droplet-fill | Blue #397CAD |
+| PF-004 | 1-circle-fill | Purple #8765B0 |
+| PF-005 | 2-circle-fill | Purple #8765B0 |
+| PF-006 | tree-fill | Indigo #5668A9 |
+| CT-007 | 1-circle-fill | Red #BD4851 |
+| CT-008 | 2-circle-fill | Red #BD4851 |
+| CT-009 | 3-circle-fill | Red #BD4851 |
+| CT-010 | 4-circle-fill | Red #BD4851 |
+| CT-011 | null | Lime #91AC35 |
+| CT-012 | bucket-fill | null |
+| CT-014 | null | null |
+| CT-015 | null | Olive #777E38 |
+| CT-016 | house-fill | Brown #916C4B |
+| OR-001 | flower1 | Gold #C99A27 |
+| OR-003 | flower1 | Pink #C67BAD |
+| OR-004 | bluesky | Lavender #A38DCD |
+| OR-006 | heart-fill | Rose #C36D82 |
+| OR-007 | null | Forest #287D46 |
+| OR-009 | star-fill | Orange #D77832 |
+| OR-011 | flower1 | Terracotta #B85D42 |
+| OR-013 | brightness-high-fill | Gold #C99A27 |
+| GE-001 | house-fill | Teal #308F91 |
+| GE-002 | house-fill | Teal #308F91 |
+| GE-003 | house-fill | Teal #308F91 |
+| GE-004 | house-fill | Teal #308F91 |
+| GE-006 | brightness-high-fill | Custom #527C82 |
+| GE-007 | database-fill | Blue #397CAD |
+| GE-008 | cloud-fill | Brown #916C4B |
+| GE-010 | flag-fill | Sage #769B72 |
+| RB-032 | 5-circle-fill | Orange #D77832 |
+| RB-033 | 6-circle-fill | Purple #8765B0 |
+| RB-035 | 7-circle-fill | Terracotta #B85D42 |
+| RB-039 | 8-circle-fill | Red #BD4851 |
+| RB-041 | 9-circle-fill | Rose #C36D82 |
+| RB-036 | snow2 | Indigo #5668A9 |
+| RB-023 | trash2-fill | Brown #916C4B |
+| RB-037 | cloud-rain-fill | Teal #308F91 |
+| RB-034 | cloud-sun-fill | Gold #C99A27 |
+| PL-002 | heart-fill | Red #BD4851 |
+| PL-001 | flower1 | Lavender #A38DCD |
+| PL-007 | flower1 | Pink #C67BAD |
+
+**Current UI distinction:** Creation accordions offer curated and numbered icons only, plus curated/native custom ring color and independent reset. Free-text custom Bootstrap icon is available in the saved Garden identity dialog, not in creation. Saved dialog currently uses one **Save Identity** action for both fields, not historical separate Save Color/Save Icon buttons. Test custom icon on open GE-006 after creation: enter `bi-leaf-fill` (normalizes to leaf-fill if installed, confirmed default catalog icon), then cancel or reset to assigned brightness-high-fill; use a definitely invalid name `not-a-real-bootstrap-icon` to verify blocked save, correct before saving. A non-curated valid icon may be selected after verifying the installed catalog in 3D (candidate `sunrise`); no unsupported icon is prescribed as retained value. Native color input selects #527C82; if device cannot enter exact hex, record limitation and use suitable supported environment for reference authoring. Invalid arbitrary color strings tested at validator level, not typed into native color picker. Test icon-only CT-012, color-only CT-011/015, both null CT-014, both set OR-001, custom color GE-006; independent reset and cancel in saved editor on open OR-001 or CT-008, restore assigned values. Verify identity across card/detail/draft, reload, locked edit restriction, accordion preference independent across editor visits. Curated selections not exhaustively cross-multiplied. No new identity component required (existing GardenIdentityBadge); richer association selector parked.
+
+### Optional-field and validation coverage
+
+| Case | Candidate / action | Expected checkpoint |
+| --- | --- | --- |
+| Minimal creation | PF-001 Quick Start, name only plus Active | Initially blank subtitle/description/dates/identity; default Location and In-Ground; then add intended start date/details before final checkpoint |
+| Required name | SS-013 Quick Start, RB-032 Wizard, PL-001 Advanced | Blank/whitespace rejected, focus/readable feedback, no saved Garden; correct and finalize |
+| Trim / Unicode / long text | PF-004 Wizard multiline description; OR-001 saved edit; one long title/subtitle case assigned in 3D | Preserve internal content, trim outer whitespace, full detail name, card clamp; no invented length limit |
+| Duplicate names | CT-007/008 Tomato; PF-004/005 Grape Vines | Separate UUIDs and descriptive subtitles; association selector ambiguity observed not silently fixed |
+| Blank subtitle/description | CT-014 Oregano and OR-007 Hedge | At least one retained blank subtitle and description; optional text null on capture |
+| Date pairs | RB-016 cross-year; PF-001–006 and PL-002 open end | Schedule start/end as prescribed by default; no automatic lifecycle |
+| Both dates blank | PF-001 initial Quick Start | Temporary valid saved state before editing |
+| End only / equal dates | RB-041 open saved edit temporarily clear start while keeping end; then set start equal to end; restore original schedule | Both valid, persisted after reload; no lifecycle change |
+| Reversed dates | RB-037 Wizard; PL-001 Advanced; one saved edit on RB-041 | Reject end earlier than start, no unintended finalization, restore valid dates |
+| Invalid calendar date | Native date control attempt where device permits, e.g. Feb 30 | Cannot save invalid value; if native control prevents entry, record observed behavior; service validator already covers malformed values |
+| Garden Notes | RB-038 complete-and-lock dialog, RB-034 saved edit, RB-032 or OR-001 saved edit | Empty, multiline, exactly 1,000 characters and attempt extra character via paste/native max length; independent of associated Notes; exact text in 3D |
+| Media fields | Representative each editor | Garden Image disabled; thumbnail/layout remain null; no media input before 8J |
+| Locked/Archived | CT-007, RB-038, GE-007 | Edit absent/read-only, no identity edit; unlock/unarchive via lifecycle as already planned |
+
+Schedule dates remain canonical final inputs except any later explicitly approved optional blank choice. Boundary temporary edits use actual UI and restore intended values; do not falsify historical gardening observations, inject malformed records or preserve obsolete alpha data. Use exact strings and field combinations in 3D/3F; no runtime proof of focus, native controls or browser behavior in this review.
+
+### Verification
+
+All 125 schedule IDs assigned Location and Type group once; 43 explicit identity choices, remaining 82 both default. Source palette coverage 16/16; numbered icon coverage 9/9. Current UI/source distinction recorded; no application changes or tests executed. Exact final names, descriptions, notes, temporary operation strings and retained Locations/drafts/support records remain 3D/3E.
+
+## 13. Next work
+
+- 3C.6 supporting records; 3C.7 reconcile gaps and superseded examples in content pool.
 - 3D/3E exact inputs and record IDs; 3F prescribed manual actions/expected results in MANUAL_ACCEPTANCE.md; 3G combined manual acceptance and UI dataset authoring/capture sample-data.json. Per November 28 developer decision, prescribed scenario execution through the UI satisfies Step 9 manual acceptance; no duplicate comprehensive pass afterward. Incorporate applicable checks into that sequence, record actual outcomes/coverage, resolve blockers and verify capture before closure. No new milestones, no source modifications, no future-feature implementation, no alpha compatibility work.
