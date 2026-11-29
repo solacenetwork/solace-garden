@@ -79,15 +79,6 @@ Reproducible issues where the cause or solution is unknown.
 
 
 
-### UI-023 — Missing feedback when deleting an in-use Location
-
-**Target milestone:** 8T; investigate sooner if shared with the Step 9 draft-discard blocker.  
-**Location:** Geographic Locations, `/locations?ref=gardens`  
-**Observed:** During 9-05K on November 29, 2026, clicking Delete on Community Garden produced no visible response; the Location was retained. Developer recalls a warning in earlier versions and requests investigation before adding or changing code. Source review finds native `globalThis.confirm` before removal and a rendered alert for caught errors; whether confirmation was suppressed, removal was reached, or feedback was obscured remains unknown. The related draft-discard report also involves native confirmation; shared cause is a hypothesis only.  
-**Expected:** Determine whether existing feedback regressed and verify the actual deletion guard and visible, accessible explanation when deletion is rejected. Preserve referential integrity and cancellation. No specific UI implementation approved.  
-**Related:** SOLACE QA report 48e877db-e2de-4b49-8321-a5c72f9a7b20; 9-05K; 9-06H draft-discard investigation.  
-**Priority:** Nonblocking observation for 9-05K; investigate potential shared cause with current blocker.
-
 ### UI-024 — Garden date input year boundaries
 
 **Target milestone:** 8T  
@@ -238,6 +229,15 @@ Optional UI-specific improvements to otherwise functional UI. Non-UI stuff belon
 
 ## Resolved	
 Completed corrections with commit references and verification results.
+
+### UI-023 — Missing feedback when deleting an in-use Location
+
+**Target milestone:** Resolved during Step 9 (November 29, 2026).  
+**Location:** Geographic Locations, `/locations?ref=gardens`  
+**Observed:** During 9-05K, Delete on Community Garden produced no visible response. The Location remained. The same symptom occurred when discarding Template-derived Garden drafts during 9-06H.  
+**Resolution:** Playwright automatically dismissed native confirmations in the fixture-authoring context. The developer reproduced this with a harmless console confirmation returning false without a dialog. Capture utility commit [c558952](https://github.com/solacenetwork/solace-garden/commit/c5589529eea37f3bd3ab23601e132d60f1eae930) registers a context-wide dialog listener without automatically accepting or dismissing dialogs. Developer confirmed manual OK/Cancel checks passed in the existing persistent Chromium profile, and retested Location deletion: “This Location is used by a Garden and cannot be deleted until every Garden is reassigned.” Both unwanted Template-derived drafts also discarded successfully. No production code or schema changes; no application regression established.  
+**Related:** SOLACE QA report 48e877db-e2de-4b49-8321-a5c72f9a7b20; 9-05K; 9-06H; [TESTING_NOTES.md](TESTING_NOTES.md).  
+**Priority:** Resolved — testing-environment correction, no 8T implementation required.
 
 ### UI-015 — Long Garden card and detail titles
 
