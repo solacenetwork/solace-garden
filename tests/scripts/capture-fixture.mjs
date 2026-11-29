@@ -22,6 +22,12 @@ const context = await chromium.launchPersistentContext(
 	},
 );
 
+// Register a listener so Playwright does not automatically dismiss native dialogs.
+// Leave acceptance or cancellation to the human author in headed Chromium.
+context.on('dialog', (dialog) => {
+	console.log(`Browser dialog (${dialog.type()}): ${dialog.message()}`);
+});
+
 try {
 	const page = context.pages()[0] ?? await context.newPage();
 	await page.goto(APP_ORIGIN);
