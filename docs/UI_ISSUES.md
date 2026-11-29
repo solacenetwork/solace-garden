@@ -53,6 +53,7 @@ Reproducible issues where the cause or solution is unknown.
 **Location:** Wizard, Home and all V1 screens  
 **Observed:** Vivaldi Mobile Back/Forward correctly restores Wizard step, URL and draft but scrolls to/focuses Continue at the bottom. Home same-route activation is another confirmed symptom (UI-001).  
 **Expected:** Audit actual scroll containers, sticky headers, history events and focus timing. Reveal active Wizard step heading/stepper after history navigation, preserve useful ordinary Back/Forward position, reveal validation fields, preserve local accordion/content position and restore dialog/drawer focus without unnecessary scroll. No blanket scroll-to-top on every render or route change. Respect deep links, drafts, keyboard access and reduced motion; verify desktop, mobile including Vivaldi, PWA and both modes. Document shared convention and focused regression coverage.  
+**Additional Step 9 observation (November 29, 2026):** Returning from a Planned Garden detail via All Gardens requires scrolling back to the Planned section each time. Consider section anchors as proposed by the developer, or context-aware restoration of section/scroll position and relevant expanded/carousel state; coordinate with the shared navigation audit rather than approving a particular implementation. SOLACE QA report 959c4e26-71a6-46cb-9cc8-40467eec2ba9.  
 **Related:** UI-001; [UI_REDESIGN.md](UI_REDESIGN.md), former item 18.  
 **Priority:** Nonblocking
 
@@ -77,6 +78,24 @@ Reproducible issues where the cause or solution is unknown.
 **Priority:** Nonblocking
 
 
+
+### UI-023 — Missing feedback when deleting an in-use Location
+
+**Target milestone:** 8T; investigate sooner if shared with the Step 9 draft-discard blocker.  
+**Location:** Geographic Locations, `/locations?ref=gardens`  
+**Observed:** During 9-05K on November 29, 2026, clicking Delete on Community Garden produced no visible response; the Location was retained. Developer recalls a warning in earlier versions and requests investigation before adding or changing code. Source review finds native `globalThis.confirm` before removal and a rendered alert for caught errors; whether confirmation was suppressed, removal was reached, or feedback was obscured remains unknown. The related draft-discard report also involves native confirmation; shared cause is a hypothesis only.  
+**Expected:** Determine whether existing feedback regressed and verify the actual deletion guard and visible, accessible explanation when deletion is rejected. Preserve referential integrity and cancellation. No specific UI implementation approved.  
+**Related:** SOLACE QA report 48e877db-e2de-4b49-8321-a5c72f9a7b20; 9-05K; 9-06H draft-discard investigation.  
+**Priority:** Nonblocking observation for 9-05K; investigate potential shared cause with current blocker.
+
+### UI-024 — Garden date input year boundaries
+
+**Target milestone:** 8T  
+**Location:** Guided Wizard Dates; review Advanced Form and saved Edit Garden too.  
+**Observed:** SOLACE QA screenshot on November 29, 2026 shows native End Date input accepting year 25222. Successful finalization with this value was not reported. Shared Garden validation requires four-digit YYYY-MM-DD; Wizard uses that validation, but its native date inputs have no max attribute.  
+**Expected:** Verify rejection before finalization and consistent visible feedback across editors. Evaluate native date constraints (candidate max 9999-12-31) and browser behavior; do not assume max prevents typing extra digits. Preserve optional dates, valid draft recovery and existing date-order validation. No implementation approved.  
+**Related:** SOLACE QA report 13832071-f1ed-4e76-ae91-547bd0e92e3a; [Garden validation](../src/storage/gardenValidation.js); [Wizard fields](../src/pages/Gardens/gardenWizardSteps.jsx).  
+**Priority:** Nonblocking input UX investigation unless invalid dates can be finalized.
 
 ## Unconfirmed	
 Intermittent observations that haven't been reliably reproduced.
