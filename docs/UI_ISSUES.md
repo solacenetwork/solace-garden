@@ -199,6 +199,15 @@ Optional UI-specific improvements to otherwise functional UI. Non-UI stuff belon
 **Related:** [UI_REDESIGN.md](UI_REDESIGN.md), 10A/10A.1 and 10D; developer desktop screenshot November 26, 2026.  
 **Priority:** Nonblocking enhancement; no implementation approved in 10D or Step 9.
 
+### UI-021 — Home dashboard Garden identity badges
+
+**Target milestone:** 8T review, or an earlier approved Home dashboard revision  
+**Location:** Home dashboard, Current and Previous Garden cards (Simple and Standard modes)  
+**Observed:** During Step 9 scenario 9-04C on November 28, 2026, the developer confirmed that all Home Garden cards display the same tree illustration while Garden Hub cards display their individual identity badges. Source review confirms [GardenPreviewCard.jsx](../src/pages/Home/GardenPreviewCard.jsx) renders a hardcoded `bi-tree` visual and does not render the shared identity badge. [HomeDashboard.jsx](../src/pages/Home/HomeDashboard.jsx) already uses the shared CardCarousel for both Garden collections; carousel adoption is not missing. Garden identity persists correctly and is displayed on the Hub/detail surfaces.  
+**Expected:** When revisiting the Home dashboard, incorporate the existing [GardenIdentityBadge](../src/components/GardenIdentity.jsx) for saved icon and ring color, including neutral defaults, consistent with the Garden Hub conventions. Retain appropriate illustration/preview treatment, responsive card layout, accessible names, UUID links, lifecycle grouping and existing carousel behavior. Consider shared presentation where useful without imposing an identical card layout or duplicating badge logic. No persisted-field, schema or data migration changes required. The dashboard may evolve as features are added; address this during an appropriate approved dashboard revision, otherwise review at 8T.  
+**Related:** [UI_REDESIGN.md](UI_REDESIGN.md), Steps 5, 6.5 and 10C; [MANUAL_ACCEPTANCE.md](MANUAL_ACCEPTANCE.md), 9-04C.  
+**Priority:** Nonblocking enhancement; does not invalidate 9-04C or block Step 9. No implementation authorized now.
+
 ## Resolved	
 Completed corrections with commit references and verification results.
 
