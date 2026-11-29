@@ -208,6 +208,15 @@ Optional UI-specific improvements to otherwise functional UI. Non-UI stuff belon
 **Related:** [UI_REDESIGN.md](UI_REDESIGN.md), Steps 5, 6.5 and 10C; [MANUAL_ACCEPTANCE.md](MANUAL_ACCEPTANCE.md), 9-04C.  
 **Priority:** Nonblocking enhancement; does not invalidate 9-04C or block Step 9. No implementation authorized now.
 
+### UI-022 — Should locking a Planned or Active Garden move it to Previous?
+
+**Target milestone:** Future lifecycle/UX discussion; review candidate for 8T (no implementation assigned)  
+**Location:** Garden lifecycle controls, Gardens Hub and Home dashboard  
+**Observed:** During Step 9 scenario 9-04D on November 28, 2026, locking a Planned Garden correctly moved it to Previous Gardens under the current contract; unlocking restored it to Planned. The developer questioned whether this is still logically appropriate now that the original Close/Close Garden terminology has been replaced with Lock/Lock Garden. Source review confirms [Garden Hub grouping](../src/pages/Gardens/viewModel.js) and [Home dashboard grouping](../src/pages/Home/dashboardData.js) classify any locked Garden as Previous, regardless of lifecycle status. The same semantic question extends to Active Gardens.  
+**Open question:** Does Lock represent the end of a cultivation activity (as Close originally suggested), protection against editing independently of lifecycle status, or another intent? Does a Planned Garden belong under Previous merely because its configuration is locked? Discuss user expectations, collection labels/membership, and the relationship between status and lock before choosing a resolution. Consider both Hub and Home, lifecycle controls, related workflows, and implications for requirements, tests and dataset checkpoints. No new status, grouping rule, field rename, or data migration is proposed or approved here.  
+**Related:** [MANUAL_ACCEPTANCE.md](MANUAL_ACCEPTANCE.md), 9-04D; [MANUAL_COVERAGE_MATRIX.md](MANUAL_COVERAGE_MATRIX.md), lifecycle/grouping; [UI_REDESIGN.md](UI_REDESIGN.md), 10C Lock/Unlock terminology.  
+**Priority:** Nonblocking open design question, not a confirmed functional defect. Existing behavior remains authoritative for Step 9; 9-04D passed.
+
 ## Resolved	
 Completed corrections with commit references and verification results.
 
