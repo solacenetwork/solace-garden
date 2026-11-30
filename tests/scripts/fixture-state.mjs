@@ -49,9 +49,10 @@ const COMMON_DRAFT_FIELDS = Object.freeze([
 	'id', 'kind', 'subjectId', 'isNew', 'createdAt', 'updatedAt',
 ]);
 
-export function parseArguments(argv, { allowProfile = false } = {}) {
+export function parseArguments(argv, { allowProfile = false, allowForce = false } = {}) {
 	let fixtureFilename;
 	let profileName = null;
+	let force = false;
 
 	for (let index = 0; index < argv.length; index += 1) {
 		const argument = argv[index];
@@ -63,6 +64,11 @@ export function parseArguments(argv, { allowProfile = false } = {}) {
 			index += 1;
 			continue;
 		}
+		if (argument === '--force' && allowForce) {
+			if (force) throw new Error('Specify --force only once.');
+			force = true;
+			continue;
+		}
 		if (argument.startsWith('-')) {
 			throw new Error(`Unknown option: ${argument}`);
 		}
@@ -72,7 +78,10 @@ export function parseArguments(argv, { allowProfile = false } = {}) {
 		fixtureFilename = argument;
 	}
 
+	if (force && profileName === null) throw new Error('--force requires --profile.');
 	return {
+		profileName,
+		force,
 		fixturePath: resolveFixturePath(fixtureFilename ?? DEFAULT_FIXTURE_FILENAME),
 		profilePath: allowProfile ? resolveProfilePath(profileName) : undefined,
 	};
@@ -708,4 +717,13 @@ export async function safeWriteFixture(fixturePath, fixture) {
 
 export function displayPath(path) {
 	return relative(resolve('.'), path) || '.';
+}
+
+// Release stdin after interactive confirmation so Node can exit naturally.
+export async function waitForEnter() {
+	try {
+		await new Promise((resolve) => process.stdin.once('data', resolve));
+	} finally {
+		process.stdin.pause();
+	}
 }
