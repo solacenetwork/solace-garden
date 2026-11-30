@@ -1,8 +1,8 @@
 # SOLACE Garden — UI Redesign Plan
 
-**Status:** Authoritative UI decision record — approved direction consolidated; detailed layouts and responsive states remain open.  
+**Status:** Complete and developer-accepted November 30, 2026 — retained as the historical design and acceptance record.
 **Started:** November 14, 2026  
-**Development position (November 20, 2026):** Steps 1–5 (including 4.5A/B and testing checkpoint 5.5), **6A–6D, 6.5, 6.6, and 7 are complete and accepted**. The Garden Hub, saved-Garden identity, expandable collections, and Welcome passed implementation and manual acceptance, including offline installed-PWA tests. Step 8A1 (reusable Wizard Stepper and isolated preview) is also complete and manually accepted; next is Step 8A2 (four-card creation chooser/dispatcher), followed by remaining Step 8A slices, Step 8B, and Steps 9–10. Playwright changes are assigned to Copilot when necessary, not Codex.
+**Closure — November 30, 2026 (developer acceptance):** UI Redesign Step 9 and the umbrella redesign are complete. Scenarios 9-01–13 and CP-01–13 accepted through targeted UI checks and validated fixture expansion. The developer explicitly accepted prior successful phone/tablet/installed-PWA testing in lieu of another dedicated 9-14 device pass, and waived the remaining redundant 9-15 capture/isolated mutate-and-restore cycle; no fresh device matrix or isolated repeat is claimed. The committed [sample-data.json](../tests/fixtures/sample-data.json) at [6dd09d0](https://github.com/solacenetwork/solace-garden/commit/6dd09d0968095a34c6ae81e56e15f94409ca5b9d) was restored and accepted, and final static comparison against G/S inputs found zero audited value/reference mismatches (239 data records, one control record, unique data IDs, one origin, zero cookies, intentional TP-009 missing Location). Existing automated sample-garden.json remains unchanged. Actual prior runtime evidence and deviations: [TESTING_NOTES.md](TESTING_NOTES.md). Nonblocking issues remain in [UI_ISSUES.md](UI_ISSUES.md) and [PARKING_LOT.md](PARKING_LOT.md); no known blocking defect reported. Resume GARDEN-V1-8G; later feature and release acceptance gates remain in force.
 
 ## 1. Purpose and scope
 
@@ -584,6 +584,8 @@ Secondary page layouts remain subject to inspection and focused approval; do not
 **Acceptance:** Every approved destination has a clear entry and return path; no obsolete duplicate Settings entry remains; existing page workflows continue to work.
 
 ### Step 9 — Integrated responsive and regression acceptance
+
+**Status: Accepted and closed November 30, 2026.** See closure at top of this document and TESTING_NOTES.md; remaining text records the historical prescribed plan.
 
 **Execution order revised November 25:** Step 9 follows Step 10. Retain its full acceptance scope; do not treat the 8B9 baseline as a substitute for post-polish regression verification.
 
