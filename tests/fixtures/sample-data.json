@@ -360,6 +360,30 @@
                 },
                 {
                   "value": {
+                    "name": "Pole Beans",
+                    "subtitle": "Kentucky Wonder · Raised Bed 3, zone B · 2026",
+                    "startDate": "2026-05-20",
+                    "endDate": "2026-08-14",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "completed",
+                    "isClosed": false,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in Raised Bed 3, zone B. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.679Z",
+                    "updatedAt": "2026-11-30T01:36:02.679Z",
+                    "id": "0357859c-8f6b-41ae-9a97-6921c1d90df8"
+                  }
+                },
+                {
+                  "value": {
                     "subtitle": "Spring–fall pollinator flowers",
                     "description": "A continuing mixed planting with peonies, roses, marigolds, calla lilies, lemongrass, sage, zinnias, hydrangea, yarrow and phlox. Aim for flowers throughout spring, summer and fall.",
                     "typeIds": [
@@ -408,6 +432,78 @@
                 },
                 {
                   "value": {
+                    "name": "Spinach",
+                    "subtitle": "Bloomsdale · Raised Bed 3, zone A · 2026",
+                    "startDate": "2026-10-02",
+                    "endDate": "2027-03-10",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "planned",
+                    "isClosed": false,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in Raised Bed 3, zone A. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.683Z",
+                    "updatedAt": "2026-11-30T01:36:02.683Z",
+                    "id": "07e97c7f-24b7-41cc-8543-1aebe5d35564"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Radishes",
+                    "subtitle": "Cherry Belle · Raised Bed 1, zone B · 2025",
+                    "startDate": "2025-09-03",
+                    "endDate": "2025-10-03",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "completed",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in Raised Bed 1, zone B. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.649Z",
+                    "updatedAt": "2026-11-30T01:36:02.649Z",
+                    "id": "084ac722-457b-41d5-857f-19d5aef4d417"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Rutabagas",
+                    "subtitle": "South Side zone B · 2027",
+                    "startDate": "2027-02-20",
+                    "endDate": "2027-05-15",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "in-ground",
+                      "outdoor"
+                    ],
+                    "status": "planned",
+                    "isClosed": false,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in South Side zone B.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.727Z",
+                    "updatedAt": "2026-11-30T01:36:02.727Z",
+                    "id": "09318539-0b41-47b2-8d4c-97492b1ecbfb"
+                  }
+                },
+                {
+                  "value": {
                     "subtitle": "Clemson Spineless · South Side Outdoor Garden, zone C · 2026",
                     "description": "Direct sow in South Side Outdoor Garden, zone C. Seasonal deer fencing.",
                     "typeIds": [
@@ -428,6 +524,126 @@
                     "createdAt": "2026-11-29T02:19:48.987Z",
                     "updatedAt": "2026-11-29T02:21:34.371Z",
                     "id": "0acafa1c-27c5-4b8b-85dd-f3c46172df12"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Beets",
+                    "subtitle": "Detroit Dark Red · Raised Bed 1, zone A · 2025",
+                    "startDate": "2025-02-20",
+                    "endDate": "2025-05-02",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "archived",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in Raised Bed 1, zone A. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.642Z",
+                    "updatedAt": "2026-11-30T01:36:02.642Z",
+                    "id": "0bf0aee4-dba8-4fb2-9398-403da86e33b2"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Kale",
+                    "subtitle": "Dwarf Blue Curled · Raised Bed 1, zone A · 2025",
+                    "startDate": "2025-08-29",
+                    "endDate": "2026-01-25",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "completed",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in Raised Bed 1, zone A. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.648Z",
+                    "updatedAt": "2026-11-30T01:36:02.648Z",
+                    "id": "0c17508c-26d2-426f-af7e-8820f12874bd"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Kale",
+                    "subtitle": "Lacinato · Raised Bed 2, zone B · 2025",
+                    "startDate": "2025-02-22",
+                    "endDate": "2025-05-01",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "archived",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in Raised Bed 2, zone B. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.652Z",
+                    "updatedAt": "2026-11-30T01:36:02.652Z",
+                    "id": "0c41a225-38a6-4ac7-9c37-2c384fb20ce0"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Summer Squash",
+                    "subtitle": "Zucchini · South Side Outdoor Garden, zone C · 2025",
+                    "startDate": "2025-05-03",
+                    "endDate": "2025-07-15",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "in-ground",
+                      "outdoor"
+                    ],
+                    "status": "archived",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in South Side Outdoor Garden, zone C. Seasonal deer fencing.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.696Z",
+                    "updatedAt": "2026-11-30T01:36:02.696Z",
+                    "id": "0cff90cc-222b-485f-b52a-492fbdf95228"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Parsley",
+                    "subtitle": "Italian flat leaf · Patio herb container H5 · 2026",
+                    "startDate": "2026-02-26",
+                    "endDate": "2027-04-09",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "container",
+                      "outdoor"
+                    ],
+                    "status": "active",
+                    "isClosed": false,
+                    "icon": "bucket-fill",
+                    "color": null,
+                    "description": "Start seed under protection; transplant on 2026-04-22. Patio herb container H5.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.690Z",
+                    "updatedAt": "2026-11-30T01:36:02.690Z",
+                    "id": "0d92c97d-c315-4743-9853-e31d623611a5"
                   }
                 },
                 {
@@ -479,6 +695,102 @@
                 },
                 {
                   "value": {
+                    "name": "Eggplant",
+                    "subtitle": "Black Beauty · Raised Bed 2, zone B · 2025",
+                    "startDate": "2025-03-10",
+                    "endDate": "2025-09-04",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "archived",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Start seed under protection; transplant on 2025-05-08. Raised Bed 2, zone B. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.654Z",
+                    "updatedAt": "2026-11-30T01:36:02.654Z",
+                    "id": "0e7e8963-3502-4f8a-a097-3e93afeadb11"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Pumpkin",
+                    "subtitle": "Connecticut Field · South Side Outdoor Garden, zone E · 2025",
+                    "startDate": "2025-06-12",
+                    "endDate": "2025-10-12",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "in-ground",
+                      "outdoor"
+                    ],
+                    "status": "completed",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in South Side Outdoor Garden, zone E. Seasonal deer fencing.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.698Z",
+                    "updatedAt": "2026-11-30T01:36:02.698Z",
+                    "id": "0f068dd4-0930-43ca-a667-f9ae331495e7"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Bush Beans",
+                    "subtitle": "Blue Lake · Raised Bed 3, zone A · 2026",
+                    "startDate": "2026-05-02",
+                    "endDate": "2026-07-10",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "completed",
+                    "isClosed": false,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in Raised Bed 3, zone A. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.678Z",
+                    "updatedAt": "2026-11-30T01:36:02.678Z",
+                    "id": "111287eb-7c17-449c-8819-f31e79376c43"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Bush Beans",
+                    "subtitle": "Provider · South Side Outdoor Garden, zone B · 2026",
+                    "startDate": "2026-08-09",
+                    "endDate": "2026-10-10",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "in-ground",
+                      "outdoor"
+                    ],
+                    "status": "active",
+                    "isClosed": false,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in South Side Outdoor Garden, zone B. Seasonal deer fencing.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.711Z",
+                    "updatedAt": "2026-11-30T01:36:02.711Z",
+                    "id": "1124b8f9-4140-4764-a02d-bbf2bd29db3b"
+                  }
+                },
+                {
+                  "value": {
                     "subtitle": "Bed 1 B · 2027",
                     "description": "Start seed under suitable protection; transplant on 2027-03-08 into Bed 1 B.",
                     "typeIds": [
@@ -499,6 +811,102 @@
                     "createdAt": "2026-11-29T16:10:03.901Z",
                     "updatedAt": "2026-11-29T16:10:03.901Z",
                     "id": "1224592f-e76e-49b3-a10a-45fe7a21090b"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Cabbage",
+                    "subtitle": "Early Jersey Wakefield · Raised Bed 3, zone C · 2025",
+                    "startDate": "2025-02-10",
+                    "endDate": "2025-05-28",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "archived",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in Raised Bed 3, zone C. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.659Z",
+                    "updatedAt": "2026-11-30T01:36:02.659Z",
+                    "id": "1359c28c-4a02-4608-84b4-b54951ae14a7"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Peas",
+                    "subtitle": "Sugar Snap · Raised Bed 3, zone B · 2025",
+                    "startDate": "2025-02-19",
+                    "endDate": "2025-05-15",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "archived",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in Raised Bed 3, zone B. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.658Z",
+                    "updatedAt": "2026-11-30T01:36:02.658Z",
+                    "id": "14171500-205a-453b-ab42-17e59e62847a"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Radishes",
+                    "subtitle": "French Breakfast · Raised Bed 1, zone B · 2026",
+                    "startDate": "2026-02-16",
+                    "endDate": "2026-03-17",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "completed",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in Raised Bed 1, zone B. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.666Z",
+                    "updatedAt": "2026-11-30T01:36:02.666Z",
+                    "id": "1bf465ac-7f74-4f8c-a237-4f0e3103f645"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Basil",
+                    "subtitle": "Genovese · Raised Bed 1, zone B · 2025",
+                    "startDate": "2025-03-25",
+                    "endDate": "2025-08-24",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "archived",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Start seed under protection; transplant on 2025-05-08. Raised Bed 1, zone B. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.646Z",
+                    "updatedAt": "2026-11-30T01:36:02.646Z",
+                    "id": "1c5c3f28-ec97-4c74-aa2c-b7f826aedbb1"
                   }
                 },
                 {
@@ -527,6 +935,54 @@
                 },
                 {
                   "value": {
+                    "name": "Cabbage",
+                    "subtitle": "Early Jersey Wakefield · Raised Bed 3, zone C · 2026",
+                    "startDate": "2026-02-12",
+                    "endDate": "2026-05-30",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "completed",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in Raised Bed 3, zone C. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.677Z",
+                    "updatedAt": "2026-11-30T01:36:02.677Z",
+                    "id": "2b82ea05-ae8c-4de4-8329-20fc41e89f87"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Summer Squash",
+                    "subtitle": "Zucchini · South Side Outdoor Garden, zone D · 2026",
+                    "startDate": "2026-05-05",
+                    "endDate": "2026-07-21",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "in-ground",
+                      "outdoor"
+                    ],
+                    "status": "completed",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in South Side Outdoor Garden, zone D. Seasonal deer fencing.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.706Z",
+                    "updatedAt": "2026-11-30T01:36:02.706Z",
+                    "id": "2b9c2e43-64d7-4449-8994-f9a682a24c36"
+                  }
+                },
+                {
+                  "value": {
                     "subtitle": "Gifted cloves · Raised Bed 2, zone B",
                     "description": "Gifted garlic cloves planted in November; successful crop the following spring.",
                     "typeIds": [
@@ -546,6 +1002,54 @@
                     "createdAt": "2026-11-29T02:52:04.061Z",
                     "updatedAt": "2026-11-29T02:54:41.718Z",
                     "id": "2e764022-da10-4635-8703-43488f4f6011"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Basil",
+                    "subtitle": "Genovese · Patio herb container H4 · 2026",
+                    "startDate": "2026-03-23",
+                    "endDate": "2026-09-30",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "container",
+                      "outdoor"
+                    ],
+                    "status": "active",
+                    "isClosed": false,
+                    "icon": null,
+                    "color": "#91AC35",
+                    "description": "Start seed under protection; transplant on 2026-05-09. Patio herb container H4.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.689Z",
+                    "updatedAt": "2026-11-30T01:36:02.689Z",
+                    "id": "33c0125e-00f2-49fb-aa77-d3bdd0036c1d"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Tomato",
+                    "subtitle": "Early Girl · Raised Bed 1, zone A · 2025",
+                    "startDate": "2025-03-10",
+                    "endDate": "2025-08-24",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "archived",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Start seed under protection; transplant on 2025-05-05. Raised Bed 1, zone A. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.645Z",
+                    "updatedAt": "2026-11-30T01:36:02.645Z",
+                    "id": "353319d0-972f-4854-be9f-7d86f4d57731"
                   }
                 },
                 {
@@ -570,6 +1074,78 @@
                     "createdAt": "2026-11-30T00:12:15.029Z",
                     "updatedAt": "2026-11-30T00:12:15.029Z",
                     "id": "371a4cea-c864-48ee-9324-b89776208a15"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Elderberry Bushes",
+                    "subtitle": "East side of house",
+                    "startDate": "2025-03-22",
+                    "endDate": null,
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "in-ground",
+                      "outdoor"
+                    ],
+                    "status": "active",
+                    "isClosed": false,
+                    "icon": "tree-fill",
+                    "color": "#5668A9",
+                    "description": "Young bushes spreading by suckers. Mockingbirds eat much of the fruit. Plan a fixed patch boundary and remove unwanted shoots beyond it.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.716Z",
+                    "updatedAt": "2026-11-30T01:36:02.716Z",
+                    "id": "3727c0e6-2857-481b-b3c4-12914357411a"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Summer Squash",
+                    "subtitle": "Yellow Crookneck · South Side Outdoor Garden, zone D · 2026",
+                    "startDate": "2026-07-25",
+                    "endDate": "2026-10-07",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "in-ground",
+                      "outdoor"
+                    ],
+                    "status": "active",
+                    "isClosed": false,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in South Side Outdoor Garden, zone D. Seasonal deer fencing.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.709Z",
+                    "updatedAt": "2026-11-30T01:36:02.709Z",
+                    "id": "3a745b67-9204-4e8b-bb6a-3241d967b6d0"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Japanese Boxwood Hedge",
+                    "subtitle": null,
+                    "startDate": "2024-03-16",
+                    "endDate": null,
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "in-ground",
+                      "outdoor"
+                    ],
+                    "status": "active",
+                    "isClosed": false,
+                    "icon": null,
+                    "color": "#287D46",
+                    "description": null,
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.718Z",
+                    "updatedAt": "2026-11-30T01:36:02.718Z",
+                    "id": "3bc0362d-9db4-4d4f-8db2-3261f434a45e"
                   }
                 },
                 {
@@ -604,7 +1180,7 @@
                       "container",
                       "outdoor"
                     ],
-                    "startDate": "2025-05-23",
+                    "startDate": "2025-05-03",
                     "endDate": "2025-10-26",
                     "notes": "Impatiens provided summer color until late-season deer grazing and frost.",
                     "icon": null,
@@ -618,6 +1194,30 @@
                     "createdAt": "2026-11-29T15:21:53.738Z",
                     "updatedAt": "2026-11-29T15:30:27.165Z",
                     "id": "4564a3e1-3381-4f41-965b-f5d7f7aeb216"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Bush Beans",
+                    "subtitle": "Provider · Raised Bed 1, zone C · 2025",
+                    "startDate": "2025-06-03",
+                    "endDate": "2025-08-10",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "archived",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in Raised Bed 1, zone C. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.647Z",
+                    "updatedAt": "2026-11-30T01:36:02.647Z",
+                    "id": "46c82efd-21e2-41b6-9342-1edc03ab4490"
                   }
                 },
                 {
@@ -646,6 +1246,102 @@
                 },
                 {
                   "value": {
+                    "name": "Peas",
+                    "subtitle": "Sugar Snap · Raised Bed 3, zone B · 2026",
+                    "startDate": "2026-08-19",
+                    "endDate": "2026-11-08",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "active",
+                    "isClosed": false,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in Raised Bed 3, zone B. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.682Z",
+                    "updatedAt": "2026-11-30T01:36:02.682Z",
+                    "id": "49f008a3-546d-46f1-b8c3-b4a88484e3e3"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Thyme",
+                    "subtitle": "common · Patio herb container H2 · 2025",
+                    "startDate": "2025-03-07",
+                    "endDate": null,
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "container",
+                      "outdoor"
+                    ],
+                    "status": "active",
+                    "isClosed": false,
+                    "icon": null,
+                    "color": "#777E38",
+                    "description": "Start seed under protection; transplant on 2025-05-03. Patio herb container H2. Aromatic patio herb near the house.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.692Z",
+                    "updatedAt": "2026-11-30T01:36:02.692Z",
+                    "id": "4d5dc7b1-40d8-41e4-9a76-c0560df80c68"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Turnips",
+                    "subtitle": "Purple Top White Globe · South Side Outdoor Garden, zone A · 2026",
+                    "startDate": "2026-09-07",
+                    "endDate": "2026-11-12",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "in-ground",
+                      "outdoor"
+                    ],
+                    "status": "active",
+                    "isClosed": false,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in South Side Outdoor Garden, zone A. Seasonal deer fencing.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.712Z",
+                    "updatedAt": "2026-11-30T01:36:02.712Z",
+                    "id": "4f91fb9c-6caa-4e4d-8712-f47c2a326ef2"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Marigolds",
+                    "subtitle": "2025 · Vegetable containers",
+                    "startDate": "2025-03-28",
+                    "endDate": "2025-10-26",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "container",
+                      "outdoor"
+                    ],
+                    "status": "completed",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Greenhouse-started marigolds transplanted on 2025-05-09 near vegetable containers for color and intended companion planting.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.721Z",
+                    "updatedAt": "2026-11-30T01:36:02.721Z",
+                    "id": "53392c52-a0d9-466b-9487-3141e7464ad6"
+                  }
+                },
+                {
+                  "value": {
                     "subtitle": "Impatiens — 2026",
                     "description": "Repeat planting of nursery-grown impatiens in large shaded containers. Summer color without routine deer fencing.",
                     "typeIds": [
@@ -666,6 +1362,102 @@
                     "createdAt": "2026-11-30T00:06:37.682Z",
                     "updatedAt": "2026-11-30T00:06:37.682Z",
                     "id": "575b8453-4ca6-429e-8456-c1c0223ac012"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Grape Vines",
+                    "subtitle": "Trellis 2 — Catawba",
+                    "startDate": "2024-03-30",
+                    "endDate": null,
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "in-ground",
+                      "outdoor"
+                    ],
+                    "status": "active",
+                    "isClosed": false,
+                    "icon": "2-circle-fill",
+                    "color": "#8765B0",
+                    "description": "Catawba grapes on the second trellis. Maintain supports and inspect bird netting independently of the first trellis.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.715Z",
+                    "updatedAt": "2026-11-30T01:36:02.715Z",
+                    "id": "59a5491d-e054-4a9e-97ef-62bd0ca71341"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Okra",
+                    "subtitle": "Clemson Spineless · South Side Outdoor Garden, zone D · 2025",
+                    "startDate": "2025-05-15",
+                    "endDate": "2025-10-05",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "in-ground",
+                      "outdoor"
+                    ],
+                    "status": "archived",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in South Side Outdoor Garden, zone D. Seasonal deer fencing.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.697Z",
+                    "updatedAt": "2026-11-30T01:36:02.697Z",
+                    "id": "603f2736-1fed-4e1a-bbec-30ad42c42471"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Tomato",
+                    "subtitle": "Better Boy · Tomato container T2 · 2025",
+                    "startDate": "2025-03-12",
+                    "endDate": "2025-09-28",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "container",
+                      "outdoor"
+                    ],
+                    "status": "archived",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Start seed under protection; transplant on 2025-05-04. Tomato container T2. Exposed container; deer protection as needed.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.684Z",
+                    "updatedAt": "2026-11-30T01:36:02.684Z",
+                    "id": "608dc9bb-eee2-49a6-9909-f1ed01b06c97"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Basil",
+                    "subtitle": "Genovese · Patio herb container H4 · 2025",
+                    "startDate": "2025-03-20",
+                    "endDate": "2025-09-29",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "container",
+                      "outdoor"
+                    ],
+                    "status": "completed",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Start seed under protection; transplant on 2025-05-06. Patio herb container H4.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.687Z",
+                    "updatedAt": "2026-11-30T01:36:02.687Z",
+                    "id": "61743059-0893-4f26-858a-b93d070b3d0b"
                   }
                 },
                 {
@@ -694,13 +1486,37 @@
                 },
                 {
                   "value": {
+                    "name": "Turnips",
+                    "subtitle": "Purple Top White Globe · Raised Bed 2, zone B · 2025",
+                    "startDate": "2025-09-08",
+                    "endDate": "2025-11-06",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "completed",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in Raised Bed 2, zone B. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.655Z",
+                    "updatedAt": "2026-11-30T01:36:02.655Z",
+                    "id": "6598abf5-6c20-4346-ad5e-9d22e1a289bf"
+                  }
+                },
+                {
+                  "value": {
                     "subtitle": "Calabrese · Bed 1 C · 2027",
                     "description": "Start seed under suitable protection; transplant on 2027-03-01 into Bed 1 C.",
                     "typeIds": [
                       "raised-bed",
                       "outdoor"
                     ],
-                    "startDate": "2027-01-27",
+                    "startDate": "2027-01-20",
                     "endDate": "2027-05-29",
                     "notes": null,
                     "icon": null,
@@ -714,6 +1530,30 @@
                     "createdAt": "2026-11-30T00:18:31.054Z",
                     "updatedAt": "2026-11-30T00:18:31.054Z",
                     "id": "661dbdd3-ac02-4920-9204-83a3df90f4e9"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Peas",
+                    "subtitle": "Sugar Snap · Raised Bed 3, zone B · 2026",
+                    "startDate": "2026-02-20",
+                    "endDate": "2026-05-15",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "completed",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in Raised Bed 3, zone B. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.676Z",
+                    "updatedAt": "2026-11-30T01:36:02.676Z",
+                    "id": "66ccb570-fc3b-4561-8276-a86ab803b937"
                   }
                 },
                 {
@@ -765,6 +1605,221 @@
                 },
                 {
                   "value": {
+                    "name": "Sunflowers",
+                    "subtitle": "2026 · Garden perimeter",
+                    "startDate": "2026-05-09",
+                    "endDate": "2026-09-25",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "in-ground",
+                      "outdoor"
+                    ],
+                    "status": "active",
+                    "isClosed": false,
+                    "icon": "brightness-high-fill",
+                    "color": "#C99A27",
+                    "description": "Direct-sown perimeter sunflowers for summer flowers and pollinator observations.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.724Z",
+                    "updatedAt": "2026-11-30T01:36:02.724Z",
+                    "id": "6b25a8ff-197e-4ba2-8355-ae47e537f429"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Portable Greenhouse 1",
+                    "subtitle": "2025 · Vegetable seedlings",
+                    "startDate": "2025-02-15",
+                    "endDate": "2025-06-20",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "greenhouse"
+                    ],
+                    "status": "completed",
+                    "isClosed": true,
+                    "icon": "house-fill",
+                    "color": "#308F91",
+                    "description": "Portable covered greenhouse on the south side of the house for vegetable seed trays and young plants. Set up for spring propagation and dismantle after use.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.725Z",
+                    "updatedAt": "2026-11-30T01:36:02.725Z",
+                    "id": "6de9e7f0-73ee-401b-8a4e-664d567724ce"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Cucumbers",
+                    "subtitle": "Marketmore · Raised Bed 3, zone B · 2025",
+                    "startDate": "2025-05-20",
+                    "endDate": "2025-08-05",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "archived",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in Raised Bed 3, zone B. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.661Z",
+                    "updatedAt": "2026-11-30T01:36:02.661Z",
+                    "id": "71250185-f3ac-48ef-b896-c957563f28a9"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Sweet Corn",
+                    "subtitle": "Silver Queen · South Side Outdoor Garden, zone B · 2026",
+                    "startDate": "2026-04-27",
+                    "endDate": "2026-08-05",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "in-ground",
+                      "outdoor"
+                    ],
+                    "status": "completed",
+                    "isClosed": false,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in South Side Outdoor Garden, zone B. Seasonal deer fencing.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.705Z",
+                    "updatedAt": "2026-11-30T01:36:02.705Z",
+                    "id": "74e51111-0e2c-4432-99e8-5e87552e44fb"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Parsley",
+                    "subtitle": "Italian flat leaf · Patio herb container H5 · 2025",
+                    "startDate": "2025-02-24",
+                    "endDate": "2026-04-10",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "container",
+                      "outdoor"
+                    ],
+                    "status": "completed",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Start seed under protection; transplant on 2025-04-20. Patio herb container H5.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.688Z",
+                    "updatedAt": "2026-11-30T01:36:02.688Z",
+                    "id": "75e7c69e-2bbc-4084-963e-bb122ac38c3c"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Lettuce",
+                    "subtitle": "Black Seeded Simpson · Raised Bed 2, zone A · 2025",
+                    "startDate": "2025-02-14",
+                    "endDate": "2025-04-25",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "archived",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in Raised Bed 2, zone A. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.651Z",
+                    "updatedAt": "2026-11-30T01:36:02.651Z",
+                    "id": "76e13bb0-6375-4c1b-9239-3660ea548f5a"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Spinach",
+                    "subtitle": "Bloomsdale · Raised Bed 3, zone A · 2025",
+                    "startDate": "2025-10-01",
+                    "endDate": "2026-02-05",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "completed",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in Raised Bed 3, zone A. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.664Z",
+                    "updatedAt": "2026-11-30T01:36:02.664Z",
+                    "id": "774b29cd-5c22-4e74-b26f-29c2fdbb2f49"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Four O'Clocks",
+                    "subtitle": "2025 · Companion border",
+                    "startDate": "2025-05-10",
+                    "endDate": "2025-10-26",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "in-ground",
+                      "outdoor"
+                    ],
+                    "status": "archived",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct-sown four o’clocks in a separate experimental trap-planting border. Observe insect activity without assuming pest-control success.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.719Z",
+                    "updatedAt": "2026-11-30T01:36:02.719Z",
+                    "id": "7755d421-77e3-4be9-9d43-7866fbb3c961"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Summer Squash",
+                    "subtitle": "Yellow Crookneck · South Side Outdoor Garden, zone C · 2025",
+                    "startDate": "2025-07-20",
+                    "endDate": "2025-10-03",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "in-ground",
+                      "outdoor"
+                    ],
+                    "status": "completed",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in South Side Outdoor Garden, zone C. Seasonal deer fencing.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.700Z",
+                    "updatedAt": "2026-11-30T01:36:02.700Z",
+                    "id": "784bd5cb-5ca4-42f2-87bb-df6f369a49c4"
+                  }
+                },
+                {
+                  "value": {
                     "subtitle": "Mixed plot — 2025",
                     "description": "Mixed bush beans and summer squash in separate portions of a hypothetical community garden plot.",
                     "typeIds": [
@@ -792,10 +1847,10 @@
                     "subtitle": "DIY recirculating system",
                     "description": "Metal shelving with two square PVC channels per shelf, cups filled with clay beads, fluorescent grow lights and a shared nutrient reservoir. Lettuce grew well in circulating nutrient solution.",
                     "typeIds": [
-                      "indoor",
-                      "hydroponic"
+                      "hydroponic",
+                      "indoor"
                     ],
-                    "startDate": "2025-02-18",
+                    "startDate": "2025-01-18",
                     "endDate": "2025-03-15",
                     "notes": "Successful experiment. Consider a commercial recirculating system for future use.",
                     "icon": "database-fill",
@@ -809,6 +1864,30 @@
                     "createdAt": "2026-11-29T16:42:41.890Z",
                     "updatedAt": "2026-11-29T16:46:44.352Z",
                     "id": "7bf5ffbd-7cb7-4a27-8e31-e0e1db282753"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Rosemary",
+                    "subtitle": "established nursery plant · Patio herb container H3 · 2025",
+                    "startDate": "2025-04-25",
+                    "endDate": null,
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "container",
+                      "outdoor"
+                    ],
+                    "status": "active",
+                    "isClosed": false,
+                    "icon": "house-fill",
+                    "color": "#916C4B",
+                    "description": "Establish nursery plant in Patio herb container H3. Aromatic patio herb near the house.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.693Z",
+                    "updatedAt": "2026-11-30T01:36:02.693Z",
+                    "id": "82d44012-5016-4a59-aee4-d61730ebec84"
                   }
                 },
                 {
@@ -861,6 +1940,102 @@
                 },
                 {
                   "value": {
+                    "name": "Tomato",
+                    "subtitle": "Sweet 100 · Tomato container T3 · 2025",
+                    "startDate": "2025-03-08",
+                    "endDate": "2025-10-08",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "container",
+                      "outdoor"
+                    ],
+                    "status": "archived",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Start seed under protection; transplant on 2025-05-01. Tomato container T3. Exposed container; deer protection as needed.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.685Z",
+                    "updatedAt": "2026-11-30T01:36:02.685Z",
+                    "id": "8873da46-9457-48bb-9f48-207bf3a6b6d8"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Tomato",
+                    "subtitle": "Roma · Tomato container T4 · 2025",
+                    "startDate": "2025-04-19",
+                    "endDate": "2025-10-10",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "container",
+                      "outdoor"
+                    ],
+                    "status": "archived",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Start seed under protection; transplant on 2025-06-15. Tomato container T4. Exposed container; deer protection as needed.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.686Z",
+                    "updatedAt": "2026-11-30T01:36:02.686Z",
+                    "id": "8ac928a6-546a-4648-8ac8-7a397468273e"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Winter Squash",
+                    "subtitle": "Waltham Butternut · South Side Outdoor Garden, zone F · 2025",
+                    "startDate": "2025-06-29",
+                    "endDate": "2025-10-12",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "in-ground",
+                      "outdoor"
+                    ],
+                    "status": "completed",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in South Side Outdoor Garden, zone F. Seasonal deer fencing.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.701Z",
+                    "updatedAt": "2026-11-30T01:36:02.701Z",
+                    "id": "8bfc34b5-a038-4200-b569-68bcd7ae14e3"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Blueberry Bushes",
+                    "subtitle": "Grouped bushes",
+                    "startDate": "2024-03-16",
+                    "endDate": null,
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "in-ground",
+                      "outdoor"
+                    ],
+                    "status": "active",
+                    "isClosed": false,
+                    "icon": "droplet-fill",
+                    "color": "#397CAD",
+                    "description": "Seasonal deer fencing in spring and summer; bird netting protects ripening berries.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.714Z",
+                    "updatedAt": "2026-11-30T01:36:02.714Z",
+                    "id": "8d0277a4-bd24-4dbf-a4e7-783677d60506"
+                  }
+                },
+                {
+                  "value": {
                     "subtitle": "Calabrese · Raised Bed 3, zone C · 2025",
                     "description": "Start seed under protection; transplant on 2025-08-15. Raised Bed 3, zone C. Inside the permanent deer fence.",
                     "typeIds": [
@@ -886,7 +2061,7 @@
                 {
                   "value": {
                     "subtitle": "Roma · Container T4 · 2026",
-                    "description": "Start seed under protection; transplant on 2025-04-27. Tomato container T1. Exposed container; deer protection as needed.",
+                    "description": "Start seed under protection; transplant on 2026-06-17. Tomato container T4. Exposed container; deer protection as needed.",
                     "typeIds": [
                       "container",
                       "outdoor"
@@ -905,6 +2080,30 @@
                     "createdAt": "2026-11-30T00:34:37.234Z",
                     "updatedAt": "2026-11-30T00:34:37.234Z",
                     "id": "91c3d61e-d60c-4044-9f7a-1aefc53fe7b6"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Lettuce",
+                    "subtitle": "Red Sails · Raised Bed 1, zone A · 2026",
+                    "startDate": "2026-02-10",
+                    "endDate": "2026-04-18",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "completed",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in Raised Bed 1, zone A. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.665Z",
+                    "updatedAt": "2026-11-30T01:36:02.665Z",
+                    "id": "921a2f60-293e-47fb-8bf8-0d7bc0b22250"
                   }
                 },
                 {
@@ -933,8 +2132,32 @@
                 },
                 {
                   "value": {
+                    "name": "Potatoes",
+                    "subtitle": "Kennebec · South Side Outdoor Garden, zone F · 2025",
+                    "startDate": "2025-03-12",
+                    "endDate": "2025-06-25",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "in-ground",
+                      "outdoor"
+                    ],
+                    "status": "archived",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Plant seed potatoes in South Side Outdoor Garden, zone F. Seasonal deer fencing.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.699Z",
+                    "updatedAt": "2026-11-30T01:36:02.699Z",
+                    "id": "94ac8353-9c1a-4730-9b68-0c8e05c5dfb2"
+                  }
+                },
+                {
+                  "value": {
                     "subtitle": "Shade Garden — 2027",
-                    "description": "Nursery-grown begonias in the shaded containers after the previous impatiens season.\n Copy Description",
+                    "description": "Nursery-grown begonias in the shaded containers after the previous impatiens season.",
                     "typeIds": [
                       "container",
                       "outdoor"
@@ -981,6 +2204,30 @@
                 },
                 {
                   "value": {
+                    "name": "Fig Trees",
+                    "subtitle": "Two young trees",
+                    "startDate": "2025-04-26",
+                    "endDate": null,
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "in-ground",
+                      "outdoor"
+                    ],
+                    "status": "active",
+                    "isClosed": false,
+                    "icon": "tree-fill",
+                    "color": "#769B72",
+                    "description": "Two young fig trees within permanent deer fencing. Neither has produced fruit yet.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.713Z",
+                    "updatedAt": "2026-11-30T01:36:02.713Z",
+                    "id": "9a6fbd84-d63e-460b-851e-65f4bdb485a4"
+                  }
+                },
+                {
+                  "value": {
                     "subtitle": "Trellis 1 — Catawba",
                     "description": "Catawba grapes on the first trellis.\nBirds are a major concern during ripening. Reflective deterrents were tried; netting worked better.\nThe vines have performed well in local clay soil in my experience.",
                     "typeIds": [
@@ -1001,6 +2248,77 @@
                     "createdAt": "2026-11-29T14:33:50.991Z",
                     "updatedAt": "2026-11-29T14:35:52.852Z",
                     "id": "9bbb08a7-f1af-42c0-adf6-84a85e60c214"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Fennel",
+                    "subtitle": "herb fennel · Patio herb container H6 · 2025",
+                    "startDate": "2025-03-15",
+                    "endDate": null,
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "container"
+                    ],
+                    "status": "active",
+                    "isClosed": false,
+                    "icon": null,
+                    "color": null,
+                    "description": "Start seed under protection; transplant on 2025-05-01. Patio herb container H6. Aromatic patio herb near the house.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.691Z",
+                    "updatedAt": "2026-11-30T01:36:02.691Z",
+                    "id": "a05ed524-25b7-4379-b2dc-d53567326008"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Spinach",
+                    "subtitle": "Bloomsdale · Raised Bed 2, zone A · 2025",
+                    "startDate": "2025-10-10",
+                    "endDate": "2026-03-20",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "completed",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in Raised Bed 2, zone A. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.656Z",
+                    "updatedAt": "2026-11-30T01:36:02.656Z",
+                    "id": "a2330f55-b8e0-4999-81bf-ea70a2cf7508"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Watermelon",
+                    "subtitle": "Sugar Baby · South Side Outdoor Garden, zone A · 2026",
+                    "startDate": "2026-04-12",
+                    "endDate": "2026-09-03",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "in-ground",
+                      "outdoor"
+                    ],
+                    "status": "completed",
+                    "isClosed": false,
+                    "icon": null,
+                    "color": null,
+                    "description": "Start seed under protection; transplant on 2026-05-10. South Side Outdoor Garden, zone A. Seasonal deer fencing.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.704Z",
+                    "updatedAt": "2026-11-30T01:36:02.704Z",
+                    "id": "a6cf127b-d48a-475b-924e-750b010434fc"
                   }
                 },
                 {
@@ -1029,13 +2347,181 @@
                 },
                 {
                   "value": {
+                    "name": "Peas",
+                    "subtitle": "Sugar Snap · Raised Bed 3, zone B · 2025",
+                    "startDate": "2025-08-20",
+                    "endDate": "2025-11-10",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "completed",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in Raised Bed 3, zone B. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.663Z",
+                    "updatedAt": "2026-11-30T01:36:02.663Z",
+                    "id": "a9df8c4d-5296-4ca6-b352-21c75a39d432"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Kale",
+                    "subtitle": "Lacinato · South Side Outdoor Garden, zone B · 2025",
+                    "startDate": "2025-09-10",
+                    "endDate": "2026-02-15",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "in-ground",
+                      "outdoor"
+                    ],
+                    "status": "completed",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in South Side Outdoor Garden, zone B. Seasonal deer fencing.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.703Z",
+                    "updatedAt": "2026-11-30T01:36:02.703Z",
+                    "id": "a9ed0850-1406-4843-a4df-d2444c74bcef"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Spinach",
+                    "subtitle": "Bloomsdale · Raised Bed 2, zone A · 2026",
+                    "startDate": "2026-10-13",
+                    "endDate": "2027-03-15",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "planned",
+                    "isClosed": false,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in Raised Bed 2, zone A. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.673Z",
+                    "updatedAt": "2026-11-30T01:36:02.673Z",
+                    "id": "aa86fc0a-d5f7-47a9-9f4f-6d286fa4fffd"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Eggplant",
+                    "subtitle": "Black Beauty · Raised Bed 1, zone B · 2026",
+                    "startDate": "2026-03-30",
+                    "endDate": "2026-09-28",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "active",
+                    "isClosed": false,
+                    "icon": "6-circle-fill",
+                    "color": "#8765B0",
+                    "description": "Start seed under protection; transplant on 2026-05-29. Raised Bed 1, zone B. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.669Z",
+                    "updatedAt": "2026-11-30T01:36:02.669Z",
+                    "id": "ac965cbd-8738-489d-8752-f88890352189"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Spinach",
+                    "subtitle": "Bloomsdale · Raised Bed 1, zone B · 2025",
+                    "startDate": "2025-02-18",
+                    "endDate": "2025-04-28",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "archived",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in Raised Bed 1, zone B. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.643Z",
+                    "updatedAt": "2026-11-30T01:36:02.643Z",
+                    "id": "ad10d37e-5896-40e1-83cd-0d242f5e3e10"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Sunflowers",
+                    "subtitle": "2025 · Garden perimeter",
+                    "startDate": "2025-05-07",
+                    "endDate": "2025-09-20",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "in-ground",
+                      "outdoor"
+                    ],
+                    "status": "completed",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct-sown perimeter sunflowers for summer flowers and pollinator observations.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.723Z",
+                    "updatedAt": "2026-11-30T01:36:02.723Z",
+                    "id": "ad1fc163-f342-44ba-9769-a8506e149541"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Potatoes",
+                    "subtitle": "Red Pontiac · South Side Outdoor Garden, zone E · 2026",
+                    "startDate": "2026-03-10",
+                    "endDate": "2026-06-23",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "in-ground",
+                      "outdoor"
+                    ],
+                    "status": "completed",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Plant seed potatoes in South Side Outdoor Garden, zone E. Seasonal deer fencing.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.707Z",
+                    "updatedAt": "2026-11-30T01:36:02.707Z",
+                    "id": "afb9dd24-17bf-426a-97aa-14f333b3f349"
+                  }
+                },
+                {
+                  "value": {
                     "subtitle": "Purchased grow kit",
                     "description": "Boxed oyster mushroom kit with inoculated substrate. Mist the exposed substrate; keep in a warm place with some light. The kit produced large usable mushrooms.",
                     "typeIds": [
-                      "other",
-                      "indoor"
+                      "indoor",
+                      "other"
                     ],
-                    "startDate": "2025-02-28",
+                    "startDate": "2025-02-08",
                     "endDate": "2025-03-15",
                     "notes": null,
                     "icon": "cloud-fill",
@@ -1049,6 +2535,102 @@
                     "createdAt": "2026-11-29T17:27:04.419Z",
                     "updatedAt": "2026-11-29T17:27:04.419Z",
                     "id": "aff8005e-9875-4cf7-a118-0c86f16b4286"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Turnips",
+                    "subtitle": "Purple Top White Globe · South Side Outdoor Garden, zone A · 2025",
+                    "startDate": "2025-08-20",
+                    "endDate": "2025-10-25",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "in-ground",
+                      "outdoor"
+                    ],
+                    "status": "completed",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in South Side Outdoor Garden, zone A. Seasonal deer fencing.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.702Z",
+                    "updatedAt": "2026-11-30T01:36:02.702Z",
+                    "id": "b37db13a-ae04-4177-bb65-b222e91b42f2"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Carrots",
+                    "subtitle": "Danvers · Raised Bed 1, zone C · 2026",
+                    "startDate": "2026-08-06",
+                    "endDate": "2026-11-05",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "active",
+                    "isClosed": false,
+                    "icon": "7-circle-fill",
+                    "color": "#B85D42",
+                    "description": "Direct sow in Raised Bed 1, zone C. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.670Z",
+                    "updatedAt": "2026-11-30T01:36:02.670Z",
+                    "id": "b4876aeb-629e-46c6-b689-45459a1880f5"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Beets",
+                    "subtitle": "Detroit Dark Red · Raised Bed 1, zone B · 2026",
+                    "startDate": "2026-03-20",
+                    "endDate": "2026-05-25",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "completed",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in Raised Bed 1, zone B. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.667Z",
+                    "updatedAt": "2026-11-30T01:36:02.667Z",
+                    "id": "b6a545a0-dc38-4fa8-a663-798e630139c7"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Spinach",
+                    "subtitle": "Bloomsdale · Raised Bed 1, zone B · 2025",
+                    "startDate": "2025-10-07",
+                    "endDate": "2026-02-10",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "completed",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in Raised Bed 1, zone B. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.650Z",
+                    "updatedAt": "2026-11-30T01:36:02.650Z",
+                    "id": "bab3ebac-3f07-41af-b963-48f65fc9b9c8"
                   }
                 },
                 {
@@ -1077,6 +2659,54 @@
                 },
                 {
                   "value": {
+                    "name": "Turnips",
+                    "subtitle": "Purple Top White Globe · Raised Bed 3, zone A · 2025",
+                    "startDate": "2025-02-22",
+                    "endDate": "2025-05-02",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "archived",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in Raised Bed 3, zone A. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.657Z",
+                    "updatedAt": "2026-11-30T01:36:02.657Z",
+                    "id": "c1a434df-a0c1-4f40-a602-84546783bd10"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Peas",
+                    "subtitle": "Little Marvel (bush) · Raised Bed 1, zone C · 2026",
+                    "startDate": "2026-02-22",
+                    "endDate": "2026-05-05",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "completed",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in Raised Bed 1, zone C. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.668Z",
+                    "updatedAt": "2026-11-30T01:36:02.668Z",
+                    "id": "c30680bb-712c-4f53-b01d-bd30b0c8434d"
+                  }
+                },
+                {
+                  "value": {
                     "subtitle": "Cherry Belle · Raised Bed 1, zone B · 2026",
                     "description": "Direct sow in Raised Bed 1, zone B. Inside the permanent deer fence.",
                     "typeIds": [
@@ -1101,6 +2731,54 @@
                 },
                 {
                   "value": {
+                    "name": "Center Island",
+                    "subtitle": "Returning flowers and shrubs",
+                    "startDate": "2024-03-23",
+                    "endDate": null,
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "in-ground",
+                      "outdoor"
+                    ],
+                    "status": "active",
+                    "isClosed": false,
+                    "icon": "bluesky",
+                    "color": "#A38DCD",
+                    "description": "Mixed planting of mums, garlic chives, dusty miller, azaleas, daffodils and irises. Water as needed, with occasional mulch and trimming.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.717Z",
+                    "updatedAt": "2026-11-30T01:36:02.717Z",
+                    "id": "c5fec0a0-a0b3-44f5-8595-5883be24f7e1"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Tomato",
+                    "subtitle": "Roma · Raised Bed 2, zone A · 2026",
+                    "startDate": "2026-04-23",
+                    "endDate": "2026-10-10",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "active",
+                    "isClosed": false,
+                    "icon": "8-circle-fill",
+                    "color": "#BD4851",
+                    "description": "Start seed under protection; transplant on 2026-06-22. Raised Bed 2, zone A. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.671Z",
+                    "updatedAt": "2026-11-30T01:36:02.671Z",
+                    "id": "cacadb36-a426-4fe0-9a99-feadccc1ed6b"
+                  }
+                },
+                {
+                  "value": {
                     "subtitle": "2025 · Herb and flower seedlings",
                     "description": "Portable covered greenhouse on the south side of the house for herb and flower seed trays and young plants. Set up for spring propagation and dismantle after use.",
                     "typeIds": [
@@ -1120,6 +2798,30 @@
                     "createdAt": "2026-11-29T19:49:24.237Z",
                     "updatedAt": "2026-11-29T19:49:47.234Z",
                     "id": "cba496eb-0cc1-43a7-814f-921febd935cd"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Peppers",
+                    "subtitle": "California Wonder · Raised Bed 2, zone A · 2025",
+                    "startDate": "2025-03-03",
+                    "endDate": "2025-10-05",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "archived",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Start seed under protection; transplant on 2025-05-04. Raised Bed 2, zone A. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.653Z",
+                    "updatedAt": "2026-11-30T01:36:02.653Z",
+                    "id": "cbef7517-8cfd-4191-bb27-5e368cdb1e86"
                   }
                 },
                 {
@@ -1148,11 +2850,59 @@
                 },
                 {
                   "value": {
+                    "name": "Bush Beans",
+                    "subtitle": "Provider · Raised Bed 3, zone A · 2026",
+                    "startDate": "2026-07-15",
+                    "endDate": "2026-09-22",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "active",
+                    "isClosed": false,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in Raised Bed 3, zone A. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.681Z",
+                    "updatedAt": "2026-11-30T01:36:02.681Z",
+                    "id": "d1174ab6-3073-4456-87cc-ad6a9e510f1a"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Four O'Clocks",
+                    "subtitle": "2026 · Companion border",
+                    "startDate": "2026-05-12",
+                    "endDate": "2026-10-27",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "in-ground",
+                      "outdoor"
+                    ],
+                    "status": "active",
+                    "isClosed": false,
+                    "icon": "star-fill",
+                    "color": "#D77832",
+                    "description": "Direct-sown four o’clocks in a separate experimental trap-planting border. Observe insect activity without assuming pest-control success.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.720Z",
+                    "updatedAt": "2026-11-30T01:36:02.720Z",
+                    "id": "d16aadee-1e32-4f25-bf1d-e40e301cbdc0"
+                  }
+                },
+                {
+                  "value": {
                     "subtitle": "Bloomsdale · Raised Bed 1, zone A · 2026",
                     "description": "Direct sow in Raised Bed 1, zone A. Inside the permanent deer fence.",
                     "typeIds": [
-                      "outdoor",
-                      "raised-bed"
+                      "raised-bed",
+                      "outdoor"
                     ],
                     "startDate": "2026-10-09",
                     "endDate": "2027-03-12",
@@ -1168,6 +2918,54 @@
                     "createdAt": "2026-11-29T02:37:38.010Z",
                     "updatedAt": "2026-11-29T02:43:03.126Z",
                     "id": "d4324bb0-e0c8-4570-a2c6-827f248269d7"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Bush Beans",
+                    "subtitle": "Provider · Raised Bed 3, zone A · 2025",
+                    "startDate": "2025-07-17",
+                    "endDate": "2025-09-20",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "completed",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in Raised Bed 3, zone A. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.662Z",
+                    "updatedAt": "2026-11-30T01:36:02.662Z",
+                    "id": "d66076bc-ce44-4607-8605-a5e5659a8b99"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Winter Squash",
+                    "subtitle": "Table Queen Acorn · South Side Outdoor Garden, zone E · 2026",
+                    "startDate": "2026-06-28",
+                    "endDate": "2026-10-03",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "in-ground",
+                      "outdoor"
+                    ],
+                    "status": "active",
+                    "isClosed": false,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in South Side Outdoor Garden, zone E. Seasonal deer fencing.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.710Z",
+                    "updatedAt": "2026-11-30T01:36:02.710Z",
+                    "id": "d80980ce-ea16-4c06-8d58-0a6d4eac4087"
                   }
                 },
                 {
@@ -1196,6 +2994,78 @@
                 },
                 {
                   "value": {
+                    "name": "Bush Beans",
+                    "subtitle": "Provider · Raised Bed 2, zone B · 2026",
+                    "startDate": "2026-06-05",
+                    "endDate": "2026-08-16",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "completed",
+                    "isClosed": false,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in Raised Bed 2, zone B. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.672Z",
+                    "updatedAt": "2026-11-30T01:36:02.672Z",
+                    "id": "dcf24e7d-3289-4883-a6b3-1baf7d15b0cc"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Sweet Corn",
+                    "subtitle": "Silver Queen · South Side Outdoor Garden, zone A · 2025",
+                    "startDate": "2025-04-28",
+                    "endDate": "2025-08-05",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "in-ground",
+                      "outdoor"
+                    ],
+                    "status": "archived",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in South Side Outdoor Garden, zone A. Seasonal deer fencing.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.694Z",
+                    "updatedAt": "2026-11-30T01:36:02.694Z",
+                    "id": "e2120d19-d59e-44e1-a95a-cc606a08756b"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Summer Squash",
+                    "subtitle": "Yellow Crookneck · Raised Bed 3, zone C · 2026",
+                    "startDate": "2026-06-04",
+                    "endDate": "2026-08-20",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "completed",
+                    "isClosed": false,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in Raised Bed 3, zone C. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.680Z",
+                    "updatedAt": "2026-11-30T01:36:02.680Z",
+                    "id": "eca9c4ab-53a5-4815-a45f-c886b4afc201"
+                  }
+                },
+                {
+                  "value": {
                     "subtitle": "Two trees",
                     "description": "Two apple trees growing together within permanent deer fencing. Cultivars and bearing history are not recorded.",
                     "typeIds": [
@@ -1215,6 +3085,101 @@
                     "createdAt": "2026-11-29T01:50:10.918Z",
                     "updatedAt": "2026-11-29T02:14:57.024Z",
                     "id": "ed5eb8f7-7db2-4785-83da-117a7dc2f1a8"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Marigolds",
+                    "subtitle": "2026 · Vegetable containers",
+                    "startDate": "2026-03-30",
+                    "endDate": "2026-10-27",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "container",
+                      "outdoor"
+                    ],
+                    "status": "active",
+                    "isClosed": false,
+                    "icon": "flower1",
+                    "color": "#B85D42",
+                    "description": "Greenhouse-started marigolds transplanted on 2026-05-11 near vegetable containers for color and intended companion planting.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.722Z",
+                    "updatedAt": "2026-11-30T01:36:02.722Z",
+                    "id": "ed8f26d8-23d0-4c32-a491-58393d55e1b2"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Portable Greenhouse 1",
+                    "subtitle": "2026 · Vegetable seedlings",
+                    "startDate": "2026-02-15",
+                    "endDate": "2026-06-20",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "greenhouse"
+                    ],
+                    "status": "completed",
+                    "isClosed": false,
+                    "icon": "house-fill",
+                    "color": "#308F91",
+                    "description": "Portable covered greenhouse on the south side of the house for vegetable seed trays and young plants. Set up for spring propagation and dismantle after use.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.726Z",
+                    "updatedAt": "2026-11-30T01:36:02.726Z",
+                    "id": "ef390a99-0323-482c-b8ee-81df327bc315"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Watermelon",
+                    "subtitle": "Crimson Sweet · South Side Outdoor Garden, zone B · 2025",
+                    "startDate": "2025-04-10",
+                    "endDate": "2025-09-05",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "in-ground",
+                      "outdoor"
+                    ],
+                    "status": "archived",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Start seed under protection; transplant on 2025-05-08. South Side Outdoor Garden, zone B. Seasonal deer fencing.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.695Z",
+                    "updatedAt": "2026-11-30T01:36:02.695Z",
+                    "id": "f001c019-c852-4718-9e99-2b40c5dfa1b8"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Beets",
+                    "subtitle": "Chioggia · Raised Bed 3, zone A · 2026",
+                    "startDate": "2026-02-12",
+                    "endDate": "2026-04-25",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "completed",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in Raised Bed 3, zone A. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.675Z",
+                    "updatedAt": "2026-11-30T01:36:02.675Z",
+                    "id": "f1145f65-25e0-4139-8d30-c09a315a8b6b"
                   }
                 },
                 {
@@ -1260,6 +3225,102 @@
                     "createdAt": "2026-11-30T01:24:57.241Z",
                     "updatedAt": "2026-11-30T01:24:57.241Z",
                     "id": "f1da0fa0-6f8a-4d69-aa36-10559d21c14f"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Bush Beans",
+                    "subtitle": "Blue Lake · Raised Bed 3, zone A · 2025",
+                    "startDate": "2025-05-07",
+                    "endDate": "2025-07-12",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "archived",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in Raised Bed 3, zone A. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.660Z",
+                    "updatedAt": "2026-11-30T01:36:02.660Z",
+                    "id": "f46d1a7a-b36c-4c8b-a55b-0f5592840cad"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Pumpkin",
+                    "subtitle": "Jack O'Lantern · South Side Outdoor Garden, zone F · 2026",
+                    "startDate": "2026-06-10",
+                    "endDate": "2026-10-10",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "in-ground",
+                      "outdoor"
+                    ],
+                    "status": "active",
+                    "isClosed": false,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in South Side Outdoor Garden, zone F. Seasonal deer fencing.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.708Z",
+                    "updatedAt": "2026-11-30T01:36:02.708Z",
+                    "id": "f6844124-aabf-40f4-9893-4224aa24d3af"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Carrots",
+                    "subtitle": "Danvers · Raised Bed 1, zone C · 2025",
+                    "startDate": "2025-03-01",
+                    "endDate": "2025-05-29",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "archived",
+                    "isClosed": true,
+                    "icon": null,
+                    "color": null,
+                    "description": "Direct sow in Raised Bed 1, zone C. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.644Z",
+                    "updatedAt": "2026-11-30T01:36:02.644Z",
+                    "id": "fb15019e-3ffb-4dad-9b92-75caf048f4bf"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Garlic",
+                    "subtitle": "Softneck · Raised Bed 2, zone B · 2026",
+                    "startDate": "2026-11-14",
+                    "endDate": "2027-06-02",
+                    "locationId": "system-default-location",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "status": "planned",
+                    "isClosed": false,
+                    "icon": null,
+                    "color": null,
+                    "description": "Plant cloves in Raised Bed 2, zone B. Inside the permanent deer fence.",
+                    "notes": null,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.674Z",
+                    "updatedAt": "2026-11-30T01:36:02.674Z",
+                    "id": "fb3fddd0-103e-4fd2-a54c-6730dce86f45"
                   }
                 }
               ],
