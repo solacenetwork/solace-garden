@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createViteConfig, pwaOptions } from './vite.config.js';
+import { readApplicationVersion } from './build/buildMetadata.js';
 
 describe('PWA build configuration', () => {
 	it('uses consent-based service worker updates', () => {
@@ -32,6 +33,8 @@ describe('PWA build configuration', () => {
 			version: '0.0.3-alpha',
 			buildId: '20261130-191523-a8f32c91',
 			builtAt: '2026-11-30T19:15:23.000Z',
+			gitCommit: 'a'.repeat(40),
+			gitDirty: false,
 		};
 		const config = createViteConfig({ command: 'build', buildInfo });
 		const buildInfoPlugin = config.plugins.find((plugin) => plugin.name === 'solace-build-info');
@@ -51,9 +54,11 @@ describe('PWA build configuration', () => {
 		const config = createViteConfig({ command: 'serve' });
 
 		expect(JSON.parse(config.define.__SOLACE_BUILD_INFO__)).toEqual({
-			version: '0.0.3-alpha',
+			version: readApplicationVersion(),
 			buildId: 'development',
 			builtAt: null,
+			gitCommit: null,
+			gitDirty: null,
 		});
 		expect(config.plugins.some((plugin) => plugin.name === 'solace-build-info')).toBe(false);
 	});
