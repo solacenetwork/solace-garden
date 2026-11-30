@@ -36,6 +36,10 @@ Playwright starts Vite at `http://localhost:5173` if needed. The config
 allows 90 seconds for Chromium launch on slower hardware. A failed test
 generates a screenshot and trace, available through the HTML report.
 
+## Accepted standardized development dataset (November 30, 2026)
+
+`tests/fixtures/sample-data.json` contains 239 data records plus one control record: 125 Gardens, 13 Garden drafts, 9 Templates, 3 Locations, 8 Garden Types, 24 Tasks, 24 Wish List items, 29 Notes and 4 Note drafts. The developer accepted the populated fixture after named-profile restoration and targeted manual checks; static ledger comparison passed. TP-009 intentionally references a deleted Location. Use this fixture for future feature development and manual regression testing; the existing automated suite continues to use `sample-garden.json` unchanged. See [manual acceptance](../docs/MANUAL_ACCEPTANCE.md) and [testing notes](../docs/TESTING_NOTES.md). Capture/commit before switching machines, pull and restore into a closed dedicated `solacegarden` profile on the other machine. This is development-only data, not the future production backup format.
+
 ## Fixture isolation
 
 Every populated test loads `tests/fixtures/sample-garden.json` into a new
