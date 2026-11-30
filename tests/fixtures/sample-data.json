@@ -81,6 +81,62 @@
                 },
                 {
                   "value": {
+                    "id": "30d9150e-cecb-4033-89b2-234c64121217",
+                    "kind": "garden",
+                    "subjectId": null,
+                    "isNew": true,
+                    "fields": {
+                      "name": "Artichoke",
+                      "subtitle": "Globe artichoke trial",
+                      "icon": null,
+                      "color": null,
+                      "description": "",
+                      "locationId": "system-default-location",
+                      "typeIds": [
+                        "in-ground"
+                      ],
+                      "startDate": "",
+                      "endDate": "",
+                      "status": "planned",
+                      "isClosed": false,
+                      "saveAsTemplate": false
+                    },
+                    "sourceTemplateId": null,
+                    "preferredEditor": "quickstart",
+                    "currentStepId": null,
+                    "createdAt": "2026-11-30T14:45:26.151Z",
+                    "updatedAt": "2026-11-30T14:45:26.151Z"
+                  }
+                },
+                {
+                  "value": {
+                    "id": "3bc7eea0-4c7c-4db7-87d8-c2ecf23191b9",
+                    "kind": "garden",
+                    "subjectId": null,
+                    "isNew": true,
+                    "fields": {
+                      "name": "Rosemary Propagation",
+                      "subtitle": "Future patio containers",
+                      "icon": null,
+                      "color": null,
+                      "description": "Try propagating rosemary; choose the final containers later.",
+                      "locationId": "system-default-location",
+                      "typeIds": [],
+                      "startDate": "",
+                      "endDate": "",
+                      "status": "planned",
+                      "isClosed": false,
+                      "saveAsTemplate": false
+                    },
+                    "sourceTemplateId": null,
+                    "preferredEditor": "wizard",
+                    "currentStepId": "details",
+                    "createdAt": "2026-11-30T14:45:26.153Z",
+                    "updatedAt": "2026-11-30T14:45:26.153Z"
+                  }
+                },
+                {
+                  "value": {
                     "id": "3f3d56ee-c58e-44a7-b7c8-14ae03c29aa4",
                     "kind": "garden",
                     "subjectId": null,
@@ -137,6 +193,35 @@
                     "currentStepId": "dates",
                     "createdAt": "2026-11-30T13:35:46.871Z",
                     "updatedAt": "2026-11-30T13:45:19.728Z"
+                  }
+                },
+                {
+                  "value": {
+                    "id": "55c4c16c-2429-4d24-870f-be2a15e86673",
+                    "kind": "garden",
+                    "subjectId": null,
+                    "isNew": true,
+                    "fields": {
+                      "name": "Indoor Microgreens",
+                      "subtitle": "Small tray trial",
+                      "icon": null,
+                      "color": null,
+                      "description": "Try a small tray of microgreens under lights.",
+                      "locationId": "system-default-location",
+                      "typeIds": [
+                        "indoor"
+                      ],
+                      "startDate": "",
+                      "endDate": "",
+                      "status": "planned",
+                      "isClosed": false,
+                      "saveAsTemplate": false
+                    },
+                    "sourceTemplateId": null,
+                    "preferredEditor": "wizard",
+                    "currentStepId": "types",
+                    "createdAt": "2026-11-30T14:45:26.154Z",
+                    "updatedAt": "2026-11-30T14:45:26.154Z"
                   }
                 },
                 {
@@ -200,6 +285,93 @@
                 },
                 {
                   "value": {
+                    "id": "c05fd6a4-ad6c-4afe-849d-4d052143db00",
+                    "kind": "garden",
+                    "subjectId": null,
+                    "isNew": true,
+                    "fields": {
+                      "name": "Spring Pollinator Border",
+                      "subtitle": "Future flower mix",
+                      "icon": "flower1",
+                      "color": "#C99A27",
+                      "description": "",
+                      "locationId": "system-default-location",
+                      "typeIds": [],
+                      "startDate": "",
+                      "endDate": "",
+                      "status": "planned",
+                      "isClosed": false,
+                      "saveAsTemplate": false
+                    },
+                    "sourceTemplateId": null,
+                    "preferredEditor": "wizard",
+                    "currentStepId": "identity",
+                    "createdAt": "2026-11-30T14:45:26.152Z",
+                    "updatedAt": "2026-11-30T14:45:26.152Z"
+                  }
+                },
+                {
+                  "value": {
+                    "id": "c273ec7c-ca06-43ae-8ddc-6197c2a73ea2",
+                    "kind": "garden",
+                    "subjectId": null,
+                    "isNew": true,
+                    "fields": {
+                      "name": "Commercial Hydroponic System",
+                      "subtitle": "Future equipment trial",
+                      "icon": "database-fill",
+                      "color": "#397CAD",
+                      "description": "Compare commercially available recirculating channels with the previous DIY system before purchasing.",
+                      "locationId": "system-default-location",
+                      "typeIds": [
+                        "hydroponic",
+                        "indoor"
+                      ],
+                      "startDate": "",
+                      "endDate": "",
+                      "status": "planned",
+                      "isClosed": false,
+                      "saveAsTemplate": false
+                    },
+                    "sourceTemplateId": null,
+                    "preferredEditor": "advanced",
+                    "currentStepId": null,
+                    "createdAt": "2026-11-30T14:45:26.155Z",
+                    "updatedAt": "2026-11-30T14:45:26.155Z"
+                  }
+                },
+                {
+                  "value": {
+                    "id": "d29e7874-c973-4090-84f4-0d6c7a91e55b",
+                    "kind": "garden",
+                    "subjectId": null,
+                    "isNew": true,
+                    "fields": {
+                      "name": "Shade Fern Containers",
+                      "subtitle": "Future shaded area",
+                      "icon": null,
+                      "color": "#527C82",
+                      "description": "Consider ferns in additional shaded containers.",
+                      "locationId": "system-default-location",
+                      "typeIds": [
+                        "container",
+                        "outdoor"
+                      ],
+                      "startDate": "",
+                      "endDate": "",
+                      "status": "planned",
+                      "isClosed": false,
+                      "saveAsTemplate": false
+                    },
+                    "sourceTemplateId": null,
+                    "preferredEditor": "advanced",
+                    "currentStepId": null,
+                    "createdAt": "2026-11-30T14:45:26.157Z",
+                    "updatedAt": "2026-11-30T14:45:26.157Z"
+                  }
+                },
+                {
+                  "value": {
                     "id": "dd318318-8e10-499f-b31c-1a33d91135d6",
                     "kind": "garden",
                     "subjectId": null,
@@ -226,6 +398,36 @@
                     "currentStepId": null,
                     "createdAt": "2026-11-30T14:43:56.728Z",
                     "updatedAt": "2026-11-30T14:45:26.150Z"
+                  }
+                },
+                {
+                  "value": {
+                    "id": "ed70d065-782e-4e0e-80be-9f3aafd3ed91",
+                    "kind": "garden",
+                    "subjectId": null,
+                    "isNew": true,
+                    "fields": {
+                      "name": "Seed-saving Plot",
+                      "subtitle": "Future trial",
+                      "icon": null,
+                      "color": null,
+                      "description": "Choose plants and growing space before finalizing the seed-saving plan.",
+                      "locationId": "system-default-location",
+                      "typeIds": [
+                        "in-ground",
+                        "outdoor"
+                      ],
+                      "startDate": "2027-05-01",
+                      "endDate": "",
+                      "status": "planned",
+                      "isClosed": false,
+                      "saveAsTemplate": false
+                    },
+                    "sourceTemplateId": null,
+                    "preferredEditor": "advanced",
+                    "currentStepId": null,
+                    "createdAt": "2026-11-30T14:45:26.156Z",
+                    "updatedAt": "2026-11-30T14:45:26.156Z"
                   }
                 }
               ],
