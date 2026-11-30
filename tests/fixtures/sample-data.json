@@ -49,7 +49,186 @@
               "name": "drafts",
               "autoIncrement": false,
               "keyPath": "id",
-              "records": [],
+              "records": [
+                {
+                  "value": {
+                    "id": "1f42391e-c4bb-4e54-abf7-93571adf71b7",
+                    "kind": "garden",
+                    "subjectId": null,
+                    "isNew": true,
+                    "fields": {
+                      "name": "Ginger",
+                      "subtitle": "Future container trial",
+                      "icon": "bucket-fill",
+                      "color": "#769B72",
+                      "description": "",
+                      "locationId": "system-default-location",
+                      "typeIds": [
+                        "in-ground"
+                      ],
+                      "startDate": "",
+                      "endDate": "",
+                      "status": "planned",
+                      "isClosed": false,
+                      "saveAsTemplate": false
+                    },
+                    "sourceTemplateId": null,
+                    "preferredEditor": "quickstart",
+                    "currentStepId": null,
+                    "createdAt": "2026-11-30T13:16:29.097Z",
+                    "updatedAt": "2026-11-30T13:17:07.163Z"
+                  }
+                },
+                {
+                  "value": {
+                    "id": "3f3d56ee-c58e-44a7-b7c8-14ae03c29aa4",
+                    "kind": "garden",
+                    "subjectId": null,
+                    "isNew": true,
+                    "fields": {
+                      "name": "Community Herb Plot",
+                      "subtitle": "Future trial",
+                      "icon": null,
+                      "color": null,
+                      "description": "Consider herbs in a separate part of the community plot.",
+                      "locationId": "system-default-location",
+                      "typeIds": [
+                        "in-ground",
+                        "outdoor"
+                      ],
+                      "startDate": "",
+                      "endDate": "",
+                      "status": "planned",
+                      "isClosed": false,
+                      "saveAsTemplate": false
+                    },
+                    "sourceTemplateId": null,
+                    "preferredEditor": "advanced",
+                    "currentStepId": null,
+                    "createdAt": "2026-11-30T14:00:40.068Z",
+                    "updatedAt": "2026-11-30T14:19:52.447Z"
+                  }
+                },
+                {
+                  "value": {
+                    "id": "4ae0dc9b-1fbd-4919-ad13-37589843df44",
+                    "kind": "garden",
+                    "subjectId": null,
+                    "isNew": true,
+                    "fields": {
+                      "name": "Lettuce Container Trial",
+                      "subtitle": "Future cool-season planting",
+                      "icon": null,
+                      "color": null,
+                      "description": "Compare a small container planting with raised-bed lettuce.",
+                      "locationId": "system-default-location",
+                      "typeIds": [
+                        "outdoor",
+                        "container"
+                      ],
+                      "startDate": "2027-04-15",
+                      "endDate": "2027-03-15",
+                      "status": "planned",
+                      "isClosed": false,
+                      "saveAsTemplate": false
+                    },
+                    "sourceTemplateId": null,
+                    "preferredEditor": "wizard",
+                    "currentStepId": "dates",
+                    "createdAt": "2026-11-30T13:35:46.871Z",
+                    "updatedAt": "2026-11-30T13:45:19.728Z"
+                  }
+                },
+                {
+                  "value": {
+                    "id": "81101532-4400-4a21-bfa8-52e9445a2125",
+                    "kind": "garden",
+                    "subjectId": null,
+                    "isNew": true,
+                    "fields": {
+                      "name": "Patio Herb Propagation",
+                      "subtitle": "Future oregano cuttings",
+                      "icon": "flower1",
+                      "color": "#287D46",
+                      "description": "Try a small batch of oregano cuttings in patio containers.",
+                      "locationId": "system-default-location",
+                      "typeIds": [
+                        "container",
+                        "outdoor"
+                      ],
+                      "startDate": "2027-04-10",
+                      "endDate": "",
+                      "status": "planned",
+                      "isClosed": false,
+                      "saveAsTemplate": false
+                    },
+                    "sourceTemplateId": "107c832b-490f-4766-9945-5655e00a5742",
+                    "preferredEditor": "wizard",
+                    "currentStepId": "options",
+                    "createdAt": "2026-11-30T13:49:18.105Z",
+                    "updatedAt": "2026-11-30T13:57:04.922Z"
+                  }
+                },
+                {
+                  "value": {
+                    "id": "aabbd305-5a7b-42e3-9b66-dc013f3ed790",
+                    "kind": "garden",
+                    "subjectId": null,
+                    "isNew": true,
+                    "fields": {
+                      "name": "",
+                      "subtitle": "Future seed trial",
+                      "icon": null,
+                      "color": null,
+                      "description": "",
+                      "locationId": "system-default-location",
+                      "typeIds": [
+                        "in-ground"
+                      ],
+                      "startDate": "",
+                      "endDate": "",
+                      "status": "planned",
+                      "isClosed": false,
+                      "saveAsTemplate": false
+                    },
+                    "sourceTemplateId": null,
+                    "preferredEditor": "quickstart",
+                    "currentStepId": null,
+                    "createdAt": "2026-11-30T13:22:37.412Z",
+                    "updatedAt": "2026-11-30T13:22:37.412Z"
+                  }
+                },
+                {
+                  "value": {
+                    "id": "dd318318-8e10-499f-b31c-1a33d91135d6",
+                    "kind": "garden",
+                    "subjectId": null,
+                    "isNew": true,
+                    "fields": {
+                      "name": "Winter Protected Greens",
+                      "subtitle": "Future cool-weather trial",
+                      "icon": "snow2",
+                      "color": "#5668A9",
+                      "description": "Compare protected growing arrangements before choosing a planting date.",
+                      "locationId": "system-default-location",
+                      "typeIds": [
+                        "raised-bed",
+                        "outdoor"
+                      ],
+                      "startDate": "",
+                      "endDate": "",
+                      "status": "planned",
+                      "isClosed": false,
+                      "saveAsTemplate": false
+                    },
+                    "sourceTemplateId": null,
+                    "preferredEditor": "advanced",
+                    "currentStepId": null,
+                    "createdAt": "2026-11-30T14:43:56.728Z",
+                    "updatedAt": "2026-11-30T14:45:26.150Z"
+                  }
+                }
+              ],
               "indexes": [
                 {
                   "name": "[kind+subjectId]",
