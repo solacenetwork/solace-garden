@@ -236,6 +236,15 @@ Optional UI-specific improvements to otherwise functional UI. Non-UI stuff belon
 **Related:** SOLACE QA report f77b195e-f63b-4414-9c4f-a58c28ffca34, export `qa-reports-2026-11-29-002.zip` (one report, one screenshot; both manifest SHA-256 checks verified); SOLACE Garden 0.0.3-alpha, desktop Linux Chromium 159.0.8154.6, Standard Mode, reported viewport 1908 × 922. [UI_CONVENTIONS.md](UI_CONVENTIONS.md); [Templates page](../src/pages/Templates/index.jsx).  
 **Priority:** Nonblocking enhancement; defer to 8T. Does not invalidate the accepted Template deletion workflow or block Step 9.
 
+### UI-026 — Ambiguous Garden association options
+
+**Target milestone:** Unassigned; future usability review (candidate for 8T, not a committed implementation).  
+**Location:** Shared GardenAssociationSelector in Notes, Tasks and Wish List.  
+**Observed:** During 9-11, the populated native select made duplicate-name Gardens with identical status and Location difficult or impossible to distinguish visually. The prescribed fixture associations were therefore assigned by UUID during development-only fixture population rather than claiming successful manual selection of each target.  
+**Expected:** Distinguishable human-readable labels, including subtitle where present; preserve stable UUID values and optional No Garden selection. Evaluate a searchable rich selector separately rather than changing storage or introducing a dependency during unrelated feature work.  
+**Related:** [PARKING_LOT.md](PARKING_LOT.md), searchable Garden association selector prototype; [TESTING_NOTES.md](TESTING_NOTES.md), CP-11.  
+**Priority:** Nonblocking usability observation; no wrong-association defect demonstrated.
+
 ## Resolved	
 Completed corrections with commit references and verification results.
 
