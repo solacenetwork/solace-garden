@@ -1,19 +1,12 @@
 # Parking Lot
 
-New ideas that don't belong in technical specifications or the roadmap can be documented here so they aren't forgotten.
+Unassigned ideas, deferred alternatives and research for future scoping. This is not a second roadmap or specification. Monday.com is the milestone-status source of truth; ROADMAP.md records committed delivery order, TECH_SPEC.md technical contracts, UI_CONVENTIONS.md approved UI patterns and UI_ISSUES.md actionable UI findings. Promote an idea only through an explicit scope decision. Keep tentative versions tentative.
 
-**Current UI decisions:** See [UI_REDESIGN.md](UI_REDESIGN.md). This file retains deferred alternatives and future ideas; it is not an alternate specification for the current V1 redesign.
-
-After the current A–F implementation work, we could do a documentation cleanup alongside the UI sweep:
-1. Keep ROADMAP focused on committed V1 milestones and a concise future-direction summary.
-2. Move detailed speculative features and unresolved research into the appropriate parking lot.
-3. Preserve relevant technical reasoning and links so information isn't lost.
-4. Avoid treating tentative version numbers as commitments.
-
+**Reviewed November 30, 2026:** Completed redesign proposals and roadmap-owned duplicate requirements have been retired or shortened. [Previous full revision](https://github.com/solacenetwork/solace-garden/blob/0512fde5eb1d51ed5d779828deb749654018073b/docs/PARKING_LOT.md) preserves their reasoning and original wording. No new feature or dependency is authorized by this cleanup.
 
 ## Future prototype: Searchable Garden association selector with Bootstrap 6 Combobox
 
-**Status (November 28, 2026):** Parked during Step 9 preparation, Phase 3C.1; no assigned milestone, production change or Step 9 blocker. See [MANUAL_COVERAGE_MATRIX.md](MANUAL_COVERAGE_MATRIX.md), MC-013, for the source-derived association-label ambiguity.
+**Status (November 30, 2026):** Parked prototype, no assigned milestone. UI-026 in [UI_ISSUES.md](UI_ISSUES.md) records the observed duplicate-label ambiguity during CP-11. No production change approved.
 
 The current shared `GardenAssociationSelector` uses a native select with labels constructed from Garden name, lifecycle status and Location. Two Gardens with the same name, status and Location can display identical options despite their distinct UUIDs. Prefer **Garden Name — Subtitle (Location)**, omitting the subtitle and separator if blank (and Location parentheses if unavailable). The developer proposes eventually including the existing Garden visual identity badge. The 118 candidate Gardens in the manual reference schedule also motivate searchable selection.
 
@@ -46,15 +39,9 @@ Preserve existing optional association, validation, draft recovery and saved-rec
 
 ## Future improvement idea: Home dashboard Tasks and Wish List previews
 
-**Status (November 25, 2026):** V1 read-only presentation correction promoted to Step 10B; genuine interactive widgets remain a parked V2 candidate. The developer observed that the read-only Home dashboard Tasks and Wish List widgets display checkbox/radio-like indicators, checked states and strikethrough text, creating the impression that items can be operated directly. They are currently previews, not interactive editors.
-
-**Approved near-term direction:** remove both circle/check-circle icons without replacing them with bullets; retain row separators, text, quantities and completion strikethrough with accessible completion status. Apply Bootstrap's stretched-link helper to each existing View all link, scoped to its own widget, after verifying the pinned distribution and absence of conflicting interactive controls. No new item deep-link contract or direct completion editing in V1.
+**Status:** Interactive widgets remain a parked V2 candidate. The V1 read-only correction was implemented and accepted in Step 10B; see UI_CONVENTIONS.md.
 
 **V2 candidate:** Explore genuinely interactive dashboard widgets allowing completion/reopening of Tasks and purchased/unpurchased Wish List items directly from Home. Reuse authoritative list services, validation, persistence and operation guards; refresh the preview consistently after successful changes and provide accessible feedback on failure. Do not create a second record type, duplicate list editor or widget framework for V1. Coordinate later with the separate configurable dashboard widget idea.
-
-## Future improvement idea: Navigation on short landscape viewports
-
-Moved to [UI_ISSUES.md](UI_ISSUES.md), UI-014. Optional review only; no assigned implementation milestone or release blocker.
 
 
 ## V2 candidate: Expanded and contextual list-item creation
@@ -112,12 +99,11 @@ Review development-only utilities and test harnesses, including `/dev/wizard` (W
 
 Keep development tooling out of the distributed production PWA, regardless of its source repository. Verify existing development-only build exclusions before relocating anything. Coordinate this review with the final repository sweep for unused files and assets, without disrupting active V1 development or regression coverage.
 
-## Future UI consistency and appearance work (Step 10 and later)
+## Future appearance work (8T and later)
 
-**Status (November 20, 2026):** Ideas to assess after current Garden creation functionality. The detailed accepted requirements and findings remain in [UI_REDESIGN.md](UI_REDESIGN.md), Step 10, and [UI_CONVENTIONS.md](UI_CONVENTIONS.md). These are reminders, not a separate design specification.
+**Status:** PageHeader and baseline visual standardization were implemented and accepted in Step 10. UI-011/012/013/020/025 and UI_CONVENTIONS.md own the remaining UI work. Retain the following research ideas only:
 
-- **Reusable PageHeader component (Step 10 candidate):** Consider `PageHeader.jsx` for common breadcrumb, eyebrow, page title, description, and optional header actions. Keep the global `Header.jsx` responsible for the application navbar. Ensure headers share a stable alignment anchor in the page layout even when the form and card-grid widths differ; simply extracting markup into a component is insufficient.
-- **Live palette/typography comparison (Step 10 development aid):** Consider a small, temporary preview/harness that applies the preserved Original Garden and Natural Earth palette candidates and font treatments to representative *real* Garden elements: buttons, links, breadcrumb states, navigation, cards, forms, headings, and labels. Inspect contrast, interactive states, responsive layouts, and outdoor readability before selecting the V1 default. This is a visual comparison tool, not a V1 user-facing theme picker.
+- **Live palette/typography comparison (8T development aid):** Consider a small, temporary preview/harness that applies the preserved Original Garden and Natural Earth palette candidates and font treatments to representative *real* Garden elements: buttons, links, breadcrumb states, navigation, cards, forms, headings, and labels. Inspect contrast, interactive states, responsive layouts, and outdoor readability before selecting the V1 default. This is a visual comparison tool, not a V1 user-facing theme picker.
 - **Future appearance preferences (V2+):** Explore a restrained built-in choice of approximately 2–3 color themes and seven fonts. Later, potentially support schema-validated drop-in third-party themes/fonts, initially for the hosted web deployment and eventually offline PWA use if feasible. Keep the full theme architecture, validation/fallback concept, and version boundaries in `UI_CONVENTIONS.md`, rather than duplicating them here.
 
 ## Media/Gallery encoder candidates and benchmark research (8I / 8J; November 21–23, 2026)
@@ -138,7 +124,7 @@ Keep development tooling out of the distributed production PWA, regardless of it
 - **Richer diagnostics and error handling:** V1 distinguishes recoverable user input/navigation errors from application/configuration/storage failures; use native/browser validation, concise on-screen messages, and basic meaningful `console.error` details without logging private Garden data. Later consider standardized diagnostic codes, richer developer logging, centralized error handling, and optional user-reviewed diagnostic exports if real support requirements justify them. Avoid building a logging framework prematurely.
 - **Wizard configuration integrity:** V1's production JSON includes every active step, with stable IDs and explicit ordering; no `showInWizard` or production test-configuration URL override. Future engine/test-harness work can expand development-only step/form testing without exposing incomplete steps to users.
 
-**Architecture boundary update (November 21, 2026):** Read-only Codex reviews established that UI redesign **8A4** will implement the reusable *definition and navigation foundation* (strict step JSON validation, stable-ID resolution, Garden URL/history adapter and draft viewed-step persistence); **8A5** will add Garden-specific step-form registration and validation. This is incremental delivery of useful pieces, **not** authorization to build the fully configurable engine/test host. V1 only needs clear recoverable navigation errors, failed-configuration messages and basic privacy-conscious console diagnostics; a centralized Wizard error handler and diagnostic codes remain candidates here for later evaluation. See `TECH_SPEC.md` and `UI_REDESIGN.md` for approved V1 scope.
+**Architecture boundary:** The minimal navigation core and Garden-specific form registration were implemented and accepted in 8A4–8A5. Full configurable engine, centralized diagnostics and isolated test host remain deferred; see TECH_SPEC.md.
 
 ## Portable backup test bench — promoted to V1 8H (November 24, 2026)
 
@@ -146,15 +132,15 @@ The isolated backup prototype and production current-data foundation are now pla
 
 ## Future development tooling: Configurable Wizard Engine and isolated full-Wizard test harness
 
-**Status (updated November 21, 2026):** The **full configurable Wizard Engine and isolated test host remain deferred**; the small navigation core is planned for 8A4 and Garden-specific form registration for 8A5. Revisit the test host after ZIP export/import is available, since portable fixtures may simplify setup.
+**Status (updated November 21, 2026):** The **full configurable Wizard Engine and isolated test host remain deferred**; the small navigation core and Garden-specific form registration are implemented and accepted. Revisit the test host after ZIP export/import is available, since portable fixtures may simplify setup.
 
-- **Immediate scope stays small:** Extract a reusable, presentation-only horizontal `WizardStepper` component and test it on development-only `/dev/wizard` with alternative step JSON configurations, sample labels, counts, ordering, and scroll/navigation simulation. No draft persistence or IndexedDB dependency in the initial harness.
+- **Existing foundation:** The presentation-only WizardStepper and its development prototype are accepted; do not reopen them as prerequisites.
 - **Future Wizard Engine:** Separate the reusable stepper *display* from orchestration of ordered step definitions, step-form component registration/rendering, Back/Continue navigation, URL history, validation, draft autosave/resume, and final creation. Reuse the same engine in production and in a development testing host; avoid special production URLs, `showInWizard` switches, or test-only branches in the production Wizard.
 - **Full step-form testing:** Eventually extend `/dev/wizard` beyond visual stepper previews to test newly implemented or experimental form steps and their validation before adding them to the production Wizard configuration. Development-only components/configurations must not accidentally enter the production bundle.
 - **Storage isolation:** The future test host injects a **separate storage session** pointing to an isolated, disposable IndexedDB database, never the active production Garden database. Keep Dexie selection and database naming outside the Wizard Engine; use existing storage-neutral services, not global production singletons. Testing may create/delete draft and Garden records **only in this test database**.
 - **Fixture setup:** Start from empty/seeded test data; consider one-way snapshots of selected real data or import of portable sample ZIP fixtures after ZIP export/import exists. No live synchronization or writes back to production. Provide an explicit **Reset Test Database** control.
 - **Integrity boundary:** Test operations must not affect the active Garden database. Alpha test data in the isolated database is expendable; no legacy alpha-format migrations are needed, while ordinary operational write/transaction integrity remains necessary.
-- **Delivery sequence:** The Stepper prototype is accepted (8A1). Implement minimal reusable navigation in 8A4, Garden-specific forms in 8A5, and finish the existing UI redesign before considering the full engine/test harness as a separate, scoped tooling effort, potentially following ZIP export/import.
+- **Delivery sequence:** Consider the full engine/test harness only as a separate scoped effort, potentially after ZIP export/import.
 
 ## V2 candidate: Re-enable switching between Garden Wizard and Advanced during creation
 
@@ -199,11 +185,11 @@ The isolated backup prototype and production current-data foundation are now pla
 
 ## Future idea: Preferred Garden creation method
 
-**Status (November 19, 2026):** Deferred user preference, not an implementation requirement for Step 7. Initial default remains the guided Wizard.
+**Status (November 19, 2026):** Deferred user preference, not an implementation requirement for Step 7. Current entry is the four-method chooser; no preferred method is implemented.
 
 - Add a preference such as **“When I click Create Garden, open: Wizard | Advanced Form.”** The preference selects the default entry point only; both methods remain accessible at all times.
 - Do not automatically switch a user to Advanced after a certain number of Gardens. A gardener who has created 10–20 Gardens may choose Advanced themselves.
-- Wizard remains guided and incremental; Advanced presents the full form for experienced users and historical-record entry. The agreed initial lifecycle-status selections for Step 7 belong in [UI_REDESIGN.md](UI_REDESIGN.md), not in this deferred preference.
+- Wizard remains guided and incremental; Advanced presents the full form for experienced users and historical-record entry. Current lifecycle and editor contracts are in TECH_SPEC.md.
 
 ## Future idea: Preserve unsaved changes to existing Gardens across sessions
 
@@ -254,9 +240,9 @@ The isolated backup prototype and production current-data foundation are now pla
 
 ## V1.5 developer testing and regression hardening — Playwright
 
-**Status (updated November 15, 2026):** The original post-V1, pre-V2 QA proposal now has an earlier **local Playwright foundation** checkpoint after UI redesign Step 5 acceptance (see [UI_REDESIGN.md](UI_REDESIGN.md) §9). GitHub Actions CI, expanded regression coverage and advanced diagnostics remain post-V1/V1.5 work. This is developer tooling, not an end-user feature or V1 launch gate. The V1.5 label identifies an internal engineering checkpoint; decide release/version tagging when the work is scoped.
+**Status (November 30, 2026):** Local Playwright foundation, fixture tooling and 239-record standardized manual dataset are accepted. CI, expanded regression coverage and advanced diagnostics remain V1.5 candidates, not V1 launch gates. See TEST_COVERAGE_AUDIT.md and TESTING_NOTES.md for evidence and gaps.
 
-**Purpose:** Establish a small repeatable local Chromium/IndexedDB browser-test suite during the UI redesign; after V1 ships, expand it into a CI-supported regression pipeline before V2 work. Keep the established Vitest suite and hands-on device testing; Playwright complements rather than replaces them.
+**Purpose:** After V1 ships, expand the established local Chromium/IndexedDB browser-test suite into a CI-supported regression pipeline before V2 work. Keep the established Vitest suite and hands-on device testing; Playwright complements rather than replaces them.
 
 **Initial proposed coverage:**
 - Critical flows: Garden creation through Wizard and Advanced, Template save/apply, Location reassignment/deletion safeguards, draft recovery, and ZIP backup/restore.
@@ -271,7 +257,7 @@ The isolated backup prototype and production current-data foundation are now pla
 
 **V1 soft launch:** Label the first public build **1.0 beta** and clearly explain that bugs may remain. Show **running version/build identity and a simple online PWA freshness check** in the About page's read-only Build Information area (8G), plus an obvious Help/contact link (e.g. `feedback@solace.network`), and explain local-only storage and the importance of ZIP backups. Avoid suggesting cloud redundancy or guaranteed recovery. Keep existing service-worker update consent, stable offline use, safe storage operations, and V1 acceptance checks; a beta label is not permission to silently lose real user data.
 
-**8G moved into V1 (November 21, 2026):** Generate consistent build metadata (running application version, unique build ID, timestamp) embedded in executing JavaScript plus a matching deployed `build-info.json`. About displays this in a simple read-only text area on mobile, alongside available service-worker/waiting-update state and a network-only latest-deployment comparison. An offline or failed comparison must say **Offline** or **Unable to check**, never claim the cache is current. Never infer the **running** version from JSON fetched after deployment; Workbox revisions identify individual assets, not a single current-build timestamp. No Garden IndexedDB reads, cache deletion, or update action is needed for this display.
+**8G:** Current build identity/freshness requirements are owned by ROADMAP.md and TECH_SPEC.md; do not duplicate them here.
 
 **Defer to V1.5:** Detailed `collectDiagnostics()` shared by About/Help and `window.getDiagnostics()`; optional user-reviewed diagnostic content for Help → Report a Problem; deep service-worker/Workbox cache, IndexedDB schema, browser/OS/PWA diagnostics; and expanded Playwright update/offline/persistence validation. Avoid sending user content, secrets or identifying diagnostics automatically.
 
@@ -289,11 +275,6 @@ The isolated backup prototype and production current-data foundation are now pla
 
 **Scope boundary:** No new gardening features or V2 backend/sync development in this phase. Playwright automation does not substitute for V1's existing manual accessibility, device, offline/PWA, backup, and data-preservation release checks. Prioritize stable, meaningful end-to-end tests over a brittle requirement for exhaustive coverage. Revisit exact test scenarios, dependencies, browser matrix, and CI configuration when V1.5 begins.
 
-## Welcome carousel — detailed design owned by UI_REDESIGN.md
-
-The startup preference, full-page Welcome route, Help access, deep-link behavior, and purpose of the short skippable Bootstrap 6 feature-introduction carousel have been decided. The authoritative current requirements and remaining slide-design questions are in [UI_REDESIGN.md](UI_REDESIGN.md) §7A. Do not maintain a second copy of those decisions here.
-
-Retain this entry as a pointer only; future alternative Welcome experiences should be added separately and clearly marked as deferred rather than mixed into the approved V1 direction.
 
 ## Future candidate (V2): Garden discovery through Location filters and user-defined tags
 
@@ -321,34 +302,17 @@ Retain this entry as a pointer only; future alternative Welcome experiences shou
 
 ## Future candidate (possibly V2): Show Drafts on Gardens dashboard preference
 
-**Status:** Parked future enhancement from November 14, 2026. **Not in V1 scope.** No new `/drafts` route or preference yet.
+**Status:** Parked future enhancement from November 14, 2026. **Not in V1 scope.** The dedicated `/gardens/drafts` route is implemented; the display preference is not.
 
 - Add a **Show drafts on Garden dashboard** checkbox governing unfinished drafts on `/gardens` (not Home `/`).
 - **Checked:** show the compact Draft Gardens horizontal filmstrip, with resume actions.
-- **Unchecked:** replace that filmstrip with a **Drafts** button linking to a possible `/drafts` page listing all unfinished drafts and resume actions.
+- **Unchecked:** replace that filmstrip with a **Drafts** button linking to the existing `/gardens/drafts` page listing all unfinished drafts and resume actions.
 - The setting affects **presentation only**: drafts, autosave, resume mode, and operational data integrity remain unchanged. Hiding the rail never deletes drafts.
 - If implemented later, use the existing local UI preferences rather than a special store; no obsolete alpha data compatibility migrations.
-- **Future decisions:** default checkbox state, where its control lives, whether `/drafts` or a nested Gardens route is preferable, and responsive accessibility.
+- **Future decisions:** default checkbox state, where its control lives, and responsive accessibility. Reuse the existing route.
 
-**V1 decision source:** [UI_REDESIGN.md](UI_REDESIGN.md) §7B specifies the approved compact Draft Gardens rail on `/gardens` and the exclusion of drafts from Home. This entry records only the possible V2 display preference and `/drafts` destination.
+**V1 baseline:** UI_CONVENTIONS.md records the accepted Draft Gardens rail and exclusion from Home.
 
-## Future UI Review (after 8F): Garden-grouped Notes navigation
-
-**Status:** Parked UX concept from November 8, 2026; evaluate during the app-wide post-8F UI sweep, not during 8F3/8F4. No implementation or data-contract change approved yet.
-
-**Goal:** Make it easy to browse Notes and understand which Gardens they are associated with, without suggesting that Notes are physical files or are stored inside Gardens.
-
-**Candidate interaction:**
-- Present a tree-like *grouped view* using **Bootstrap 6 accordion** sections named for Gardens, plus an **Unassigned Notes** section. Expand/collapse to reveal Note entries; use Note terminology and appropriate icons rather than filesystem folders/files.
-- Provide **live filtering as the gardener types** to find Notes quickly. During UI design, decide whether search filters the current Garden group, all Notes, or offers a clear scope choice; make matching items discoverable even when their group was collapsed.
-- Select a Note to open the existing Notes reader/editor. The grouped view is navigation over the **existing Dexie/IndexedDB Note records and Garden associations**, not a new storage hierarchy, file manager, or duplicated data.
-- **No drag-and-drop.** Moving a Note between displayed Garden groups would imply changing its association, so any reassociation should happen through explicit existing or future Note controls, not by dragging virtual items.
-- Keep the display understandable and touch/keyboard accessible on **phones and desktops**, including when many Gardens and Notes exist (test with roughly 50 example Notes or more).
-- Use existing **Preact, Bootstrap 6 and Bootstrap Icons** where practical; do not introduce `js-fileexplorer` or require SortableJS for this browsing interaction.
-
-**Mental model:** These are **Notes associated with a Garden**, not files physically contained in a folder or stored in a device's filesystem. Garden-specific groups are filtered views; the underlying Notes remain independent records. Coordinate this concept with the separately parked linked-Garden indicator on Note cards.
-
-**Timing:** Prototype/evaluate as part of the cohesive post-8F app-wide UI review. Do not interrupt current Garden Template development.
 
 ## V1 release preparation: Consolidated license and third-party notices page
 
@@ -383,66 +347,25 @@ Retain this entry as a pointer only; future alternative Welcome experiences shou
 
 **Revisit only if user demand or future design work justifies it.**
 
-## Future idea: Create a Garden directly from a Template card
+## Future idea: Compact Template card creation control
 
-**Status (November 23, 2026):** Parking Lot proposal; **not part of UI milestone 8A6**. 8A6 implements the approved From Template selection workflow on `/gardens/new`, with one-time prefill and Wizard/Advanced entry. This proposed enhancement provides a shortcut from the separate `/templates` management page using that same workflow.
+**Status:** Direct Guided Wizard and Advanced Form links were implemented and accepted in 8B4. The earlier alternative of a compact Creation method select plus one Create Garden button remains an unapproved presentation option only. If revisited, reuse the existing UUID dispatcher, one-time prefill and missing-Location fallback; preserve independent deletion and accessible responsive controls. See UI_CONVENTIONS.md and TECH_SPEC.md. No new route or service required.
 
-Each Template card currently includes Delete. Rather than adding two long creation links, add a compact **Creation method** select (default **Guided Wizard**; alternative **Advanced Form**) followed by a single **Create Garden** button. The selected Template's UUID is already available on its card; the gardener should not have to select the Template again. Example target routes:
+## Future idea: Linked Garden indicator on list and Note cards
 
-- Guided Wizard → `/gardens/new?type=wizard&source=template&id=UUID`
-- Advanced Form → `/gardens/new?type=advanced&source=template&id=UUID`
-
-`UUID` is the clicked Template card's actual ID, URL-encoded as needed. These are **proposed route contracts**, not a claim that the current dispatcher supports `source` and `id` yet. When implemented, route through the existing one-time Template prefill and editor workflow: resolve the selected Template, initialize a **new independent draft by copying its configuration once**, and open the selected editor. Preserve missing/deleted Template handling, Location fallback, autosave, and no-reapplication semantics. Editing the new Garden must never mutate the source Template.
-
-Use existing Bootstrap 6 form and button conventions, accessible labeling, and a responsive layout so Template cards stay compact on phones. Keep Delete and its confirmation independent of Create Garden. This is a convenience entry point, not a new Garden creation implementation.
-
-
-## Future UI Review (after 8F): Template IDs as optional details
-
-**Status:** Parked visual/UX refinement; 8F2 accepted, no change needed during 8F3/8F4.
-
-The `/templates` management page currently prints a full UUID (e.g. `Template ID: ...`) on each Template card. Stable internal IDs are useful during development, diagnostics, and for distinguishing duplicate-named Templates, but are not meaningful to typical gardeners and clutter the primary presentation.
-
-**Proposed UI review direction:** Hide raw UUIDs from the default card view, while retaining a discoverable optional details/info affordance (for example, an info icon with an accessible label and details panel) for advanced users and support troubleshooting. Preserve UUID-based internal identity and duplicate-name handling; do not replace IDs with names as identifiers. Evaluate the final presentation during the scheduled post-8F UI review.
-
-## Page types and informational navigation — design principles consolidated
-
-The post-8F review has incorporated the useful principle from this earlier note: **not every page is a workspace, and route registration is separate from navigation prominence**. The current navigation placements, Simple/Standard shell decisions, and open presentation questions are maintained only in [UI_REDESIGN.md](UI_REDESIGN.md) §§3, 5, 6, and 7A.
-
-Do not introduce a mandatory workspace/utility/information route taxonomy or a new navigation framework merely to classify every page. Keep Help, About, and Welcome out of gardening-workspace directories; Welcome is reached from Help. Preserve direct URLs even when a destination is available only through More or contextual navigation.
-
-This section is retained as rationale for the redesign, not as a second list of current implementation requirements. Any remaining page-wiring or presentation work should be specified in UI_REDESIGN.md before a Codex prompt is written.
-
-## Future UI Review (after 8F): Linked Garden indicator on Notes cards
-
-**Status:** UX observation from the 8E7 manual browser test on November 7, 2026. **8E7 test 1 passed**: a newly created Note linked to a Garden appeared on that Garden's detail page and the association survived reload. The gardener-wide `/notes` listing, however, shows linked and unlinked Notes identically, so users cannot tell which Notes are associated with a Garden without opening them. This is **not a functional test failure**; defer the display improvement to the post-8F UI refinement pass and the gardener's separate UI observation notes.
+**Status:** Notes now use accepted Garden-UUID groups, resolving the original inability to distinguish associated Notes in the browse view. The optional reusable click/tap indicator/popover remains an unapproved convenience idea for contexts where the linked Garden is not already obvious.
 
 **Candidate:** Show a small Bootstrap Icons **link indicator** on a Note card only when `gardenId` is present. A Bootstrap 6 **click/tap-triggered popover** is preferred over a hover-only tooltip: identify the linked Garden by readable name (and useful context if names are duplicated), allow a link to the Garden detail page, and support long names. The indicator should be keyboard-accessible and carry a meaningful accessible label (e.g. “Linked to Test Garden”). It should **not** change the association or unexpectedly open Note editing. Unlinked Notes need no icon. Evaluate using the same visual convention on Tasks and Wish List entries for consistency; do not introduce a broad component framework merely for this.
 
-**Timing:** No code changes during focused 8E7 acceptance; revisit in the UI Review after 8F.
+**Timing:** Unassigned; revisit only if useful in later feature work.
 
-## Future UI Review (after 8F): Long Garden names and card layout
+## Future candidate: Optional Garden name length limit
 
-**Status:** Presentation issue resolved by Step 10A.1 (see [UI_ISSUES.md](UI_ISSUES.md), UI-015). The historical optional name-length/data-contract proposal below remains unapproved and is not a V1 requirement. All seven 8E5 manual acceptance checks were reported as passing. A deliberately verbose Garden name, including the opening of *A Tale of Two Cities* (“It was the best of times. It was the worst of times”), demonstrated how a long title expands a Garden card and makes the grid uneven. The record remains usable; the concern is presentation and future-proofing.
+**Status:** Card/detail presentation resolved (UI-015). No stored name limit was adopted. The unapproved idea of a generous limit (around 200 characters) remains optional; if explicitly adopted, use the same shared domain validation and input maxlength across all editors. Preserve full accessible display of saved names. Alpha obsolete records are disposable; released data requires deliberate preservation. Do not reopen the accepted three-line title/two-line subtitle clamp or impose a new limit merely for visual layout.
 
-**Proposed approach to evaluate in the post-8F UI Review:**
-- Consider a **generous maximum Garden name length around 200 characters** (preferred over the earlier 120-character suggestion; final number not yet committed). Support descriptive or whimsical names rather than imposing an unnecessarily short limit.
-- If adopting a maximum, add native HTML `maxlength` to **all Garden name entry paths**, including Quick Start, Wizard, Advanced and Edit, and enforce the same limit in shared **domain/service validation**; browser attributes alone are not sufficient. **During alpha, existing Garden records and local test data are disposable: do not spend time on migrations, backward compatibility, or preserving over-length alpha names.** Clearing/recreating alpha data is acceptable. Revisit preservation/import compatibility only after stable data contracts matter. Consider whether the shared `CharacterCounter` is useful for names, but do not require additional UI clutter.
-- **Independently of any storage limit**, constrain Garden card title presentation so one verbose name cannot create an unusually tall card or distort the grid. Prefer a sensible **two-line visual clamp / truncation** with wrapping safeguards, using Bootstrap utilities where suitable and minimal CSS if necessary (Bootstrap single-line `.text-truncate` alone may be too aggressive). Apply the same policy thoughtfully to future Garden list/preview widgets. Preserve the full underlying string and accessible identification.
-- On the **Garden detail page**, allow the full wordy Garden name to wrap and remain visible; no display truncation required there.
-- Test long words, spaces, mobile widths, keyboard/screen-reader accessibility, and the availability of the full Garden name from a card (e.g., accessible label or detail page).
+## Future alternatives: Gardens Hub navigation
 
-**Historical proposal only.** Do not reopen the accepted visual clamp or introduce a name-length limit without a separate explicit decision.
-
-## Future UI Tweaks pass (after 8F): Remaining Gardens hub alternatives
-
-**Status:** The overall Gardens review is now underway. The approved V1 separation and Draft Gardens filmstrip are specified in [UI_REDESIGN.md](UI_REDESIGN.md) §7B. This parking-lot entry preserves the earlier observations and alternatives that have **not** been selected; it must not override the current design record.
-
-### Observed user-confusion cases to resolve in the design
-
-- **Quick Start → Advanced/Wizard:** The old arrangement placed a Quick Start name field beside Wizard/Advanced links, implying that the typed name would carry into another method even though they create separate flows. The new creation entry design must make the three choices distinct or explicitly specify safe carry-forward behavior. Any optional URL-prefill must never create a Garden or overwrite an existing UUID draft; see the separate URL-prefill idea below.
-- **Blank name / “Untitled Garden”:** An Advanced draft may have an empty name and appear in the draft collection. Consider a clear label such as **“Unnamed draft”** so it cannot be mistaken for a saved Garden.
-- **Finding a newly created Garden:** Keep unfinished drafts distinct from saved Gardens. A saved Garden with status **Planned** is not an unfinished creation draft. Duplicate Garden names remain valid and are distinguished by IDs.
+**Status:** Current Hub and draft separation are accepted and recorded in UI_CONVENTIONS.md. The following alternatives were not selected and remain unassigned, not reasons to reopen the redesign.
 
 ### Alternatives still parked, not selected for V1
 
@@ -451,13 +374,7 @@ This section is retained as rationale for the redesign, not as a second list of 
 - **“I want to…” action selector:** A task-oriented selector for Create a Garden, Continue a draft, Find an earlier Garden, or Manage Gardens. This remains an alternative, not a V1 requirement.
 - **Selector visibility preference:** A possible future Settings option to hide the action selector, only if the selector is eventually adopted.
 
-Preserve the separation between draft creation sessions, saved Garden lifecycle, navigation, and display. Do not change the accepted draft/autosave/atomic-creation contract to solve a presentation issue. Resolve remaining V1 choices in UI_REDESIGN.md; promote a parked alternative only through an explicit design decision.
-
-## Historical Wizard proposal — promoted into UI Redesign Step 8A (November 21, 2026)
-
-**Status: Superseded as an active parking-lot task.** The post-8F idea to turn the original three-stage Wizard into a guided sequence of manageable screens has been approved and promoted into [UI_REDESIGN.md](UI_REDESIGN.md) §7C / Step 8A, with the current Garden-specific implementation boundaries in [TECH_SPEC.md](TECH_SPEC.md) and the current sequence in [ROADMAP.md](ROADMAP.md). UI Steps 8A1–8A3 are accepted; **8A4 (five-step navigation and durable draft step ID) is next, not yet implemented**. Do not use the historical six-step illustration or Review/Plant Selection steps below as V1 requirements.
-
-**Historical reasoning retained:** Prefer stable, descriptive Wizard step IDs/components over hardcoded numeric screen identity, keep shared draft/autosave and Garden service validation independent of UI step order, and keep Wizard guided versus Advanced all-fields-at-once. The November 7 vanilla-JavaScript `wizard.zip` and [archived PHP example](https://github.com/solacenetwork/garden-archive/blob/main/app/garden/new-garden.php) are design history, not contracts to port. Earlier brainstorms mentioned a hypothetical six-step flow including Appearance, Plant Selection and Review; the **approved V1 design is a different five-step flow** with no Review step, preserving create-first/add-plants-later boundaries. Future generic engine/test harness proposals remain parked separately above.
+Preserve the separation between draft creation sessions, saved Garden lifecycle, navigation, and display. Do not change the accepted draft/autosave/atomic-creation contract to solve a presentation issue. Promote a parked alternative only through an explicit design decision.
 
 
 ## Future idea: Prefill Garden creation forms from URLs
