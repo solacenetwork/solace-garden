@@ -61,10 +61,10 @@ node tests/scripts/capture-fixture.mjs sample-data.json --profile sample-data
 
 Named profiles live below `tests/.chrome-fixture-profiles/` and are ignored by
 Git. Profile names may contain letters, numbers, hyphens, and underscores. The
-utility does not accept an arbitrary profile path, so it cannot be pointed at a
-personal browser profile. It also never clears a profile. To start clean, close
-Chromium and choose a new, unused profile name. A developer may manually remove
-an obsolete test profile while Chromium is closed if it is no longer needed.
+capture utility accepts only named test profiles, not arbitrary profile paths.
+Capture never clears a profile. To start clean, close Chromium and choose a new,
+unused profile name. A developer may manually remove an obsolete test profile
+while Chromium is closed if it is no longer needed.
 
 Start Vite at `http://localhost:5173` before running either utility. Capture
 waits until the application shell confirms successful storage initialization,
@@ -92,12 +92,45 @@ counts; Garden and Note draft counts; Task and Wish List completion and Garden
 association counts; Note association counts; catalog counts; and the number of
 localStorage entries. Note bodies and other record payloads are not printed.
 
-Restore validates the source JSON before launching Chromium, restores it into a
-new non-persistent context, follows the configured active database rather than
+Without --profile, restore validates the source JSON before launching Chromium,
+restores it into a new non-persistent context, follows the configured active database rather than
 choosing a name by prefix, waits for successful application initialization,
 and compares restored store counts with the snapshot. Interactive changes in
 that context disappear when the utility closes and never change the source
 fixture or an authoring profile.
+
+To continue authoring from an existing fixture, use a dedicated named profile:
+
+```bash
+# Dry run: validate fixture and report destination; no browser launch or writes.
+node tests/scripts/restore-fixture.mjs sample-data.json --profile solacegarden
+
+# Explicitly authorize restoration into the named test profile.
+node tests/scripts/restore-fixture.mjs sample-data.json --profile solacegarden --force
+
+# Continue authoring and capture using that same profile.
+node tests/scripts/capture-fixture.mjs sample-data.json --profile solacegarden
+```
+
+Persistent restoration defaults to dry run, even for a new profile. The
+`--force` option requires an explicit `--profile` and authorizes replacing
+existing storage in that dedicated profile. It does not bypass fixture
+validation, destination checks or Chromium lock checks. Close Chromium first.
+Symbolic-link destinations and existing Chromium lock markers are rejected.
+The forced operation first checks restoration in a disposable context, then
+uses Playwright's setStorageState API in the persistent context and verifies
+the active database and store counts after application startup. It closes
+Chromium before returning to the terminal. A failed persistent write is not
+transactional; the input fixture remains unchanged. Do not use a personal
+browser profile: storage-state replacement clears existing context storage,
+including cookies, localStorage and IndexedDB. The script rejects unrelated
+origins visible in the target context's storage snapshot. Keep only test data
+in these profiles.
+
+Normal interactive capture and isolated inspection release terminal input
+after Enter and close their browser resources. These utilities remain
+development-only Playwright fixture tools, unrelated to the application's
+production ZIP Backup & Restore feature.
 
 The fixture contains only `http://localhost:5173` storage and no cookies.
 Playwright storage state preserves IndexedDB records without per-field
