@@ -227,6 +227,15 @@ Optional UI-specific improvements to otherwise functional UI. Non-UI stuff belon
 **Related:** [MANUAL_ACCEPTANCE.md](MANUAL_ACCEPTANCE.md), 9-04D; [MANUAL_COVERAGE_MATRIX.md](MANUAL_COVERAGE_MATRIX.md), lifecycle/grouping; [UI_REDESIGN.md](UI_REDESIGN.md), 10C Lock/Unlock terminology.  
 **Priority:** Nonblocking open design question, not a confirmed functional defect. Existing behavior remains authoritative for Step 9; 9-04D passed.
 
+### UI-025 — Standardize application-wide alerts and feedback
+
+**Target milestone:** 8T  
+**Location:** Templates (`/templates`); application-wide feedback audit.  
+**Observed:** SOLACE QA report submitted November 29, 2026 documents the successful deletion of Temporary Template Deletion Test. The screenshot shows a white, green-bordered feedback container immediately above the first Template card, reading “Template ‘Temporary Template Deletion Test’ was permanently deleted. Existing Gardens were not changed.” There is no visible dismissal control or status icon, and the presentation does not resemble the standard Bootstrap alert treatment. Deletion itself succeeded; no data loss or functional failure reported.  
+**Expected:** Review application-wide feedback presentation and establish consistent Bootstrap 6 alert conventions for placement, spacing, size, semantic colors, icons, wording and dismissal. Evaluate a shared Preact alert component rather than duplicating page-specific markup. Distinguish successful operations from warnings and errors, preserve meaningful inline validation and recovery messages, provide accessible announcements and keyboard-operable dismissal where appropriate, and avoid dismissing critical information prematurely. No specific component API or implementation approved.  
+**Related:** SOLACE QA report f77b195e-f63b-4414-9c4f-a58c28ffca34, export `qa-reports-2026-11-29-002.zip` (one report, one screenshot; both manifest SHA-256 checks verified); SOLACE Garden 0.0.3-alpha, desktop Linux Chromium 159.0.8154.6, Standard Mode, reported viewport 1908 × 922. [UI_CONVENTIONS.md](UI_CONVENTIONS.md); [Templates page](../src/pages/Templates/index.jsx).  
+**Priority:** Nonblocking enhancement; defer to 8T. Does not invalidate the accepted Template deletion workflow or block Step 9.
+
 ## Resolved	
 Completed corrections with commit references and verification results.
 
