@@ -1,8 +1,12 @@
+# Application routing
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # Exclude the standalone /sg application from SPA routing.
-    RewriteRule ^sg(?:/|$) - [END]
+    # Do not return SPA HTML for missing deployment metadata.
+    RewriteRule ^build-info\.json$ - [END]
+
+    # Do not return SPA HTML for a missing service worker.
+    RewriteRule ^sw\.js$ - [END]
 
     # Preserve existing files and directories.
     RewriteCond %{REQUEST_FILENAME} !-f
@@ -12,3 +16,17 @@
     RewriteRule ^ index.html [L]
 </IfModule>
 
+# Application freshness and update handling
+<IfModule mod_headers.c>
+    <Files "build-info.json">
+        Header always set Cache-Control "no-store"
+    </Files>
+
+    <Files "sw.js">
+        Header always set Cache-Control "no-cache"
+    </Files>
+
+    <Files "index.html">
+        Header always set Cache-Control "no-cache"
+    </Files>
+</IfModule>
