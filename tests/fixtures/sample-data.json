@@ -6,7 +6,7 @@
       "localStorage": [
         {
           "name": "solace-garden.notes.accordion-state",
-          "value": "{\"drafts\":false,\"notes\":true,\"gardens\":{}}"
+          "value": "{\"drafts\":true,\"notes\":true,\"gardens\":{}}"
         },
         {
           "name": "solace-garden.show-welcome-at-startup",
@@ -15,6 +15,10 @@
         {
           "name": "solace-garden.garden-identity.accordion-state",
           "value": "{\"icon\":false,\"color\":false}"
+        },
+        {
+          "name": "solace-garden.lists.accordion-state",
+          "value": "{\"task\":true,\"wishlist\":true}"
         }
       ],
       "indexedDB": [
@@ -147,7 +151,7 @@
                       "icon": null,
                       "color": null,
                       "description": "Consider herbs in a separate part of the community plot.",
-                      "locationId": "system-default-location",
+                      "locationId": "445a9f69-d1a7-430c-8b77-9d9b74e995f8",
                       "typeIds": [
                         "in-ground",
                         "outdoor"
@@ -162,7 +166,7 @@
                     "preferredEditor": "advanced",
                     "currentStepId": null,
                     "createdAt": "2026-11-30T14:00:40.068Z",
-                    "updatedAt": "2026-11-30T14:19:52.447Z"
+                    "updatedAt": "2026-11-30T15:23:49.783Z"
                   }
                 },
                 {
@@ -221,7 +225,7 @@
                     "preferredEditor": "wizard",
                     "currentStepId": "types",
                     "createdAt": "2026-11-30T14:45:26.154Z",
-                    "updatedAt": "2026-11-30T14:45:26.154Z"
+                    "updatedAt": "2026-11-30T15:23:30.582Z"
                   }
                 },
                 {
@@ -518,6 +522,23 @@
                     },
                     "createdAt": "2026-11-29T15:25:42.638Z",
                     "updatedAt": "2026-11-29T15:25:42.638Z"
+                  }
+                },
+                {
+                  "value": {
+                    "id": "4cd0b635-e8b3-465b-9cc3-cf2df959eabd",
+                    "name": "Temporary Garden Setup",
+                    "configuration": {
+                      "name": "Temporary Garden",
+                      "description": "Temporary location fallback test.",
+                      "locationId": "191ed7fe-cf2d-489a-9e19-00338eb5487a",
+                      "typeIds": [
+                        "in-ground"
+                      ],
+                      "layoutMediaId": null
+                    },
+                    "createdAt": "2026-11-30T15:44:08.410Z",
+                    "updatedAt": "2026-11-30T15:44:08.410Z"
                   }
                 },
                 {
@@ -3742,7 +3763,170 @@
               "name": "listItems",
               "autoIncrement": false,
               "keyPath": "id",
-              "records": [],
+              "records": [
+                {
+                  "value": {
+                    "kind": "wishlist",
+                    "text": "Tomato support clips",
+                    "completed": false,
+                    "sortOrder": 2,
+                    "gardenId": null,
+                    "createdAt": "2026-11-30T16:29:27.932Z",
+                    "updatedAt": "2026-11-30T16:29:43.748Z",
+                    "quantity": "25",
+                    "notes": "Check clip size against the existing support ties.",
+                    "url": null,
+                    "id": "19251b4b-2957-46b5-bb0f-fd11f3563901"
+                  }
+                },
+                {
+                  "value": {
+                    "kind": "task",
+                    "text": "Inspect lower tomato leaves",
+                    "completed": false,
+                    "sortOrder": 0,
+                    "gardenId": null,
+                    "createdAt": "2026-11-30T16:22:27.392Z",
+                    "updatedAt": "2026-11-30T16:22:36.191Z",
+                    "id": "1d25fd24-d4f2-4267-92bc-c5a9e75e35f8"
+                  }
+                },
+                {
+                  "value": {
+                    "kind": "wishlist",
+                    "text": "Deer netting",
+                    "completed": true,
+                    "sortOrder": 0,
+                    "gardenId": null,
+                    "createdAt": "2026-11-30T16:30:18.540Z",
+                    "updatedAt": "2026-11-30T16:30:26.513Z",
+                    "quantity": "2 rolls",
+                    "notes": null,
+                    "url": null,
+                    "id": "20bcb59f-4a2e-4641-9026-0e01923cbb58"
+                  }
+                },
+                {
+                  "value": {
+                    "kind": "wishlist",
+                    "text": "Potting soil",
+                    "completed": true,
+                    "sortOrder": 4,
+                    "gardenId": null,
+                    "createdAt": "2026-11-30T16:28:39.715Z",
+                    "updatedAt": "2026-11-30T16:28:54.988Z",
+                    "quantity": "6 bags",
+                    "notes": null,
+                    "url": null,
+                    "id": "20d1e905-fd60-4f23-8e54-d002235b78f6"
+                  }
+                },
+                {
+                  "value": {
+                    "kind": "task",
+                    "text": "Water containers",
+                    "completed": false,
+                    "sortOrder": 3,
+                    "gardenId": null,
+                    "createdAt": "2026-11-30T16:21:57.787Z",
+                    "updatedAt": "2026-11-30T16:21:57.787Z",
+                    "id": "275cff48-8341-4854-80ca-b9a066bc830e"
+                  }
+                },
+                {
+                  "value": {
+                    "kind": "wishlist",
+                    "text": "Tomato fertilizer",
+                    "completed": false,
+                    "sortOrder": 1,
+                    "gardenId": null,
+                    "createdAt": "2026-11-30T16:29:56.217Z",
+                    "updatedAt": "2026-11-30T16:30:04.761Z",
+                    "quantity": "5 lbs",
+                    "notes": null,
+                    "url": null,
+                    "id": "393c08f3-b97c-45f4-8de3-dcff6b640c7e"
+                  }
+                },
+                {
+                  "value": {
+                    "kind": "wishlist",
+                    "text": "Potting soil",
+                    "completed": false,
+                    "sortOrder": 5,
+                    "gardenId": null,
+                    "createdAt": "2026-11-30T16:27:43.119Z",
+                    "updatedAt": "2026-11-30T16:28:30.527Z",
+                    "quantity": "3 bags",
+                    "notes": "Compare bag sizes before buying; reserve for the Better Boy containers.",
+                    "url": "https://example.com/potting-soil",
+                    "id": "44c580d6-0b16-4707-b546-e8c4e0805f8b"
+                  }
+                },
+                {
+                  "value": {
+                    "kind": "task",
+                    "text": "Water containers",
+                    "completed": true,
+                    "sortOrder": 5,
+                    "gardenId": null,
+                    "createdAt": "2026-11-30T16:17:15.579Z",
+                    "updatedAt": "2026-11-30T16:21:38.211Z",
+                    "id": "9a7d6e5c-0220-4dbb-9e25-d725017a7334"
+                  }
+                },
+                {
+                  "value": {
+                    "kind": "task",
+                    "text": "Water containers",
+                    "completed": true,
+                    "sortOrder": 4,
+                    "gardenId": null,
+                    "createdAt": "2026-11-30T16:21:50.047Z",
+                    "updatedAt": "2026-11-30T16:22:09.796Z",
+                    "id": "9ef7ed33-ed0f-4608-8845-047c3f54f6d1"
+                  }
+                },
+                {
+                  "value": {
+                    "kind": "wishlist",
+                    "text": "Tomato stakes",
+                    "completed": true,
+                    "sortOrder": 3,
+                    "gardenId": null,
+                    "createdAt": "2026-11-30T16:29:07.891Z",
+                    "updatedAt": "2026-11-30T16:29:45.812Z",
+                    "quantity": "12",
+                    "notes": null,
+                    "url": null,
+                    "id": "e3e0e127-dbeb-414b-8647-4cf54cc46c84"
+                  }
+                },
+                {
+                  "value": {
+                    "kind": "task",
+                    "text": "Water containers",
+                    "completed": false,
+                    "sortOrder": 2,
+                    "gardenId": null,
+                    "createdAt": "2026-11-30T16:22:08.330Z",
+                    "updatedAt": "2026-11-30T16:22:08.330Z",
+                    "id": "f0303ab2-3f90-4368-a4b7-ea1e7778abc0"
+                  }
+                },
+                {
+                  "value": {
+                    "kind": "task",
+                    "text": "Install tomato cages",
+                    "completed": true,
+                    "sortOrder": 1,
+                    "gardenId": null,
+                    "createdAt": "2026-11-30T16:22:17.920Z",
+                    "updatedAt": "2026-11-30T16:22:19.368Z",
+                    "id": "fc5e7a3c-97a0-4b03-8c07-048d8a87f14e"
+                  }
+                }
+              ],
               "indexes": [
                 {
                   "name": "[kind+sortOrder]",
