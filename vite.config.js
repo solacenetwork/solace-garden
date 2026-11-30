@@ -2,6 +2,11 @@ import { defineConfig } from 'vite';
 import preact from '@preact/preset-vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { configDefaults } from 'vitest/config';
+import {
+  createBuildInfoAssetPlugin,
+  createDevelopmentBuildMetadata,
+  generateBuildMetadata,
+} from './build/buildMetadata.js';
 
 export const pwaOptions = {
   strategies: 'generateSW',
@@ -48,10 +53,12 @@ export const pwaOptions = {
     ],
     globIgnores: [
       'assets/plantdb/**/*',
+      'build-info.json',
     ],
     navigateFallback: 'index.html',
     navigateFallbackDenylist: [
       /^\/sg(?:\/|$|\?)/,
+      /^\/build-info\.json(?:\?.*)?$/,
     ],
     runtimeCaching: [],
     cleanupOutdatedCaches: true,
@@ -60,16 +67,34 @@ export const pwaOptions = {
   },
 };
 
-export default defineConfig({
-  plugins: [preact(), VitePWA(pwaOptions)],
-  server: {
-    host: '0.0.0.0',
-    port: 5173,
-  },
-  test: {
-    exclude: [
-      ...configDefaults.exclude,
-      'tests/e2e/**',
-    ],
+export function createViteConfig({ command = 'serve', buildInfo } = {}) {
+  const runningBuildInfo = buildInfo ?? (
+    command === 'build'
+      ? generateBuildMetadata()
+      : createDevelopmentBuildMetadata()
+  );
+  const plugins = [preact(), VitePWA(pwaOptions)];
+
+  if (command === 'build') {
+    plugins.push(createBuildInfoAssetPlugin(runningBuildInfo));
   }
-});
+
+  return {
+    define: {
+      __SOLACE_BUILD_INFO__: JSON.stringify(runningBuildInfo),
+    },
+    plugins,
+    server: {
+      host: '0.0.0.0',
+      port: 5173,
+    },
+    test: {
+      exclude: [
+        ...configDefaults.exclude,
+        'tests/e2e/**',
+      ],
+    },
+  };
+}
+
+export default defineConfig((configEnv) => createViteConfig(configEnv));

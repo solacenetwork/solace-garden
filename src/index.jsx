@@ -27,6 +27,7 @@ import { About } from './pages/About/index.jsx';
 import { Harvest } from './pages/Harvest/index.jsx';
 import { Search } from './pages/Search/index.jsx';
 import { NotFound } from './pages/_404.jsx';
+import './buildInfo.js';
 import { applyWelcomeStartupPreference } from './services/welcomePreference.js';
 import { CAROUSEL_POC_PATH } from './dev/carousel/route.js';
 import { HUBTEST_PATH } from './dev/hubtest/route.js';

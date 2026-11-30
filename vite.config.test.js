@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pwaOptions } from './vite.config.js';
+import { createViteConfig, pwaOptions } from './vite.config.js';
 
 describe('PWA build configuration', () => {
 	it('uses consent-based service worker updates', () => {
@@ -20,8 +20,42 @@ describe('PWA build configuration', () => {
 			'assets/temp/stock-images/placeholder-draft.jpg',
 		]));
 		expect(pwaOptions.workbox.globIgnores).toContain('assets/plantdb/**/*');
+		expect(pwaOptions.workbox.globIgnores).toContain('build-info.json');
 		expect(pwaOptions.workbox.runtimeCaching).toEqual([]);
 		expect(pwaOptions.workbox.navigateFallback).toBe('index.html');
+		expect(pwaOptions.workbox.navigateFallbackDenylist.some((pattern) => pattern.test('/build-info.json'))).toBe(true);
+		expect(pwaOptions.workbox.navigateFallbackDenylist.some((pattern) => pattern.test('/build-info.json?cache-bust=1'))).toBe(true);
+	});
+
+	it('uses one production metadata object for the embedded and emitted representations', () => {
+		const buildInfo = {
+			version: '0.0.3-alpha',
+			buildId: '20261130-191523-a8f32c91',
+			builtAt: '2026-11-30T19:15:23.000Z',
+		};
+		const config = createViteConfig({ command: 'build', buildInfo });
+		const buildInfoPlugin = config.plugins.find((plugin) => plugin.name === 'solace-build-info');
+		let emittedAsset;
+
+		buildInfoPlugin.generateBundle.call({
+			emitFile(asset) {
+				emittedAsset = asset;
+			},
+		});
+
+		expect(JSON.parse(config.define.__SOLACE_BUILD_INFO__)).toEqual(buildInfo);
+		expect(JSON.parse(emittedAsset.source)).toEqual(buildInfo);
+	});
+
+	it('uses explicit development metadata and does not emit a deployed artifact while serving', () => {
+		const config = createViteConfig({ command: 'serve' });
+
+		expect(JSON.parse(config.define.__SOLACE_BUILD_INFO__)).toEqual({
+			version: '0.0.3-alpha',
+			buildId: 'development',
+			builtAt: null,
+		});
+		expect(config.plugins.some((plugin) => plugin.name === 'solace-build-info')).toBe(false);
 	});
 
 	it('defines the root-scoped standalone manifest and required icons', () => {
