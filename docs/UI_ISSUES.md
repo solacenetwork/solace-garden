@@ -1,6 +1,6 @@
 # UI Issues
 
-Observations / Issues / Bugs / Tweaks / Improvements to the UI for triage in milestone 8T and verification before milestone 8U is accepted. Confirmed release blockers must be resolved; optional enhancements and unconfirmed findings require disposition, not automatic implementation. Current Step 10 work stays in UI_REDESIGN.md until accepted; this log does not expand its scope. Historical acceptance evidence stays in TESTING_NOTES.md and MILESTONE_HISTORY.md. Suggested template:
+Observations / Issues / Bugs / Tweaks / Improvements to the UI for triage in milestone 8T and verification before milestone 8U is accepted. Confirmed release blockers must be resolved; optional enhancements and unconfirmed findings require disposition, not automatic implementation. UI Redesign Steps 10 and 9 are accepted and closed as of November 30, 2026; retain outstanding findings for their assigned milestones, without reopening the redesign. Historical acceptance evidence stays in TESTING_NOTES.md and MILESTONE_HISTORY.md. Suggested template:
 
 ```
 UI-000 — Title
