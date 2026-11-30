@@ -1,0 +1,1398 @@
+{
+  "cookies": [],
+  "origins": [
+    {
+      "origin": "http://localhost:5173",
+      "localStorage": [
+        {
+          "name": "solace-garden.notes.accordion-state",
+          "value": "{\"drafts\":false,\"notes\":true,\"gardens\":{}}"
+        },
+        {
+          "name": "solace-garden.show-welcome-at-startup",
+          "value": "false"
+        },
+        {
+          "name": "solace-garden.garden-identity.accordion-state",
+          "value": "{\"icon\":false,\"color\":false}"
+        }
+      ],
+      "indexedDB": [
+        {
+          "name": "solace-config",
+          "version": 10,
+          "stores": [
+            {
+              "name": "configuration",
+              "autoIncrement": false,
+              "keyPath": "id",
+              "records": [
+                {
+                  "value": {
+                    "id": "main",
+                    "configVersion": 1,
+                    "activeDatabase": "solace-garden-data-70f7daea-609c-443b-bd77-4a9e5d68b171",
+                    "previousDatabase": null,
+                    "recoveryState": null
+                  }
+                }
+              ],
+              "indexes": []
+            }
+          ]
+        },
+        {
+          "name": "solace-garden-data-70f7daea-609c-443b-bd77-4a9e5d68b171",
+          "version": 20,
+          "stores": [
+            {
+              "name": "drafts",
+              "autoIncrement": false,
+              "keyPath": "id",
+              "records": [],
+              "indexes": [
+                {
+                  "name": "[kind+subjectId]",
+                  "keyPathArray": [
+                    "kind",
+                    "subjectId"
+                  ],
+                  "multiEntry": false,
+                  "unique": false
+                },
+                {
+                  "name": "kind",
+                  "keyPath": "kind",
+                  "multiEntry": false,
+                  "unique": false
+                },
+                {
+                  "name": "subjectId",
+                  "keyPath": "subjectId",
+                  "multiEntry": false,
+                  "unique": false
+                },
+                {
+                  "name": "updatedAt",
+                  "keyPath": "updatedAt",
+                  "multiEntry": false,
+                  "unique": false
+                }
+              ]
+            },
+            {
+              "name": "gardenTemplates",
+              "autoIncrement": false,
+              "keyPath": "id",
+              "records": [
+                {
+                  "value": {
+                    "id": "107c832b-490f-4766-9945-5655e00a5742",
+                    "name": "Patio Herbs",
+                    "configuration": {
+                      "name": "Oregano",
+                      "description": null,
+                      "locationId": "system-default-location",
+                      "typeIds": [
+                        "container",
+                        "outdoor"
+                      ],
+                      "layoutMediaId": null
+                    },
+                    "createdAt": "2026-11-29T23:05:39.067Z",
+                    "updatedAt": "2026-11-29T23:05:39.067Z"
+                  }
+                },
+                {
+                  "value": {
+                    "id": "1c968538-fe0a-4f57-8578-64a27a99fb5d",
+                    "name": "Front Walkway Containers",
+                    "configuration": {
+                      "name": "Front Walkway Petunias",
+                      "description": "Nursery-grown petunias in sunny containers beside the front sidewalk and driveway.",
+                      "locationId": "system-default-location",
+                      "typeIds": [
+                        "container",
+                        "outdoor"
+                      ],
+                      "layoutMediaId": null
+                    },
+                    "createdAt": "2026-11-29T19:40:14.630Z",
+                    "updatedAt": "2026-11-29T19:40:14.630Z"
+                  }
+                },
+                {
+                  "value": {
+                    "id": "3d158f81-0800-4d73-862f-e4460cd322e8",
+                    "name": "Shade Garden Containers",
+                    "configuration": {
+                      "name": "Shade Garden",
+                      "description": "Large shaded containers planted with nursery-grown impatiens. Summer color, with deer grazing near the end of the season.",
+                      "locationId": "system-default-location",
+                      "typeIds": [
+                        "container",
+                        "outdoor"
+                      ],
+                      "layoutMediaId": null
+                    },
+                    "createdAt": "2026-11-29T15:25:42.638Z",
+                    "updatedAt": "2026-11-29T15:25:42.638Z"
+                  }
+                },
+                {
+                  "value": {
+                    "id": "727dcadb-7ede-4a28-a3dd-82f4e01ef124",
+                    "name": "Cool Weather Raised Bed",
+                    "configuration": {
+                      "name": "Broccoli",
+                      "description": "Start seed under protection; transplant on 2025-08-15. Raised Bed 3, zone C. Inside the permanent deer fence.",
+                      "locationId": "system-default-location",
+                      "typeIds": [
+                        "raised-bed",
+                        "outdoor"
+                      ],
+                      "layoutMediaId": null
+                    },
+                    "createdAt": "2026-11-29T17:56:19.814Z",
+                    "updatedAt": "2026-11-29T17:56:19.814Z"
+                  }
+                },
+                {
+                  "value": {
+                    "id": "b0354d70-c7c7-467c-a2b6-a1781ade49ad",
+                    "name": "Community Garden Setup",
+                    "configuration": {
+                      "name": "Community Garden Vegetables",
+                      "description": "Mixed bush beans and summer squash in separate portions of a hypothetical community garden plot.",
+                      "locationId": "445a9f69-d1a7-430c-8b77-9d9b74e995f8",
+                      "typeIds": [
+                        "in-ground",
+                        "outdoor"
+                      ],
+                      "layoutMediaId": null
+                    },
+                    "createdAt": "2026-11-29T15:35:01.277Z",
+                    "updatedAt": "2026-11-29T15:35:01.277Z"
+                  }
+                },
+                {
+                  "value": {
+                    "id": "e7bfdea1-e008-4329-876d-8719d37404be",
+                    "name": "Patio Tomato Container",
+                    "configuration": {
+                      "name": "Tomato",
+                      "description": "Start seed under protection; transplant on 2025-04-27. Tomato container T1. Exposed container; deer protection as needed.",
+                      "locationId": "system-default-location",
+                      "typeIds": [
+                        "container",
+                        "outdoor"
+                      ],
+                      "layoutMediaId": null
+                    },
+                    "createdAt": "2026-11-29T14:46:27.660Z",
+                    "updatedAt": "2026-11-29T14:46:27.660Z"
+                  }
+                },
+                {
+                  "value": {
+                    "id": "edc8a10c-6e79-4189-ab72-2bbb873a152f",
+                    "name": "Greenhouse Seedlings",
+                    "configuration": {
+                      "name": "Portable Greenhouse 2",
+                      "description": "Portable covered greenhouse on the south side of the house for herb and flower seed trays and young plants. Set up for spring propagation and dismantle after use.",
+                      "locationId": "system-default-location",
+                      "typeIds": [
+                        "greenhouse"
+                      ],
+                      "layoutMediaId": null
+                    },
+                    "createdAt": "2026-11-29T19:51:16.400Z",
+                    "updatedAt": "2026-11-29T19:51:16.400Z"
+                  }
+                },
+                {
+                  "value": {
+                    "id": "f580299d-6b9c-438e-84ee-1276fcd5886c",
+                    "name": "Cool Weather Raised Bed",
+                    "configuration": {
+                      "name": "Cauliflower",
+                      "description": "Start seed under protection; transplant on 2026-08-25. Raised Bed 3, zone C. Inside the permanent deer fence.",
+                      "locationId": "system-default-location",
+                      "typeIds": [
+                        "raised-bed",
+                        "outdoor"
+                      ],
+                      "layoutMediaId": null
+                    },
+                    "createdAt": "2026-11-29T18:20:51.854Z",
+                    "updatedAt": "2026-11-29T18:20:51.854Z"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "name": "name",
+                  "keyPath": "name",
+                  "multiEntry": false,
+                  "unique": false
+                },
+                {
+                  "name": "updatedAt",
+                  "keyPath": "updatedAt",
+                  "multiEntry": false,
+                  "unique": false
+                }
+              ]
+            },
+            {
+              "name": "gardenTypes",
+              "autoIncrement": false,
+              "keyPath": "id",
+              "records": [
+                {
+                  "value": {
+                    "id": "container",
+                    "name": "Container",
+                    "isSystem": true,
+                    "sortOrder": 2
+                  }
+                },
+                {
+                  "value": {
+                    "id": "greenhouse",
+                    "name": "Greenhouse",
+                    "isSystem": true,
+                    "sortOrder": 3
+                  }
+                },
+                {
+                  "value": {
+                    "id": "hydroponic",
+                    "name": "Hydroponic",
+                    "isSystem": true,
+                    "sortOrder": 4
+                  }
+                },
+                {
+                  "value": {
+                    "id": "in-ground",
+                    "name": "In-Ground",
+                    "isSystem": true,
+                    "sortOrder": 0
+                  }
+                },
+                {
+                  "value": {
+                    "id": "indoor",
+                    "name": "Indoor",
+                    "isSystem": true,
+                    "sortOrder": 6
+                  }
+                },
+                {
+                  "value": {
+                    "id": "other",
+                    "name": "Other",
+                    "isSystem": true,
+                    "sortOrder": 5
+                  }
+                },
+                {
+                  "value": {
+                    "id": "outdoor",
+                    "name": "Outdoor",
+                    "isSystem": true,
+                    "sortOrder": 7
+                  }
+                },
+                {
+                  "value": {
+                    "id": "raised-bed",
+                    "name": "Raised Bed",
+                    "isSystem": true,
+                    "sortOrder": 1
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "name": "name",
+                  "keyPath": "name",
+                  "multiEntry": false,
+                  "unique": false
+                },
+                {
+                  "name": "sortOrder",
+                  "keyPath": "sortOrder",
+                  "multiEntry": false,
+                  "unique": false
+                }
+              ]
+            },
+            {
+              "name": "gardens",
+              "autoIncrement": false,
+              "keyPath": "id",
+              "records": [
+                {
+                  "value": {
+                    "subtitle": "Yellow Crookneck · Raised Bed 3, zone C · 2025",
+                    "description": "Direct sow in Raised Bed 3, zone C. Inside the permanent deer fence. Severe insect damage ended the crop before harvest.",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "startDate": "2025-06-02",
+                    "endDate": "2025-07-20",
+                    "notes": "Severe insect damage ended the planting before harvest.",
+                    "icon": "trash2-fill",
+                    "color": "#916C4B",
+                    "name": "Summer Squash",
+                    "locationId": "system-default-location",
+                    "status": "archived",
+                    "isClosed": true,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-29T03:41:48.077Z",
+                    "updatedAt": "2026-11-29T03:48:05.216Z",
+                    "id": "0291ba56-2219-4fb8-b708-05b1a55ef8d4"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "Spring–fall pollinator flowers",
+                    "description": "A continuing mixed planting with peonies, roses, marigolds, calla lilies, lemongrass, sage, zinnias, hydrangea, yarrow and phlox. Aim for flowers throughout spring, summer and fall.",
+                    "typeIds": [
+                      "in-ground",
+                      "outdoor"
+                    ],
+                    "startDate": "2024-04-20",
+                    "endDate": null,
+                    "notes": "Continuing mixed planting. Aim for flowers throughout spring, summer and fall.",
+                    "icon": "flower1",
+                    "color": "#C99A27",
+                    "name": "The Bee Garden",
+                    "locationId": "system-default-location",
+                    "status": "active",
+                    "isClosed": false,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-29T02:07:36.054Z",
+                    "updatedAt": "2026-11-29T02:13:23.582Z",
+                    "id": "0453aca3-cf6a-4471-b154-d895defbeba8"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "Sweet 100 · Container T3 · 2026",
+                    "description": "Start seed under protection; transplant on 2026-05-02. Tomato container T3. Exposed container; deer protection as needed.",
+                    "typeIds": [
+                      "container",
+                      "outdoor"
+                    ],
+                    "startDate": "2026-03-09",
+                    "endDate": "2026-10-09",
+                    "notes": null,
+                    "icon": "3-circle-fill",
+                    "color": "#BD4851",
+                    "name": "Tomato",
+                    "locationId": "system-default-location",
+                    "status": "active",
+                    "isClosed": false,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T00:25:19.516Z",
+                    "updatedAt": "2026-11-30T00:25:19.516Z",
+                    "id": "0501ff43-5945-45fc-b368-823397fcb731"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "Clemson Spineless · South Side Outdoor Garden, zone C · 2026",
+                    "description": "Direct sow in South Side Outdoor Garden, zone C. Seasonal deer fencing.",
+                    "typeIds": [
+                      "in-ground",
+                      "outdoor"
+                    ],
+                    "startDate": "2026-05-16",
+                    "endDate": "2026-10-04",
+                    "notes": null,
+                    "icon": null,
+                    "color": null,
+                    "name": "Okra",
+                    "locationId": "system-default-location",
+                    "status": "active",
+                    "isClosed": false,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-29T02:19:48.987Z",
+                    "updatedAt": "2026-11-29T02:21:34.371Z",
+                    "id": "0acafa1c-27c5-4b8b-85dd-f3c46172df12"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "Early Girl · Container T1 · 2026",
+                    "description": "Start seed under protection; transplant on 2026-04-28. Tomato container T1. Exposed container; deer protection as needed.",
+                    "typeIds": [
+                      "container",
+                      "outdoor"
+                    ],
+                    "startDate": "2026-03-04",
+                    "endDate": "2026-09-20",
+                    "notes": "Lock this record while retaining its Active status.",
+                    "icon": "1-circle-fill",
+                    "color": "#BD4851",
+                    "name": "Tomato",
+                    "locationId": "system-default-location",
+                    "status": "active",
+                    "isClosed": true,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-29T23:48:22.775Z",
+                    "updatedAt": "2026-11-29T23:56:06.768Z",
+                    "id": "0dc6fa51-aed3-443d-9d3b-8e7f33354204"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "Winter herbs — 2026–2027",
+                    "description": "Proposed winter reuse of the existing LED grow tent for herbs in potting mix; no hydroponics.",
+                    "typeIds": [
+                      "indoor"
+                    ],
+                    "startDate": "2026-11-08",
+                    "endDate": "2027-02-14",
+                    "notes": null,
+                    "icon": "brightness-high-fill",
+                    "color": "#527C82",
+                    "name": "Indoor Grow Tent",
+                    "locationId": "system-default-location",
+                    "status": "planned",
+                    "isClosed": false,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-29T16:25:30.529Z",
+                    "updatedAt": "2026-11-29T16:38:04.413Z",
+                    "id": "0e4a61d5-1142-41e8-8e98-2af574f12b09"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "Bed 1 B · 2027",
+                    "description": "Start seed under suitable protection; transplant on 2027-03-08 into Bed 1 B.",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "startDate": "2027-02-01",
+                    "endDate": "2027-04-25",
+                    "notes": null,
+                    "icon": null,
+                    "color": null,
+                    "name": "Bok Choy",
+                    "locationId": "system-default-location",
+                    "status": "planned",
+                    "isClosed": false,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-29T16:10:03.901Z",
+                    "updatedAt": "2026-11-29T16:10:03.901Z",
+                    "id": "1224592f-e76e-49b3-a10a-45fe7a21090b"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "Sunny containers — 2025",
+                    "description": "Nursery-grown petunias in sunny containers beside the front sidewalk and driveway.",
+                    "typeIds": [
+                      "container",
+                      "outdoor"
+                    ],
+                    "startDate": "2025-05-04",
+                    "endDate": "2025-10-26",
+                    "notes": null,
+                    "icon": null,
+                    "color": null,
+                    "name": "Front Walkway Petunias",
+                    "locationId": "system-default-location",
+                    "status": "archived",
+                    "isClosed": true,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-29T19:29:38.495Z",
+                    "updatedAt": "2026-11-29T19:29:38.495Z",
+                    "id": "2b69548f-53c4-4c29-8bc8-ef06a5d569cf"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "Gifted cloves · Raised Bed 2, zone B",
+                    "description": "Gifted garlic cloves planted in November; successful crop the following spring.",
+                    "typeIds": [
+                      "raised-bed"
+                    ],
+                    "startDate": "2025-11-12",
+                    "endDate": "2026-06-01",
+                    "notes": null,
+                    "icon": null,
+                    "color": null,
+                    "name": "Garlic",
+                    "locationId": "system-default-location",
+                    "status": "completed",
+                    "isClosed": false,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-29T02:52:04.061Z",
+                    "updatedAt": "2026-11-29T02:54:41.718Z",
+                    "id": "2e764022-da10-4635-8703-43488f4f6011"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "Mixed plot — 2026",
+                    "description": "Repeat mixed bush beans and summer squash planting in separate portions of the community garden plot.",
+                    "typeIds": [
+                      "in-ground",
+                      "outdoor"
+                    ],
+                    "startDate": "2026-05-09",
+                    "endDate": "2026-10-03",
+                    "notes": null,
+                    "icon": "flag-fill",
+                    "color": "#769B72",
+                    "name": "Community Garden Vegetables",
+                    "locationId": "445a9f69-d1a7-430c-8b77-9d9b74e995f8",
+                    "status": "active",
+                    "isClosed": false,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T00:12:15.029Z",
+                    "updatedAt": "2026-11-30T00:12:15.029Z",
+                    "id": "371a4cea-c864-48ee-9324-b89776208a15"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "Winter lettuce and herbs — 2025",
+                    "description": "Soil-based indoor growing trial with LED lights and potting mix.",
+                    "typeIds": [
+                      "indoor",
+                      "container"
+                    ],
+                    "startDate": "2025-01-12",
+                    "endDate": "2025-03-23",
+                    "notes": null,
+                    "icon": null,
+                    "color": null,
+                    "name": "Indoor Grow Tent",
+                    "locationId": "system-default-location",
+                    "status": "archived",
+                    "isClosed": true,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-29T16:16:41.252Z",
+                    "updatedAt": "2026-11-29T16:16:41.252Z",
+                    "id": "4159cd0e-a901-4bd2-b350-317523282463"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "Impatiens — 2025",
+                    "description": "Large shaded containers planted with nursery-grown impatiens. Summer color, with deer grazing near the end of the season.",
+                    "typeIds": [
+                      "container",
+                      "outdoor"
+                    ],
+                    "startDate": "2025-05-23",
+                    "endDate": "2025-10-26",
+                    "notes": "Impatiens provided summer color until late-season deer grazing and frost.",
+                    "icon": null,
+                    "color": null,
+                    "name": "Shade Garden",
+                    "locationId": "system-default-location",
+                    "status": "completed",
+                    "isClosed": true,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-29T15:21:53.738Z",
+                    "updatedAt": "2026-11-29T15:30:27.165Z",
+                    "id": "4564a3e1-3381-4f41-965b-f5d7f7aeb216"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "Sunny containers — 2026",
+                    "description": "Repeat sunny container planting beside the front sidewalk and driveway.",
+                    "typeIds": [
+                      "container",
+                      "outdoor"
+                    ],
+                    "startDate": "2026-05-03",
+                    "endDate": "2026-10-27",
+                    "notes": null,
+                    "icon": "heart-fill",
+                    "color": "#C36D82",
+                    "name": "Front Walkway Petunias",
+                    "locationId": "system-default-location",
+                    "status": "active",
+                    "isClosed": false,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T00:46:28.998Z",
+                    "updatedAt": "2026-11-30T00:46:28.998Z",
+                    "id": "49191ed7-2362-4831-b3eb-c1a08987fec0"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "Impatiens — 2026",
+                    "description": "Repeat planting of nursery-grown impatiens in large shaded containers. Summer color without routine deer fencing.",
+                    "typeIds": [
+                      "container",
+                      "outdoor"
+                    ],
+                    "startDate": "2026-05-02",
+                    "endDate": "2026-10-27",
+                    "notes": null,
+                    "icon": "flower1",
+                    "color": "#C67BAD",
+                    "name": "Shade Garden",
+                    "locationId": "system-default-location",
+                    "status": "active",
+                    "isClosed": false,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T00:06:37.682Z",
+                    "updatedAt": "2026-11-30T00:06:37.682Z",
+                    "id": "575b8453-4ca6-429e-8456-c1c0223ac012"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "Nantes · Raised Bed 2, zone A · 2026",
+                    "description": "Direct sow in Raised Bed 2, zone A. Inside the permanent deer fence.",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "startDate": "2026-03-24",
+                    "endDate": "2026-06-17",
+                    "notes": "Finished the spring Nantes carrot planting and cleared the bed for the next crop.",
+                    "icon": null,
+                    "color": null,
+                    "name": "Carrots",
+                    "locationId": "system-default-location",
+                    "status": "completed",
+                    "isClosed": true,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-29T13:55:33.625Z",
+                    "updatedAt": "2026-11-29T14:12:18.601Z",
+                    "id": "634955bf-d7d8-4eca-82f6-b3831dc0d410"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "Calabrese · Bed 1 C · 2027",
+                    "description": "Start seed under suitable protection; transplant on 2027-03-01 into Bed 1 C.",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "startDate": "2027-01-27",
+                    "endDate": "2027-05-29",
+                    "notes": null,
+                    "icon": null,
+                    "color": null,
+                    "name": "Broccoli",
+                    "locationId": "system-default-location",
+                    "status": "planned",
+                    "isClosed": false,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T00:18:31.054Z",
+                    "updatedAt": "2026-11-30T00:18:31.054Z",
+                    "id": "661dbdd3-ac02-4920-9204-83a3df90f4e9"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "2026 · Herb and flower seedlings",
+                    "description": "Portable covered greenhouse on the south side of the house for herb and flower seed trays and young plants. Set up for spring propagation and dismantle after use.",
+                    "typeIds": [
+                      "greenhouse"
+                    ],
+                    "startDate": "2026-02-20",
+                    "endDate": "2026-06-20",
+                    "notes": null,
+                    "icon": "house-fill",
+                    "color": "#308F91",
+                    "name": "Portable Greenhouse 2",
+                    "locationId": "system-default-location",
+                    "status": "completed",
+                    "isClosed": false,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T00:50:18.433Z",
+                    "updatedAt": "2026-11-30T00:50:18.433Z",
+                    "id": "6815346a-35a0-4631-bd54-96a647d184d0"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "Zucchini · Raised Bed 1, zone C · 2026",
+                    "description": "Direct sow in Raised Bed 1, zone C. Inside the permanent deer fence.",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "startDate": "2026-05-10",
+                    "endDate": "2026-07-28",
+                    "notes": null,
+                    "icon": "cloud-sun-fill",
+                    "color": "#C99A27",
+                    "name": "Summer Squash",
+                    "locationId": "system-default-location",
+                    "status": "completed",
+                    "isClosed": false,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-29T13:03:30.698Z",
+                    "updatedAt": "2026-11-29T13:08:17.734Z",
+                    "id": "68510c7e-5094-410c-a829-c5a2d2652bce"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "Mixed plot — 2025",
+                    "description": "Mixed bush beans and summer squash in separate portions of a hypothetical community garden plot.",
+                    "typeIds": [
+                      "in-ground",
+                      "outdoor"
+                    ],
+                    "startDate": "2025-05-10",
+                    "endDate": "2025-09-28",
+                    "notes": null,
+                    "icon": null,
+                    "color": null,
+                    "name": "Community Garden Vegetables",
+                    "locationId": "445a9f69-d1a7-430c-8b77-9d9b74e995f8",
+                    "status": "completed",
+                    "isClosed": true,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-29T15:34:43.798Z",
+                    "updatedAt": "2026-11-29T15:37:38.547Z",
+                    "id": "79c2b847-befa-4b85-be5a-1f60855ae8d2"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "DIY recirculating system",
+                    "description": "Metal shelving with two square PVC channels per shelf, cups filled with clay beads, fluorescent grow lights and a shared nutrient reservoir. Lettuce grew well in circulating nutrient solution.",
+                    "typeIds": [
+                      "indoor",
+                      "hydroponic"
+                    ],
+                    "startDate": "2025-02-18",
+                    "endDate": "2025-03-15",
+                    "notes": "Successful experiment. Consider a commercial recirculating system for future use.",
+                    "icon": "database-fill",
+                    "color": "#397CAD",
+                    "name": "Hydroponic Lettuce",
+                    "locationId": "system-default-location",
+                    "status": "archived",
+                    "isClosed": true,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-29T16:42:41.890Z",
+                    "updatedAt": "2026-11-29T16:46:44.352Z",
+                    "id": "7bf5ffbd-7cb7-4a27-8e31-e0e1db282753"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "Fruit containers",
+                    "description": "Establish nursery plants in separate fruit containers; first-year harvest may be limited.",
+                    "typeIds": [
+                      "container",
+                      "outdoor"
+                    ],
+                    "startDate": "2027-03-01",
+                    "endDate": null,
+                    "notes": null,
+                    "icon": "heart-fill",
+                    "color": "#BD4851",
+                    "name": "Strawberries",
+                    "locationId": "system-default-location",
+                    "status": "planned",
+                    "isClosed": false,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-29T15:53:59.745Z",
+                    "updatedAt": "2026-11-29T15:53:59.745Z",
+                    "id": "83eb09a3-52d9-4c46-b721-530d85362cdd"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "California Wonder · Raised Bed 1, zone A · 2026",
+                    "description": "Start seed under protection; transplant on 2026-05-03. Raised Bed 1, zone A. Inside the permanent deer fence. Onions along the bed border as companion plants.",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "startDate": "2026-03-01",
+                    "endDate": "2026-10-06",
+                    "notes": null,
+                    "icon": "5-circle-fill",
+                    "color": "#D77832",
+                    "name": "Peppers",
+                    "locationId": "system-default-location",
+                    "status": "active",
+                    "isClosed": false,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-29T12:48:04.299Z",
+                    "updatedAt": "2026-11-29T12:52:18.951Z",
+                    "id": "869bc036-6506-4758-868c-8360d22c0a37"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "Calabrese · Raised Bed 3, zone C · 2025",
+                    "description": "Start seed under protection; transplant on 2025-08-15. Raised Bed 3, zone C. Inside the permanent deer fence.",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "startDate": "2025-06-28",
+                    "endDate": "2025-11-12",
+                    "notes": null,
+                    "icon": null,
+                    "color": null,
+                    "name": "Broccoli",
+                    "locationId": "system-default-location",
+                    "status": "completed",
+                    "isClosed": true,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-29T17:54:29.958Z",
+                    "updatedAt": "2026-11-29T17:54:29.958Z",
+                    "id": "8d07fee3-ba0b-4eff-8d92-847de67bdf2a"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "Roma · Container T4 · 2026",
+                    "description": "Start seed under protection; transplant on 2025-04-27. Tomato container T1. Exposed container; deer protection as needed.",
+                    "typeIds": [
+                      "container",
+                      "outdoor"
+                    ],
+                    "startDate": "2026-04-21",
+                    "endDate": "2026-10-10",
+                    "notes": null,
+                    "icon": "4-circle-fill",
+                    "color": "#BD4851",
+                    "name": "Tomato",
+                    "locationId": "system-default-location",
+                    "status": "active",
+                    "isClosed": false,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T00:34:37.234Z",
+                    "updatedAt": "2026-11-30T00:34:37.234Z",
+                    "id": "91c3d61e-d60c-4044-9f7a-1aefc53fe7b6"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "Better Boy · Container T2 · 2026",
+                    "description": "Start seed under protection; transplant on 2026-05-03. Tomato container T2. Exposed container; deer protection as needed.",
+                    "typeIds": [
+                      "container",
+                      "outdoor"
+                    ],
+                    "startDate": "2026-03-11",
+                    "endDate": "2026-10-06",
+                    "notes": null,
+                    "icon": "2-circle-fill",
+                    "color": "#BD4851",
+                    "name": "Tomato",
+                    "locationId": "system-default-location",
+                    "status": "active",
+                    "isClosed": false,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-29T15:11:20.330Z",
+                    "updatedAt": "2026-11-29T15:11:20.330Z",
+                    "id": "9220a827-d1a3-4447-81e1-5940217d0194"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "Shade Garden — 2027",
+                    "description": "Nursery-grown begonias in the shaded containers after the previous impatiens season.\n Copy Description",
+                    "typeIds": [
+                      "container",
+                      "outdoor"
+                    ],
+                    "startDate": "2027-05-02",
+                    "endDate": "2027-10-26",
+                    "notes": null,
+                    "icon": "flower1",
+                    "color": "#C67BAD",
+                    "name": "Begonias",
+                    "locationId": "system-default-location",
+                    "status": "planned",
+                    "isClosed": false,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:36:02.641Z",
+                    "updatedAt": "2026-11-30T01:36:02.641Z",
+                    "id": "9586ec5f-4abc-44e0-bb2e-e15003a9451f"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "Snowball · Raised Bed 3, zone C · 2026",
+                    "description": "Start seed under protection; transplant on 2026-08-25. Raised Bed 3, zone C. Inside the permanent deer fence.",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "startDate": "2026-07-05",
+                    "endDate": "2026-11-05",
+                    "notes": null,
+                    "icon": null,
+                    "color": null,
+                    "name": "Cauliflower",
+                    "locationId": "system-default-location",
+                    "status": "active",
+                    "isClosed": false,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-29T18:20:51.854Z",
+                    "updatedAt": "2026-11-29T18:20:51.854Z",
+                    "id": "97336628-de18-4d77-ab56-c8850e5365b0"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "Trellis 1 — Catawba",
+                    "description": "Catawba grapes on the first trellis.\nBirds are a major concern during ripening. Reflective deterrents were tried; netting worked better.\nThe vines have performed well in local clay soil in my experience.",
+                    "typeIds": [
+                      "in-ground",
+                      "outdoor"
+                    ],
+                    "startDate": "2024-03-23",
+                    "endDate": null,
+                    "notes": null,
+                    "icon": "1-circle-fill",
+                    "color": "#8765B0",
+                    "name": "Grape Vines",
+                    "locationId": "system-default-location",
+                    "status": "active",
+                    "isClosed": false,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-29T14:33:50.991Z",
+                    "updatedAt": "2026-11-29T14:35:52.852Z",
+                    "id": "9bbb08a7-f1af-42c0-adf6-84a85e60c214"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": null,
+                    "description": null,
+                    "typeIds": [
+                      "container",
+                      "outdoor"
+                    ],
+                    "startDate": "2025-03-05",
+                    "endDate": null,
+                    "notes": null,
+                    "icon": null,
+                    "color": null,
+                    "name": "Oregano",
+                    "locationId": "system-default-location",
+                    "status": "active",
+                    "isClosed": false,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-29T23:05:39.067Z",
+                    "updatedAt": "2026-11-29T23:05:39.067Z",
+                    "id": "a950c703-c5e1-42a4-98e2-37ec154a9ce8"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "Purchased grow kit",
+                    "description": "Boxed oyster mushroom kit with inoculated substrate. Mist the exposed substrate; keep in a warm place with some light. The kit produced large usable mushrooms.",
+                    "typeIds": [
+                      "other",
+                      "indoor"
+                    ],
+                    "startDate": "2025-02-28",
+                    "endDate": "2025-03-15",
+                    "notes": null,
+                    "icon": "cloud-fill",
+                    "color": "#916C4B",
+                    "name": "Oyster Mushrooms",
+                    "locationId": "system-default-location",
+                    "status": "completed",
+                    "isClosed": false,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-29T17:27:04.419Z",
+                    "updatedAt": "2026-11-29T17:27:04.419Z",
+                    "id": "aff8005e-9875-4cf7-a118-0c86f16b4286"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "Nantes · Raised Bed 1, zone C · 2025",
+                    "description": "Direct sow in Raised Bed 1, zone C. Inside the permanent deer fence.",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "startDate": "2025-08-15",
+                    "endDate": "2025-11-15",
+                    "notes": null,
+                    "icon": null,
+                    "color": null,
+                    "name": "Carrots",
+                    "locationId": "system-default-location",
+                    "status": "completed",
+                    "isClosed": true,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-29T17:34:48.503Z",
+                    "updatedAt": "2026-11-29T17:40:03.668Z",
+                    "id": "befd80ba-4c73-46b5-9116-39db72dd2403"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "Cherry Belle · Raised Bed 1, zone B · 2026",
+                    "description": "Direct sow in Raised Bed 1, zone B. Inside the permanent deer fence.",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "startDate": "2026-10-01",
+                    "endDate": "2026-10-31",
+                    "notes": null,
+                    "icon": "cloud-rain-fill",
+                    "color": "#308F91",
+                    "name": "Radishes",
+                    "locationId": "system-default-location",
+                    "status": "planned",
+                    "isClosed": false,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-29T13:31:03.422Z",
+                    "updatedAt": "2026-11-29T13:31:03.422Z",
+                    "id": "c4633198-8c59-4e1a-b2e1-1f45057f131a"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "2025 · Herb and flower seedlings",
+                    "description": "Portable covered greenhouse on the south side of the house for herb and flower seed trays and young plants. Set up for spring propagation and dismantle after use.",
+                    "typeIds": [
+                      "greenhouse"
+                    ],
+                    "startDate": "2025-02-20",
+                    "endDate": "2025-06-20",
+                    "notes": null,
+                    "icon": "house-fill",
+                    "color": "#308F91",
+                    "name": "Portable Greenhouse 2",
+                    "locationId": "system-default-location",
+                    "status": "completed",
+                    "isClosed": true,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-29T19:49:24.237Z",
+                    "updatedAt": "2026-11-29T19:49:47.234Z",
+                    "id": "cba496eb-0cc1-43a7-814f-921febd935cd"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "Front walkway containers — 2026–2027",
+                    "description": "Replace finished petunias with nursery-grown pansies for cool-season color.",
+                    "typeIds": [
+                      "container",
+                      "outdoor"
+                    ],
+                    "startDate": "2026-11-01",
+                    "endDate": "2027-04-25",
+                    "notes": null,
+                    "icon": "flower1",
+                    "color": "#A38DCD",
+                    "name": "Pansies",
+                    "locationId": "system-default-location",
+                    "status": "planned",
+                    "isClosed": false,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-29T17:48:00.475Z",
+                    "updatedAt": "2026-11-29T17:48:00.475Z",
+                    "id": "cdd4f15f-f8e3-490c-ac3e-775ef6c7eb9b"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "Bloomsdale · Raised Bed 1, zone A · 2026",
+                    "description": "Direct sow in Raised Bed 1, zone A. Inside the permanent deer fence.",
+                    "typeIds": [
+                      "outdoor",
+                      "raised-bed"
+                    ],
+                    "startDate": "2026-10-09",
+                    "endDate": "2027-03-12",
+                    "notes": null,
+                    "icon": "snow2",
+                    "color": "#5668A9",
+                    "name": "Spinach",
+                    "locationId": "system-default-location",
+                    "status": "planned",
+                    "isClosed": false,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-29T02:37:38.010Z",
+                    "updatedAt": "2026-11-29T02:43:03.126Z",
+                    "id": "d4324bb0-e0c8-4570-a2c6-827f248269d7"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "Early Girl · Tomato container T1 · 2025",
+                    "description": "Start seed under protection; transplant on 2025-04-27. Tomato container T1. Exposed container; deer protection as needed.",
+                    "typeIds": [
+                      "container",
+                      "outdoor"
+                    ],
+                    "startDate": "2025-03-02",
+                    "endDate": "2025-08-19",
+                    "notes": "Successful container planting. Reuse this configuration next season.",
+                    "icon": null,
+                    "color": null,
+                    "name": "Tomato",
+                    "locationId": "system-default-location",
+                    "status": "completed",
+                    "isClosed": true,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-29T14:46:27.660Z",
+                    "updatedAt": "2026-11-29T15:07:19.350Z",
+                    "id": "da6921c5-4143-446e-bc15-000cb53a689d"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "Two trees",
+                    "description": "Two apple trees growing together within permanent deer fencing. Cultivars and bearing history are not recorded.",
+                    "typeIds": [
+                      "in-ground"
+                    ],
+                    "startDate": "2023-11-18",
+                    "endDate": null,
+                    "notes": null,
+                    "icon": "tree-fill",
+                    "color": "#287D46",
+                    "name": "Apple Trees",
+                    "locationId": "system-default-location",
+                    "status": "active",
+                    "isClosed": false,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-29T01:50:10.918Z",
+                    "updatedAt": "2026-11-29T02:14:57.024Z",
+                    "id": "ed5eb8f7-7db2-4785-83da-117a7dc2f1a8"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "Detroit Dark Red · Raised Bed 2, zone B · 2026",
+                    "description": "Direct sow in Raised Bed 2, zone B. Inside the permanent deer fence.",
+                    "typeIds": [],
+                    "startDate": "2026-08-20",
+                    "endDate": "2026-10-31",
+                    "notes": null,
+                    "icon": "9-circle-fill",
+                    "color": "#C36D82",
+                    "name": "Beets",
+                    "locationId": "system-default-location",
+                    "status": "active",
+                    "isClosed": false,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-29T14:20:45.287Z",
+                    "updatedAt": "2026-11-29T14:24:29.526Z",
+                    "id": "f19ee3c5-6cd4-400f-b6c8-85396127bf41"
+                  }
+                },
+                {
+                  "value": {
+                    "subtitle": "Snowball · Bed 3 C · 2027",
+                    "description": "Start seed under suitable protection; transplant on 2027-03-08 into Bed 3 C.",
+                    "typeIds": [
+                      "raised-bed",
+                      "outdoor"
+                    ],
+                    "startDate": "2027-01-25",
+                    "endDate": "2027-05-15",
+                    "notes": null,
+                    "icon": null,
+                    "color": null,
+                    "name": "Cauliflower",
+                    "locationId": "system-default-location",
+                    "status": "planned",
+                    "isClosed": false,
+                    "thumbnailMediaId": null,
+                    "layoutMediaId": null,
+                    "createdAt": "2026-11-30T01:24:57.241Z",
+                    "updatedAt": "2026-11-30T01:24:57.241Z",
+                    "id": "f1da0fa0-6f8a-4d69-aa36-10559d21c14f"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "name": "locationId",
+                  "keyPath": "locationId",
+                  "multiEntry": false,
+                  "unique": false
+                },
+                {
+                  "name": "name",
+                  "keyPath": "name",
+                  "multiEntry": false,
+                  "unique": false
+                },
+                {
+                  "name": "status",
+                  "keyPath": "status",
+                  "multiEntry": false,
+                  "unique": false
+                },
+                {
+                  "name": "typeIds",
+                  "keyPath": "typeIds",
+                  "multiEntry": true,
+                  "unique": false
+                },
+                {
+                  "name": "updatedAt",
+                  "keyPath": "updatedAt",
+                  "multiEntry": false,
+                  "unique": false
+                }
+              ]
+            },
+            {
+              "name": "listItems",
+              "autoIncrement": false,
+              "keyPath": "id",
+              "records": [],
+              "indexes": [
+                {
+                  "name": "[kind+sortOrder]",
+                  "keyPathArray": [
+                    "kind",
+                    "sortOrder"
+                  ],
+                  "multiEntry": false,
+                  "unique": false
+                },
+                {
+                  "name": "gardenId",
+                  "keyPath": "gardenId",
+                  "multiEntry": false,
+                  "unique": false
+                },
+                {
+                  "name": "kind",
+                  "keyPath": "kind",
+                  "multiEntry": false,
+                  "unique": false
+                }
+              ]
+            },
+            {
+              "name": "locations",
+              "autoIncrement": false,
+              "keyPath": "id",
+              "records": [
+                {
+                  "value": {
+                    "name": "Greenhouse",
+                    "hardinessZone": null,
+                    "isSystemDefault": false,
+                    "createdAt": "2026-11-29T12:54:19.211Z",
+                    "updatedAt": "2026-11-29T12:54:19.211Z",
+                    "id": "0975c7ad-7432-4095-b20d-ca1e4dedff8b"
+                  }
+                },
+                {
+                  "value": {
+                    "name": "Community Garden",
+                    "hardinessZone": "7b",
+                    "isSystemDefault": false,
+                    "createdAt": "2026-11-29T12:53:48.493Z",
+                    "updatedAt": "2026-11-29T12:53:48.493Z",
+                    "id": "445a9f69-d1a7-430c-8b77-9d9b74e995f8"
+                  }
+                },
+                {
+                  "value": {
+                    "id": "system-default-location",
+                    "name": "Home",
+                    "hardinessZone": "8a",
+                    "isSystemDefault": true,
+                    "createdAt": "2026-11-29T01:24:16.370Z",
+                    "updatedAt": "2026-11-29T01:47:47.807Z"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "name": "name",
+                  "keyPath": "name",
+                  "multiEntry": false,
+                  "unique": false
+                }
+              ]
+            },
+            {
+              "name": "notes",
+              "autoIncrement": false,
+              "keyPath": "id",
+              "records": [],
+              "indexes": [
+                {
+                  "name": "gardenId",
+                  "keyPath": "gardenId",
+                  "multiEntry": false,
+                  "unique": false
+                },
+                {
+                  "name": "updatedAt",
+                  "keyPath": "updatedAt",
+                  "multiEntry": false,
+                  "unique": false
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
