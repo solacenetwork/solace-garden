@@ -141,6 +141,33 @@ Keep `sample-garden.json` unchanged while authoring and reviewing the new
 standardized `sample-data.json`. Automated tests remain on the existing fixture
 until a separate, approved migration task.
 
+### Accepted fixture workflow (November 29, 2026)
+
+From the repository root, with Vite running at `http://localhost:5173`:
+
+| Purpose | Command |
+| --- | --- |
+| Continue authoring | `node tests/scripts/capture-fixture.mjs sample-data.json --profile solacegarden` |
+| Preview persistent restoration | `node tests/scripts/restore-fixture.mjs sample-data.json --profile solacegarden` |
+| Authorize persistent restoration | `node tests/scripts/restore-fixture.mjs sample-data.json --profile solacegarden --force` |
+| Inspect without persistent changes | `node tests/scripts/restore-fixture.mjs sample-data.json` |
+
+Use `solacegarden` as the ongoing dedicated authoring profile; do not restore
+before every capture. Restore only when intentionally initializing or replacing
+the profile from a fixture. Close the authoring browser before forced restore.
+Press Enter after edits/autosaves are complete to capture and exit, or to close
+an isolated inspection session. Neither interactive script should require Ctrl+C
+after normal completion.
+
+Implementation: [36ad6e1](https://github.com/solacenetwork/solace-garden/commit/36ad6e1bbac98850a3d8f23717a6e9371cb17986)
+adds shared argument parsing and stdin cleanup; [a975051](https://github.com/solacenetwork/solace-garden/commit/a975051b4849863eb806351b24f33f782225e8e9)
+applies cleanup to capture; [79ca245](https://github.com/solacenetwork/solace-garden/commit/79ca2457088e67599d106af74c20b0947df9939a)
+adds persistent restore, dry-run protection, disposable trial and verification.
+
+Developer-confirmed FR-01–FR-06 all passed on November 29, 2026, using
+`sample-data.json` with 125 Gardens. See [TESTING_NOTES.md](../docs/TESTING_NOTES.md)
+for the acceptance evidence and scope limitations.
+
 ## Viewport cleanup and Step 6.5 Garden Identity
 
 The original 40 viewport cases repeated the same bottom-reachability check over
