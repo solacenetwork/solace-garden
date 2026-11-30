@@ -1,7 +1,7 @@
 # SOLACE Garden — Milestone History
 
 **Created:** 2026-11-21  
-**Updated:** 2026-11-25  
+**Updated:** 2026-11-30  
 **Purpose:** Durable evidence for accepted milestones, whether or not their monday.com items are currently retained.
 
 ## Policy
@@ -12,7 +12,7 @@ Records below were transferred from the roadmap **without rewriting acceptance c
 
 Only developer-accepted work belongs here. An acceptance date is recorded only when established in the original record. Don't remove a monday.com item merely because its documentation now lives here. Before a future capacity-driven retirement, preserve any unique monday.com notes, attachments and links.
 
-**Identifier distinction:** `GARDEN-UI-8A4` is part of the post-8F UI redesign and is distinct from `GARDEN-V1-8A` (Storage Foundations). V1 feature work resumes at `GARDEN-V1-8G` after UI Step 10.
+**Identifier distinction:** `GARDEN-UI-8A4` is part of the post-8F UI redesign and is distinct from `GARDEN-V1-8A` (Storage Foundations). V1 feature work resumes at `GARDEN-V1-8G` after UI Steps 10 and 9 (accepted November 30, 2026).
 
 ## Historical acceptance records
 
@@ -411,3 +411,8 @@ When additional milestones are accepted, copy the factual acceptance outcome, ve
 #### GARDEN-UI-10D — Shared visual consistency
 
 **10D and umbrella Step 10 closed November 26, 2026 (implementation and automated acceptance; comprehensive manual acceptance carried into Step 9 by developer decision).** Implementation [`c52e671`](https://github.com/solacenetwork/solace-garden/commit/c52e6715455d05cfed28016146b81796f316312e) bridges existing Garden semantic tokens into Bootstrap 6 alpha.2, standardizes button/link states and system typography, corrects competing invalid-field focus colors and feedback spacing, top-aligns paired fields, styles missing-Garden Note recovery information with an icon cue, corrects lifecycle select/checkbox markup and Template-name invalid styling, and records reusable conventions in UI_CONVENTIONS.md. Codex reported focused Vitest 22/22 across three files and clean diff check; no full suites, build or browser automation run by Codex as requested. Actual commit reviewed. Developer reported all final automated acceptance commands passed (full Vitest, production build and Playwright; expected unchanged counts 727 and 57 respectively, exact final output not separately supplied). Developer's preliminary desktop inspection approved improved buttons/forms and identified PageHeader action clustering, recorded as nonblocking UI-020 for 8T in [`d63f926`](https://github.com/solacenetwork/solace-garden/commit/d63f9266f68b3d51cc7678dff895e30f41e1baf4). No comprehensive 10D manual checklist was executed or claimed passed; its visual/form/lifecycle checks are explicitly part of Step 9, alongside the full responsive, keyboard, workflow and installed-PWA matrix. No independent automated execution by documentation editor. No dependency, schema or domain contract changes. **Next: Step 9 integrated acceptance.** Resolve functional/accessibility blockers there; defer nonblocking visual refinements to 8T. Original feature 8G remains gated on Step 9.
+
+
+#### GARDEN-UI-9 — Integrated acceptance and fixture foundation
+
+**Closure — November 30, 2026 (developer acceptance):** UI Redesign Step 9 and the umbrella redesign are complete. Scenarios 9-01–13 and CP-01–13 accepted through targeted UI checks and validated fixture expansion. The developer explicitly accepted prior successful phone/tablet/installed-PWA testing in lieu of another dedicated 9-14 device pass, and waived the remaining redundant 9-15 capture/isolated mutate-and-restore cycle; no fresh device matrix or isolated repeat is claimed. The committed [sample-data.json](../tests/fixtures/sample-data.json) at [6dd09d0](https://github.com/solacenetwork/solace-garden/commit/6dd09d0968095a34c6ae81e56e15f94409ca5b9d) was restored and accepted, and final static comparison against G/S inputs found zero audited value/reference mismatches (239 data records, one control record, unique data IDs, one origin, zero cookies, intentional TP-009 missing Location). Existing automated sample-garden.json remains unchanged. Actual prior runtime evidence and deviations: [TESTING_NOTES.md](TESTING_NOTES.md). Nonblocking issues remain in [UI_ISSUES.md](UI_ISSUES.md) and [PARKING_LOT.md](PARKING_LOT.md); no known blocking defect reported. Resume GARDEN-V1-8G; later feature and release acceptance gates remain in force.
