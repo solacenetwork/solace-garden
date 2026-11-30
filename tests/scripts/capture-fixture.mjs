@@ -6,6 +6,7 @@ import {
 	printSummary,
 	safeWriteFixture,
 	validateStorageState,
+	waitForEnter,
 } from './fixture-state.mjs';
 
 const { fixturePath, profilePath } = parseArguments(process.argv.slice(2), {
@@ -42,7 +43,7 @@ try {
 	console.log(`Fixture authoring profile: ${displayPath(profilePath)}`);
 	console.log('Application storage is ready. Build or update the fixture records in Chromium.');
 	console.log('Before capture, finish editing, leave draft editors or confirm their saved status, then press Enter here.');
-	await new Promise((resolve) => process.stdin.once('data', resolve));
+	await waitForEnter();
 
 	const state = await context.storageState({ indexedDB: true });
 	const validation = validateStorageState(state, { capture: true });
