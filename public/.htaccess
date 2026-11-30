@@ -1,0 +1,14 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Exclude the standalone /sg application from SPA routing.
+    RewriteRule ^sg(?:/|$) - [END]
+
+    # Preserve existing files and directories.
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+
+    # Route application URLs to the SPA entry point.
+    RewriteRule ^ index.html [L]
+</IfModule>
+
