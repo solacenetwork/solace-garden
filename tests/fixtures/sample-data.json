@@ -85,6 +85,18 @@
                 },
                 {
                   "value": {
+                    "id": "2e2f9e0f-4cb0-411d-8cad-0e7f8a4113c1",
+                    "kind": "note",
+                    "subjectId": null,
+                    "isNew": true,
+                    "text": "Compare container tomato watering and fruit development. Still need to review the",
+                    "gardenId": "9220a827-d1a3-4447-81e1-5940217d0194",
+                    "createdAt": "2026-11-30T16:48:37.689Z",
+                    "updatedAt": "2026-11-30T16:48:37.689Z"
+                  }
+                },
+                {
+                  "value": {
                     "id": "30d9150e-cecb-4033-89b2-234c64121217",
                     "kind": "garden",
                     "subjectId": null,
@@ -230,6 +242,18 @@
                 },
                 {
                   "value": {
+                    "id": "70880c88-c73a-49a3-850e-0316861bcbbc",
+                    "kind": "note",
+                    "subjectId": "3f51ac6b-9bb5-4edf-92db-29fac694dd24",
+                    "isNew": false,
+                    "text": "The elderberry patch is spreading by suckers. Mark the intended boundary and remove shoots outside it. The edging material is not decided. Possible boundary materials to compare:",
+                    "gardenId": "3727c0e6-2857-481b-b3c4-12914357411a",
+                    "createdAt": "2026-11-30T16:48:37.690Z",
+                    "updatedAt": "2026-11-30T16:48:37.690Z"
+                  }
+                },
+                {
+                  "value": {
                     "id": "81101532-4400-4a21-bfa8-52e9445a2125",
                     "kind": "garden",
                     "subjectId": null,
@@ -293,7 +317,7 @@
                     "kind": "note",
                     "subjectId": null,
                     "isNew": true,
-                    "text": "Spring supply inventory: check seed packets, labels, trays and ",
+                    "text": "Spring supply inventory: check seed packets, labels, trays and",
                     "gardenId": null,
                     "createdAt": "2026-11-30T16:48:15.727Z",
                     "updatedAt": "2026-11-30T16:48:17.207Z"
@@ -332,7 +356,7 @@
                     "kind": "note",
                     "subjectId": "0729771b-8d9e-429e-8f28-10240d96f334",
                     "isNew": false,
-                    "text": "The hose nozzle was leaking at the connection. Replacing the rubber gasket resolved the problem. Also check the spare nozzle and remaining washers before ",
+                    "text": "The hose nozzle was leaking at the connection. Replacing the rubber gasket resolved the problem. Also check the spare nozzle and remaining washers before",
                     "gardenId": null,
                     "createdAt": "2026-11-30T16:48:35.624Z",
                     "updatedAt": "2026-11-30T16:48:37.663Z"
@@ -4513,6 +4537,24 @@
               "records": [
                 {
                   "value": {
+                    "text": "Hung old CDs and pie tins near the blueberry bushes. Birds were still eating berries.",
+                    "gardenId": "8d0277a4-bd24-4dbf-a4e7-783677d60506",
+                    "createdAt": "2026-11-30T16:48:37.675Z",
+                    "updatedAt": "2026-11-30T16:48:37.675Z",
+                    "id": "04d478db-3979-4d58-8b15-cee776e49906"
+                  }
+                },
+                {
+                  "value": {
+                    "text": "Some lower leaves are yellowing. Inspect the plants and compare with the other containers before deciding what to do.",
+                    "gardenId": "9220a827-d1a3-4447-81e1-5940217d0194",
+                    "createdAt": "2026-11-30T16:48:37.673Z",
+                    "updatedAt": "2026-11-30T16:48:37.673Z",
+                    "id": "054fbeb0-7cae-4353-8746-b4a0b22724b9"
+                  }
+                },
+                {
+                  "value": {
                     "text": "The hose nozzle was leaking at the connection. Replacing the rubber gasket resolved the problem.",
                     "gardenId": null,
                     "createdAt": "2026-11-30T16:47:42.776Z",
@@ -4522,11 +4564,74 @@
                 },
                 {
                   "value": {
+                    "text": "Received a handful of garlic cloves from someone and planted them in the raised bed in November.",
+                    "gardenId": "2e764022-da10-4635-8703-43488f4f6011",
+                    "createdAt": "2026-11-30T16:48:37.670Z",
+                    "updatedAt": "2026-11-30T16:48:37.670Z",
+                    "id": "2f52cd57-13d4-4fdd-8ed6-e82212043d47"
+                  }
+                },
+                {
+                  "value": {
                     "text": "The elderberry patch is spreading by suckers. Mark the intended boundary and remove shoots outside it. The edging material is not decided.",
-                    "gardenId": null,
+                    "gardenId": "3727c0e6-2857-481b-b3c4-12914357411a",
                     "createdAt": "2026-11-30T16:47:38.832Z",
                     "updatedAt": "2026-11-30T16:47:38.832Z",
                     "id": "3f51ac6b-9bb5-4edf-92db-29fac694dd24"
+                  }
+                },
+                {
+                  "value": {
+                    "text": "Netting worked better than the reflective deterrents. Check for gaps before the next blueberry season.",
+                    "gardenId": "8d0277a4-bd24-4dbf-a4e7-783677d60506",
+                    "createdAt": "2026-11-30T16:48:37.676Z",
+                    "updatedAt": "2026-11-30T16:48:37.676Z",
+                    "id": "4393fb3f-8aa4-435a-8de0-426ba369cc7c"
+                  }
+                },
+                {
+                  "value": {
+                    "text": "The garden cart’s left tire gradually loses pressure. Inspect it before moving another load of soil.",
+                    "gardenId": null,
+                    "createdAt": "2026-11-30T16:48:37.666Z",
+                    "updatedAt": "2026-11-30T16:48:37.666Z",
+                    "id": "560ca722-f1ad-405e-866e-4f556d34d26d"
+                  }
+                },
+                {
+                  "value": {
+                    "text": "Poppies returned for a couple of seasons and then disappeared. I do not know whether they failed to reseed or deer ate them.",
+                    "gardenId": "0453aca3-cf6a-4471-b154-d895defbeba8",
+                    "createdAt": "2026-11-30T16:48:37.681Z",
+                    "updatedAt": "2026-11-30T16:48:37.681Z",
+                    "id": "6d9b1190-c31c-4a2c-8367-a6f3d7fd41ed"
+                  }
+                },
+                {
+                  "value": {
+                    "text": "Review the soil test results before purchasing amendments. Keep the recommendations with the next bed preparation plan.",
+                    "gardenId": null,
+                    "createdAt": "2026-11-30T16:48:37.665Z",
+                    "updatedAt": "2026-11-30T16:48:37.665Z",
+                    "id": "735ce96c-3fa5-4a34-80ac-1b9e0ece8c82"
+                  }
+                },
+                {
+                  "value": {
+                    "text": "Bird netting was more effective than the reflective deterrents near the first grape trellis.",
+                    "gardenId": "9bbb08a7-f1af-42c0-adf6-84a85e60c214",
+                    "createdAt": "2026-11-30T16:48:37.677Z",
+                    "updatedAt": "2026-11-30T16:48:37.677Z",
+                    "id": "7abeec7a-1794-4def-8b10-ce5c1dd8adcf"
+                  }
+                },
+                {
+                  "value": {
+                    "text": "Severe insect damage ended the yellow crookneck planting before its expected first harvest. No harvest was recorded.",
+                    "gardenId": "0291ba56-2219-4fb8-b708-05b1a55ef8d4",
+                    "createdAt": "2026-11-30T16:48:37.685Z",
+                    "updatedAt": "2026-11-30T16:48:37.685Z",
+                    "id": "7b3e51a4-d8bc-469c-831d-63de80dc0b59"
                   }
                 },
                 {
@@ -4540,11 +4645,155 @@
                 },
                 {
                   "value": {
+                    "text": "First blossoms appeared on the Early Girl planting. Check the supports as the plants grow.",
+                    "gardenId": "0dc6fa51-aed3-443d-9d3b-8e7f33354204",
+                    "createdAt": "2026-11-30T16:48:37.671Z",
+                    "updatedAt": "2026-11-30T16:48:37.671Z",
+                    "id": "7f61effe-ae9c-417c-8514-eb8a27792188"
+                  }
+                },
+                {
+                  "value": {
+                    "text": "Center Island — returning plants and replacements\n\n1. The Easter lily was eaten by deer.\n2. Deer damaged the tulips and dug up bulbs; garlic chives replaced them.\n3. Daffodils and irises have generally been left alone here.\n\nContinue occasional watering, mulching and trimming. Deer avoidance is a local observation, not a guarantee.",
+                    "gardenId": "c5fec0a0-a0b3-44f5-8595-5883be24f7e1",
+                    "createdAt": "2026-11-30T16:48:37.683Z",
+                    "updatedAt": "2026-11-30T16:48:37.683Z",
+                    "id": "8e281ec3-3d62-4237-8c03-1ac18995740b"
+                  }
+                },
+                {
+                  "value": {
+                    "text": "Container tomatoes need more frequent watering during hot weather. Check the potting mix before watering.",
+                    "gardenId": "9220a827-d1a3-4447-81e1-5940217d0194",
+                    "createdAt": "2026-11-30T16:48:37.672Z",
+                    "updatedAt": "2026-11-30T16:48:37.672Z",
+                    "id": "8e4dfe47-0e0c-447c-8439-256b13f243d2"
+                  }
+                },
+                {
+                  "value": {
+                    "text": "Several plant labels faded outdoors. Try a permanent outdoor marker when making labels for the next planting.",
+                    "gardenId": null,
+                    "createdAt": "2026-11-30T16:48:37.667Z",
+                    "updatedAt": "2026-11-30T16:48:37.667Z",
+                    "id": "8e9ecd01-947d-467e-83c0-342a8556cb07"
+                  }
+                },
+                {
+                  "value": {
+                    "text": "The impatiens provided summer color in 2025. Deer began grazing them in October, near the end of the season.",
+                    "gardenId": "4564a3e1-3381-4f41-965b-f5d7f7aeb216",
+                    "createdAt": "2026-11-30T16:48:37.684Z",
+                    "updatedAt": "2026-11-30T16:48:37.684Z",
+                    "id": "957108a0-7c4e-4f1b-822a-3b9cd526d05b"
+                  }
+                },
+                {
+                  "value": {
+                    "text": "The DIY lettuce system used square PVC channels, cups with clay beads, fluorescent lighting and circulating nutrient water from a shared reservoir. The lettuce grew well and had substantial roots at harvest.",
+                    "gardenId": "7bf5ffbd-7cb7-4a27-8e31-e0e1db282753",
+                    "createdAt": "2026-11-30T16:48:37.686Z",
+                    "updatedAt": "2026-11-30T16:48:37.686Z",
+                    "id": "a426c98d-ecd9-4a9f-8ad5-aaae89035799"
+                  }
+                },
+                {
+                  "value": {
+                    "text": "The oyster mushroom box kit produced large usable mushrooms. I enjoyed the flavor and would try another kit.",
+                    "gardenId": "aff8005e-9875-4cf7-a118-0c86f16b4286",
+                    "createdAt": "2026-11-30T16:48:37.687Z",
+                    "updatedAt": "2026-11-30T16:48:37.687Z",
+                    "id": "a527c3dc-1048-4ec5-8001-bf8adb93f693"
+                  }
+                },
+                {
+                  "value": {
+                    "text": "Both young fig trees remain small and have not produced fruit. Keep the deer fencing in place while the trees become established.",
+                    "gardenId": "9a6fbd84-d63e-460b-851e-65f4bdb485a4",
+                    "createdAt": "2026-11-30T16:48:37.679Z",
+                    "updatedAt": "2026-11-30T16:48:37.679Z",
+                    "id": "a5576f54-b7c0-4e67-8e8b-3b74f587f2f5"
+                  }
+                },
+                {
+                  "value": {
+                    "text": "Compare Better Boy with last year’s tomato varieties: plant growth, fruit development and how often the containers needed watering.",
+                    "gardenId": "9220a827-d1a3-4447-81e1-5940217d0194",
+                    "createdAt": "2026-11-30T16:48:37.674Z",
+                    "updatedAt": "2026-11-30T16:48:37.674Z",
+                    "id": "b13c7999-e8cd-4141-8f04-d913201a2d5d"
+                  }
+                },
+                {
+                  "value": {
+                    "text": "Keep the beans and summer squash in separate parts of the community plot. Inspect the supports and clear spent plants when this season finishes.",
+                    "gardenId": "371a4cea-c864-48ee-9324-b89776208a15",
+                    "createdAt": "2026-11-30T16:48:37.688Z",
+                    "updatedAt": "2026-11-30T16:48:37.688Z",
+                    "id": "b5c6c006-7839-4330-8dc1-75bfb2f6ec79"
+                  }
+                },
+                {
+                  "value": {
+                    "text": "Mockingbirds are eating the elderberries. The bushes are still young and there is no fruit netting yet.",
+                    "gardenId": "3727c0e6-2857-481b-b3c4-12914357411a",
+                    "createdAt": "2026-11-30T16:48:37.680Z",
+                    "updatedAt": "2026-11-30T16:48:37.680Z",
+                    "id": "c530509f-7eeb-4a31-84a3-57b0d818db4b"
+                  }
+                },
+                {
+                  "value": {
+                    "text": "Check moisture under the mulch during hot weather. Water only as needed and leave room around the plants.",
+                    "gardenId": "0453aca3-cf6a-4471-b154-d895defbeba8",
+                    "createdAt": "2026-11-30T16:48:37.682Z",
+                    "updatedAt": "2026-11-30T16:48:37.682Z",
+                    "id": "c964bb64-1ec7-4b44-8a58-0b667c5c8134"
+                  }
+                },
+                {
+                  "value": {
+                    "text": "Cleaned and sharpened the pruning tools before putting them away for winter.",
+                    "gardenId": null,
+                    "createdAt": "2026-11-30T16:48:37.669Z",
+                    "updatedAt": "2026-11-30T16:48:37.669Z",
+                    "id": "cd01280f-75ad-4792-8e21-85e694dab14a"
+                  }
+                },
+                {
+                  "value": {
                     "text": "Rotate the crops next season. Review which parts of the raised beds held beans, tomatoes and cool-weather vegetables before planning the next planting.",
                     "gardenId": null,
                     "createdAt": "2026-11-30T16:45:13.033Z",
                     "updatedAt": "2026-11-30T16:45:13.033Z",
                     "id": "d22a313f-1a96-4773-883e-675f9bad60f3"
+                  }
+                },
+                {
+                  "value": {
+                    "text": "Insect activity increases in late May and early June. Watch for Japanese beetles in June and whiteflies, aphids and caterpillars during summer.",
+                    "gardenId": null,
+                    "createdAt": "2026-11-30T16:48:37.668Z",
+                    "updatedAt": "2026-11-30T16:48:37.668Z",
+                    "id": "dc2d0420-40f0-4a07-8f85-0668a855392b"
+                  }
+                },
+                {
+                  "value": {
+                    "text": "Inspect the connections on the second grape trellis. Keep its maintenance history separate from the first trellis.",
+                    "gardenId": "59a5491d-e054-4a9e-97ef-62bd0ca71341",
+                    "createdAt": "2026-11-30T16:48:37.678Z",
+                    "updatedAt": "2026-11-30T16:48:37.678Z",
+                    "id": "eb550234-2a29-4934-8ade-12504d41b684"
+                  }
+                },
+                {
+                  "value": {
+                    "text": "Inspected the permanent deer fence surrounding all three raised beds. Check the ties and posts again before the spring planting season.",
+                    "gardenId": null,
+                    "createdAt": "2026-11-30T16:48:37.664Z",
+                    "updatedAt": "2026-11-30T16:48:37.664Z",
+                    "id": "f6561073-de8a-4db4-89de-8c193eb14484"
                   }
                 }
               ],
