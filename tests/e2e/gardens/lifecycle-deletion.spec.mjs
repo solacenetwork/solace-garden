@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 
 const storageState = JSON.parse(readFileSync(
-  new URL('../../fixtures/sample-garden.json', import.meta.url),
+  new URL('../../fixtures/sample-data.json', import.meta.url),
   'utf8',
 ));
 const origin = storageState.origins.find(({ origin: value }) => value === 'http://localhost:5173');
@@ -11,16 +11,23 @@ const records = (storeName) => database?.stores.find(({ name }) => name === stor
 const gardens = records('gardens');
 const listItems = records('listItems');
 const notes = records('notes');
-const gardenToDelete = gardens?.find(({ name }) => name === 'Tomatoes');
-const survivingGarden = gardens?.find(({ name }) => name === 'Flower Garden');
+const lifecycleGarden = gardens?.find(({ id }) => id === '09318539-0b41-47b2-8d4c-97492b1ecbfb');
+const gardenToDelete = gardens?.find(({ id }) => id === '0dc6fa51-aed3-443d-9d3b-8e7f33354204');
+const survivingGarden = gardens?.find(({ id }) => id === '0453aca3-cf6a-4471-b154-d895defbeba8');
 const associatedNotes = notes?.filter(({ gardenId }) => gardenId === gardenToDelete?.id) ?? [];
 const associatedListItems = listItems?.filter(({ gardenId }) => gardenId === gardenToDelete?.id) ?? [];
 
-if (!gardenToDelete || !survivingGarden || associatedNotes.length === 0
+if (!lifecycleGarden || !gardenToDelete || !survivingGarden || associatedNotes.length === 0
   || !associatedListItems.some(({ kind }) => kind === 'task')
   || !associatedListItems.some(({ kind }) => kind === 'wishlist')) {
-  throw new Error('sample-garden.json must include lifecycle Gardens and associated Note, Task, and Wish List records.');
+  throw new Error('sample-data.json must include the expected lifecycle Gardens and associated Note, Task, and Wish List records.');
 }
+
+// The accepted fixture's associated Tomato is Active and locked. This isolated
+// test context promotes it to Archived so permanent deletion starts from the
+// same locked lifecycle condition the regression covers.
+gardenToDelete.status = 'archived';
+gardenToDelete.isClosed = true;
 
 test.use({ storageState });
 
@@ -84,12 +91,10 @@ async function expandListsAccordion(page, kind) {
 }
 
 test('Garden status changes persist; Locked and Archived Gardens require explicit unlocking', async ({ page }) => {
-  const gardenId = gardens.find(({ name }) => name === 'Fruit trees')?.id;
-  expect(gardenId).toBeTruthy();
-  const gardenPath = `/gardens/${gardenId}`;
+  const gardenPath = `/gardens/${lifecycleGarden.id}`;
 
   await page.goto(gardenPath);
-  await expect(page.getByRole('heading', { name: 'Fruit trees', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: lifecycleGarden.name, level: 1 })).toBeVisible();
   await expect(page.locator('.garden-facts').getByText('Planned', { exact: true })).toBeVisible();
 
   await page.getByLabel('Status', { exact: true }).selectOption('active');

@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test.use({ storageState: 'tests/fixtures/sample-garden.json' });
+test.use({ storageState: 'tests/fixtures/sample-data.json' });
 
 test('Quick Start creates a Garden that remains accessible after reload', async ({ page }) => {
   const gardenName = `Playwright Quick Start ${Date.now()}`;

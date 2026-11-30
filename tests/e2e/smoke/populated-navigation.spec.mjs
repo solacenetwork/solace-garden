@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 // Each test gets a fresh, isolated browser context populated from this snapshot.
-test.use({ storageState: 'tests/fixtures/sample-garden.json' });
+test.use({ storageState: 'tests/fixtures/sample-data.json' });
 
 test('Gardens page renders populated Garden records', async ({ page }) => {
   await page.goto('/gardens');

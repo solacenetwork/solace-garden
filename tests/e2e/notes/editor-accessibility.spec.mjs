@@ -1,19 +1,19 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 
-const fixture = JSON.parse(readFileSync(new URL('../../fixtures/sample-garden.json', import.meta.url), 'utf8'));
+const fixture = JSON.parse(readFileSync(new URL('../../fixtures/sample-data.json', import.meta.url), 'utf8'));
 const origin = fixture.origins.find(entry => entry.origin === 'http://localhost:5173');
 const gardenDb = origin?.indexedDB?.find(db => db.name.startsWith('solace-garden-data-'));
 const draftStore = gardenDb?.stores?.find(store => store.name === 'drafts');
 const draft = draftStore?.records
   ?.map(entry => entry.value)
-  .find(record => record.kind === 'note' && record.isNew && record.text?.trim());
+  .find(record => record.id === 'aebd8a48-e061-4832-be6c-e9c2474b766d');
 
 if (!draft) {
-  throw new Error('sample-garden.json must contain a non-empty new Note draft.');
+  throw new Error('sample-data.json must contain the expected independent new Note draft.');
 }
 
-test.use({ storageState: 'tests/fixtures/sample-garden.json' });
+test.use({ storageState: 'tests/fixtures/sample-data.json' });
 
 async function visibility(page) {
   return page.locator('.note-editor__primary-actions button[type="submit"]').evaluate(element => {

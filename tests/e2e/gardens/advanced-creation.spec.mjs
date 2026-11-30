@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test.use({ storageState: 'tests/fixtures/sample-garden.json' });
+test.use({ storageState: 'tests/fixtures/sample-data.json' });
 
 async function openAdvanced(page) {
   await page.goto('/gardens/new/advanced');

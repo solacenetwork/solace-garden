@@ -19,7 +19,7 @@ import {
 import { validateRecordId } from '../../src/storage/validation.js';
 
 export const APP_ORIGIN = 'http://localhost:5173';
-export const DEFAULT_FIXTURE_FILENAME = 'sample-garden.json';
+export const DEFAULT_FIXTURE_FILENAME = 'sample-data.json';
 export const DEFAULT_PROFILE_PATH = resolve('tests/.chrome-fixture-profile');
 
 const FIXTURE_DIRECTORY = resolve('tests/fixtures');

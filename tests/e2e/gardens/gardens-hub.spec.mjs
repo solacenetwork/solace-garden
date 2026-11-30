@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 
 const storageState = JSON.parse(readFileSync(
-  new URL('../../fixtures/sample-garden.json', import.meta.url),
+  new URL('../../fixtures/sample-data.json', import.meta.url),
   'utf8',
 ));
 const origin = storageState.origins.find(entry => entry.origin === 'http://localhost:5173');
@@ -11,7 +11,7 @@ const gardensStore = gardenDatabase?.stores?.find(store => store.name === 'garde
 const draftsStore = gardenDatabase?.stores?.find(store => store.name === 'drafts');
 
 if (!gardensStore || !draftsStore) {
-  throw new Error('sample-garden.json must contain the Gardens and Drafts IndexedDB stores.');
+  throw new Error('sample-data.json must contain the Gardens and Drafts IndexedDB stores.');
 }
 
 const gardens = [

@@ -1,7 +1,7 @@
 # SOLACE Garden — Testing Notes
 
 **Status:** Step 9 and UI Redesign accepted November 30, 2026; standardized fixture and local Playwright workflow complete.  
-**Current accepted baseline:** November 26 developer-reported 727 Vitest / 57 Playwright / production build passes; Step 9 closed November 30 after accepted targeted UI checks and validated 239-record fixture expansion. No new full suite was executed during closure or documentation consolidation. See the detailed Step 9 closure below and TEST_COVERAGE_AUDIT.md for scope and limitations.
+**Current accepted baseline:** November 30 fixture consolidation: 727 Vitest, 57 Playwright and production build passed against the accepted 239-record `sample-data.json` fixture. Step 9 closure evidence and its limitations remain recorded below.
 
 **Historical checkpoints:** The previous detailed opening progress log is preserved in [the pre-consolidation revision](https://github.com/solacenetwork/solace-garden/blob/54bc163419db5baa0fdfd0fc7cb05676f8beac63/docs/TESTING_NOTES.md). Earlier partial and intermittent runs remain historical evidence, not current pending gates.
 
@@ -108,7 +108,8 @@ tests/
 │       ├── delete.spec.mjs
 │       └── workflows.spec.mjs
 ├── fixtures/
-│   └── sample-garden.json
+│   ├── sample-data.json
+│   └── sample-garden.json (superseded; retained temporarily for archival)
 ├── scripts/
 │   ├── capture-fixture.mjs
 │   └── restore-fixture.mjs
@@ -120,7 +121,7 @@ Organize new tests by **feature/function** rather than project milestone. Add di
 ## 5. Fixture and execution conventions
 
 - `playwright.config.mjs` uses Playwright-managed Chromium (`@playwright/test` pinned at **1.65.1**), one worker, 30-second test timeout and 90-second browser launch allowance. Vite is started or reused at `http://localhost:5173`.
-- Populated tests load `tests/fixtures/sample-garden.json` into **separate nonpersistent browser contexts**. Even deletion tests must never change the committed fixture or the persistent fixture-authoring browser profile.
+- Populated tests load `tests/fixtures/sample-data.json` into **separate nonpersistent browser contexts**. Even deletion tests must never change the committed fixture or the persistent fixture-authoring browser profile.
 - The fixture includes the `solace-config` IndexedDB database and a populated Garden data database with Gardens, Notes, list items, templates, drafts, and related records. It contains only localhost storage and no cookies.
 - Run `node tests/scripts/capture-fixture.mjs` to author and recapture data using the dedicated Chromium profile. Run `node tests/scripts/restore-fixture.mjs` to inspect a temporary restored session. Review changed test data before committing; don't use real private user data in test snapshots.
 - HTML reports live under `playwright-report/`, with test artifacts under `test-results/`; both are ignored by Git. Failed tests retain screenshots/traces, and certain layout failures attach JSON diagnostics.
@@ -266,3 +267,11 @@ Baseline: developer-reported Nov 26 full Vitest, Playwright and build passed (ex
 ## Documentation consolidation — November 30, 2026
 
 Exact retained inputs remain in MANUAL_GARDEN_INPUTS.md and MANUAL_SUPPORTING_INPUTS.md; reusable scenarios and future dataset evolution are in MANUAL_ACCEPTANCE.md. The intermediate [coverage matrix](https://github.com/solacenetwork/solace-garden/blob/54bc163419db5baa0fdfd0fc7cb05676f8beac63/docs/MANUAL_COVERAGE_MATRIX.md), [content pool](https://github.com/solacenetwork/solace-garden/blob/54bc163419db5baa0fdfd0fc7cb05676f8beac63/docs/MANUAL_TEST_DATASET.md) and [planting schedule](https://github.com/solacenetwork/solace-garden/blob/54bc163419db5baa0fdfd0fc7cb05676f8beac63/docs/MASTER_PLANTING_SCHEDULE.md) are historical planning evidence, not active requirements. Preserve their stable reference IDs for traceability. Existing automated audit remains available in TEST_COVERAGE_AUDIT.md for targeted regression maintenance. UI-026 retains the confirmed selector usability observation; no new tests, fixture mutations, application changes or production backup implementation were performed during this cleanup.
+
+## Populated fixture consolidation — November 30, 2026
+
+Populated Playwright coverage, the Garden draft fixture-contract Vitest and the capture/restore utility default now use the accepted `tests/fixtures/sample-data.json`. The before/after inventory remains 57 Playwright tests in 15 spec files, so no regression case was removed. The untouched pre-change baseline passed 57/57 in 3.6 minutes; the final consolidated suite passed 57/57 in 3.3 minutes. Full Vitest passed 727/727 and the production build succeeded.
+
+Stable UUID selections replace ambiguous name-first fixture lookup: Rutabagas for lifecycle progression; the locked Early Girl Tomato with associated Note, Task and Wish List item for isolated archived deletion; The Bee Garden and an independent saved Note for navigation; and the independent Spring supply inventory draft for Note editor accessibility. Template coverage uses The Bee Garden for save/delete, TP-001 for accepted Template application and TP-009 for the intentional missing-Location fallback. Specialized lifecycle, identity, collection-classification and TP-009 pre-deletion states are created only in each test's cloned browser context. List accordion preferences are initialized per context, and Notes layout targets the actual final Garden accordion control instead of assuming independent Notes are page-last.
+
+The utility still accepts explicit fixture filenames, named profiles, dry runs and forced persistent replacement with the existing validation and safeguards. Default fixture validation reports the accepted 125 Gardens, 48 list items, 29 Notes, 3 Locations, 8 Types, 9 Templates and 17 drafts, plus only the expected TP-009 warning. `sample-data.json` remained unchanged during the consolidation. The superseded `sample-garden.json` is no longer consumed by active tests or utilities and is safe for the developer to archive after review.

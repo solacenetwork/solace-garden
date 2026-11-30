@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test.use({ storageState: 'tests/fixtures/sample-garden.json' });
+test.use({ storageState: 'tests/fixtures/sample-data.json' });
 
 function outstandingList(page, listConfig) {
   return page.locator(`.lists-list[aria-label="Outstanding ${listConfig.title}"]`);
@@ -60,6 +60,15 @@ test('creates, completes, edits, and persists a Task', async ({ page }) => {
   const taskName = `Playwright Task ${Date.now()}`;
   const updatedName = `${taskName} updated`;
 
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('playwright-list-accordion-initialized')) {
+      localStorage.setItem('solace-garden.lists.accordion-state', JSON.stringify({
+        task: false,
+        wishlist: false,
+      }));
+      sessionStorage.setItem('playwright-list-accordion-initialized', 'true');
+    }
+  });
   await page.goto('/tasks');
   await page.getByRole('textbox', { name: 'New task' }).fill(taskName);
   await page.getByRole('button', { name: 'Add task' }).click();
@@ -105,6 +114,15 @@ test('creates a Wish List item with optional fields, marks it purchased, and per
   const notes = 'Save for the spring planting.';
   const productUrl = 'https://example.com/garden-seeds';
 
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('playwright-list-accordion-initialized')) {
+      localStorage.setItem('solace-garden.lists.accordion-state', JSON.stringify({
+        task: false,
+        wishlist: false,
+      }));
+      sessionStorage.setItem('playwright-list-accordion-initialized', 'true');
+    }
+  });
   await page.goto('/wishlist');
   await page.getByRole('textbox', { name: 'New Wish List item' }).fill(itemName);
   await page.getByRole('button', { name: 'Add item' }).click();

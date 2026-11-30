@@ -25,7 +25,7 @@ const UPDATED = '2026-11-07T18:05:00.000Z';
 describe('Garden draft fixture contract', () => {
 	it('validates populated Garden drafts with the current repository contract', async () => {
 		const storageState = JSON.parse(readFileSync(
-			new URL('../../tests/fixtures/sample-garden.json', import.meta.url),
+			new URL('../../tests/fixtures/sample-data.json', import.meta.url),
 			'utf8',
 		));
 		const database = storageState.origins
@@ -36,7 +36,7 @@ describe('Garden draft fixture contract', () => {
 		const gardenDrafts = draftsStore.records
 			.map(({ value }) => value)
 			.filter(({ kind }) => kind === 'garden');
-		expect(gardenDrafts).toHaveLength(3);
+		expect(gardenDrafts).toHaveLength(13);
 
 		const repository = createDraftsRepository({
 			table: () => ({ put: async () => {} }),

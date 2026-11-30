@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test.use({ storageState: 'tests/fixtures/sample-garden.json' });
+test.use({ storageState: 'tests/fixtures/sample-data.json' });
 
 const pages = [
   {
@@ -25,7 +25,7 @@ const pages = [
     route: '/notes',
     accordion: 'notes',
     ready: '[data-notes-group="notes"] .note-card',
-    bottomTarget: '[data-notes-group="notes"] .note-card:last-child button.note-card__delete',
+    bottomTarget: '.notes-gardens__groups > [data-notes-group]:last-child summary',
   },
 ];
 

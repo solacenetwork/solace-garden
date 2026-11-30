@@ -96,7 +96,7 @@ Review the manual testing scenarios and standardized datasets at meaningful deve
 
 Record the dataset revision used for each acceptance run. A dataset review does not itself authorize changing historical results, production data contracts or the automated fixture consumed by existing tests.
 
-The accepted standardized reference dataset is [sample-data.json](../tests/fixtures/sample-data.json), 239 data records plus one control record, restored into the dedicated solacegarden profile. See [tests/README.md](../tests/README.md) for capture/restore commands. The existing automated sample-garden.json remains unchanged unless a separate fixture review is approved. These are development browser-storage fixtures, not application ZIP backups. Use separate disposable records for destructive checks and retain the committed baseline.
+The accepted standardized reference dataset is [sample-data.json](../tests/fixtures/sample-data.json), 239 data records plus one control record, restored into the dedicated solacegarden profile and used by populated automated coverage. See [tests/README.md](../tests/README.md) for capture/restore commands. The superseded `sample-garden.json` remains temporarily only for developer archival after consolidation acceptance. These are development browser-storage fixtures, not application ZIP backups. Use separate disposable records for destructive checks and retain the committed baseline.
 
 ## 6. Manual Testing Scenarios — Step 9 (3F)
 

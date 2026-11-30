@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 
 const storageState = JSON.parse(readFileSync(
-  new URL('../../fixtures/sample-garden.json', import.meta.url),
+  new URL('../../fixtures/sample-data.json', import.meta.url),
   'utf8',
 ));
 const origin = storageState.origins.find(entry => entry.origin === 'http://localhost:5173');
@@ -10,7 +10,7 @@ const gardenDatabase = origin?.indexedDB?.find(db => db.name.startsWith('solace-
 const gardensStore = gardenDatabase?.stores?.find(store => store.name === 'gardens');
 
 if (!gardensStore) {
-  throw new Error('sample-garden.json must contain the Gardens IndexedDB store.');
+  throw new Error('sample-data.json must contain the Gardens IndexedDB store.');
 }
 
 const timestamp = '2026-01-02T03:04:05.000Z';

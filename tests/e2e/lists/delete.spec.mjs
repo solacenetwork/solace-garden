@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 // These tests use a fresh in-memory browser context per test.
 // Deletions cannot modify the committed fixture or the authoring profile.
-test.use({ storageState: 'tests/fixtures/sample-garden.json' });
+test.use({ storageState: 'tests/fixtures/sample-data.json' });
 
 for (const itemType of [
   { route: '/tasks', prompt: 'Permanently delete this Task?' },

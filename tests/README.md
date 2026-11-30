@@ -38,22 +38,22 @@ generates a screenshot and trace, available through the HTML report.
 
 ## Accepted standardized development dataset (November 30, 2026)
 
-`tests/fixtures/sample-data.json` contains 239 data records plus one control record: 125 Gardens, 13 Garden drafts, 9 Templates, 3 Locations, 8 Garden Types, 24 Tasks, 24 Wish List items, 29 Notes and 4 Note drafts. The developer accepted the populated fixture after named-profile restoration and targeted manual checks; static ledger comparison passed. TP-009 intentionally references a deleted Location. Use this fixture for future feature development and manual regression testing; the existing automated suite continues to use `sample-garden.json` unchanged. See [manual acceptance](../docs/MANUAL_ACCEPTANCE.md) and [testing notes](../docs/TESTING_NOTES.md). Capture/commit before switching machines, pull and restore into a closed dedicated `solacegarden` profile on the other machine. This is development-only data, not the future production backup format.
+`tests/fixtures/sample-data.json` contains 239 data records plus one control record: 125 Gardens, 13 Garden drafts, 9 Templates, 3 Locations, 8 Garden Types, 24 Tasks, 24 Wish List items, 29 Notes and 4 Note drafts. The developer accepted the populated fixture after named-profile restoration and targeted manual checks; static ledger comparison passed. TP-009 intentionally references a deleted Location. This is the single authoritative populated fixture for automated Playwright coverage, fixture-contract Vitest coverage, feature development and manual regression testing. See [manual acceptance](../docs/MANUAL_ACCEPTANCE.md) and [testing notes](../docs/TESTING_NOTES.md). Capture/commit before switching machines, pull and restore into a closed dedicated `solacegarden` profile on the other machine. This is development-only data, not the future production backup format.
 
 ## Fixture isolation
 
-Every populated test loads `tests/fixtures/sample-garden.json` into a new
+Every populated test loads `tests/fixtures/sample-data.json` into a new
 non-persistent browser context. Tests may edit or delete records there without
 changing the committed JSON file or the fixture-authoring browser profile.
 
 The developer utilities accept a fixture filename relative to `tests/fixtures/`.
-With no filename they continue to use `sample-garden.json`:
+With no filename they use `sample-data.json`; explicit filenames remain supported:
 
 ```bash
 node tests/scripts/capture-fixture.mjs
 node tests/scripts/restore-fixture.mjs
-node tests/scripts/capture-fixture.mjs sample-data.json
-node tests/scripts/restore-fixture.mjs sample-data.json
+node tests/scripts/capture-fixture.mjs review.json
+node tests/scripts/restore-fixture.mjs review.json
 ```
 
 Capture uses the existing `tests/.chrome-fixture-profile/` authoring profile by
@@ -141,9 +141,9 @@ Playwright storage state preserves IndexedDB records without per-field
 serialization and preserves origin localStorage preferences, including
 interface mode and accordion state.
 
-Keep `sample-garden.json` unchanged while authoring and reviewing the new
-standardized `sample-data.json`. Automated tests remain on the existing fixture
-until a separate, approved migration task.
+Keep the committed `sample-data.json` unchanged during automated runs. The
+retained `sample-garden.json` is superseded and is not consumed by active tests
+or utilities; it remains only until the developer archives it after acceptance.
 
 ### Accepted fixture workflow (November 29, 2026)
 

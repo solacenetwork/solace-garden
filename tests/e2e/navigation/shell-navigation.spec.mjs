@@ -2,18 +2,20 @@ import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 
 const storageState = JSON.parse(readFileSync(
-  new URL('../../fixtures/sample-garden.json', import.meta.url),
+  new URL('../../fixtures/sample-data.json', import.meta.url),
   'utf8',
 ));
 const origin = storageState.origins.find(({ origin: value }) => value === 'http://localhost:5173');
 const database = origin?.indexedDB.find(({ name }) => name.startsWith('solace-garden-data-'));
 const garden = database?.stores.find(({ name }) => name === 'gardens')
-  ?.records.map(({ value }) => value).find(({ name }) => name === 'Flower Garden');
+  ?.records.map(({ value }) => value)
+  .find(({ id }) => id === '0453aca3-cf6a-4471-b154-d895defbeba8');
 const note = database?.stores.find(({ name }) => name === 'notes')
-  ?.records.map(({ value }) => value).find(({ text }) => text?.trim());
+  ?.records.map(({ value }) => value)
+  .find(({ id }) => id === 'd22a313f-1a96-4773-883e-675f9bad60f3');
 
 if (!garden || !note) {
-  throw new Error('sample-garden.json must contain a Garden and a saved Note for navigation tests.');
+  throw new Error('sample-data.json must contain the expected Garden and saved Note for navigation tests.');
 }
 
 test.use({ storageState });

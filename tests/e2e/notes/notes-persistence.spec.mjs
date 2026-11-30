@@ -2,16 +2,17 @@ import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 
 const storageState = JSON.parse(readFileSync(
-  new URL('../../fixtures/sample-garden.json', import.meta.url),
+  new URL('../../fixtures/sample-data.json', import.meta.url),
   'utf8',
 ));
 const origin = storageState.origins.find(entry => entry.origin === 'http://localhost:5173');
 const gardenDatabase = origin?.indexedDB?.find(db => db.name.startsWith('solace-garden-data-'));
 const notesStore = gardenDatabase?.stores?.find(store => store.name === 'notes');
-const existingNote = notesStore?.records?.map(entry => entry.value).find(note => note.text?.trim());
+const existingNote = notesStore?.records?.map(entry => entry.value)
+  .find(note => note.id === 'd22a313f-1a96-4773-883e-675f9bad60f3');
 
 if (!existingNote) {
-  throw new Error('sample-garden.json must contain a saved Note for persistence tests.');
+  throw new Error('sample-data.json must contain the expected independent saved Note.');
 }
 
 test.use({ storageState });

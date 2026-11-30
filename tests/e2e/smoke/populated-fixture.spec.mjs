@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test.use({ storageState: 'tests/fixtures/sample-garden.json' });
+test.use({ storageState: 'tests/fixtures/sample-data.json' });
 
 test('loads the populated Garden fixture in an isolated Chromium context', async ({ page }) => {
   await page.goto('/');
@@ -36,10 +36,12 @@ test('loads the populated Garden fixture in an isolated Chromium context', async
     }
   });
 
-  expect(recordCounts.gardens).toBeGreaterThan(0);
-  expect(recordCounts.listItems).toBeGreaterThan(0);
-  expect(recordCounts.notes).toBeGreaterThan(0);
-  expect(recordCounts.locations).toBeGreaterThan(0);
-  expect(recordCounts.gardenTemplates).toBeGreaterThan(0);
-  expect(recordCounts.drafts).toBeGreaterThan(0);
+  expect(recordCounts).toEqual({
+    gardens: 125,
+    listItems: 48,
+    notes: 29,
+    locations: 3,
+    gardenTemplates: 9,
+    drafts: 17,
+  });
 });
