@@ -9,16 +9,16 @@
           "value": "{\"drafts\":true,\"notes\":true,\"gardens\":{}}"
         },
         {
-          "name": "solace-garden.show-welcome-at-startup",
-          "value": "false"
+          "name": "solace-garden.lists.accordion-state",
+          "value": "{\"task\":true,\"wishlist\":true}"
         },
         {
           "name": "solace-garden.garden-identity.accordion-state",
           "value": "{\"icon\":false,\"color\":false}"
         },
         {
-          "name": "solace-garden.lists.accordion-state",
-          "value": "{\"task\":true,\"wishlist\":true}"
+          "name": "solace-garden.show-welcome-at-startup",
+          "value": "false"
         }
       ],
       "indexedDB": [
@@ -289,6 +289,18 @@
                 },
                 {
                   "value": {
+                    "id": "aebd8a48-e061-4832-be6c-e9c2474b766d",
+                    "kind": "note",
+                    "subjectId": null,
+                    "isNew": true,
+                    "text": "Spring supply inventory: check seed packets, labels, trays and ",
+                    "gardenId": null,
+                    "createdAt": "2026-11-30T16:48:15.727Z",
+                    "updatedAt": "2026-11-30T16:48:17.207Z"
+                  }
+                },
+                {
+                  "value": {
                     "id": "c05fd6a4-ad6c-4afe-849d-4d052143db00",
                     "kind": "garden",
                     "subjectId": null,
@@ -312,6 +324,18 @@
                     "currentStepId": "identity",
                     "createdAt": "2026-11-30T14:45:26.152Z",
                     "updatedAt": "2026-11-30T14:45:26.152Z"
+                  }
+                },
+                {
+                  "value": {
+                    "id": "c23e7e8a-65c2-4f6e-b8ec-4883ca186ff0",
+                    "kind": "note",
+                    "subjectId": "0729771b-8d9e-429e-8f28-10240d96f334",
+                    "isNew": false,
+                    "text": "The hose nozzle was leaking at the connection. Replacing the rubber gasket resolved the problem. Also check the spare nozzle and remaining washers before ",
+                    "gardenId": null,
+                    "createdAt": "2026-11-30T16:48:35.624Z",
+                    "updatedAt": "2026-11-30T16:48:37.663Z"
                   }
                 },
                 {
@@ -4486,7 +4510,44 @@
               "name": "notes",
               "autoIncrement": false,
               "keyPath": "id",
-              "records": [],
+              "records": [
+                {
+                  "value": {
+                    "text": "The hose nozzle was leaking at the connection. Replacing the rubber gasket resolved the problem.",
+                    "gardenId": null,
+                    "createdAt": "2026-11-30T16:47:42.776Z",
+                    "updatedAt": "2026-11-30T16:47:42.776Z",
+                    "id": "0729771b-8d9e-429e-8f28-10240d96f334"
+                  }
+                },
+                {
+                  "value": {
+                    "text": "The elderberry patch is spreading by suckers. Mark the intended boundary and remove shoots outside it. The edging material is not decided.",
+                    "gardenId": null,
+                    "createdAt": "2026-11-30T16:47:38.832Z",
+                    "updatedAt": "2026-11-30T16:47:38.832Z",
+                    "id": "3f51ac6b-9bb5-4edf-92db-29fac694dd24"
+                  }
+                },
+                {
+                  "value": {
+                    "text": "Goal: flowers from spring through fall.\n\nSpring — look for returning peonies and other early flowers.\nSummer — observe roses, marigolds, zinnias, hydrangea, yarrow and phlox as they flower.\nFall — look for gaps in flowering and consider additions for next year.\n\nThe planting is still developing; not every species flowers at the same time.",
+                    "gardenId": "0453aca3-cf6a-4471-b154-d895defbeba8",
+                    "createdAt": "2026-11-30T16:47:14.781Z",
+                    "updatedAt": "2026-11-30T16:47:14.781Z",
+                    "id": "7d84b38c-e8df-46f6-b301-d8fcc637c7a0"
+                  }
+                },
+                {
+                  "value": {
+                    "text": "Rotate the crops next season. Review which parts of the raised beds held beans, tomatoes and cool-weather vegetables before planning the next planting.",
+                    "gardenId": null,
+                    "createdAt": "2026-11-30T16:45:13.033Z",
+                    "updatedAt": "2026-11-30T16:45:13.033Z",
+                    "id": "d22a313f-1a96-4773-883e-675f9bad60f3"
+                  }
+                }
+              ],
               "indexes": [
                 {
                   "name": "gardenId",
