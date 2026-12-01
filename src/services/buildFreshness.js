@@ -156,9 +156,9 @@ export function compareBuildFreshness(runningBuildInfo, deployedBuildInfo, {
 }
 
 function normalizeFetchError(error, timedOut, externallyAborted) {
+	if (externallyAborted) return new BuildFreshnessError('canceled');
 	if (error instanceof BuildFreshnessError) return error;
 	if (timedOut) return new BuildFreshnessError('timeout');
-	if (externallyAborted) return new BuildFreshnessError('canceled');
 	return new BuildFreshnessError('network-error');
 }
 
@@ -215,6 +215,8 @@ export async function fetchDeployedBuildInfo({
 		} catch {
 			throw new BuildFreshnessError('invalid-json');
 		}
+		if (externallyAborted) throw new BuildFreshnessError('canceled');
+		if (timedOut) throw new BuildFreshnessError('timeout');
 		return validateProductionBuildInfo(metadata);
 	} catch (error) {
 		throw normalizeFetchError(error, timedOut, externallyAborted);
@@ -245,17 +247,16 @@ export async function checkBuildFreshness({
 		return result(runningBuildInfo, BUILD_FRESHNESS_STATUS.DEVELOPMENT);
 	}
 
-	const checkedAt = checkedAtValue(now);
 	try {
 		const deployedBuildInfo = await fetchDeployedBuildInfo({ fetchFn, signal, timeoutMs });
-		return compareBuildFreshness(runningBuildInfo, deployedBuildInfo, { checkedAt });
+		return compareBuildFreshness(runningBuildInfo, deployedBuildInfo, { checkedAt: checkedAtValue(now) });
 	} catch (error) {
 		if (error instanceof BuildFreshnessError && error.code === 'canceled') throw error;
 		return result(runningBuildInfo,
 			browserReportsOffline(navigatorObject)
 				? BUILD_FRESHNESS_STATUS.OFFLINE
 				: BUILD_FRESHNESS_STATUS.UNABLE_TO_CHECK, {
-				checkedAt,
+				checkedAt: checkedAtValue(now),
 				failureCode: error instanceof BuildFreshnessError ? error.code : 'network-error',
 			});
 	}

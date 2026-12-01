@@ -1,3 +1,4 @@
+import { BuildInformation } from './BuildInformation.jsx';
 import '../secondary.css';
 
 export function About() {
@@ -29,6 +30,7 @@ export function About() {
 					</ul>
 				</div>
 			</section>
+			<BuildInformation />
 		</section>
 	);
 }

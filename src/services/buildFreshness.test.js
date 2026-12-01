@@ -195,3 +195,34 @@ describe('deployed build network check', () => {
 		})).rejects.toBeInstanceOf(BuildFreshnessError);
 	});
 });
+
+describe('check completion and cancellation regressions', () => {
+	it.each([true, false])('records completion time for success=%s', async (success) => {
+		let finish;
+		let time = '2026-11-30T22:00:00.000Z';
+		const request = checkBuildFreshness({
+			runningBuildInfo: RUNNING, production: true, now: () => time,
+			fetchFn: () => new Promise((resolve, reject) => { finish = success ? () => resolve(response(RUNNING)) : () => reject(new Error('network')); }),
+		});
+		time = '2026-11-30T22:00:05.000Z';
+		finish();
+		expect((await request).checkedAt).toBe(time);
+	});
+
+	it.each(['network', 'validation', 'success'])('consumer cancellation wins over timeout and late %s', async (outcome) => {
+		vi.useFakeTimers();
+		try {
+			const controller = new AbortController();
+			let finish;
+			const request = fetchDeployedBuildInfo({ signal: controller.signal, timeoutMs: 5,
+				fetchFn: () => new Promise((resolve, reject) => {
+					finish = () => outcome === 'network' ? reject(new Error('late')) : resolve(response(outcome === 'success' ? RUNNING : {}));
+				}),
+			});
+			await vi.advanceTimersByTimeAsync(5);
+			controller.abort();
+			finish();
+			await expect(request).rejects.toMatchObject({ code: 'canceled' });
+		} finally { vi.useRealTimers(); }
+	});
+});
