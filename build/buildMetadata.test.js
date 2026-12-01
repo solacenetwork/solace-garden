@@ -2,6 +2,7 @@ import { readFileSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import {
 	BUILD_ID_PATTERN,
@@ -34,7 +35,7 @@ describe('build metadata generation', () => {
 		const execFile = vi.fn().mockReturnValueOnce('a'.repeat(40) + '\n').mockReturnValueOnce(status);
 		expect(inspectGitSource({ execFile })).toEqual({ gitCommit: 'a'.repeat(40), gitDirty: status !== '' });
 		expect(execFile.mock.calls[1][1]).toEqual(['status', '--porcelain', '--untracked-files=all']);
-		expect(execFile.mock.calls[0][2].cwd).toBe(new URL('../', import.meta.url).pathname);
+		expect(execFile.mock.calls[0][2].cwd).toBe(fileURLToPath(new URL('../', import.meta.url)));
 	});
 	it.each(['missing Git', 'outside repository', 'failed commands'])('reports unknown values for %s', () => {
 		expect(inspectGitSource({ execFile: () => { throw new Error('unavailable'); } })).toEqual({ gitCommit: null, gitDirty: null });
@@ -79,11 +80,13 @@ describe('build metadata generation', () => {
 			version: '1.0.0',
 			now,
 			randomBytesFn: () => Buffer.from('11111111', 'hex'),
+			gitSource: { gitCommit: null, gitDirty: null },
 		});
 		const second = generateBuildMetadata({
 			version: '1.0.0',
 			now,
 			randomBytesFn: () => Buffer.from('22222222', 'hex'),
+			gitSource: { gitCommit: null, gitDirty: null },
 		});
 
 		expect(first.buildId).not.toBe(second.buildId);
@@ -104,6 +107,7 @@ describe('build metadata generation', () => {
 			version: '0.0.3-alpha',
 			now: new Date('2026-11-30T19:15:23.000Z'),
 			randomBytesFn: () => Buffer.from('a8f32c91', 'hex'),
+			gitSource: { gitCommit: null, gitDirty: null },
 		});
 		const emitFile = vi.fn();
 
