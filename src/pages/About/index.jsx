@@ -5,12 +5,7 @@ export function About() {
 	return (
 		<section class="container secondary-page about-page" aria-labelledby="about-title">
 			<header class="secondary-page__header about-page__header">
-				<img
-					class="about-page__wordmark"
-					src="/assets/branding/solace-garden-green.svg"
-					alt="SOLACE Garden"
-				/>
-				<h1 id="about-title">SOLACE Garden</h1>
+				<h1 id="about-title">About SOLACE Garden</h1>
 				<p class="about-page__summary">An open-source garden management application.</p>
 			</header>
 
