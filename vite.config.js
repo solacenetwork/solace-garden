@@ -12,7 +12,6 @@ export const pwaOptions = {
   strategies: 'generateSW',
   registerType: 'prompt',
   injectRegister: false,
-  useCredentials: true,
   includeManifestIcons: false,
   manifest: {
     name: 'SOLACE Garden',
@@ -57,7 +56,6 @@ export const pwaOptions = {
     ],
     navigateFallback: 'index.html',
     navigateFallbackDenylist: [
-      /^\/sg(?:\/|$|\?)/,
       /^\/build-info\.json(?:\?.*)?$/,
     ],
     runtimeCaching: [],
