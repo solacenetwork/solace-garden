@@ -107,15 +107,14 @@ non-atomic, an accepted limitation.
 8. Run `npm run deploy`.
 9. Review `solace-garden-www` changes in GitHub Desktop.
 10. Manually commit and push the deployment repository.
-11. Hostinger deploys automatically **once its Git integration is configured**.
+11. Deploy through Hostinger Git integration; use the hPanel Deploy button if automatic execution fails.
 12. Verify the deployed application.
 
 **Build once, test that artifact, deploy that artifact.**
 
-The private destination repository exists but is not connected to Hostinger.
-The developer will configure it only after 8G-D2 local acceptance and initial
-artifact publication. Hostinger runtime routing/cache headers, offline/recovery
-and deployed acceptance remain 8G-D3. Umbrella 8G is still in process.
+The private destination repository is connected to the public Hostinger site. D2/D3 accepted December 1, 2026. Automatic deployment attempts were triggered but failed; manual hPanel Deploy succeeded and is the accepted workflow pending separate hosting troubleshooting. Verify live build-info.json after every deployment. Do not assume a Git push alone published the artifact.
+
+Rollback: in the deployment repository revert the latest artifact commit, push, deploy via hPanel if necessary, and verify live metadata. Restore by reverting that revert. Keep the installed PWA running until freshness diagnostics have been checked; accept updates explicitly. This procedure was verified with builds 2 and 3, including IndexedDB preservation. See [milestone history](MILESTONE_HISTORY.md#garden-v1-8g--build-id-and-pwa-freshness).
 
 ## Utility verification
 
