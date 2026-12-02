@@ -1,7 +1,7 @@
 # SOLACE Garden — Testing Notes
 
-**Status:** Step 9 and UI Redesign accepted November 30, 2026; standardized fixture and local Playwright workflow complete.  
-**Current accepted baseline:** November 30 fixture consolidation: 727 Vitest, 57 Playwright and production build passed against the accepted 239-record `sample-data.json` fixture. Step 9 closure evidence and its limitations remain recorded below.
+**Status:** Step 9 and UI Redesign accepted November 30, 2026; V1-8G accepted December 1, 2026.  
+**Current evidence:** 902 Vitest across 83 files (Codex D2), production build passed; last developer-confirmed Playwright baseline 57/57 at D1. Final D2 Playwright rerun not separately reported. Production manual acceptance passed with manual hosting deployment workaround.
 
 **Historical checkpoints:** The previous detailed opening progress log is preserved in [the pre-consolidation revision](https://github.com/solacenetwork/solace-garden/blob/54bc163419db5baa0fdfd0fc7cb05676f8beac63/docs/TESTING_NOTES.md). Earlier partial and intermittent runs remain historical evidence, not current pending gates.
 
@@ -302,3 +302,16 @@ is not claimed as fresh E2E evidence. The actual deployment repository and
 Hostinger website were not modified. Developer D2 local acceptance and initial
 manual publication remain pending; Hostinger configuration and deployed/offline/
 recovery acceptance remain D3. Umbrella 8G remains in process.
+
+
+## 8G — Final acceptance
+
+**8G closure — December 1, 2026 (developer local date; final build December 2 UTC).** Developer accepted all seven slices, A/A2/B/C/D1/D2/D3, with manual hPanel deployment as the accepted hosting workflow for now. Automatic deployment was triggered but failed; hosting troubleshooting is outside this application milestone by developer decision. No claim of successful automatic deployment.
+
+Implementation: [A](https://github.com/solacenetwork/solace-garden/commit/751e03fb6dd2b7e3fa6538d9f6dff6e9de59790f), [A2](https://github.com/solacenetwork/solace-garden/commit/a0d5890eddcecf2d975bd4e4a7770edcfaa4b961), [B](https://github.com/solacenetwork/solace-garden/commit/83a310e8154cebd92d3e08762b9fb9f9f1767f56), [C](https://github.com/solacenetwork/solace-garden/commit/5635c38ddda0884d2b8c44e83b81b5ad0e045830), D1 cleanup (bb9d405, e473754, 3a98e81, b9037cd), [D2](https://github.com/solacenetwork/solace-garden/commit/bac40f6e8ecddb322bfec17cd8fe40d847174f8e). Build identity, Git provenance, independent read-only diagnostics, cancellable freshness checks, copy/refresh UI, Apache configuration, and validated SHA-256 artifact synchronization accepted. Initial empty deployment repository and subsequent replacement/removal, dirty destination refusal, dry-run and manual publication accepted. Source-to-artifact-to-server traceability demonstrated.
+
+Automated evidence: Codex reported A2 744/744 Vitest, B 795/795, C 823/823, D2 focused 141/141 and full 902/902 across 83 files, production build and diff check passed. Developer confirmed D1 acceptance (823 Vitest, 57 Playwright); no separate final D2 Playwright result supplied, and no independent rerun by documentation editor. Do not claim a fresh 902/57 combined run.
+
+Production acceptance: private deployment repository connected to public garden.solace.network; initial and subsequent manual hPanel deployment verified. HTTP 200 with no-store for build-info.json and no-cache for sw.js, index.html and /about; direct SPA route verified. Installed PWA updated without uninstalling or clearing storage; offline/recovery 12/12 (also closes deferred C.4), Older build running, consent-based activation, Git revert rollback, Newer build running, IndexedDB preservation 5/5, and final restoration Current all passed. No new cross-device matrix claimed.
+
+Deployment artifacts (same clean source bac40f6e8ecddb322bfec17cd8fe40d847174f8e, version 0.0.3-alpha): build 1 20261202-021824-937ac961; build 2 20261202-022824-122fd6ff; build 3 20261202-031411-a9317380. Build 3 was restored after rolling back to build 2; final server JSON and installed About diagnostics matched, worker active/controlling, waiting/installing No, checked 2026-12-02 03:39:08.287 UTC. UI-027 (8G-D3-F01, offline Garden Hub placeholders) remains nonblocking and deferred to 8T review; see UI_ISSUES.md. No application issue entry for hosting failure per developer. Next: 8H Backup & Restore Foundation; later release gates unchanged.
