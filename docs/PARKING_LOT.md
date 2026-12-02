@@ -263,14 +263,42 @@ The isolated backup prototype and production current-data foundation are now pla
 
 **Versioning distinction:** Application version, IndexedDB schema version, service-worker asset revisions and portable backup format version are independent. There is no need for an IndexedDB store dedicated to running-build identification or manual cache-version increments.
 
+### Future local release orchestration and deployment verification
+
+**Status (December 1, 2026):** Parked enhancement following accepted V1-8G; no assigned milestone or implementation approved. Complementary to the future CI/CD proposal below, not a prerequisite for 8H or V1 release. The developer prefers deliberate local development and release publication rather than using the production site as a development test environment.
+
+Keep independently usable commands with distinct responsibilities:
+
+- `npm run build` (implemented): generate the production artifact with unique build identity and source provenance.
+- `npm run deploy` (implemented): validate and synchronize the accepted artifact into the fixed sibling deployment repository, with SHA-256 integrity verification and dry-run support; no automatic Git publication.
+- `npm run check` (proposed): read-only deployment identity verification, independently runnable after manual or automated publication.
+- `npm run release` (proposed): orchestrate the complete local release pipeline, retaining one explicit human publication decision.
+
+**Standalone deployment check:** Read local `dist/build-info.json` and retrieve live `https://garden.solace.network/build-info.json` over HTTPS without relying on cached responses. Prefer built-in Node facilities and reuse the existing production metadata validator. Validate and compare all five metadata fields (version, buildId, builtAt, gitCommit, gitDirty); report local and deployed IDs and any differing fields. On exact match, print a clear PASS message, e.g. “Deployed build ID matches local build ID,” and exit zero. Distinguish mismatch, invalid/missing metadata, missing local artifact, and network/HTTP/timeout failures; return nonzero on any unverifiable result. Use bounded requests, reject redirects or unexpected responses, and do not silently substitute stale metadata. No build, file mutation, Git operation, service-worker activation or hosting action in this command. A match verifies deployment identity, not overall application health or every served asset.
+
+**Proposed release sequence:**
+
+1. Preflight both repositories: expected roots/remotes/branches, clean source and destination, source synchronization; refuse unsafe states.
+2. Run required Vitest and Playwright suites and stop on failure.
+3. Build once from the accepted clean source; generate the unique build identity.
+4. Validate the production artifact and required asset/worker references.
+5. Reuse the existing deployment synchronization utility; do not rebuild after validation.
+6. Generate deployment commit summary and description from the actual artifact version, build ID, full source SHA and meaningful change summary. Do not invent change descriptions or test claims.
+7. **GO/NO GO**, inspired by the FreeTV publishing tool: if all required checks passed, display “GO — All checks passed” and one simple confirmation to publish (default No); otherwise display “NO GO — Validation failed,” report the reason and terminate without committing/pushing the deployment. No override, automatic repair, elaborate menus or multiple approval prompts. A declined confirmation must not publish; make any locally prepared artifact state clear.
+8. On explicit GO approval, commit and push the exact verified deployment artifact. Preserve Git history and the existing revert-based rollback workflow.
+9. Let Hostinger publish through its Git integration; current manual hPanel deployment remains a valid fallback while hosting automation is unresolved. Use bounded verification/polling if publication is asynchronous; do not blindly retry a push or declare success merely because Git accepted it.
+10. Invoke `npm run check` against the intended artifact. A mismatch or unavailable response means publication is not verified, not necessarily that nothing was pushed. Finish with a human browser smoke check of the deployed site, including installed-PWA freshness where relevant.
+
+Preserve the principle **automate the mechanics, not the decision to release**. Automated regression tests, deployment identity verification and human browser acceptance are complementary checks. Keep release tooling separate from application data and normal runtime behavior; no schema changes or new dependencies are implied. Review possible GitHub Actions integration later without requiring it for the local pipeline. See [DEPLOYMENT.md](DEPLOYMENT.md), [TECH_SPEC.md](TECH_SPEC.md) and [8G acceptance history](MILESTONE_HISTORY.md#garden-v1-8g--build-id-and-pwa-freshness).
+
 ### Possible future CI/CD deployment pipeline
 
 **Status:** Parked design follow-up to the V1.5 testing infrastructure, not an approved deployment implementation or a prerequisite for V1 release.
 
-- Run Vitest and Playwright in GitHub Actions; retain failure logs and Playwright reports/traces for diagnosis. Only publish a built `dist/` artifact after required tests pass. A dedicated deployment repository containing production files only is one candidate, subject to comparison with a deployment branch or direct Actions deployment.
+- Run Vitest and Playwright in GitHub Actions; retain failure logs and Playwright reports/traces for diagnosis. Only publish a built `dist/` artifact after required tests pass. The dedicated production-artifact repository is now implemented and accepted in 8G; evaluate CI integration with that baseline before considering alternatives.
 - **Hostinger behavior observed in FreeTV testing:** An existing `.htaccess` in the hosting destination was **overwritten** by Git auto-deployment when the deployed repository included its own `.htaccess`. Earlier FreeTV testing also suggested destination contents are replaced rather than selectively merged. Design Garden deployments on the conservative assumption that **server-side hand edits and files are not preserved**; verify removal semantics and the exact Hostinger configuration before implementation.
 - Keep a **production-safe `.htaccess`** with the deployment artifact for Apache SPA fallback/PWA delivery and caching. Never depend on an existing server-side `.htaccess` surviving automatic deployment.
-- Current Hostinger password protection is temporary. Keep authentication directives and `.htpasswd` credentials out of the public deployment repository and build artifact. Separate any host-managed protection from app routing until protection is deliberately removed for public V1; verify the transition does not accidentally expose a password-protected test site.
+- Hostinger hosting is currently public. Keep authentication directives and `.htpasswd` credentials out of the public deployment repository and build artifact; any future host-managed protection must remain separate from application routing.
 - Treat the deployable folder as fully reproducible: no irreplaceable uploads, manual customizations, or secrets in a directory subject to replacement. Validate SPA deep links, cached/PWA clients during deploys, missing/stale assets, and recovery/rollback before enabling unattended production releases.
 
 **Scope boundary:** No new gardening features or V2 backend/sync development in this phase. Playwright automation does not substitute for V1's existing manual accessibility, device, offline/PWA, backup, and data-preservation release checks. Prioritize stable, meaningful end-to-end tests over a brittle requirement for exhaustive coverage. Revisit exact test scenarios, dependencies, browser matrix, and CI configuration when V1.5 begins.
