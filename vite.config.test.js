@@ -24,6 +24,7 @@ describe('PWA build configuration', () => {
 		expect(pwaOptions.workbox.globIgnores).toContain('build-info.json');
 		expect(pwaOptions.workbox.runtimeCaching).toEqual([]);
 		expect(pwaOptions.workbox.navigateFallback).toBe('index.html');
+		expect(pwaOptions.workbox.navigateFallbackDenylist).toHaveLength(1);
 		expect(pwaOptions.workbox.navigateFallbackDenylist.some((pattern) => pattern.test('/build-info.json'))).toBe(true);
 		expect(pwaOptions.workbox.navigateFallbackDenylist.some((pattern) => pattern.test('/build-info.json?cache-bust=1'))).toBe(true);
 	});
@@ -64,7 +65,7 @@ describe('PWA build configuration', () => {
 	});
 
 	it('defines the root-scoped standalone manifest and required icons', () => {
-		expect(pwaOptions.useCredentials).toBe(true);
+		expect(pwaOptions.useCredentials).toBeUndefined();
 		expect(pwaOptions.manifest).toMatchObject({
 			name: 'SOLACE Garden',
 			short_name: 'SOLACE Garden',
