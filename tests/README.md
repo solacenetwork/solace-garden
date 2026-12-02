@@ -218,3 +218,13 @@ typical changes, and the complete suite at milestone acceptance.
 **November 22 verification:** Garden lifecycle/deletion: **2 passed**; complete Playwright suite: **41 passed**. Tests use isolated contexts based on the synthetic fixture and do not modify the committed fixture.
 
 **November 22 verification:** Shell navigation: **4 passed**; complete Playwright suite: **45 passed**. Navigation tests use isolated contexts based on the synthetic fixture; the committed fixture was not modified.
+
+## Deployment utility tests (8G-D2)
+
+Run `npx vitest run scripts/deploy.test.js` using the supported Node runtime.
+These Node tests create disposable sibling source/deployment Git repositories
+in OS temporary storage, including an initially empty clone. Injected filesystem
+failures verify rollback and retained recovery files without touching actual
+deployment contents. Never use the real `solace-garden-www` for implementation
+testing. See [deployment procedure](../docs/DEPLOYMENT.md). Playwright and manual
+publication/Hostinger acceptance remain developer responsibilities.

@@ -275,3 +275,30 @@ Populated Playwright coverage, the Garden draft fixture-contract Vitest and the 
 Stable UUID selections replace ambiguous name-first fixture lookup: Rutabagas for lifecycle progression; the locked Early Girl Tomato with associated Note, Task and Wish List item for isolated archived deletion; The Bee Garden and an independent saved Note for navigation; and the independent Spring supply inventory draft for Note editor accessibility. Template coverage uses The Bee Garden for save/delete, TP-001 for accepted Template application and TP-009 for the intentional missing-Location fallback. Specialized lifecycle, identity, collection-classification and TP-009 pre-deletion states are created only in each test's cloned browser context. List accordion preferences are initialized per context, and Notes layout targets the actual final Garden accordion control instead of assuming independent Notes are page-last.
 
 The utility still accepts explicit fixture filenames, named profiles, dry runs and forced persistent replacement with the existing validation and safeguards. Default fixture validation reports the accepted 125 Gardens, 48 list items, 29 Notes, 3 Locations, 8 Types, 9 Templates and 17 drafts, plus only the expected TP-009 warning. `sample-data.json` remained unchanged during the consolidation. The superseded `sample-garden.json` is no longer consumed by active tests or utilities and is safe for the developer to archive after review.
+
+
+## 8G-D2 — Deployment preparation implementation (December 1, 2026)
+
+Implemented `npm run deploy`, `--dry-run` and `--help` with fixed sibling paths,
+shared production metadata validation, clean current-source eligibility, exact
+GitHub destination identity/cleanliness checks (including ignored files), empty
+clone support, conservative traversal, staged copies and verified recovery,
+and final SHA-256 inventory comparison. See [deployment guide](DEPLOYMENT.md).
+No UI convention, dependency, database, About, PWA update or Apache behavior
+change. Browser freshness validation retains its existing contract/exports.
+
+Codex verification using installed Node 24.11.0: focused deployment/build metadata/
+freshness Vitest **141/141 across 3 files** (deployment utility **79 tests**);
+full Vitest **902/902 across 83 files**; production build including PWA generation
+passed; `git diff --check` passed. The host default Node 20 produced a Vitest
+reporter error; final verification used Node 24. Git subprocess tests required
+sandbox escalation and used only disposable temporary repositories. Disposable
+normal/dry-run CLI checks succeeded, including nonzero validation failure status.
+The verification build records `gitDirty: true` while implementation is uncommitted
+and is not a deployable accepted artifact.
+
+Playwright was not run by Codex and existing developer-reported 57/57 acceptance
+is not claimed as fresh E2E evidence. The actual deployment repository and
+Hostinger website were not modified. Developer D2 local acceptance and initial
+manual publication remain pending; Hostinger configuration and deployed/offline/
+recovery acceptance remain D3. Umbrella 8G remains in process.
