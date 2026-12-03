@@ -1,5 +1,5 @@
 import { ValidationError } from './errors.js';
-import { validateRecordId } from './validation.js';
+import { validateRecordId, validateUtcTimestamp } from './validation.js';
 
 export const DEFAULT_LOCATION_ID = 'system-default-location';
 
@@ -85,18 +85,8 @@ export function normalizeHardinessZone(zone) {
 	return normalized;
 }
 
-function validateTimestamp(value, field) {
-	if (typeof value !== 'string' || value.length === 0) {
-		throw validationError(
-			'INVALID_TIMESTAMP',
-			`${field} must be a non-empty string.`,
-			field,
-		);
-	}
-}
-
-export function validateNewLocation(record) {
-	validatePlainRecord(record, 'create');
+export function validateLocationRecord(record) {
+	validatePlainRecord(record, 'Persistence');
 	validateLocationId(record.id);
 
 	if (normalizeLocationName(record.name) !== record.name) {
@@ -129,8 +119,8 @@ export function validateNewLocation(record) {
 			'isSystemDefault',
 		);
 	}
-	validateTimestamp(record.createdAt, 'createdAt');
-	validateTimestamp(record.updatedAt, 'updatedAt');
+	validateUtcTimestamp(record.createdAt, 'createdAt');
+	validateUtcTimestamp(record.updatedAt, 'updatedAt');
 }
 
 export function validateLocationChanges(changes) {
@@ -171,6 +161,6 @@ export function validateLocationChanges(changes) {
 		}
 	}
 	if (Object.hasOwn(changes, 'updatedAt')) {
-		validateTimestamp(changes.updatedAt, 'updatedAt');
+		validateUtcTimestamp(changes.updatedAt, 'updatedAt');
 	}
 }

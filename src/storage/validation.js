@@ -68,29 +68,23 @@ function validateGardenId(gardenId) {
 	}
 }
 
-function validateTimestamp(value, field) {
-	if (typeof value !== 'string' || value.length === 0) {
-		throw validationError(
-			'INVALID_TIMESTAMP',
-			`${field} must be a non-empty string when provided.`,
-			field,
-		);
+export function validateUtcTimestamp(value, field) {
+	if (
+		typeof value !== 'string' ||
+		!Number.isFinite(Date.parse(value)) ||
+		new Date(value).toISOString() !== value
+	) {
+		throw validationError('INVALID_TIMESTAMP', `${field} must be a canonical UTC ISO timestamp.`, field);
 	}
 }
 
-export function validateNewNote(record) {
-	validateRecordObject(record, 'create');
+export function validateNoteRecord(record) {
+	validateRecordObject(record, 'Persistence');
 	validateRecordId(record.id);
 	validateText(record.text);
-	if (Object.hasOwn(record, 'gardenId')) {
-		validateGardenId(record.gardenId);
-	}
-	if (Object.hasOwn(record, 'createdAt')) {
-		validateTimestamp(record.createdAt, 'createdAt');
-	}
-	if (Object.hasOwn(record, 'updatedAt')) {
-		validateTimestamp(record.updatedAt, 'updatedAt');
-	}
+	validateGardenId(record.gardenId);
+	validateUtcTimestamp(record.createdAt, 'createdAt');
+	validateUtcTimestamp(record.updatedAt, 'updatedAt');
 }
 
 export function validateNoteChanges(changes) {
@@ -119,10 +113,10 @@ export function validateNoteChanges(changes) {
 		validateGardenId(changes.gardenId);
 	}
 	if (Object.hasOwn(changes, 'createdAt')) {
-		validateTimestamp(changes.createdAt, 'createdAt');
+		validateUtcTimestamp(changes.createdAt, 'createdAt');
 	}
 	if (Object.hasOwn(changes, 'updatedAt')) {
-		validateTimestamp(changes.updatedAt, 'updatedAt');
+		validateUtcTimestamp(changes.updatedAt, 'updatedAt');
 	}
 }
 

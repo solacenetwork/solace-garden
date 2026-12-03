@@ -106,7 +106,7 @@ data/drafts.json
 
 Filename: `solace_garden_backup_YYYY-MM-DD_HHmmss.zip`. Capture one instant; use device-local date/24-hour time for filename and precise UTC timestamp in manifest. No counter; names do not determine validity.
 
-One application-owned definition drives export, validation and restore. Test its exact store set against the actual schema factory. The manifest describes the particular archive, never grants membership or increases limits. Empty supported datasets are arrays; no placeholders for future features. Portable configuration excludes all control pointers and device-local state. The portable preference, manifest and initial record acceptance contracts are approved in TECH_SPEC §7. Export only the effective boolean showWelcomeAtStartup; preserve recoverable draft exceptions. Optional ZIP metadata policy and production resource limits remain pending.
+One application-owned definition drives export, validation and restore. Test its exact store set against the actual schema factory. The manifest describes the particular archive, never grants membership or increases limits. Empty supported datasets are arrays; no placeholders for future features. Portable configuration excludes all control pointers and device-local state. The implemented 8H1B contract APIs live in [`src/services/backup/`](../src/services/backup) and are documented in TECH_SPEC §7. Export only the effective boolean showWelcomeAtStartup; preserve recoverable draft exceptions. Optional ZIP metadata policy and production resource limits remain pending.
 
 Archive admission must precede extraction: cap input, enumerate strictly to completion, verify exact raw/decoded member names and count, check allowed features and declared limits, preflight local header agreement and overlaps, check contiguous local ranges and equal STORE sizes. Strict mode alone is insufficient. Extract sequentially into bounded writable sinks with CRC and cancellation, verify actual lengths before parsing. See TECH_SPEC and benchmark notes for details. Production byte/record ceilings require device measurements; benchmark thresholds are not production defaults.
 
@@ -117,7 +117,7 @@ The standalone `BackupValidator.validate(file)` returns structured errors/warnin
 | Slice | Workbench deliverable |
 |---|---|
 | 8H1A / 8H1A.1 | Source audit and ZIP feasibility benchmark reviewed; library selected. |
-| 8H1B | Implement the approved authoritative backup definition, manifest, portable preferences and current record contract; exact store coverage test. |
+| 8H1B | Shared backup definition, manifest, portable preferences, filename and current record validation implemented. Schema coverage and the 239-record fixture are exercised by Vitest. |
 | 8H1C | Consistent read-only snapshot and reusable export service. |
 | 8H1D | Dev-only route with source inventory, export/download and initial safe archive inspection. |
 | 8H2 | Standalone validation, owned sandbox restore/readback, comparison, failure simulations and regression tests. |
@@ -166,4 +166,4 @@ Full installed-PWA cross-device production transfer and recovery acceptance belo
 - Final visual placement and diagnostic presentation during prototype acceptance.
 - Production activation fencing, pending-edit handling and rollback retention in 8H4.
 
-No implementation, test execution or milestone acceptance is claimed by this planning document.
+Workbench implementation and milestone acceptance remain pending.

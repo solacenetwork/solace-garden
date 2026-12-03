@@ -99,15 +99,16 @@ describe('Garden data foundation', () => {
 		await expect(gardens.create({ ...input, color: 'red' })).rejects.toMatchObject({ code: 'INVALID_GARDEN_COLOR' });
 	});
 
-	it('preserves obsolete stored identity values until that field is explicitly corrected or reset', async () => {
+	it('rejects persisting an obsolete Garden icon while allowing explicit correction', async () => {
 		const created = await gardens.create(input);
 		await raw.table('gardens').update(created.id, { icon: 'removed-package-icon' });
-		await gardens.update(created.id, { subtitle: 'Still editable' });
+		await expect(gardens.update(created.id, { subtitle: 'Attempted edit' }))
+			.rejects.toMatchObject({ code: 'INVALID_GARDEN_ICON' });
 		expect(await gardens.getById(created.id)).toMatchObject({
-			icon: 'removed-package-icon', subtitle: 'Still editable',
+			icon: 'removed-package-icon', subtitle: created.subtitle,
 		});
-		await gardens.update(created.id, { icon: null });
-		expect(await gardens.getById(created.id)).toMatchObject({ icon: null, subtitle: 'Still editable' });
+		await gardens.update(created.id, { icon: null, subtitle: 'Corrected' });
+		expect(await gardens.getById(created.id)).toMatchObject({ icon: null, subtitle: 'Corrected' });
 	});
 
 	it('edits every supported field while preserving identity, audit history, and independent Notes', async () => {

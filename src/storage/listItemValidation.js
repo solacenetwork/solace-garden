@@ -1,5 +1,5 @@
 import { ValidationError } from './errors.js';
-import { validateRecordId } from './validation.js';
+import { validateRecordId, validateUtcTimestamp } from './validation.js';
 
 export const LIST_ITEM_KINDS = Object.freeze(['task', 'wishlist']);
 
@@ -163,17 +163,7 @@ function validateUrl(url) {
 	}
 }
 
-function validateTimestamp(value, field) {
-	if (typeof value !== 'string' || value.length === 0) {
-		throw validationError(
-			'INVALID_TIMESTAMP',
-			`${field} must be a non-empty string.`,
-			field,
-		);
-	}
-}
-
-function validateKindSpecificFields(record, kind) {
+function validateKindSpecificFields(record, kind, { requireFields = false } = {}) {
 	if (kind === 'task') {
 		const unsupported = WISHLIST_FIELDS.find((field) => Object.hasOwn(record, field));
 		if (unsupported) {
@@ -186,32 +176,29 @@ function validateKindSpecificFields(record, kind) {
 		return;
 	}
 
-	if (Object.hasOwn(record, 'quantity')) {
+	if (requireFields || Object.hasOwn(record, 'quantity')) {
 		validateOptionalText(record.quantity, 'quantity', 100);
 	}
-	if (Object.hasOwn(record, 'notes')) {
+	if (requireFields || Object.hasOwn(record, 'notes')) {
 		validateOptionalText(record.notes, 'notes', 1000);
 	}
-	if (Object.hasOwn(record, 'url')) {
+	if (requireFields || Object.hasOwn(record, 'url')) {
 		validateUrl(record.url);
 	}
 }
 
-export function validateNewListItem(record) {
-	validatePlainRecord(record, 'create');
+export function validateListItemRecord(record) {
+	validatePlainRecord(record, 'Persistence');
 	validateRecordId(record.id);
 	validateListItemKind(record.kind);
 	validateText(record.text);
 	validateCompleted(record.completed);
 	validateSortOrder(record.sortOrder);
-	validateTimestamp(record.createdAt, 'createdAt');
-	validateTimestamp(record.updatedAt, 'updatedAt');
+	validateUtcTimestamp(record.createdAt, 'createdAt');
+	validateUtcTimestamp(record.updatedAt, 'updatedAt');
 
-	if (Object.hasOwn(record, 'gardenId')) {
-		validateGardenId(record.gardenId);
-	}
-
-	validateKindSpecificFields(record, record.kind);
+	validateGardenId(record.gardenId);
+	validateKindSpecificFields(record, record.kind, { requireFields: true });
 }
 
 export function validateListItemChanges(changes, kind) {
@@ -249,7 +236,7 @@ export function validateListItemChanges(changes, kind) {
 		validateGardenId(changes.gardenId);
 	}
 	if (Object.hasOwn(changes, 'updatedAt')) {
-		validateTimestamp(changes.updatedAt, 'updatedAt');
+		validateUtcTimestamp(changes.updatedAt, 'updatedAt');
 	}
 
 	validateKindSpecificFields(changes, kind);

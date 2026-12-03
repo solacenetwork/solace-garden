@@ -1,10 +1,10 @@
 import { createUUID } from '../../utils/uuid.js';
 import { StorageError, ValidationError } from '../errors.js';
-import { validateRecordId } from '../validation.js';
+import { validateRecordId, validateUtcTimestamp } from '../validation.js';
 import { validateGardenTypeSelection } from '../gardenTypeValidation.js';
 import {
 	GARDEN_CREATION_POLICIES, GARDEN_EDITABLE_FIELDS, gardenError, validateGardenFields,
-	validateGardenRecord, validateGardenLifecycle,
+	validateGardenCreationPolicy, validateGardenRecord, validateGardenLifecycle,
 } from '../gardenValidation.js';
 import {
 	normalizeTemplateConfiguration, normalizeTemplateName, validateTemplateRecord,
@@ -40,7 +40,8 @@ export function createGardensRepository(database, {
 		validateGardenFields(record, [...GARDEN_EDITABLE_FIELDS, 'status', 'isClosed',
 			'icon', 'color', 'thumbnailMediaId', 'layoutMediaId', 'createdAt', 'updatedAt']);
 		const garden = { ...record, typeIds: Array.isArray(record.typeIds) ? [...record.typeIds] : record.typeIds, id: randomUUID() };
-		validateGardenRecord(garden, { creationPolicy });
+		validateGardenRecord(garden);
+		validateGardenCreationPolicy(garden, creationPolicy);
 		return garden;
 	}
 	async function persistCreate(garden) {
@@ -67,16 +68,10 @@ export function createGardensRepository(database, {
 		validateTemplateRecord(template, catalog);
 		return template;
 	}
-	function validateTimestamp(value) {
-		if (typeof value !== 'string' || !Number.isFinite(Date.parse(value)) ||
-			new Date(value).toISOString() !== value) {
-			throw gardenError('INVALID_TIMESTAMP', 'updatedAt must be a UTC ISO timestamp.', 'updatedAt');
-		}
-	}
 	async function transition(id, expected, updatedAt, operation, mutate) {
 		validateRecordId(id);
 		validateGardenLifecycle(expected, 'expectedLifecycle');
-		validateTimestamp(updatedAt);
+		validateUtcTimestamp(updatedAt, 'updatedAt');
 		return run(operation, () => database.transaction('rw', gardens, async () => {
 			const existing = await gardens.get(id);
 			if (!existing) return false;
@@ -85,7 +80,7 @@ export function createGardensRepository(database, {
 					'This Garden changed after the page was loaded. Reload it and try again.');
 			}
 			const garden = { ...existing, ...mutate(existing), updatedAt };
-			validateGardenRecord(garden, { preserveInvalidIcon: true, preserveInvalidColor: true });
+			validateGardenRecord(garden);
 			await gardens.put(garden);
 			return true;
 		}));
@@ -138,10 +133,7 @@ export function createGardensRepository(database, {
 					throw gardenError('GARDEN_READ_ONLY', 'Closed or archived Gardens cannot be edited.');
 				}
 				const garden = { ...existing, ...patch };
-				validateGardenRecord(garden, {
-					preserveInvalidIcon: !Object.hasOwn(changes, 'icon'),
-					preserveInvalidColor: !Object.hasOwn(changes, 'color'),
-				});
+				validateGardenRecord(garden);
 				await checkReferences(garden);
 				await gardens.put(garden);
 				return true;
@@ -149,7 +141,7 @@ export function createGardensRepository(database, {
 		},
 		async removePermanently(id, updatedAt) {
 			validateRecordId(id);
-			validateTimestamp(updatedAt);
+			validateUtcTimestamp(updatedAt, 'updatedAt');
 			return run('permanently delete Garden', () => database.transaction(
 				'rw', gardens, notes, listItems, async () => {
 					const existing = await gardens.get(id);

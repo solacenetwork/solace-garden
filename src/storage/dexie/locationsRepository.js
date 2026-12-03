@@ -4,7 +4,7 @@ import {
 	DEFAULT_LOCATION_ID,
 	validateLocationChanges,
 	validateLocationId,
-	validateNewLocation,
+	validateLocationRecord,
 } from '../locationValidation.js';
 
 function copyRecord(record) {
@@ -33,7 +33,7 @@ export function createLocationsRepository(database, {
 
 	return Object.freeze({
 		async ensureSystemDefault(record) {
-			validateNewLocation(record);
+			validateLocationRecord(record);
 			if (record.id !== DEFAULT_LOCATION_ID || !record.isSystemDefault) {
 				throw new ValidationError(
 					'INVALID_LOCATION_SYSTEM_STATE',
@@ -58,7 +58,7 @@ export function createLocationsRepository(database, {
 						);
 					}
 					if (existing) {
-						validateNewLocation(existing);
+						validateLocationRecord(existing);
 						return copyRecord(existing);
 					}
 
@@ -89,7 +89,7 @@ export function createLocationsRepository(database, {
 
 		async create(record) {
 			const location = { ...record, id: record?.id ?? randomUUID() };
-			validateNewLocation(location);
+			validateLocationRecord(location);
 			try {
 				await locations.add(location);
 				return copyRecord(location);

@@ -10,6 +10,15 @@ const DATABASE_UUID_TWO = '2c1f8f28-9624-4d40-8c5f-4d7bb793d641';
 const NOTE_UUID_ONE = 'ad4a4e9a-1db0-4e87-8fe1-f197a9d52c01';
 const NOTE_UUID_TWO = '3d18c8af-06ea-4b7d-8bd8-c450f3e2bd4d';
 
+const AUDIT_FIELDS = {
+	createdAt: '2026-11-04T16:00:00.000Z',
+	updatedAt: '2026-11-04T16:00:00.000Z',
+};
+
+function noteInput(text, fields = {}) {
+	return { text, gardenId: null, ...AUDIT_FIELDS, ...fields };
+}
+
 describe('Notes repository foundation', () => {
 	let indexedDB;
 	let dependencies;
@@ -46,10 +55,10 @@ describe('Notes repository foundation', () => {
 			.mockReturnValueOnce(DATABASE_UUID_ONE)
 			.mockReturnValueOnce(NOTE_UUID_ONE);
 		const storage = await initialize(randomUUID);
-		const input = { text: 'Remember succession planting', gardenId: null };
+		const input = noteInput('Remember succession planting');
 		const created = await storage.repositories.notes.create(input);
 
-		expect(input).toEqual({ text: 'Remember succession planting', gardenId: null });
+		expect(input).toEqual({ text: 'Remember succession planting', gardenId: null, ...AUDIT_FIELDS });
 		expect(created).toEqual({ ...input, id: NOTE_UUID_ONE });
 		expect(await storage.repositories.notes.getById(NOTE_UUID_ONE)).toEqual(created);
 		expect(await storage.repositories.notes.list()).toEqual([created]);
@@ -76,7 +85,7 @@ describe('Notes repository foundation', () => {
 			.mockReturnValueOnce(DATABASE_UUID_ONE)
 			.mockReturnValueOnce(NOTE_UUID_ONE);
 		const first = await initialize(randomUUID);
-		await first.repositories.notes.create({ text: 'Persistent note' });
+		await first.repositories.notes.create(noteInput('Persistent note'));
 		first.close();
 
 		const replacementUuid = vi.fn(() => DATABASE_UUID_TWO);
@@ -113,7 +122,7 @@ describe('Notes repository foundation', () => {
 		await expect(repository.remove('not-a-uuid')).rejects.toMatchObject({
 			code: 'INVALID_RECORD_ID',
 		});
-		await expect(repository.create({ text: '' })).rejects.toBeInstanceOf(
+		await expect(repository.create(noteInput(''))).rejects.toBeInstanceOf(
 			ValidationError,
 		);
 		await expect(
@@ -136,11 +145,11 @@ describe('Notes repository foundation', () => {
 	it('distinguishes validation failures from storage failures', async () => {
 		const storage = await initialize();
 		const repository = storage.repositories.notes;
-		await repository.create({ id: NOTE_UUID_ONE, text: 'Original' });
+		await repository.create(noteInput('Original', { id: NOTE_UUID_ONE }));
 
 		let databaseFailure;
 		try {
-			await repository.create({ id: NOTE_UUID_ONE, text: 'Duplicate' });
+			await repository.create(noteInput('Duplicate', { id: NOTE_UUID_ONE }));
 		} catch (error) {
 			databaseFailure = error;
 		}
@@ -159,11 +168,7 @@ describe('Notes repository foundation', () => {
 	it('distinguishes omitted update fields from explicitly invalid values', async () => {
 		const storage = await initialize();
 		const repository = storage.repositories.notes;
-		const original = {
-			id: NOTE_UUID_ONE,
-			text: 'Original text',
-			gardenId: null,
-		};
+		const original = noteInput('Original text', { id: NOTE_UUID_ONE });
 		await repository.create(original);
 
 		for (const invalidText of [undefined, null, '']) {
@@ -210,8 +215,8 @@ describe('Notes repository foundation', () => {
 
 		await expect(
 			repository.runAtomic(async (notes) => {
-				await notes.create({ id: NOTE_UUID_ONE, text: 'First write' });
-				await notes.create({ id: NOTE_UUID_ONE, text: 'Failing duplicate' });
+				await notes.create(noteInput('First write', { id: NOTE_UUID_ONE }));
+				await notes.create(noteInput('Failing duplicate', { id: NOTE_UUID_ONE }));
 			}),
 		).rejects.toBeInstanceOf(StorageError);
 
@@ -224,8 +229,8 @@ describe('Notes repository foundation', () => {
 		const repository = storage.repositories.notes;
 
 		const result = await repository.runAtomic(async (notes) => {
-			await notes.create({ id: NOTE_UUID_ONE, text: 'First committed note' });
-			await notes.create({ id: NOTE_UUID_TWO, text: 'Second committed note' });
+			await notes.create(noteInput('First committed note', { id: NOTE_UUID_ONE }));
+			await notes.create(noteInput('Second committed note', { id: NOTE_UUID_TWO }));
 			return 'both-notes-committed';
 		});
 
@@ -252,7 +257,7 @@ describe('Notes repository foundation', () => {
 			`solace-garden-data-${DATABASE_UUID_TWO}`,
 		);
 		expect(
-			await storage.repositories.notes.create({ text: 'Name-independent note' }),
+			await storage.repositories.notes.create(noteInput('Name-independent note')),
 		).toMatchObject({
 			id: NOTE_UUID_TWO,
 			text: 'Name-independent note',

@@ -1,7 +1,7 @@
 import { ValidationError } from './errors.js';
-import { validateGardenTypeSelection } from './gardenTypeValidation.js';
+import { GARDEN_TYPE_DEFINITIONS, validateGardenTypeSelection } from './gardenTypeValidation.js';
 import { validateLocationId } from './locationValidation.js';
-import { validateRecordId } from './validation.js';
+import { validateRecordId, validateUtcTimestamp } from './validation.js';
 
 const TEMPLATE_FIELDS = Object.freeze([
 	'id', 'name', 'configuration', 'createdAt', 'updatedAt',
@@ -66,21 +66,6 @@ function normalizeDescription(description) {
 	return description.trim() || null;
 }
 
-function validateTimestamp(value, field) {
-	if (
-		typeof value !== 'string' ||
-		!Number.isFinite(Date.parse(value)) ||
-		new Date(value).toISOString() !== value
-	) {
-		throw templateError(
-			'INVALID_TIMESTAMP',
-			`${field} must be a UTC ISO timestamp.`,
-			field,
-		);
-	}
-	return value;
-}
-
 export function validateTemplateCreationRequest(request) {
 	validatePlainRecord(
 		request,
@@ -97,8 +82,8 @@ export function validateTemplateCreationRequest(request) {
 			'name',
 		);
 	}
-	validateTimestamp(request.createdAt, 'createdAt');
-	validateTimestamp(request.updatedAt, 'updatedAt');
+	validateUtcTimestamp(request.createdAt, 'createdAt');
+	validateUtcTimestamp(request.updatedAt, 'updatedAt');
 	return request;
 }
 
@@ -136,7 +121,7 @@ export function normalizeTemplateConfiguration(configuration, gardenTypes) {
 	};
 }
 
-export function validateTemplateRecord(record, gardenTypes) {
+export function validateTemplateRecord(record, gardenTypes = GARDEN_TYPE_DEFINITIONS) {
 	validatePlainRecord(
 		record,
 		TEMPLATE_FIELDS,
@@ -158,14 +143,17 @@ export function validateTemplateRecord(record, gardenTypes) {
 		);
 	}
 	const configuration = normalizeTemplateConfiguration(record.configuration, gardenTypes);
-	if (JSON.stringify(configuration) !== JSON.stringify(record.configuration)) {
+	if (
+		configuration.name !== record.configuration.name ||
+		configuration.description !== record.configuration.description
+	) {
 		throw templateError(
 			'INVALID_TEMPLATE_CONFIGURATION',
 			'Template configuration must be normalized before persistence.',
 			'configuration',
 		);
 	}
-	validateTimestamp(record.createdAt, 'createdAt');
-	validateTimestamp(record.updatedAt, 'updatedAt');
+	validateUtcTimestamp(record.createdAt, 'createdAt');
+	validateUtcTimestamp(record.updatedAt, 'updatedAt');
 	return record;
 }

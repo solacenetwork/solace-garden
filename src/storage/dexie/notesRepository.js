@@ -1,7 +1,7 @@
 import { createUUID } from '../../utils/uuid.js';
 import { StorageError, ValidationError } from '../errors.js';
 import {
-	validateNewNote,
+	validateNoteRecord,
 	validateNoteChanges,
 	validateRecordId,
 } from '../validation.js';
@@ -82,7 +82,7 @@ export function createNotesRepository(database, {
 				...record,
 				id: record?.id ?? randomUUID(),
 			};
-			validateNewNote(note);
+			validateNoteRecord(note);
 			try {
 				await database.transaction('rw', table, gardens, async () => {
 					await validateGardenReference(note.gardenId);

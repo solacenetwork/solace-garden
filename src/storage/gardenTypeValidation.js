@@ -26,7 +26,7 @@ function validationError(code, message, field) {
 	return new ValidationError(code, message, { field });
 }
 
-function validateDefinition(record) {
+export function validateGardenTypeRecord(record) {
 	if (
 		record === null ||
 		typeof record !== 'object' ||
@@ -92,7 +92,7 @@ export function validateGardenTypeCatalog(definitions, { allowMissing = false } 
 
 	const ids = new Set();
 	for (const definition of definitions) {
-		validateDefinition(definition);
+		validateGardenTypeRecord(definition);
 		if (ids.has(definition.id)) {
 			throw validationError(
 				'DUPLICATE_GARDEN_TYPE_DEFINITION',

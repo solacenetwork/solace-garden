@@ -4,7 +4,7 @@ import {
 	validateListItemChanges,
 	validateListItemKind,
 	validateListItemOrder,
-	validateNewListItem,
+	validateListItemRecord,
 } from '../listItemValidation.js';
 import { validateRecordId } from '../validation.js';
 
@@ -59,7 +59,7 @@ export function createListItemsRepository(database, {
 			...record,
 			id: record?.id ?? randomUUID(),
 		};
-		validateNewListItem(listItem);
+		validateListItemRecord(listItem);
 		try {
 			await database.transaction('rw', table, gardens, async () => {
 				await validateGardenReference(listItem.gardenId);

@@ -311,7 +311,7 @@ The accepted Standard Mode shell, Simple Mode Home presentation and responsive n
 - Do not require a cloud account, SOLACE server, or provider-specific integration for v1 backup and recovery.
 - Make clear that browser storage is not guaranteed permanent and that exported backups must be kept somewhere safe.
 
-The archive includes metadata and cross-references for intentionally deleted photos but omits deleted image blobs. **JSZip is the preferred V1 candidate** for ZIP packing/unpacking; actual performance and memory use on phones must be tested. The manifest must contain a separately versioned format, data/media uncompressed byte counts and record counts. Detailed archive layout, restore validation, and large-media limits belong in `TECH_SPEC.md`.
+The archive includes metadata and cross-references for intentionally deleted photos but omits deleted image blobs. **zip.js is selected for V1** ZIP packing and unpacking. Actual performance and memory use on phones remain to be tested. The manifest must contain a separately versioned format, data/media uncompressed byte counts and record counts. Detailed archive layout, restore validation, and large-media limits belong in `TECH_SPEC.md`.
 
 ### 2.15 Gardener Settings and location management
 

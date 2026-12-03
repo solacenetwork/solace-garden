@@ -1,5 +1,5 @@
 import { ValidationError } from './errors.js';
-import { validateRecordId } from './validation.js';
+import { validateRecordId, validateUtcTimestamp } from './validation.js';
 import { validateLocationId } from './locationValidation.js';
 import { GARDEN_TYPE_DEFINITIONS, validateGardenTypeSelection } from './gardenTypeValidation.js';
 import { validateBootstrapIconName, validateGardenColor } from '../gardenIdentity.js';
@@ -113,42 +113,35 @@ export function validateGardenLifecycle(value, field = 'lifecycle') {
 	return value;
 }
 
-export function validateGardenRecord(record, {
-	creationPolicy = null,
-	preserveInvalidIcon = false,
-	preserveInvalidColor = false,
-} = {}) {
-	if (creationPolicy !== null && !Object.values(GARDEN_CREATION_POLICIES).includes(creationPolicy)) {
-		throw gardenError('INVALID_GARDEN_CREATION_POLICY', 'Garden creation policy is invalid.');
-	}
+export function validateGardenRecord(record) {
 	validateGardenFields(record, RECORD_FIELDS);
 	validateRecordId(record.id);
-	const normalizedFields = GARDEN_EDITABLE_FIELDS.filter((field) =>
-		!(field === 'icon' && preserveInvalidIcon) && !(field === 'color' && preserveInvalidColor));
 	const normalized = normalizeGardenFields(Object.fromEntries(
-		normalizedFields.map((field) => [field, record[field]]),
+		GARDEN_EDITABLE_FIELDS.map((field) => [field, record[field]]),
 	));
-	for (const field of normalizedFields) {
-		if (JSON.stringify(normalized[field]) !== JSON.stringify(record[field])) {
+	for (const [field, value] of Object.entries(normalized)) {
+		// Selection validation preserves array values and order.
+		if (field !== 'typeIds' && value !== record[field]) {
 			throw gardenError('INVALID_GARDEN', `${field} must be normalized before persistence.`, field);
 		}
 	}
 	validateGardenDateOrder(record);
 	validateGardenLifecycle({ status: record.status, isClosed: record.isClosed });
+	for (const field of MEDIA_FIELDS) {
+		if (record[field] !== null) {
+			throw gardenError('UNSUPPORTED_GARDEN_FIELD', `${field} must be null until Gallery support is available.`, field);
+		}
+	}
+	validateUtcTimestamp(record.createdAt, 'createdAt');
+	validateUtcTimestamp(record.updatedAt, 'updatedAt');
+}
+
+export function validateGardenCreationPolicy(record, creationPolicy) {
+	if (!Object.values(GARDEN_CREATION_POLICIES).includes(creationPolicy)) {
+		throw gardenError('INVALID_GARDEN_CREATION_POLICY', 'Garden creation policy is invalid.');
+	}
 	if (creationPolicy === GARDEN_CREATION_POLICIES.ORDINARY &&
 		(!['planned', 'active'].includes(record.status) || record.isClosed)) {
 		throw gardenError('INVALID_GARDEN_LIFECYCLE', 'New Gardens must be Planned or Active and open.');
-	}
-	for (const field of MEDIA_FIELDS) {
-		if (creationPolicy !== null && record[field] !== null) {
-			throw gardenError('UNSUPPORTED_GARDEN_FIELD', `${field} must initially be null.`, field);
-		}
-	}
-	for (const field of ['createdAt', 'updatedAt']) {
-		const value = record[field];
-		if (typeof value !== 'string' || !Number.isFinite(Date.parse(value)) ||
-			new Date(value).toISOString() !== value) {
-			throw gardenError('INVALID_TIMESTAMP', `${field} must be a UTC ISO timestamp.`, field);
-		}
 	}
 }
