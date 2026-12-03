@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { About } from './About/index.jsx';
+import { BuildInformation } from './About/BuildInformation.jsx';
 import { Harvest } from './Harvest/index.jsx';
 import { Help } from './Help/index.jsx';
 import { PageHeader } from '../components/PageHeader.jsx';
@@ -31,23 +32,21 @@ describe('secondary information pages', () => {
 		expect(text(tree).match(/Planned for a future release\./g)).toHaveLength(2);
 	});
 
-	it('renders a semantic branded About page with verified project links only', () => {
+	it('renders a semantic About page with project links and build information', () => {
 		const tree = About();
 		const heading = nodes(tree).find((node) => node.type === 'h1');
-		const image = nodes(tree).find((node) => node.type === 'img');
+		const buildInformation = nodes(tree).filter((node) => node.type === BuildInformation);
 		const links = nodes(tree).filter((node) => node.type === 'a');
 
 		expect(heading.props).toMatchObject({ id: 'about-title', children: 'About SOLACE Garden' });
-		expect(image.props).toMatchObject({
-			src: '/assets/branding/solace-garden-green.svg',
-			alt: 'SOLACE Garden',
-		});
+		expect(tree.props['aria-labelledby']).toBe('about-title');
+		expect(buildInformation).toHaveLength(1);
 		expect(links.map(({ props }) => props.href)).toEqual([
 			'https://solace.network',
 			'https://github.com/solacenetwork/solace-garden',
 		]);
 		expect(text(tree)).toContain('local-first data storage and offline use');
-		expect(text(tree)).not.toMatch(/build|service worker|update now|install/i);
+
 	});
 
 	it('keeps Harvest contextual, nonfunctional, and linked back to Gardens', () => {
