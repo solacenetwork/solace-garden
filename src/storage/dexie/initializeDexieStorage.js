@@ -1,3 +1,4 @@
+import { createBackupSnapshotSource } from './backupSnapshot.js';
 import { startupDiagnostics } from './startupDiagnostics.js';
 import {
 	CONTROL_STORE_NAME,
@@ -199,6 +200,7 @@ export async function initializeDexieStorage({
 	return {
 		status: 'ready',
 		databaseName: configuration.activeDatabase,
+		backupSnapshotSource: createBackupSnapshotSource(gardenDatabase),
 		repositories,
 		close() {
 			gardenDatabase.close();

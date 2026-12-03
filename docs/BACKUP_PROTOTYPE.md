@@ -167,3 +167,20 @@ Full installed-PWA cross-device production transfer and recovery acceptance belo
 - Production activation fencing, pending-edit handling and rollback retention in 8H4.
 
 Workbench implementation and milestone acceptance remain pending.
+
+
+## 8H1C — Reusable source and export implementation
+
+Implemented December 3, 2026; developer acceptance pending. The ready storage session supplies `backupSnapshotSource`; call `capture({ signal })` to retain a detached capture for future sandbox comparison, then pass it as `snapshot` to `exportBackup`, or pass the source for immediate capture. See TECH_SPEC §7 for API, failure and ownership details. The ZIP generator has no Dexie, routing, download or control-database dependency.
+
+The canonical fixture remains unchanged: 125 Gardens, 9 Templates, 3 Locations, 8 Types, 29 Notes, 48 List Items and 17 drafts, total 239. Its `STALE_TEMPLATE_LOCATION` warning remains attached to Temporary Garden Setup; export preserves the reference. With effective Welcome true, compact payload sizes are 45 configuration, 68,856 Gardens, 3,622 Templates, 554 Locations, 533 Types, 8,905 Notes, 13,070 List Items and 8,778 drafts: 104,363 payload bytes and 106,052 ZIP bytes for the fixed test timestamp/current version. Manifest is additional to the eight payloads; sizes exclude ZIP overhead and manifest itself.
+
+Developer acceptance for this slice:
+
+- Review read-only handle ownership, transaction scope and service APIs.
+- Confirm populated and fresh initialized sources export with the inventories above.
+- Confirm warning-bearing data is preserved and invalid data fails without an archive.
+- Exercise HTTP LAN/offline and target-device ZIP generation when 8H1D exposes the service.
+- Run developer Playwright storage regressions; Codex has not run browser E2E.
+
+8H1D will add the isolated development test bench. No `/dev/backup`, independent untrusted archive validator, sandbox restoration, activation or preference application exists yet. 8H1 and 8H remain open. No UI convention was introduced.
