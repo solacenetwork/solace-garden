@@ -1,0 +1,367 @@
+# SOLACE Garden — Testing Notes
+
+**Status:** Step 9 and UI Redesign accepted November 30, 2026; V1-8G accepted December 1, 2026.  
+**Current evidence:** 902 Vitest across 83 files (Codex D2), production build passed; last developer-confirmed Playwright baseline 57/57 at D1. Final D2 Playwright rerun not separately reported. Production manual acceptance passed with manual hosting deployment workaround.
+
+**Historical checkpoints:** The previous detailed opening progress log is preserved in [the pre-consolidation revision](https://github.com/solacenetwork/solace-garden/blob/54bc163419db5baa0fdfd0fc7cb05676f8beac63/docs/TESTING_NOTES.md). Earlier partial and intermittent runs remain historical evidence, not current pending gates.
+
+**Quick command reference:** [tests/README.md](../tests/README.md).  
+**Related docs:** [UI_CONVENTIONS.md](UI_CONVENTIONS.md), [UI_ISSUES.md](UI_ISSUES.md), [ROADMAP.md](ROADMAP.md).
+
+## 1. Purpose
+
+Move routine, repeatable browser testing **out of Codex** and into locally executed Playwright tests. This saves Codex tokens for implementing features and fixing defects. Automated results should give Codex focused, reproducible failure reports instead of making it drive Chromium for every change.
+
+The suite is a development tool, not a replacement for manual UI acceptance. A green run establishes only the behavior and environments actually tested.
+
+## 2. Accepted baseline — November 16, 2026
+
+The developer ran `npm run test:e2e` on `oakisland`: **57 passed (49.6s)**.
+
+| Group | Spec | Cases | Assertions covered |
+| --- | --- | ---: | --- |
+| Smoke | `tests/e2e/smoke/populated-fixture.spec.mjs` | 1 | Garden initializes with restored IndexedDB fixture; expected stores contain records |
+| Smoke | `tests/e2e/smoke/populated-navigation.spec.mjs` | 4 | Populated Gardens, Tasks, Wish List, and saved Notes routes display content |
+| Layout | `tests/e2e/layout/viewport-scrolling.spec.mjs` | 40 | Last Garden/List/Note-list control reachable via wheel scroll across four routes, five viewports, both modes |
+| Notes | `tests/e2e/notes/editor-accessibility.spec.mjs` | 8 | Existing nonempty Note draft: Save reachable via incremental wheel scrolling; native Tab order/focus visibility and enabled Save button, two viewports in both modes |
+| Lists | `tests/e2e/lists/delete.spec.mjs` | 4 | Task and Wish List deletion: confirm, cancel, and persisted result after reload |
+| **Total** | | **57** | All passed on the desktop test machine |
+
+These are **real reported acceptance results**, not claims that the tests ran here or on the affected laptop.
+
+### Later suite consolidation and November 21 full run
+
+After the November 16 baseline, redundant viewport/Note-editor permutations were reduced and Garden Identity cases were added; the earlier `tests/README.md` records a **21-test snapshot** at that stage. That number is also historical, not a verified total after the latest changes. The currently tracked specs additionally include `tests/e2e/gardens/gardens-hub.spec.mjs`, `garden-identity.spec.mjs`, and the November 21 `quick-start.spec.mjs`.
+
+**November 21 Copilot browser-test work:** [Commit `16d1080`](https://github.com/solacenetwork/solace-garden/commit/16d1080a10700a4d8dcd2d6a8a55ead78fe4fda9) updated the Gardens smoke assertions for current lifecycle headings/navigation and the Gardens Hub expanded-collection expectation, and added an isolated Quick Start workflow covering chooser → form → create → detail → reload → Gardens listing. No application or fixture changes were reported.
+
+The previously reported Garden Hub focus-restoration failure was reproduced and fixed by synchronizing carousel lifecycle cleanup with unmount. The layout reachability test targets the last Previous Garden card when View All is correctly absent because the collection fits, and still checks View All when overflow exposes that control.
+
+The isolated `tests/e2e/notes/notes-persistence.spec.mjs` verifies Note creation and reload/reopen, edit and reload persistence, and cancellation/confirmation of recoverable-draft discard without overwriting the saved Note.
+
+The isolated `tests/e2e/lists/workflows.spec.mjs` verifies Task create/complete/edit persistence, Wish List optional fields/purchase/edit persistence, and moving items with accessible ordering controls. Both list tests confirm a new item appears first without changing the order that was manually established before adding it. The initial browser run exposed that list creation appended items; the repository now prepends atomically while retaining existing order.
+
+The isolated `tests/e2e/gardens/templates.spec.mjs` verifies saving a Garden as a named Template, management-page persistence and confirmed deletion without changing its source Garden; applying and editing a saved Template to create an independent Garden that persists after reload; and applying a Template after its custom Location is deleted, including the Default Location fallback and explanation. The fallback case extends an in-memory copy of the synthetic fixture; the committed fixture is unchanged. The tests use the current Advanced creation controls and do not depend on Wizard steps.
+
+**November 21 verification:** Garden Templates: **3 passed**; Lists group (including existing delete tests): **8 passed**; list service tests: **13 passed**; Notes persistence: **3 passed**; Notes group (including editor accessibility): **4 passed**; full Playwright suite: **39 passed**. The committed sample fixture was not modified.
+
+The isolated `tests/e2e/gardens/lifecycle-deletion.spec.mjs` verifies Planned → Active → Completed transitions, persistence after reload, closing and reopening a Garden, archiving and unarchiving, and the absence of the Edit Garden action while locked. Its deletion workflow covers cancel and confirmation, checks that only the target Garden is removed, and verifies that associated Notes, Tasks, and Wish List items survive with cleared `gardenId` values after reload.
+
+**November 22 verification:** Garden lifecycle/deletion: **2 passed**; full Playwright suite: **41 passed**. Tests use isolated contexts based on the synthetic fixture; the committed fixture was not modified.
+
+The isolated `tests/e2e/navigation/shell-navigation.spec.mjs` verifies Simple Mode navigation cards at desktop and mobile widths, Standard Mode workspace and global-tool navigation, Help/About/Settings through More, browser Back/Forward, Garden and Note deep links, and interface-mode switching without losing the current route or saved Notes. Keyboard coverage exercises logo activation, Tab navigation, More-menu Enter/Space/Escape behavior, and Navigation Drawer focus and Escape dismissal at phone and medium widths.
+
+**November 22 verification:** shell navigation: **4 passed**; complete Playwright suite: **45 passed**. Tests use isolated contexts based on the synthetic fixture; the committed fixture was not modified. The navigation cases exercise representative viewport sizes rather than every breakpoint or browser.
+
+## 3. Running focused test groups
+
+| Purpose | Command |
+| --- | --- |
+| Smoke tests | `npm run test:e2e:smoke` |
+| Shell navigation and keyboard behavior | `npx playwright test tests/e2e/navigation/shell-navigation.spec.mjs` |
+| Quick Start creation | `npx playwright test tests/e2e/gardens/quick-start.spec.mjs` |
+| Garden Templates | `npx playwright test tests/e2e/gardens/templates.spec.mjs` |
+| Garden lifecycle/deletion | `npx playwright test tests/e2e/gardens/lifecycle-deletion.spec.mjs` |
+| Gardens Hub / focus regression | `npx playwright test tests/e2e/gardens/gardens-hub.spec.mjs` |
+| Garden Identity | `npx playwright test tests/e2e/gardens/garden-identity.spec.mjs` |
+| Scrolling/layout | `npm run test:e2e:layout` |
+| Note editor | `npm run test:e2e:notes` |
+| Tasks and Wish List | `npm run test:e2e:lists` |
+| Task/Wish List workflows | `npx playwright test tests/e2e/lists/workflows.spec.mjs` |
+| Delete regression | `npm run test:e2e:delete` |
+| Entire browser suite | `npm run test:e2e` |
+| HTML report | `npm run test:e2e:report` |
+| Separate Vitest unit suite | `npm test` |
+
+Playwright supports narrower filtering without extra scripts:
+
+```bash
+npx playwright test tests/e2e/lists/delete.spec.mjs --grep "/tasks"
+npx playwright test tests/e2e/layout/ --grep "standard"
+npx playwright test tests/e2e/layout/ --grep "1366x768"
+```
+
+**Working practice:** Run the relevant feature tests while developing, smoke checks after ordinary integration changes, and the full suite at milestone acceptance and before significant releases. Avoid paying the cost of every test after every small code change.
+
+## 4. Suite layout
+
+```text
+tests/
+├── e2e/
+│   ├── smoke/
+│   │   ├── populated-fixture.spec.mjs
+│   │   └── populated-navigation.spec.mjs
+│   ├── gardens/
+│   │   ├── gardens-hub.spec.mjs
+│   │   ├── garden-identity.spec.mjs
+│   │   ├── lifecycle-deletion.spec.mjs
+│   │   ├── quick-start.spec.mjs
+│   │   └── templates.spec.mjs
+│   ├── layout/
+│   │   └── viewport-scrolling.spec.mjs
+│   ├── notes/
+│   │   ├── editor-accessibility.spec.mjs
+│   │   └── notes-persistence.spec.mjs
+│   ├── navigation/
+│   │   └── shell-navigation.spec.mjs
+│   └── lists/
+│       ├── delete.spec.mjs
+│       └── workflows.spec.mjs
+├── fixtures/
+│   ├── sample-data.json
+│   └── sample-garden.json (superseded; retained temporarily for archival)
+├── scripts/
+│   ├── capture-fixture.mjs
+│   └── restore-fixture.mjs
+└── README.md
+```
+
+Organize new tests by **feature/function** rather than project milestone. Add directories when needed, not empty directories in anticipation. Prefer accessible roles/names and stable selectors. Name tests by what they verify. An element merely existing in the DOM does not establish that it can be scrolled into view, focused, activated, or persisted.
+
+## 5. Fixture and execution conventions
+
+- `playwright.config.mjs` uses Playwright-managed Chromium (`@playwright/test` pinned at **1.65.1**), one worker, 30-second test timeout and 90-second browser launch allowance. Vite is started or reused at `http://localhost:5173`.
+- Populated tests load `tests/fixtures/sample-data.json` into **separate nonpersistent browser contexts**. Even deletion tests must never change the committed fixture or the persistent fixture-authoring browser profile.
+- The fixture includes the `solace-config` IndexedDB database and a populated Garden data database with Gardens, Notes, list items, templates, drafts, and related records. It contains only localhost storage and no cookies.
+- Run `node tests/scripts/capture-fixture.mjs` to author and recapture data using the dedicated Chromium profile. Run `node tests/scripts/restore-fixture.mjs` to inspect a temporary restored session. Review changed test data before committing; don't use real private user data in test snapshots.
+- HTML reports live under `playwright-report/`, with test artifacts under `test-results/`; both are ignored by Git. Failed tests retain screenshots/traces, and certain layout failures attach JSON diagnostics.
+- During alpha development, obsolete synthetic data may be regenerated when the current data contract changes. **Do not add migrations, legacy defaults or compatibility code just to preserve obsolete alpha fixtures.** Normal draft/autosave and transactional integrity still matter.
+
+## 6. Laptop-specific defects — investigation open
+
+**Reported November 16, 2026:** In regular Chromium on an older LMDE laptop, with **Standard Mode** selected and normal browser zoom:
+
+1. On the **new Note editor** (not just the Notes list), controls at the bottom, including Save, were below the accessible scroll area. Tabbing/Enter did not apparently resolve this; whether the button actually received focus was unclear. Zooming Chromium out to about **50%** made the controls visible and clickable.
+2. Tasks displayed a bottom card clipped below the visible area. A small exposed part could be grabbed and dragged upward, but normal scrolling did not reveal the rest. Similar behavior was reported on Gardens and Wish List.
+3. Task and Wish List **Delete** controls appeared unresponsive during manual laptop testing.
+
+**Displays:** Desktop **1920×1080 @ 60 Hz**; laptop **1366×768 @ 60 Hz**, both 16:9. Physical resolution is not necessarily the browser's actual CSS viewport.
+
+**Evidence to date:** All 40 layout tests, eight Note editor tests and four deletion tests passed on `oakisland`. This does **not** prove the original laptop defects are fixed, because Playwright Chromium on the desktop does not reproduce every laptop/browser-profile/input condition.
+
+**Next investigation:** Run the focused tests on the laptop itself and reproduce manually at 100% zoom in Standard Mode. Record:
+
+```javascript
+({
+  viewport: [window.innerWidth, window.innerHeight],
+  screen: [screen.width, screen.height],
+  devicePixelRatio: window.devicePixelRatio,
+  activeElement: document.activeElement?.outerHTML?.slice(0, 300),
+  mode: document.querySelector('.app-shell')?.dataset.interfaceMode
+})
+```
+
+Also compare browser version, extensions/profile, window state and touchpad/mouse input. If a defect is reproducible, preserve the failing condition in a focused test **before** sending a targeted fix to Codex where practical. Do not mark the laptop reports resolved solely from passing desktop tests.
+
+## 7. Known coverage gaps and next candidate tests
+
+- Navigation testing across all application routes, browser engines, and responsive breakpoints remains incomplete.
+- The focused Gardens Hub spec checks ordered sections, lifecycle classification, Draft isolation and resume links, Garden card destinations, and header/Standard navigation routes. Run it with `npx playwright test tests/e2e/gardens/gardens-hub.spec.mjs`.
+- Task/Wish List create, edit, complete/purchase, manual reorder, reload persistence, and top insertion without disturbing existing order are covered by `tests/e2e/lists/workflows.spec.mjs`; deletion confirmation/persistence is covered separately.
+- Note create/edit/reload persistence and recoverable-draft discard protection are covered by `tests/e2e/notes/notes-persistence.spec.mjs`; the editor accessibility test deliberately **does not click Save**. Note deletion confirmation and persistence remain uncovered.
+- **Quick Start create/reload is covered** by the focused November 21 spec. **Wizard 8A5 browser coverage was added November 23** in `tests/e2e/gardens/wizard-finalization.spec.mjs` (four isolated-context tests): five-step rendering; required name/invalid-date focus; validation-free Back and browser history; draft autosave/reload with icon/color/type/date preservation; whole-Garden final validation returning to Identity; Save-as-Template dialog cancel/confirm; IndexedDB assertions for Garden/Template creation and draft consumption. More comprehensive Template chooser/prefill tests belong to 8A6.
+- **8A8 accepted browser coverage:** `tests/e2e/gardens/advanced-creation.spec.mjs` tests Advanced Completed/open, Archived/Locked, Active/Locked creation and actual IndexedDB persistence; draft autosave/reload/resume; Save as Template cancellation and atomic creation; Wizard/Advanced lifecycle and editor isolation; and simultaneous visibility/order of the five Advanced form sections. The new/updated selectors also align with the `Geographic Location` label, and the Gardens Hub fixture includes the current required `isClosed` draft field.
+- Garden Template save/reload/delete, Advanced application and editing, independent creation/reload, and deleted-Location fallback are covered by `tests/e2e/gardens/templates.spec.mjs`. Garden lifecycle transitions, lock/unlock behavior, and Garden deletion/association cleanup are covered by `tests/e2e/gardens/lifecycle-deletion.spec.mjs`. Wizard 8A5 draft recovery, finalization and navigation are now covered by the new isolated-context E2E spec; Template chooser/prefill Advanced flow and missing-Location fallback are now covered by updated E2E tests (8A6). Broader lifecycle and association workflows across interface modes, mobile layouts, and installed offline PWA remain outside this focused suite.
+- Shell navigation and accessible More/Drawer interactions are covered by `tests/e2e/navigation/shell-navigation.spec.mjs`. Coverage uses representative desktop, phone, and medium viewports; other browsers and fine-grained responsive breakpoints are not covered.
+- Offline/PWA startup, caching and update flows; practical testing on real devices.
+
+These are candidates, **not implemented tests**. Add them incrementally as requirements stabilize and their regression value justifies maintenance.
+
+**Real-device limitation found during 8A5 manual acceptance (November 23):** On Vivaldi Mobile, browser Back/Forward retains the correct Wizard step and draft data but scrolls to the page bottom and highlights/focuses Continue. This did not block functional acceptance; vertical scroll/focus-restoration polish is tracked in [UI_ISSUES.md](UI_ISSUES.md), UI-002. Chromium Playwright passing does not prove this mobile-browser usability behavior is fixed.
+
+## 8A6 acceptance — November 23, 2026
+
+**8A6 acceptance (November 23, 2026):** The gardener accepted desktop and phone workflows for scratch and Template-prefilled Wizard/Advanced creation, edited-draft reload, and the Gardens → Templates breadcrumb. Implementation: routing tests [`74d65fc`](https://github.com/solacenetwork/solace-garden/commit/74d65fcfabe48592885b79cbc6beedbc4d4d50bc), atomic initial prefill [`959220d`](https://github.com/solacenetwork/solace-garden/commit/959220d53933591e3f7b71d6375b8d00e3ce7ed1), editor cleanup/breadcrumb [`526ae30`](https://github.com/solacenetwork/solace-garden/commit/526ae301767c74e5d04cc8d12e1c34c0dd79f880), and updated E2E selectors [`584a9a9`](https://github.com/solacenetwork/solace-garden/commit/584a9a95211df2f562e7e17e705607360e92759d). Codex reported focused Vitest 43/43 (B) and 37/37 (C); Copilot reported full Playwright 49/49; developer confirmed `npm run build` succeeded. **Next: 8A7** Advanced form grouping and hiding editor switching (preserving underlying draft/mode functionality).
+
+## 8. Keeping this document useful
+
+When a test is added or its behavior changes:
+
+1. Document its purpose and important limitations here; keep `tests/README.md` concise and command-focused.
+2. Update the inventory and counts after a verified full run, distinguishing reported test results from unexecuted changes.
+3. Add npm shortcuts only for frequently used groups; file paths and `--grep` already support narrower selection.
+4. Preserve failure evidence in Codex handoffs and distinguish test failures, inspected code changes, and manual acceptance.
+5. Prioritize **reliable, selective local execution** over test count. The goal is to save development time and Codex tokens, not to create a second large project maintaining tests.
+
+## Planned incremental ZIP verification (November 24, 2026)
+
+8H1–8H4 introduce the isolated backup test bench, shared archive definition, validator/sandbox round trip, UX prototype and production current-data backup/restore. Verify read-only source snapshot, sandbox isolation, manifest/record/reference validation, empty and populated datasets, stable IDs, invalid archive/failed writes, staging/pointer rollback and offline laptop/phone transfer. Prototype cannot switch real active pointers. Preserve existing synthetic direct IndexedDB Playwright fixture path independently of ZIP; add synthetic ZIP fixtures for dedicated restore and portability coverage. In 8J–8L and 8O–8Q, each new persistent dataset requires tested backup/validation/restore coverage. 8N integrates corruption, quota, interruption, rollback and realistic mobile/media stress checks; 8U is final offline readiness. No obsolete-alpha fixture/backup migration requirement. No implementation or execution claimed by this planning note.
+
+**Post-8B4 Playwright maintenance (November 24, 2026):** [`d100e0b`](https://github.com/solacenetwork/solace-garden/commit/d100e0b99a7e378cebbf5cc63b772983b77f7b78) updates only `advanced-creation.spec.mjs` and `wizard-finalization.spec.mjs`. Six obsolete expectations after 8B1/8B3 were corrected: assert fresh routes and no new untouched draft, wait for persisted status and UUID-bearing route before ID extraction, and expect the sole-Default Location selector to be hidden. Copilot reported focused 11/11, full Playwright 56/56 and diff check passed; developer confirmed production build passed. No production defects identified or application changes. Code review observation for integrated acceptance: the earlier-step validation case now correctly checks an untouched form creates no draft, but its existing title still says ‘without losing the draft’; add a separate established-draft validation/preservation assertion and clarify the title when reviewing coverage. Tests not independently rerun by documentation editor. 8B4 acceptance unchanged; next 8B5.
+
+**8B5-A accepted November 24, 2026.** Implementation [`dc170cb`](https://github.com/solacenetwork/solace-garden/commit/dc170cb21e784a355ed1d8cdbe2b852699bc84be). Native independent Bootstrap 6 details/summary accordions group saved Notes by stable Garden UUID across lifecycle statuses; application-level Notes defaults open, Garden groups default closed, live text/name filtering reveals matches without overwriting local expansion preferences. Separate unfinished drafts retain resume links. Codex reported focused Vitest 11/11, related Notes 30/30, full Vitest 656/656 (68 files), production PWA build and diff check passed. Developer confirmed all 13 manual checks passed, including a separate device with an empty collection. Actual commit reviewed; automated tests not independently rerun; Playwright not run. No domain data contract or schema changes. **Next: 8B5-B** (Note editor/draft recovery and autosave consistency, plus approved compact drafts refinement).
+
+**8B5-B accepted November 24, 2026.** Implementation [`4403723`](https://github.com/solacenetwork/solace-garden/commit/4403723ea4a79a1a1e33c1ee4ebf3fdea2062227); corrective implementation [`716e0e7`](https://github.com/solacenetwork/solace-garden/commit/716e0e7fdba2e52d627ab18a370fd2d2c584dcab). Note drafts now recover text and required nullable `gardenId`; obsolete text-only alpha drafts are disposable, without migration or schema-version change. Fresh creation stays on `/notes/new` until successful meaningful persistence; URL replacement does not remount. Back to Notes verifies persisted snapshot and passes one-shot exact draft UUID context to the compact independent drafts accordion. Explicit expansion preference is retained separately from contextual/filter expansion. Save/discard and error recovery preserve current data; explicit validation reveals feedback. Corrective work restores the shared Garden selector to its prior behavior, recovers a missing draft Garden to No Garden with explanatory feedback and persistence, locks both fields during busy operations, and lets explicit accordion interaction supersede contextual expansion. Codex reported 91/91 focused tests across 12 files, 34/34 final editor/component edge-case tests, production PWA build and diff check passed for the initial implementation. Codex hit its five-hour limit during corrective verification; developer committed the changes, ran 78/78 focused Vitest tests across 10 files and confirmed committed diff check passed. Developer confirmed initial manual checks and all corrective acceptance checks passed. Actual implementation and corrective commits reviewed; tests not independently rerun by documentation editor. Full Vitest, Playwright and production build against corrective commit deferred to integration. **8B5 complete; next 8B6 — Tasks and Wish List consistency.**
+
+**Post-8B5 Playwright maintenance (November 24, 2026):** [`097a133`](https://github.com/solacenetwork/solace-garden/commit/097a133d4420df877109f34e6adcd1a3fdf04f3e) resolves nine failures in the 56-test suite after the accepted Notes redesign. Three seeded Note drafts in `sample-garden.json` lacked the now-required nullable `gardenId`, preventing Notes initialization; fixtures were corrected to `gardenId: null`, without production compatibility code. Five specs now use UUID-scoped accordion locators and explicit expansion when needed, preserving visibility, scrolling, navigation, deletion and persistence checks. Note persistence tests additionally verify untouched fresh creation, first meaningful persistence and UUID route, draft consumption on Save, exact-draft contextual highlighting/resume, and draft removal on confirmed discard. The editor accessibility spec required no changes after fixture correction. Copilot reported focused 16/16, full Playwright 56/56 and diff checks passed; actual commit reviewed, tests not independently rerun. No production changes or defects identified. Full Vitest and production build on the final corrective implementation remain deferred to integration. 8B5 acceptance unchanged.
+
+**Bootstrap 6 Alpha 2 upgrade accepted (November 24, 2026):** The exact dependency pin advanced from `6.0.0-alpha.1` to `6.0.0-alpha.2` in [`4239625`](https://github.com/solacenetwork/solace-garden/commit/42396256e15b84cdb716a8ca747042e0d8456e6b); the developer reported only package.json and package-lock.json changed. Full Vitest **679/679 across 71 files** and production build passed. Initial full Playwright **55/56**; the Standard phone/medium navigation Drawer bounding-box test measured a negative X during opening, reproduced in all three isolated attempts. Test-only correction [`ad02a5c`](https://github.com/solacenetwork/solace-garden/commit/ad02a5ccb914123a2f41202d2019b50de197b01e) polls the computed transform until `none` before measuring the open Drawer, preserving viewport containment, keyboard and focus assertions without fixed sleeps. Developer reported **3/3 repeated focused passes, 56/56 full Playwright (2.2 minutes), and manual acceptance passed**. Actual correction reviewed; commands not independently rerun by the documentation editor. Results support premature transition measurement rather than a confirmed production defect; no production source changes required. Alpha.2 is the accepted development baseline, not a new feature milestone or production-release acceptance. Broader responsive/offline verification and revalidation of CSS tokens/utilities remain in Steps 9 and 10.
+
+**8B7 accepted November 25, 2026.** Implementation [`55b42b1`](https://github.com/solacenetwork/solace-garden/commit/55b42b11fc88dbf45057ef6ddea474e489037f69). Help has provisional Getting Started, Documentation and Support sections; About is wired to its dedicated branded view; Settings uses Automatic, Simple Mode and Standard Mode; Harvest has a nonfunctional contextual placeholder with Back to Gardens. Geographic Locations provides validated Settings/Gardens return references, preserving nested Settings origin through refresh (`ref=settings&settingsRef=notes`, for example); direct or invalid origin returns to Settings. Field-scoped validation, local focus handling and persistence busy guards were added without changing domain/storage rules. Welcome and global route focus remain unchanged. Codex reported focused Vitest **180/180 (11 files)** and full **693/693 (74 files)** before weekly quota exhaustion interrupted its final report; the actual committed implementation was reviewed. Developer confirmed desktop browser and phone manual acceptance passed. Production build and committed diff-check results for this slice were not supplied; Playwright was not reported run after 8B7. Retain these checks for integration; no independent rerun claimed. Nonblocking review notes: confirm About project URL (`solacenetwork.com` versus `solace.network`), Retry control busy-state edge case, and investigate More-menu route-transition focus only if reproduced. No dependency or schema changes. **8B7 closed; next 8B8, then 8B6, then 8B9.**
+
+**8B8 accepted November 25, 2026.** Implementation [`0be9ef5`](https://github.com/solacenetwork/solace-garden/commit/0be9ef5a0cac7de9a2bd22d59e8106060b29863d), merged into main at [`e3c0f82`](https://github.com/solacenetwork/solace-garden/commit/e3c0f8227729b84f420d8277a8693ad1e5eded48). ChatGPT prepared the isolated implementation branch without Codex or Copilot. The dedicated `/search` view accurately states that global Search is not yet available, provides Back to Home, and ignores arbitrary query input. Route metadata and registration were updated; existing responsive navbar Search submission, focus and dismissal behavior remains unchanged. Three new placeholder Vitest tests and strengthened existing HeaderSearch safety assertions cover the interim contract. Developer reported all Vitest tests and all nine manual acceptance checks passed, merged the PR and synchronized the local repository. Exact test count, explicit build output and post-change Playwright/diff-check results were not supplied; retain those checks for integration. No independent test execution claimed. No dependency, storage, schema, global CSS or production navbar component changes. Search engine and query-to-results workflow remain 8M; approved navbar wording, Go button and ordering refinements remain Step 10. **8B8 closed; next 8B6, then 8B9.**
+
+**8B6 accepted November 25, 2026.** Copilot implementation [`2e0c43c`](https://github.com/solacenetwork/solace-garden/commit/2e0c43cd5b8395d7258a4acaba409d6d5a53fd37) and corrective implementation [`65885be`](https://github.com/solacenetwork/solace-garden/commit/65885be8eaf3d105ece7788143b0048ff829b3b5). Tasks and Wish List retain separate routes and shared implementation, with compact outstanding rows and independent default-collapsed Completed/Purchased accordions whose explicit expansion preferences persist locally. Completion/reopening preserves underlying `sortOrder`; drag and accessible up/down ordering are collection-local and reconstruct the complete ID sequence while preserving the other collection's relative order. Quick Add and explicit inline editing remain unchanged in scope. Corrections add per-kind operation guards, route-epoch/unmount checks, SortableJS teardown and DOM restoration, recoverable loading errors, field-specific validation/reveal, visible focus targets and unsuccessful deletion handling. Copilot reported initial focused 14/14 and full 703/703 Vitest, then corrective focused **35/35**, full **722/722 (76 files)**, production build and diff check passed. Developer confirmed all 33 manual acceptance checks passed, including desktop/phone, persistent ordering/preferences and keyboard focus transfer to the collapsed summary and reopened checkbox. Actual commits reviewed; automated tests not independently rerun by documentation editor. Playwright deferred to 8B9. Quantity intentionally remains optional free-form text (e.g. `3 bags`, `10 lbs`, `2 packets`); explain this in future user documentation rather than restrict to numbers. No schema, dependency or stored-record contract changes. Expanded/contextual creation remains a V2 Parking Lot candidate. Nonblocking static review observation: a rapid leave-and-return while an earlier write is pending might temporarily display stale data; investigate if reproduced. **8B6 closed; next 8B9 integrated acceptance.**
+
+**8B9 and umbrella Step 8B accepted November 25, 2026.** Test-only Playwright maintenance [`8310ad4`](https://github.com/solacenetwork/solace-garden/commit/8310ad4b3c921058c99b6bae7f595b852b50bf9f) updated six specs for contextual Locations URLs, completed/purchased accordions, stable record IDs, collection-local ordering, branded About heading and real wheel scrolling below the sticky header from a verified top position. Added established Wizard draft preservation regression coverage. Copilot reported focused 20/20, full 57/57 and diff check passed; actual commit reviewed. Developer independently reran full Playwright **57/57** and Vitest **722/722 (76 files)**, and confirmed production build and HTTPS deployment. Existing desktop Chrome installed PWA updated without uninstalling or clearing storage: initial `registration.update()` rejected with HTTP 401 while directory password protection was enabled; after developer removed it, replacement worker installed and waited, then naturally activated on closing and reopening the PWA (#68 received Nov 23 → #72 received Nov 25). Developer confirmed updated pages and retained existing records; offline Garden creation, Template application, Notes, Tasks, Wish List, Garden associations, draft creation/recovery/continued editing and lifecycle status changes passed. An existing Update available notification was observed briefly; its interactive behavior was not tested and remains for 8S. Build identity/freshness diagnostics remain 8G. Developer chose to leave directory authentication off for alpha testing; treat deployment as publicly accessible and serve only intended public assets. No production defects reproduced by Playwright maintenance. No independent execution by documentation editor. Comprehensive responsive/device/keyboard/PWA matrix remains Step 9; scrollbar stability remains Step 10. **8B closed; subsequent execution reordered to Step 10 before Step 9.**
+
+**Step 10A implementation and manual review (November 25, 2026):** [`a2e5d77`](https://github.com/solacenetwork/solace-garden/commit/a2e5d7747c71131bcd886861fd02076162032fda). Copilot reported focused 136/136, full 726/726 (77 files), production build and diff check passed. Developer independently ran Playwright 57/57 (2.5m). Manual scrollbar and shared header alignment checks passed; remaining checks passed apart from long-title layout and reported visual observations: detail title overlaps actions, oversized card title stretches filmstrip, inherited H1 sizing distorts identity badge, narrow Close action moves left, brief loading flash switching creation forms. Corrective batches in UI_REDESIGN.md; short landscape Standard drawer parked. 10A not closed. No independent automated execution by documentation editor.
+
+**10A and 10A.1 accepted November 25, 2026.** Initial shared PageHeader/workspace implementation [`a2e5d77`](https://github.com/solacenetwork/solace-garden/commit/a2e5d7747c71131bcd886861fd02076162032fda) and corrective implementation [`344f006`](https://github.com/solacenetwork/solace-garden/commit/344f0065a31c5497c3704f72f86f0035961b0118). Root `scrollbar-gutter: stable`, shared 72rem workspace anchor and independent body constraints passed manual acceptance. Corrections provide wrapping nonoverlapping full detail titles, top-aligned leading visuals, isolated badge typography, three-line card title/two-line subtitle clamping with underlying values retained, right-aligned wrapping header actions, accessible responsive Settings Close label and Search leading-icon cleanup. Developer confirmed all remaining manual tests passed, independently ran **726/726 Vitest**, successful production build and **57/57 Playwright (2.6m)** after corrections. Copilot reported diff check passed; no test files changed in corrective commit and no automated suites/build run by Copilot as requested. Actual changes reviewed; documentation editor did not independently run tests. Brief creation-route loading flash investigated as legitimate draft/reference retrieval and left intact; defer further polish to 8T if needed. Short landscape manually selected Standard drawer remains parked. No dependency/storage changes. Copilot reported usage by developer increased from 85% to 88%, leaving 12%. **10A closed; next 10B navigation/dashboard.**
+
+**10B accepted November 25, 2026 (manual acceptance with explicit deferral).** Navigation/dashboard implementation [`d308030`](https://github.com/solacenetwork/solace-garden/commit/d308030cbcb9e812d89f92c23088a5456a59f877) standardized header control order, Search placeholder/Go, responsive Standard navigation controls, Calendar information trigger, and Home Tasks/Wish List preview presentation with scoped stretched links. Developer updated three Vitest assertions in [`29e694a`](https://github.com/solacenetwork/solace-garden/commit/29e694a5f1509331f1256f3b916f8b1816330d55), reported 726/726 Vitest and successful production build. Initial Playwright 55/57; developer corrected tab order assertion and ambiguous drawer close-button locator, then reported focused navigation spec 4/4. Full rerun was started; developer subsequently indicated only manual testing remained, but exact final full-suite output was not supplied. About URL and package version corrected in [`a08002b`](https://github.com/solacenetwork/solace-garden/commit/a08002b87f42d71701127eb28d13518215f2e08e), version 0.0.3-alpha; post-change automated results not separately reported. Developer confirmed manual acceptance including keyboard activation of View all links and About link, with empty Search submission feedback dismissal (whitespace and text submissions do show a clear control) explicitly deferred to 8M (UI-016 in UI_ISSUES.md). Drawer lateral whitespace remains deferred to UI-003. Actual implementation reviewed; no independent automated execution by documentation editor. No dependency or storage-contract changes. Copilot allowance remaining last reported 10%. **10B closed; next 10C Garden UI.**
+
+**10C accepted November 26, 2026.** Initial implementation [`c5ff2c2`](https://github.com/solacenetwork/solace-garden/commit/c5ff2c285332cafd4b1ff30ca8cf07a4edd245f4), corrective passes 10C.1 [`cece437`](https://github.com/solacenetwork/solace-garden/commit/cece4374cfb5dd7bd7d71956b083faa6456a5029) and 10C.2 [`2676233`](https://github.com/solacenetwork/solace-garden/commit/26762339c028db29aa7cfc4b3fdee1e7bbf249e4), test-only Playwright maintenance 10C.3 [`516e8b6`](https://github.com/solacenetwork/solace-garden/commit/516e8b6affdbbdc584efb8d91ba7f6cf35a0f12e), manual acceptance corrections 10C.4 [`31fa95a`](https://github.com/solacenetwork/solace-garden/commit/31fa95a6bbdd1e9416617b72aa4e03da3457517d) and badge clipping correction 10C.4.1 [`4513304`](https://github.com/solacenetwork/solace-garden/commit/451330473ca3164edfb04f0cf31ec13800494e2f). Garden cards use 40px circular identity badges with -6px top/right offsets outside the clipped artwork, neutral fallback identity, a separate conditional Locked indicator and draft-only editor ribbons. Draft cards retain separate accessible resume/discard actions with visible Discard label and shared guidance; dedicated Drafts uses Gardens → Drafts breadcrumbs instead of All Gardens. Creation forms use independent rounded native Icon/Ring Color disclosures, readable selection previews and chevrons, default collapsed and shared localStorage expansion preferences; selected values remain in existing Garden/draft fields. Native color selection preserves pending values when entering Custom, supports recovery of non-palette draft colors, and preserves modal independent resets and unified Save/Cancel. User-facing Lock/Unlock wording does not rename isClosed or alter lifecycle status. Advanced narrow-screen overflow corrected at its grid sizing constraints; Additional Options spacing refined. Template identity inheritance is intentionally excluded by the current TECH_SPEC.md contract; the D8 observation was reclassified not applicable, not a defect or approved contract expansion. An open native picker consumes the first outside click for dismissal before Reset Color can be activated; expected native behavior. Developer confirmed desktop and Galaxy S22 manual acceptance after corrections, including badge visual retest, and final full Vitest **727/727**, production build and full Playwright **57/57** passed. Earlier 726/726 baseline restored through developer test maintenance; initial Playwright 42/57 included obsolete selectors and one browser-context timeout on older laptop; Copilot focused 27/27 and developer full 57/57 before 10C.4. Codex focused 56/56 and final 27/27; diff checks reported passed. Actual commits reviewed; documentation editor did not independently execute tests. No domain/storage contract, schema or dependency changes. Deferred to 8T: custom icon choice consistency, narrow Advanced breadcrumb wrapping and Edit Garden identity action overflow (UI-017–UI-019). **10C closed; next 10D shared visual consistency, then Step 9 integrated acceptance.**
+
+**10D and umbrella Step 10 closed November 26, 2026 (implementation and automated acceptance; comprehensive manual acceptance carried into Step 9 by developer decision).** Implementation [`c52e671`](https://github.com/solacenetwork/solace-garden/commit/c52e6715455d05cfed28016146b81796f316312e) bridges existing Garden semantic tokens into Bootstrap 6 alpha.2, standardizes button/link states and system typography, corrects competing invalid-field focus colors and feedback spacing, top-aligns paired fields, styles missing-Garden Note recovery information with an icon cue, corrects lifecycle select/checkbox markup and Template-name invalid styling, and records reusable conventions in UI_CONVENTIONS.md. Codex reported focused Vitest 22/22 across three files and clean diff check; no full suites, build or browser automation run by Codex as requested. Actual commit reviewed. Developer reported all final automated acceptance commands passed (full Vitest, production build and Playwright; expected unchanged counts 727 and 57 respectively, exact final output not separately supplied). Developer's preliminary desktop inspection approved improved buttons/forms and identified PageHeader action clustering, recorded as nonblocking UI-020 for 8T in [`d63f926`](https://github.com/solacenetwork/solace-garden/commit/d63f9266f68b3d51cc7678dff895e30f41e1baf4). No comprehensive 10D manual checklist was executed or claimed passed; its visual/form/lifecycle checks are explicitly part of Step 9, alongside the full responsive, keyboard, workflow and installed-PWA matrix. No independent automated execution by documentation editor. No dependency, schema or domain contract changes. **Next: Step 9 integrated acceptance.** Resolve functional/accessibility blockers there; defer nonblocking visual refinements to 8T. Original feature 8G remains gated on Step 9.
+
+
+## Step 9 preparation — fixture utilities and coverage audit
+
+**November 28, 2026:** Developer confirmed FU-M01 through FU-M04 passed (clean profile capture, populated capture, restoration and isolation). Fixture modernization and follow-up validation refinements are accepted. Temporary `tests/fixtures/review.json` is ignored by Git. See [TEST_COVERAGE_AUDIT.md](TEST_COVERAGE_AUDIT.md) for consolidated Playwright, Vitest and fixture findings, implementation commits, limitations and dispositions. The existing automated fixture remains unchanged; the new standardized reference dataset and manual scenarios are next. No independent runtime execution by documentation editor and no Step 9 closure or 8H advancement.
+
+## Step 9 execution — fixture-authoring native confirmation correction
+
+**November 29, 2026, during 9-06H:** SOLACE QA export `qa-reports-2026-11-29-001.zip` contained four observations. Navigation position and native date input year boundaries remain deferred (UI-002 and UI-024). In-use Location deletion (9-05K/UI-023) and Template-derived Garden draft discard (9-06H) appeared to do nothing, with no visible confirmation or console error. Source inspection found native confirmation before deletion in both workflows and no Template-specific restriction in draft removal. The developer reproduced the environment problem using `window.confirm('SOLACE QA confirmation test')`, which returned false without presenting a dialog in Playwright-launched Chromium.
+
+Capture utility correction [c558952](https://github.com/solacenetwork/solace-garden/commit/c5589529eea37f3bd3ab23601e132d60f1eae930) registers a context-wide dialog listener without automatically accepting or dismissing dialogs. Developer shut down cleanly, pulled the change, restarted with the same persistent sample-data profile and confirmed manual OK/Cancel checks passed. Retest of Community Garden deletion displayed “This Location is used by a Garden and cannot be deleted until every Garden is reassigned.” Both unwanted Template-derived drafts discarded successfully. These two QA findings are resolved as fixture-authoring environment issues, not demonstrated application defects. Immediate creation of independent Template-derived drafts remains intended behavior. No production code, schema, dependency or stored-data contract changes; no reset or manual database manipulation. No independent runtime execution by documentation editor.
+
+Earlier acceptance actions using native confirmation require reconciliation: a cancellation-only result before the correction does not prove a dialog appeared, and a purported confirmed destructive action needs its actual outcome verified. Do not invalidate unrelated passed checks or recreate retained Gardens solely for this review. Review earlier relevant actions, use disposable records where a targeted destructive retest is needed, and preserve the current dataset. 9-06H final record/configuration checkpoint still requires confirmation before acceptance resumes at 9-06I. Step 9 remains open.
+
+## Step 9 execution — persistent fixture workflow acceptance
+
+**November 29, 2026:** Developer approved direct expansion of the serialized development fixture instead of a separate population utility. CP-07 capture committed in [1e46c15](https://github.com/solacenetwork/solace-garden/commit/1e46c15240ba25c5baf978de95c4ae1e648fa3d4); `tests/fixtures/cp-07.json` preserves the original 39 Gardens. Expanded `sample-data.json` in [366556f](https://github.com/solacenetwork/solace-garden/commit/366556f80bac4b1615b91df8a7d0d8fb8569afe9) corrects four dates, two descriptions and three Type-array orders with developer approval, preserves original UUIDs and timestamps, and adds 86 prescribed Gardens using synthetic UUID-v4-format IDs and ordered audit timestamps. Static exact-value audit matched all 125 Garden configurations; other stores and original CP-07 and automated sample-garden.json fixtures unchanged at that commit. Developer successfully validated/restored 125 Gardens (13 Planned, 39 Active, 45 Completed, 28 Archived; 62 open, 63 locked), 8 Templates, 3 Locations, 8 Types, zero drafts/Notes/list items. RB-001 unarchive/rearchive and populated filmstrip/View All/Collapse checks passed. Developer accepted 9-07K, CP-07 and CP-08; remaining repetitive Garden checks not re-executed. Step 9 remains open at 9-09.
+
+Fixture tooling changes: [36ad6e1](https://github.com/solacenetwork/solace-garden/commit/36ad6e1bbac98850a3d8f23717a6e9371cb17986) shared parser and waitForEnter cleanup; [a975051](https://github.com/solacenetwork/solace-garden/commit/a975051b4849863eb806351b24f33f782225e8e9) capture stdin cleanup; [79ca245](https://github.com/solacenetwork/solace-garden/commit/79ca2457088e67599d106af74c20b0947df9939a) optional persistent restore using Playwright setStorageState, dry run by default for named profiles, explicit --force, destination and lock checks, disposable trial and strict active-pointer/count verification. [5e41572](https://github.com/solacenetwork/solace-garden/commit/5e41572eaddb7baf0bd007981752771d3f1e7d47) documents behavior and limitations. Ongoing profile: `tests/.chrome-fixture-profiles/solacegarden/`. Commands and usage in [tests/README.md](../tests/README.md).
+
+| Manual test | Result and evidence |
+| --- | --- |
+| FR-01 | PASS: new named profile dry run reports absent destination and no changes; shell prompt returned. |
+| FR-02 | PASS: forced restore into new solacegarden profile; disposable trial and persistent restoration both report matching active pointer and counts; Chromium closes. |
+| FR-03 | PASS: capture reopens persistent profile and reports all 125 Gardens and unchanged supporting counts after browser restart. |
+| FR-04 | PASS: existing named profile dry run reports present destination and no changes. |
+| FR-05 | PASS: --force against running capture profile aborts on Chromium lock marker; subsequent capture succeeds with expected counts. |
+| FR-06 | PASS: developer explicitly confirmed both capture and isolated restore exit cleanly after Enter without Ctrl+C. |
+
+These are developer-reported local runtime results, not independently executed automated tests. Forced replacement of an existing unlocked profile, invalid fixture rejection and symlink rejection were not separately exercised in FR-01–FR-06. Persistent replacement is not transactional; source fixture is preserved. No production code, schema, dependency, migration or ZIP Backup & Restore changes; no Codex used for these tooling changes. Continue from the existing solacegarden authoring profile at 9-09; do not restore unnecessarily.
+
+
+## Step 9 closure — November 30, 2026
+
+**Closure — November 30, 2026 (developer acceptance):** UI Redesign Step 9 and the umbrella redesign are complete. Scenarios 9-01–13 and CP-01–13 accepted through targeted UI checks and validated fixture expansion. The developer explicitly accepted prior successful phone/tablet/installed-PWA testing in lieu of another dedicated 9-14 device pass, and waived the remaining redundant 9-15 capture/isolated mutate-and-restore cycle; no fresh device matrix or isolated repeat is claimed. The committed [sample-data.json](../tests/fixtures/sample-data.json) at [6dd09d0](https://github.com/solacenetwork/solace-garden/commit/6dd09d0968095a34c6ae81e56e15f94409ca5b9d) was restored and accepted, and final static comparison against G/S inputs found zero audited value/reference mismatches (239 data records, one control record, unique data IDs, one origin, zero cookies, intentional TP-009 missing Location). Existing automated sample-garden.json remains unchanged. Actual prior runtime evidence and deviations: the checkpoint table below. Nonblocking issues remain in [UI_ISSUES.md](UI_ISSUES.md) and [PARKING_LOT.md](PARKING_LOT.md); no known blocking defect reported. Resume GARDEN-V1-8G; later feature and release acceptance gates remain in force.
+
+| Checkpoint | Accepted execution evidence |
+| --- | --- |
+| CP-01–08 | Startup, navigation, Locations, Garden creation/lifecycle, Template workflows, 125 Gardens and populated collections accepted Nov 28–29. See preceding evidence. |
+| CP-09 | Six UI-authored Garden drafts ([e81a7ec](https://github.com/solacenetwork/solace-garden/commit/e81a7ec24fe05220fd33de2ba356b994f753f482)); seven generated ([03a06ab](https://github.com/solacenetwork/solace-garden/commit/03a06abbf1dfe6e8bfc92832f6433018a2e0e78e)). Laptop capture and desktop restore successful. Blank-name, invalid dates, Template-derived and Advanced drafts recovered; generated Types step verified. Community Herb Plot Location initially Home, corrected through UI and recovery verified; developer attributed to entry oversight. Cross-editor and duplicate discard checks reused earlier coverage. |
+| CP-10 | 9-10A/B all developer-confirmed: missing Location Template fallback and ordinary draft recovery; Garden deletion preserves independent associated Notes/Tasks/Wish List and missing-Garden Note draft recovery. Temporary records cleaned; TP-009 retained. |
+| CP-11 | Six Tasks and six Wish List items captured ([d7c5050](https://github.com/solacenetwork/solace-garden/commit/d7c50505ab37e0ee9cd2852f6de95d0ac25bb052)); duplicate-name selector ambiguity prevented reliable manual association selection. Generated 36 items and assigned exact UUID associations; corrected TK-002/004 completion states, preserving IDs/timestamps ([cfc802b](https://github.com/solacenetwork/solace-garden/commit/cfc802bf11e9745d4959859b166fb3e5bdac22b5)). Developer accepted 18/6 split per kind, duplicate Potting soil metadata and both newest-five Home previews. No claim of manual verification of every association or repeated boundary/reorder tests. Existing searchable selector prototype in PARKING_LOT.md remains relevant. |
+| CP-12 | Four saved Notes and two drafts captured ([1642d9f](https://github.com/solacenetwork/solace-garden/commit/1642d9f1d82eba13c2afb22cdcfbb5b07c1baa3d)); generated 25 Notes and two drafts, associated exact IDs, removed two trailing draft spaces, preserved actual timestamps (therefore not strict reference-ID ordering). Developer accepted restore, four drafts, elderberry edit recovery/original unchanged and seven filter count checks. No claim of every prescribed filter ID or temporary edit/discard check manually re-executed. |
+| CP-13 | Garlic sole associated Note and no list items; Bee Garden embedded Note plus three independent Notes; Automatic mode, cleared filter, populated workspaces, no unexpected temporary records, Home return all passed by developer. Final local preference changes not recaptured; committed fixture is CP-12 population baseline. |
+| 9-14 | Dedicated repeat waived by developer: prior successful phone/tablet/PWA testing accepted. No fresh platform-specific results or update test claimed. |
+| 9-15 | Final committed fixture static ledger audit: all 125 Garden configurations, nine Template configurations, 13 Garden drafts, 48 lists including ordering, 29 Notes and four Note drafts match prescribed fields and references; 3 Locations and 8 Types present; 239 unique data IDs, 1 control record, active pointer resolves, one origin, zero cookies, one expected missing Template Location. Automated sample-garden.json blob unchanged from e81a7ec. Prior named restoration and isolated utility acceptance retained; developer waived new final recapture and isolation repetition. |
+
+Baseline: developer-reported Nov 26 full Vitest, Playwright and build passed (expected 727/57); no new full suite executed for this documentation/fixture-only closeout. QA observations UI-002, UI-021, UI-022, UI-024, UI-025 and UI-026 remain nonblocking; UI-023 resolved in fixture tooling. No claim of exhaustive bug discovery or final release readiness. No production code, schema, dependencies or migration changes. Monday UI-9 Done and V1-8G In Process confirmed November 30.
+
+
+## Documentation consolidation — November 30, 2026
+
+Exact retained inputs remain in MANUAL_GARDEN_INPUTS.md and MANUAL_SUPPORTING_INPUTS.md; reusable scenarios and future dataset evolution are in MANUAL_ACCEPTANCE.md. The intermediate [coverage matrix](https://github.com/solacenetwork/solace-garden/blob/54bc163419db5baa0fdfd0fc7cb05676f8beac63/docs/MANUAL_COVERAGE_MATRIX.md), [content pool](https://github.com/solacenetwork/solace-garden/blob/54bc163419db5baa0fdfd0fc7cb05676f8beac63/docs/MANUAL_TEST_DATASET.md) and [planting schedule](https://github.com/solacenetwork/solace-garden/blob/54bc163419db5baa0fdfd0fc7cb05676f8beac63/docs/MASTER_PLANTING_SCHEDULE.md) are historical planning evidence, not active requirements. Preserve their stable reference IDs for traceability. Existing automated audit remains available in TEST_COVERAGE_AUDIT.md for targeted regression maintenance. UI-026 retains the confirmed selector usability observation; no new tests, fixture mutations, application changes or production backup implementation were performed during this cleanup.
+
+## Populated fixture consolidation — November 30, 2026
+
+Populated Playwright coverage, the Garden draft fixture-contract Vitest and the capture/restore utility default now use the accepted `tests/fixtures/sample-data.json`. The before/after inventory remains 57 Playwright tests in 15 spec files, so no regression case was removed. The untouched pre-change baseline passed 57/57 in 3.6 minutes; the final consolidated suite passed 57/57 in 3.3 minutes. Full Vitest passed 727/727 and the production build succeeded.
+
+Stable UUID selections replace ambiguous name-first fixture lookup: Rutabagas for lifecycle progression; the locked Early Girl Tomato with associated Note, Task and Wish List item for isolated archived deletion; The Bee Garden and an independent saved Note for navigation; and the independent Spring supply inventory draft for Note editor accessibility. Template coverage uses The Bee Garden for save/delete, TP-001 for accepted Template application and TP-009 for the intentional missing-Location fallback. Specialized lifecycle, identity, collection-classification and TP-009 pre-deletion states are created only in each test's cloned browser context. List accordion preferences are initialized per context, and Notes layout targets the actual final Garden accordion control instead of assuming independent Notes are page-last.
+
+The utility still accepts explicit fixture filenames, named profiles, dry runs and forced persistent replacement with the existing validation and safeguards. Default fixture validation reports the accepted 125 Gardens, 48 list items, 29 Notes, 3 Locations, 8 Types, 9 Templates and 17 drafts, plus only the expected TP-009 warning. `sample-data.json` remained unchanged during the consolidation. The superseded `sample-garden.json` is no longer consumed by active tests or utilities and is safe for the developer to archive after review.
+
+
+## 8G-D2 — Deployment preparation implementation (December 1, 2026)
+
+Implemented `npm run deploy`, `--dry-run` and `--help` with fixed sibling paths,
+shared production metadata validation, clean current-source eligibility, exact
+GitHub destination identity/cleanliness checks (including ignored files), empty
+clone support, conservative traversal, staged copies and verified recovery,
+and final SHA-256 inventory comparison. See [deployment guide](DEPLOYMENT.md).
+No UI convention, dependency, database, About, PWA update or Apache behavior
+change. Browser freshness validation retains its existing contract/exports.
+
+Codex verification using installed Node 24.11.0: focused deployment/build metadata/
+freshness Vitest **141/141 across 3 files** (deployment utility **79 tests**);
+full Vitest **902/902 across 83 files**; production build including PWA generation
+passed; `git diff --check` passed. The host default Node 20 produced a Vitest
+reporter error; final verification used Node 24. Git subprocess tests required
+sandbox escalation and used only disposable temporary repositories. Disposable
+normal/dry-run CLI checks succeeded, including nonzero validation failure status.
+The verification build records `gitDirty: true` while implementation is uncommitted
+and is not a deployable accepted artifact.
+
+Playwright was not run by Codex and existing developer-reported 57/57 acceptance
+is not claimed as fresh E2E evidence. The actual deployment repository and
+Hostinger website were not modified. Developer D2 local acceptance and initial
+manual publication remain pending; Hostinger configuration and deployed/offline/
+recovery acceptance remain D3. Umbrella 8G remains in process.
+
+
+## 8G — Final acceptance
+
+**8G closure — December 1, 2026 (developer local date; final build December 2 UTC).** Developer accepted all seven slices, A/A2/B/C/D1/D2/D3, with manual hPanel deployment as the accepted hosting workflow for now. Automatic deployment was triggered but failed; hosting troubleshooting is outside this application milestone by developer decision. No claim of successful automatic deployment.
+
+Implementation: [A](https://github.com/solacenetwork/solace-garden/commit/751e03fb6dd2b7e3fa6538d9f6dff6e9de59790f), [A2](https://github.com/solacenetwork/solace-garden/commit/a0d5890eddcecf2d975bd4e4a7770edcfaa4b961), [B](https://github.com/solacenetwork/solace-garden/commit/83a310e8154cebd92d3e08762b9fb9f9f1767f56), [C](https://github.com/solacenetwork/solace-garden/commit/5635c38ddda0884d2b8c44e83b81b5ad0e045830), D1 cleanup (bb9d405, e473754, 3a98e81, b9037cd), [D2](https://github.com/solacenetwork/solace-garden/commit/bac40f6e8ecddb322bfec17cd8fe40d847174f8e). Build identity, Git provenance, independent read-only diagnostics, cancellable freshness checks, copy/refresh UI, Apache configuration, and validated SHA-256 artifact synchronization accepted. Initial empty deployment repository and subsequent replacement/removal, dirty destination refusal, dry-run and manual publication accepted. Source-to-artifact-to-server traceability demonstrated.
+
+Automated evidence: Codex reported A2 744/744 Vitest, B 795/795, C 823/823, D2 focused 141/141 and full 902/902 across 83 files, production build and diff check passed. Developer confirmed D1 acceptance (823 Vitest, 57 Playwright); no separate final D2 Playwright result supplied, and no independent rerun by documentation editor. Do not claim a fresh 902/57 combined run.
+
+Production acceptance: private deployment repository connected to public garden.solace.network; initial and subsequent manual hPanel deployment verified. HTTP 200 with no-store for build-info.json and no-cache for sw.js, index.html and /about; direct SPA route verified. Installed PWA updated without uninstalling or clearing storage; offline/recovery 12/12 (also closes deferred C.4), Older build running, consent-based activation, Git revert rollback, Newer build running, IndexedDB preservation 5/5, and final restoration Current all passed. No new cross-device matrix claimed.
+
+Deployment artifacts (same clean source bac40f6e8ecddb322bfec17cd8fe40d847174f8e, version 0.0.3-alpha): build 1 20261202-021824-937ac961; build 2 20261202-022824-122fd6ff; build 3 20261202-031411-a9317380. Build 3 was restored after rolling back to build 2; final server JSON and installed About diagnostics matched, worker active/controlling, waiting/installing No, checked 2026-12-02 03:39:08.287 UTC. UI-027 (8G-D3-F01, offline Garden Hub placeholders) remains nonblocking and deferred to 8T review; see UI_ISSUES.md. No application issue entry for hosting failure per developer. Next: 8H Backup & Restore Foundation; later release gates unchanged.
+
+
+## 8H1A.1 — ZIP library feasibility benchmark
+
+**December 2, 2026 — selection accepted; prototype implementation pending.** The read-only 8H1A source audit established seven persistent stores, 239 canonical fixture records, reusable schema factory and shared validation opportunities. The follow-up benchmark compared JSZip 3.10.2 with exact `@zip.js/zip.js` 2.25.1 (BSD-3-Clause, no transitive dependencies). [Dependency installation commit](https://github.com/solacenetwork/solace-garden/commit/8f2fc7bf8d1cd5d834baaec0b1fb8fb68309fe3a). Select zip.js native core with workers disabled initially; see [TECH_SPEC.md §7](TECH_SPEC.md#7-backup-and-restore-confirmed-v1-policy-implementation-pending). Developer will remove JSZip separately.
+
+**Method:** developer's older laptop, Node 24.16.0, one warm-up plus five measured iterations, identical compact UTF-8 payloads, DEFLATE level 6; separate Vite 8.3.5/Chromium 159 temporary browser harnesses. Timings are medians in milliseconds, not mobile or modern-machine predictions. JSZip extract/CRC workflow includes a second load for CRC checks; Node timings used default zip.js distribution, not the recommended native core browser entry.
+
+| Dataset | Method | JSZip archive bytes | zip.js archive bytes | JSZip round trip ms | zip.js round trip ms |
+|---|---|---:|---:|---:|---:|
+| Canonical, 104,318 input bytes | STORE | 105,136 | 105,136 | 26 | 94 |
+| Canonical | DEFLATE | 22,628 | 22,320 | 137 | 82 |
+| Structured, 12,546,078 input bytes | STORE | 12,546,912 | 12,546,912 | 469 | 650 |
+| Structured | DEFLATE | 99,362 | 99,278 | 1,146 | 1,159 |
+| Mixed, 54,489,118 input bytes | STORE | 54,491,072 | 54,491,072 | 1,595 | 2,108 |
+| Mixed | DEFLATE | 42,056,322 | 42,056,288 | 10,316 | 10,686 |
+
+Mixed workload included ten 4 MiB deterministic pseudorandom binary files, not actual WebP photos. The measured native-core bundle was 136,406 bytes minified / 48,855 bytes gzip versus JSZip 98,645 / 29,629; default zip.js 166,035 / 69,297. No separate worker/WASM assets emitted; default distribution embeds WASM, whereas native core has JavaScript fallback. These are equivalent minimal entry builds, not full PWA bundle measurements.
+
+**Reported verification:** 16 interoperability cases passed, including Unicode, empty arrays, CRC, byte equality and record/array-order equality. Native core worked in Chromium on synthetic non-secure HTTP origin without crypto.subtle, under script-src 'self', with workers disabled, with native compression APIs disabled, and after network disabled following page load. Three isolated Vite builds succeeded. The audit reported no npm advisories against either ZIP library at test time (six findings elsewhere). Temporary harnesses removed; no production source, databases or canonical fixture changed.
+
+**Required regression evidence for 8H2:** duplicate raw/decoded names, traversal and normalization collisions, absolute/backslash paths, exact missing/extra/directory member rejection, truncated/signature-invalid archives, CRC corruption, false sizes, local/central disagreement, overlaps, encrypted/unsupported methods, split volumes, prepended/appended bytes, unlisted local records, count and declared/actual byte caps, and cancellation. Strict zip.js rejects duplicates but alone does not reject embedded backslashes, overlaps or unlisted local records; enforce exact names, explicit overlap preflight and contiguous local ranges using public metadata. A bounded sink retained 24,576 bytes before rejecting the next 8,192-byte chunk against a 30,000-byte test cap; abort after one 8,192-byte chunk stopped a 256 KiB test. These are test thresholds, not production limits or upstream-memory guarantees.
+
+**Limitations:** no full project Vitest, Playwright E2E or production PWA build was run in this benchmark; no installed-PWA, real phone, Safari/Firefox, physical LAN, large-browser round trip or peak-memory acceptance. Chromium initially timed out twice before a bounded launch succeeded. Production limits, optional ZIP metadata policy, real-photo streaming and worker performance remain open. Retest the restricted profile on library upgrades. No production backup implementation or 8H closure claimed.
+
+## 8H1B — Shared backup contract verification
+
+The backup Vitest cases compare the authoritative definition with the native object stores created by the production schema factory under isolated fake IndexedDB. They cover manifest structure and observed payload metadata, UTF-8 byte counts, local filename formatting, portable preference validation, shared record contracts and dataset relationships. A service-to-Dexie test confirms that current writers produce accepted records across all seven stores.
+
+The canonical fixture passed with 239 records, zero errors and one warning, `STALE_TEMPLATE_LOCATION` for Temporary Garden Setup. The stale reference was preserved. Synthetic cases preserve incomplete drafts and report unavailable references, unknown Wizard steps, orphaned Note edits and multiple edits for one Note.
+
+The focused Vitest run passed 259 tests in 13 files with `TZ=America/New_York`, exercising local filename dates independently of UTC. Playwright remains developer-run. This slice leaves ZIP round-trip, sandbox and installed-PWA acceptance for the later slices that implement those workflows.
+
+The full sandboxed Vitest run passed 927 of 1,008 tests. The sandbox returned `spawnSync git EPERM` for 80 tests in the deployment and build-metadata files. A rerun of those two files outside the sandbox passed all 93 tests. The remaining failure is the existing About assertion in `SecondaryPages.test.jsx`: it expects “SOLACE Garden” while the committed page renders “About SOLACE Garden.” No production build was run.
+
+<<<<<<< HEAD
+## 8H1C — Consistent snapshot and ZIP export
+
+December 3, 2026: `src/services/backup/export.test.js` adds 29 Vitest cases using isolated fake IndexedDB and the installed zip.js 2.25.1 public reader. Coverage includes all seven production-schema stores, canonical and initialized minimal sources, both draft kinds, detached snapshots, unchanged records/control pointer, open handle reuse, unavailable/closed/uninitialized/incompatible rejection, and a deterministically coordinated multi-store write queued between updates with `Dexie.ignoreTransaction` (no delays).
+
+Export tests independently extract bytes with CRC verification, compare raw/decoded canonical names, exact inventory/order, source JSON and configuration, observed counts/UTF-8 byte sizes and manifest metadata. Strict reader checks local/central header agreement; explicit checks cover STORE, no encryption/directories/ZIP64/descriptors, contiguous nonoverlapping local ranges from byte zero to the central directory. Strict archive reading also rejects ambiguity/prefix/suffix; no production untrusted archive reader was introduced. True/false/default Welcome, Unicode, empty arrays, actual running version, same-instant UTC/local filename, structured invalid-dataset rejection, lossy JSON rejection, writer construction/add/close failures, early/between-entry/in-flight library cancellation and cancellation during finalization are covered.
+
+Canonical unchanged fixture, Welcome true, fixed instant `2026-12-03T02:03:04.567Z`: 239 records, zero errors, one preserved `STALE_TEMPLATE_LOCATION` warning; 104,363 payload bytes, 106,052 ZIP bytes. Counts and individual sizes are recorded in BACKUP_PROTOTYPE. No generated archives or personal data artifacts are retained.
+
+Verification under Node 24.11.0: focused backup/initialization run **150/150 across 7 files** before seven additional cancellation/JSON cases; expanded export tests **29/29**. Full final implementation suite **1,037/1,037 across 89 files** outside the sandbox. Initial sandboxed full run passed 950/1,030 with 80 Git subprocess `EPERM` failures in existing deployment/build-metadata tests; the unrestricted full rerun passed all cases. Final targeted backup/initialization rerun after API review: **157/157 across 7 files**. `git diff --check` passed. Playwright was not run by Codex; developer storage-regression acceptance remains pending. No production build was run, as explicitly requested. No dependency changes, schema changes, UI conventions, deployment, commit or push.
+
+Limitations: unit tests establish generated archive correctness, not untrusted archive admission, physical LAN/browser/device performance or production restore acceptance. Preferences are separate from the IndexedDB transaction; captures include committed records only. zip.js finalization has no AbortSignal option; cancellation checked afterward discards output. 8H1D test bench is next; 8H1 and 8H remain open.
+=======
+**8H1B accepted December 3, 2026.** Implementation [b879476](https://github.com/solacenetwork/solace-garden/commit/b8794767d0edcb335703062624d31d869f4e5979); About test corrections [3d00065](https://github.com/solacenetwork/solace-garden/commit/3d0006579c04e5b1a180eba641157dcb10489c85), [c2ffea3](https://github.com/solacenetwork/solace-garden/commit/c2ffea3b85adba6d95ae5f6ea5bcec82e97c1809), [6a24824](https://github.com/solacenetwork/solace-garden/commit/6a24824a2080571ba9d568bafb8311a0dabb4c1f). Canonical fixture: 239 records, zero errors, one expected stale Template Location warning; unchanged fixture. Developer confirmed focused About 3/3, full Vitest 1,008/1,008 across 88 files, and full desktop Playwright 57/57. Earlier laptop run 55/57 had two overall 30-second timeouts (short desktop viewport and Simple navigation); desktop rerun passed without timeout or application changes. No independent execution by documentation editor. No production build or deployment claimed. Next: 8H1C consistent read-only snapshot and export; 8H1 and 8H remain open.
+>>>>>>> 069fe6e5881bda679cd395721a1da76269b95c38
