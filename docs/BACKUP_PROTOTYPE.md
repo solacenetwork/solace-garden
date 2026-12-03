@@ -90,7 +90,7 @@ Failure simulations are development-only controls, preferably grouped in a colla
 
 Use the selected exact `@zip.js/zip.js` 2.25.1 native core entry, workers disabled initially, STORE, CRC32 and the restricted archive profile in TECH_SPEC. JSZip was removed after comparison; see [merged dependency/documentation baseline](https://github.com/solacenetwork/solace-garden/commit/22817620d2197d9b961125d71537d3b7cc129841). Ajv is deferred; reuse pure shared JavaScript validators. Do not implement a general-purpose ZIP parser.
 
-Initial proposed members:
+Approved initial members:
 
 ```text
 manifest.json
@@ -106,7 +106,7 @@ data/drafts.json
 
 Filename: `solace_garden_backup_YYYY-MM-DD_HHmmss.zip`. Capture one instant; use device-local date/24-hour time for filename and precise UTC timestamp in manifest. No counter; names do not determine validity.
 
-One application-owned definition drives export, validation and restore. Test its exact store set against the actual schema factory. The manifest describes the particular archive, never grants membership or increases limits. Empty supported datasets are arrays; no placeholders for future features. Portable configuration excludes all control pointers and device-local state. Final portable preference fields, exact manifest schema, record acceptance/warning rules and optional ZIP metadata policy remain pending.
+One application-owned definition drives export, validation and restore. Test its exact store set against the actual schema factory. The manifest describes the particular archive, never grants membership or increases limits. Empty supported datasets are arrays; no placeholders for future features. Portable configuration excludes all control pointers and device-local state. The portable preference, manifest and initial record acceptance contracts are approved in TECH_SPEC §7. Export only the effective boolean showWelcomeAtStartup; preserve recoverable draft exceptions. Optional ZIP metadata policy and production resource limits remain pending.
 
 Archive admission must precede extraction: cap input, enumerate strictly to completion, verify exact raw/decoded member names and count, check allowed features and declared limits, preflight local header agreement and overlaps, check contiguous local ranges and equal STORE sizes. Strict mode alone is insufficient. Extract sequentially into bounded writable sinks with CRC and cancellation, verify actual lengths before parsing. See TECH_SPEC and benchmark notes for details. Production byte/record ceilings require device measurements; benchmark thresholds are not production defaults.
 
@@ -117,7 +117,7 @@ The standalone `BackupValidator.validate(file)` returns structured errors/warnin
 | Slice | Workbench deliverable |
 |---|---|
 | 8H1A / 8H1A.1 | Source audit and ZIP feasibility benchmark reviewed; library selected. |
-| 8H1B | Approve authoritative backup definition, manifest, portable preferences and current record contract; exact store coverage test. |
+| 8H1B | Implement the approved authoritative backup definition, manifest, portable preferences and current record contract; exact store coverage test. |
 | 8H1C | Consistent read-only snapshot and reusable export service. |
 | 8H1D | Dev-only route with source inventory, export/download and initial safe archive inspection. |
 | 8H2 | Standalone validation, owned sandbox restore/readback, comparison, failure simulations and regression tests. |
@@ -161,8 +161,6 @@ Full installed-PWA cross-device production transfer and recovery acceptance belo
 
 ## 6. Outstanding decisions
 
-- Exact portable preference contract, including Welcome preference and failure semantics.
-- Exact manifest schema and record acceptance/warning policy, including orphaned or duplicate Note edit drafts.
 - Optional ZIP metadata allowlist and production byte/record limits.
 - Sandbox ownership/cleanup across bench reloads, if needed.
 - Final visual placement and diagnostic presentation during prototype acceptance.
