@@ -37,7 +37,7 @@ describe('secondary information pages', () => {
 		const image = nodes(tree).find((node) => node.type === 'img');
 		const links = nodes(tree).filter((node) => node.type === 'a');
 
-		expect(heading.props).toMatchObject({ id: 'about-title', children: 'SOLACE Garden' });
+		expect(heading.props).toMatchObject({ id: 'about-title', children: 'About SOLACE Garden' });
 		expect(image.props).toMatchObject({
 			src: '/assets/branding/solace-garden-green.svg',
 			alt: 'SOLACE Garden',
