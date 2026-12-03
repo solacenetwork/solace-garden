@@ -117,7 +117,7 @@ The standalone `BackupValidator.validate(file)` returns structured errors/warnin
 | Slice | Workbench deliverable |
 |---|---|
 | 8H1A / 8H1A.1 | Source audit and ZIP feasibility benchmark reviewed; library selected. |
-| 8H1B | Shared backup definition, manifest, portable preferences, filename and current record validation implemented. Schema coverage and the 239-record fixture are exercised by Vitest. |
+| 8H1B | Shared backup definition, manifest, portable preferences, filename and current record validation implemented. Accepted December 3, 2026: schema coverage, 239 records with zero errors and one expected warning; full Vitest and desktop Playwright passed. |
 | 8H1C | Consistent read-only snapshot and reusable export service. |
 | 8H1D | Dev-only route with source inventory, export/download and initial safe archive inspection. |
 | 8H2 | Standalone validation, owned sandbox restore/readback, comparison, failure simulations and regression tests. |
