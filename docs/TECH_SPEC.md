@@ -40,7 +40,7 @@
 | vite-plugin-pwa 2 / Workbox generateSW | Implemented; prior offline/PWA acceptance | Prompt-based updates; see Section 8 |
 | FilePond + image plugins | Installed; 8I/8J integration pending | Local file import, resized display+thumbnail variants without server upload; verify Preact integration |
 | lightGallery | Installed; 8J integration pending | Gallery/lightbox viewing; GPLv3 compatible with this project's license |
-| JSZip | Installed; 8H benchmark/integration pending | Local ZIP backup/import; in-memory operation may be problematic for very large collections |
+| @zip.js/zip.js | 2.25.1 exact; selected December 2, 2026; integration pending | Browser-native ZIP backup/import, strict inspection and bounded extraction; media memory testing remains pending |
 | Tiptap 3 open-source core | **Selected for Journal v1**; integration testing pending | Vanilla JavaScript editor engine within custom Preact/Bootstrap UI; structured JSON and custom media node; no React wrapper required |
 | FullCalendar + RRule plugin | **Selected for Calendar v1**; integration testing pending | Install locally with npm/Vite (no CDN); monthly calendar UI, event/recurrence display and date selection; Preact owns forms/state |
 | Browser Notification API + service-worker display when supported | **Selected for optional v1 notifications**; platform testing pending | User permission required; reminders scheduled only while app is active; no push/background guarantee |
@@ -347,38 +347,34 @@ One search entry point with scopes: Garden (default), Lists/Notes, Calendar, Jou
 
 ## 7. Backup and restore (confirmed V1 policy; implementation pending)
 
-**Library:** JSZip is the preferred candidate for portable ZIP import/export; benchmark memory use with large collections, especially mobile devices. It does not expose uncompressed entry lengths through its supported public entry API, so record aggregate **uncompressed sizes in our own manifest**. Validate claimed sizes against trusted limits and actual content; do not trust manifest values blindly.
+**Library decision (December 2, 2026; 8H1A.1):** Select `@zip.js/zip.js` **2.25.1** (exact version, BSD-3-Clause), using `@zip.js/zip.js/lib/zip-core-native.js` with workers disabled initially. The dependency was added in [8f2fc7b](https://github.com/solacenetwork/solace-garden/commit/8f2fc7bf8d1cd5d834baaec0b1fb8fb68309fe3a); removal of the unused JSZip dependency is a separate developer change. zip.js was selected over JSZip 3.10.2 for public entry metadata, strict structural checks, bounded writable output and cancellation, not superior STORE speed or bundle size. See [ZIP feasibility benchmark](TESTING_NOTES.md#8h1a1--zip-library-feasibility-benchmark) for measured evidence and limitations.
+
+**Initial 8H ZIP profile:** Use single-volume, unencrypted STORE archives, exact application-owned ASCII file paths, no directory entries, no ZIP64 or data descriptors initially, and CRC32 verification (`checkCrc32: true`). SHA-256 is not required for the initial prototype. CRC detects corruption, not authenticity. Before extraction, cap input bytes; enumerate to completion using `strictness: 'strict'`; enforce exact raw and decoded filenames, unique membership, permitted methods/flags and independent declared byte/count limits. Preflight every entry with `checkOverlappingEntryOnly: true` and local-directory/filename consistency checks. Strict mode alone does not detect unlisted local records or every unsafe filename: require contiguous local entry ranges from byte zero to `directoryOffset` using public offsets, reject unsupported local metadata, and check equal STORE sizes. Extract sequentially into a bounded writable sink with `AbortSignal`, verify CRC and actual lengths before JSON parsing, and close the reader on success or failure. Do not trust manifest or ZIP header claims as resource limits. No custom ZIP parser is anticipated for this restricted profile; prove it with regression tests. Exact optional metadata policy and production byte/record ceilings remain to be scoped and measured. Revisit compression per member, workers and streaming media in 8J/8N.
 
 **Incremental delivery (approved November 24, 2026):** 8H delivers the backup foundation before 8I WebP benchmarking and 8J Media/Gallery. 8H1–8H4 are tentative slices: isolated test bench and shared definition; validation/sandbox restore and failure simulation; preview/confirmation/validation-feedback UX prototype; production integration and offline cross-device acceptance. Audit the actual current persistent stores, including recoverable drafts and portable preferences. Every later milestone introducing persistent user data must add and test export, validation and restoration coverage in the same milestone (media 8J, Journal 8K, Calendar 8L, plant workflows 8O–8Q as applicable). 8N is integrated ZIP reliability/stress acceptance, not first implementation. No obsolete-alpha archive compatibility reader or migration is required.
 
-**Authoritative definition versus archive manifest:** Maintain one application-owned backup dataset definition (candidate JavaScript module with per-dataset handlers), shared by export, validation and restore. It describes required supported datasets, archive paths, validation and serialization rules; the manifest describes the particular exported ZIP, not authority to add arbitrary stores or paths. Generate inventory/counts/sizes from actual export. Final file inventory, checksums, naming, and schema details remain to be scoped. The illustrative archive below is the eventual V1 layout, not a requirement to include unimplemented datasets in 8H; include all actual supported records, including drafts, in the current contract.
+**Authoritative definition versus archive manifest:** Maintain one application-owned backup dataset definition (candidate JavaScript module with per-dataset handlers), shared by export, validation and restore. It describes required supported datasets, archive paths, validation and serialization rules; the manifest describes the particular exported ZIP, not authority to add arbitrary stores or paths. Generate inventory/counts/sizes from actual export. The 8H inventory below reflects the seven current stores plus manifest and portable configuration; final manifest schema and preference/record rules remain to be scoped. Add future datasets only with their owning milestones.
 
 **Prototype safety:** Candidate development-only `/dev/backup` reads active data through a read-only interface and consistent snapshot, exports ZIP, validates independently and restores only to separately owned disposable sandbox databases using actual target schema and shared validators. Inspect manifest, compare restored data, reset sandbox, simulate invalid archives and quota/interruption failures, and prototype confirmation/validation feedback. Never mutate the active dataset or real control-store pointers from the test bench. Restrict reset/delete to owned sandbox databases; exclude development-only route/assets from production. Keep reusable services separate from prototype UI. Production 8H4 uses the full staged pointer-switch/rollback safeguards below; test the switch with isolated control stores before real activation. Keep direct Playwright fixtures independent of ZIP restore; supplement with synthetic portable fixtures as useful.
 
-**Archive layout (proposed):**
+**Initial archive layout (8H proposal; timestamp filename approved):**
 
 ```text
-solace-garden-backup-YYYY-MM-DD.zip
+solace_garden_backup_YYYY-MM-DD_HHmmss.zip
   manifest.json
   solace.config.json
   data/locations.json
   data/gardenTypes.json
   data/gardens.json
   data/gardenTemplates.json
-  data/plantGroups.json
-  data/harvests.json
-  data/journalEntries.json
   data/listItems.json
   data/notes.json
-  data/calendarEvents.json
-  data/media.json
-  data/gardenMedia.json
-  data/settings.json
-  media/<media-id>-display.<ext>
-  media/<media-id>-thumb.<ext>
+  data/drafts.json
 ```
 
-**Portable configuration:** `solace.config.json` is an app-namespaced JSON document for exportable gardener preferences where appropriate, subject to schema/version validation. It is **not** a copy of the local `solace-config` control database. Exclude active/previous database names and pointers, staging status, rollback metadata, deployment driver selection, endpoints, credentials and other installation-specific values; importing a ZIP must never replace the control database or blindly apply these settings. The existing `data/settings.json` archive entry may be retained for record-based settings if needed; avoid duplicating preference values between it and `solace.config.json` when finalizing the format.
+Capture one instant per export, format the filename using local date and 24-hour time, and record the corresponding precise UTC timestamp in the manifest. No localStorage sequence counter; the filename is not a validation input. Future media members are scoped in 8J.
+
+**Portable configuration:** `solace.config.json` is an app-namespaced JSON document for exportable gardener preferences where appropriate, subject to schema/version validation. It is **not** a copy of the local `solace-config` control database. Exclude active/previous database names and pointers, staging status, rollback metadata, deployment driver selection, endpoints, credentials and other installation-specific values; importing a ZIP must never replace the control database or blindly apply these settings. There is no current settings store; do not emit a placeholder. If record-based settings are introduced later, avoid duplicating preferences between datasets and `solace.config.json`.
 
 The final manifest should carry `application`, `formatVersion` (independent of app/Dexie versions), app version, timestamp, record counts, `storage.dataBytes`, `storage.mediaBytes`, and `storage.totalBytes`. The listed media filenames are conceptual, not an authoritative finalized naming convention. Do not export redundant `mediaData` JSON when binary files are already exported. Deleted-photo tombstone records/references stay in JSON; deleted blobs are absent.
 
@@ -386,7 +382,7 @@ The final manifest should carry `application`, `formatVersion` (independent of a
 
 **Validation layers:** (1) file/archive validation (supported version, manifest, required members, path safety, count and decompression bounds, declared/actual lengths and integrity); (2) entity-specific record validation (required/optional fields, IDs, values and enums, with shared domain validators used by ordinary CRUD); (3) dataset-wide validation (unique IDs, cross-store references, media existence/checksums and coherent tombstones). Provide actionable coded errors, including affected paths/record IDs when available, and distinguish fatal errors from non-fatal warnings. Apply resource limits during scanning; validation means a supported, internally consistent **archive**, not a guarantee of enough device storage or a successful restore. Device-specific quota/runtime/preflight and staged-database readback are separate restore-feasibility checks.
 
-**Validation delivery sequence:** Milestone 8A defines a minimal shared domain validation convention and implements only validators needed for its actual schema. Add entity validators alongside their owning features; build ZIP/dataset scanning and `validate`/`isValid` for the current dataset in 8H, extend with each persistent feature, and run integrated reliability acceptance at 8N. Avoid duplicating validation logic within import and export, but do not build speculative complete validators in 8A. **AJV/JSON Schema is an optional library candidate** when schemas and representative archives exist; do not add it in 8A merely in anticipation. Schema checking does not replace cross-record/media integrity checks.
+**Validation delivery sequence:** Milestone 8A defines a minimal shared domain validation convention and implements only validators needed for its actual schema. Add entity validators alongside their owning features; build ZIP/dataset scanning and `validate`/`isValid` for the current dataset in 8H, extend with each persistent feature, and run integrated reliability acceptance at 8N. Avoid duplicating validation logic within import and export, but do not build speculative complete validators in 8A. **Ajv adoption deferred (December 2, 2026):** reuse and extract shared, pure JavaScript record/domain validators rather than introducing a separate executable JSON Schema system now. Keep structural and procedural rules authoritative and non-mutating; distinguish persisted records and recoverable drafts from operation-specific rules. Reconsider Ajv only when an actual need warrants it.
 
 **V1 restore is replace-only, not merge.** Never replace existing records in place. Restore sequence:
 
@@ -398,7 +394,7 @@ The final manifest should carry `application`, `formatVersion` (independent of a
 
 If validation, quota, or restore fails, discard staging and leave the current active database unchanged. A crash during pointer switching must have a recovery path. Consider retaining user-controlled backup of old data before restore. No cloud account required.
 
-**JSZip memory limitation:** ZIP generation/extraction may require considerable memory beyond archive size; benchmark with realistic photo counts and consider a streaming ZIP implementation if necessary before shipping V1. Compressed JPEG/WebP assets should generally use ZIP STORE/no redundant compression where appropriate.
+**Archive memory limitation:** zip.js supports streaming and bounded output, but the benchmark used complete in-memory archives and did not establish mobile peak memory or installed-PWA behavior. Measure realistic photo workloads before shipping V1. Compressed JPEG/WebP assets should generally use STORE; evaluate DEFLATE for JSON separately when needed.
 
 ## 8. Offline/PWA and storage reliability
 
@@ -453,7 +449,7 @@ Production procedure: complete automated verification and review; commit and pus
 4. **Storage budget:** Default is 250 MB; confirm configuration range/steps, threshold warnings, browser-specific quotas, and effectiveness of 1920px/256px/WebP ~80% image defaults.
 5. **Journal:** Tiptap vanilla integration and custom node proof of concept; precise JSON schema/document migration, sanitization, dirty-state detection and accessible image/caption rendering.
 6. **Calendar:** FullCalendar/RRule Preact proof of concept; date/time/recurrence boundaries, permission UX, notification fallbacks, occurrence-level deduplication and running-app reliability.
-7. **Backup:** JSZip large-file/memory benchmarks, manifest schema/version migration, pointer durability, multi-tab coordination, rollback retention period and deletion timing.
+7. **Backup:** zip.js target-device memory/large-file limits, manifest schema and post-release version policy, pointer durability, proportionate single-instance restore safeguards, rollback retention period and deletion timing.
 8. **Search and tests:** 8M MiniSearch feasibility, scope/fields/performance and index synchronization; extend existing Vitest/Playwright and manual acceptance coverage as new features arrive.
 9. **Garden type/location lifecycle:** Implemented and accepted; preserve reference integrity, intentional missing Template Location fallback and ordinary draft recovery.
 10. **Product UI:** Future photo deletion confirmation, replacement placeholder handling and layout/template linking. Wizard/Advanced route recovery is implemented; visible editor switching remains parked.
@@ -509,7 +505,7 @@ Candidate `AppDrawer` supports `placement` (bottom/top/start/end), `title`, `lab
 
 **Version-scope rule:** Only V1 is a current implementation target. All features and architectures described for V2 onward—including Laravel API or SQLite adapters potentially explored around V3/V4—are nonbinding ideas, not guarantees of delivery, timing, or eventual feasibility. V1 must remain independently usable.
 
-- **V1:** Local Dexie/IndexedDB; complete, versioned JSZip backup/restore is **replace-only** and manual. Independent browser profiles/devices do not share data automatically; mode switching changes UI only. Large photo archives require memory/quota testing.
+- **V1:** Local Dexie/IndexedDB; complete, versioned zip.js backup/restore is **replace-only** and manual. Independent browser profiles/devices do not share data automatically; mode switching changes UI only. Large photo archives require memory/quota testing.
 - **V2:** Optional hosted accounts via Laravel/MariaDB, upload from local Garden and authenticated **online read/view**. No desktop editing that claims to round-trip changes until actual bidirectional sync exists. Registration must preserve existing local UUIDs and must never silently discard an existing dataset. Hosted quotas and optional ads/premium are uncommitted design/business topics.
 - **V3:** Bidirectional change synchronization including per-record revisions, deletions/tombstones, conflict handling, idempotent transfer, and media-state consistency.
 - **V4:** Optional OAuth-connected third-party storage destinations; distinguish portable backups from sync adapters, document scopes and privacy.
