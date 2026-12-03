@@ -315,3 +315,27 @@ Automated evidence: Codex reported A2 744/744 Vitest, B 795/795, C 823/823, D2 f
 Production acceptance: private deployment repository connected to public garden.solace.network; initial and subsequent manual hPanel deployment verified. HTTP 200 with no-store for build-info.json and no-cache for sw.js, index.html and /about; direct SPA route verified. Installed PWA updated without uninstalling or clearing storage; offline/recovery 12/12 (also closes deferred C.4), Older build running, consent-based activation, Git revert rollback, Newer build running, IndexedDB preservation 5/5, and final restoration Current all passed. No new cross-device matrix claimed.
 
 Deployment artifacts (same clean source bac40f6e8ecddb322bfec17cd8fe40d847174f8e, version 0.0.3-alpha): build 1 20261202-021824-937ac961; build 2 20261202-022824-122fd6ff; build 3 20261202-031411-a9317380. Build 3 was restored after rolling back to build 2; final server JSON and installed About diagnostics matched, worker active/controlling, waiting/installing No, checked 2026-12-02 03:39:08.287 UTC. UI-027 (8G-D3-F01, offline Garden Hub placeholders) remains nonblocking and deferred to 8T review; see UI_ISSUES.md. No application issue entry for hosting failure per developer. Next: 8H Backup & Restore Foundation; later release gates unchanged.
+
+
+## 8H1A.1 — ZIP library feasibility benchmark
+
+**December 2, 2026 — selection accepted; prototype implementation pending.** The read-only 8H1A source audit established seven persistent stores, 239 canonical fixture records, reusable schema factory and shared validation opportunities. The follow-up benchmark compared JSZip 3.10.2 with exact `@zip.js/zip.js` 2.25.1 (BSD-3-Clause, no transitive dependencies). [Dependency installation commit](https://github.com/solacenetwork/solace-garden/commit/8f2fc7bf8d1cd5d834baaec0b1fb8fb68309fe3a). Select zip.js native core with workers disabled initially; see [TECH_SPEC.md §7](TECH_SPEC.md#7-backup-and-restore-confirmed-v1-policy-implementation-pending). Developer will remove JSZip separately.
+
+**Method:** developer's older laptop, Node 24.16.0, one warm-up plus five measured iterations, identical compact UTF-8 payloads, DEFLATE level 6; separate Vite 8.3.5/Chromium 159 temporary browser harnesses. Timings are medians in milliseconds, not mobile or modern-machine predictions. JSZip extract/CRC workflow includes a second load for CRC checks; Node timings used default zip.js distribution, not the recommended native core browser entry.
+
+| Dataset | Method | JSZip archive bytes | zip.js archive bytes | JSZip round trip ms | zip.js round trip ms |
+|---|---|---:|---:|---:|---:|
+| Canonical, 104,318 input bytes | STORE | 105,136 | 105,136 | 26 | 94 |
+| Canonical | DEFLATE | 22,628 | 22,320 | 137 | 82 |
+| Structured, 12,546,078 input bytes | STORE | 12,546,912 | 12,546,912 | 469 | 650 |
+| Structured | DEFLATE | 99,362 | 99,278 | 1,146 | 1,159 |
+| Mixed, 54,489,118 input bytes | STORE | 54,491,072 | 54,491,072 | 1,595 | 2,108 |
+| Mixed | DEFLATE | 42,056,322 | 42,056,288 | 10,316 | 10,686 |
+
+Mixed workload included ten 4 MiB deterministic pseudorandom binary files, not actual WebP photos. The measured native-core bundle was 136,406 bytes minified / 48,855 bytes gzip versus JSZip 98,645 / 29,629; default zip.js 166,035 / 69,297. No separate worker/WASM assets emitted; default distribution embeds WASM, whereas native core has JavaScript fallback. These are equivalent minimal entry builds, not full PWA bundle measurements.
+
+**Reported verification:** 16 interoperability cases passed, including Unicode, empty arrays, CRC, byte equality and record/array-order equality. Native core worked in Chromium on synthetic non-secure HTTP origin without crypto.subtle, under script-src 'self', with workers disabled, with native compression APIs disabled, and after network disabled following page load. Three isolated Vite builds succeeded. The audit reported no npm advisories against either ZIP library at test time (six findings elsewhere). Temporary harnesses removed; no production source, databases or canonical fixture changed.
+
+**Required regression evidence for 8H2:** duplicate raw/decoded names, traversal and normalization collisions, absolute/backslash paths, exact missing/extra/directory member rejection, truncated/signature-invalid archives, CRC corruption, false sizes, local/central disagreement, overlaps, encrypted/unsupported methods, split volumes, prepended/appended bytes, unlisted local records, count and declared/actual byte caps, and cancellation. Strict zip.js rejects duplicates but alone does not reject embedded backslashes, overlaps or unlisted local records; enforce exact names, explicit overlap preflight and contiguous local ranges using public metadata. A bounded sink retained 24,576 bytes before rejecting the next 8,192-byte chunk against a 30,000-byte test cap; abort after one 8,192-byte chunk stopped a 256 KiB test. These are test thresholds, not production limits or upstream-memory guarantees.
+
+**Limitations:** no full project Vitest, Playwright E2E or production PWA build was run in this benchmark; no installed-PWA, real phone, Safari/Firefox, physical LAN, large-browser round trip or peak-memory acceptance. Chromium initially timed out twice before a bounded launch succeeded. Production limits, optional ZIP metadata policy, real-photo streaming and worker performance remain open. Retest the restricted profile on library upgrades. No production backup implementation or 8H closure claimed.
