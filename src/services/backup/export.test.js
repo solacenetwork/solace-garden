@@ -110,6 +110,21 @@ it('exposes the adapter only from a ready session and leaves the control pointer
 	}
 });
 
+it('extracts the complete minimal export including empty stores and accounts for every member byte', async () => {
+	const dataset = minimal();
+	const { blob, manifest, statistics } = await exportBackup({ snapshot: { dataset }, ...options });
+	const { members, archiveBytes, extractedBytes } = await extractBackupArchive(blob);
+	const encode = value => new TextEncoder().encode(JSON.stringify(value));
+	const expected = new Map([
+		['manifest.json', encode(manifest)],
+		['solace.config.json', encode({ preferences: { showWelcomeAtStartup: true } })],
+		...Object.entries(dataset).map(([store, records]) => [`data/${store}.json`, encode(records)]),
+	]);
+	expect(members).toEqual(expected);
+	expect(archiveBytes).toBe(blob.size);
+	expect(extractedBytes).toBe(statistics.payloadBytes + expected.get('manifest.json').byteLength);
+});
+
 it.each([true, false, null])('round-trips exact bytes, records and ZIP profile with Welcome %s', async (preference) => {
 	const dataset = canonical();
 	dataset.notes[0].text = '雪 🌱 café';

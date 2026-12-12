@@ -48,8 +48,8 @@ for (const populated of [true, false]) {
         const pending = page.waitForEvent('download');
         await page.getByRole('button', { name: 'Download ZIP', exact: true }).click();
         const download = await pending;
-        expect(download.suggestedFilename()).toMatch(/^solace_garden_backup_\d{4}-\d{2}-\d{2}_\d{6}\.zip$/);
-        const output = testInfo.outputPath(`generated-${index}.zip`);
+        expect(download.suggestedFilename()).toMatch(/^solace_garden_backup_\d{4}-\d{2}-\d{2}_\d{6}\.sga$/);
+        const output = testInfo.outputPath(`generated-${index}.sga`);
         await download.saveAs(output);
         expect((await stat(output)).size).toBeGreaterThan(0);
         const downloadedBytes = await readFile(output);
