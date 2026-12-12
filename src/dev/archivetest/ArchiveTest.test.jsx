@@ -12,7 +12,7 @@ vi.mock('preact/hooks', () => ({
 }));
 vi.mock('../../context/StorageContext.jsx', () => ({ useStorage: () => harness.storage }));
 import { ArchiveReport } from './ArchiveReport.jsx';
-import { ZipTest } from './ZipTest.jsx';
+import { ArchiveTest } from './ArchiveTest.jsx';
 import { BACKUP_DEFINITION } from '../../services/backup/definition.js';
 
 const snapshot = () => ({ source: { databaseName: 'owned-source', schemaVersion: 1 },
@@ -25,7 +25,7 @@ const archive = () => ({ blob: new Blob(['zip']), filename: 'solace_garden_backu
 let validate, inspect, generate, initiate, dispose, downloadFactory;
 function render() {
 	harness.cursor = 0; harness.refCursor = 0;
-	return ZipTest({ generate, downloadFactory, validate, inspect });
+	return ArchiveTest({ generate, downloadFactory, validate, inspect });
 }
 function nodes(node) {
 	if (!node || typeof node !== 'object') return [];
@@ -40,7 +40,7 @@ function text(node) {
 }
 function button(label, tree = render()) { return nodes(tree).find(({ type, props }) => type === 'button' && props.children === label).props; }
 async function capture() { await button('Capture Snapshot').onClick(); }
-async function exportZip() { await capture(); await button('Generate ZIP').onClick(); }
+async function exportArchive() { await capture(); await button('Generate SGA').onClick(); }
 const deferred = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b; }); return { promise, resolve, reject }; };
 
 beforeEach(() => {
@@ -52,12 +52,12 @@ beforeEach(() => {
 	downloadFactory = vi.fn(() => ({ initiate, dispose }));
 });
 
-describe('ZIP Test Bench', () => {
+describe('SGA Test Bench', () => {
 	it('starts with only capture enabled for export and all seven unmeasured store rows', () => {
 		const tree = render();
 		expect(button('Capture Snapshot', tree).disabled).toBe(false);
-		expect(button('Generate ZIP', tree).disabled).toBe(true);
-		expect(button('Download ZIP', tree).disabled).toBe(true);
+		expect(button('Generate SGA', tree).disabled).toBe(true);
+		expect(button('Download SGA', tree).disabled).toBe(true);
 		expect(nodes(tree).filter(({ type }) => type === 'tbody')[0].props.children).toHaveLength(7);
 	});
 	it.each(['initializing', 'recovery-required', 'ready'])('handles an unavailable source with status %s', (status) => {
@@ -73,10 +73,10 @@ describe('ZIP Test Bench', () => {
 		expect(text(tree)).toContain('historical snapshot inventory');
 		expect(nodes(tree).filter(({ type }) => type === 'tbody')[0].props.children.every((row) => row.props.children[1].props.children === 0)).toBe(true);
 		expect(text(tree)).toContain('Capture elapsed time');
-		expect(button('Generate ZIP').disabled).toBe(false);
+		expect(button('Generate SGA').disabled).toBe(false);
 	});
 	it('exports the retained snapshot with manifest, exact bytes, nine members and warning details', async () => {
-		await exportZip();
+		await exportArchive();
 		expect(generate).toHaveBeenCalledExactlyOnceWith({ snapshot: harness.states[0].snapshot.value, signal: expect.any(AbortSignal) });
 		expect(harness.storage.backupSnapshotSource.capture).toHaveBeenCalledOnce();
 		const output = text(render());
@@ -84,69 +84,69 @@ describe('ZIP Test Bench', () => {
 		expect(nodes(render()).filter(({ type }) => type === 'li')).toHaveLength(9);
 	});
 	it('downloads the same Blob repeatedly without capture or regeneration', async () => {
-		await exportZip();
-		button('Download ZIP').onClick(); button('Download ZIP').onClick();
+		await exportArchive();
+		button('Download SGA').onClick(); button('Download SGA').onClick();
 		expect(initiate).toHaveBeenCalledTimes(2);
 		expect(downloadFactory).toHaveBeenCalledWith(harness.states[0].archive.blob, harness.states[0].archive.filename);
 		expect(generate).toHaveBeenCalledOnce();
 	});
 	it('reports download initiation failure and allows retry', async () => {
-		await exportZip(); initiate.mockImplementationOnce(() => { throw new Error('blocked'); });
-		button('Download ZIP').onClick();
+		await exportArchive(); initiate.mockImplementationOnce(() => { throw new Error('blocked'); });
+		button('Download SGA').onClick();
 		expect(text(render())).toContain('Download initiation failure');
-		expect(button('Download ZIP').disabled).toBe(false);
+		expect(button('Download SGA').disabled).toBe(false);
 	});
 	it('invalidates and releases obsolete output on successful recapture', async () => {
-		await exportZip(); await capture();
+		await exportArchive(); await capture();
 		expect(dispose).toHaveBeenCalledOnce();
 		expect(harness.states[0].archive).toBeNull();
-		expect(button('Download ZIP').disabled).toBe(true);
+		expect(button('Download SGA').disabled).toBe(true);
 	});
 	it('retains clearly historical results after capture failure', async () => {
-		await exportZip(); const previous = harness.states[0].snapshot;
+		await exportArchive(); const previous = harness.states[0].snapshot;
 		harness.storage.backupSnapshotSource.capture.mockRejectedValueOnce(new Error('read failed'));
 		await capture();
 		expect(harness.states[0].snapshot).toBe(previous);
 		expect(text(render())).toContain('Snapshot capture failure');
-		expect(text(render())).toContain('retained earlier successful result');
+		expect(text(render())).toContain('from an earlier successful operation');
 	});
-	it.each([['INVALID_BACKUP_DATASET', 'Invalid dataset'], ['NON_JSON_BACKUP_VALUE', 'Serialization failure'], ['WRITER_FAILED', 'ZIP generation failure']])('reports %s and discards old ZIP on retry', async (code, label) => {
-		await exportZip(); generate.mockRejectedValueOnce(Object.assign(new Error('failure'), { code, errors: [{ code: 'BAD_RECORD', store: 'notes', recordId: 'note' }] }));
-		await button('Generate ZIP').onClick();
+	it.each([['INVALID_BACKUP_DATASET', 'Invalid dataset'], ['NON_JSON_BACKUP_VALUE', 'Serialization failure'], ['WRITER_FAILED', 'SGA generation failure']])('reports %s and discards old SGA on retry', async (code, label) => {
+		await exportArchive(); generate.mockRejectedValueOnce(Object.assign(new Error('failure'), { code, errors: [{ code: 'BAD_RECORD', store: 'notes', recordId: 'note' }] }));
+		await button('Generate SGA').onClick();
 		expect(text(render())).toContain(label);
 		expect(text(render())).toContain('BAD_RECORD');
-		expect(button('Download ZIP').disabled).toBe(true);
+		expect(button('Download SGA').disabled).toBe(true);
 		expect(dispose).toHaveBeenCalledOnce();
 	});
-	it.each(['Capture Snapshot', 'Generate ZIP'])('cancels %s and prevents overlapping operations even before rerender', async (operation) => {
-		if (operation === 'Generate ZIP') await capture();
+	it.each(['Capture Snapshot', 'Generate SGA'])('cancels %s and prevents overlapping operations even before rerender', async (operation) => {
+		if (operation === 'Generate SGA') await capture();
 		const wait = deferred();
-		const service = operation === 'Generate ZIP' ? generate : harness.storage.backupSnapshotSource.capture;
+		const service = operation === 'Generate SGA' ? generate : harness.storage.backupSnapshotSource.capture;
 		service.mockReturnValueOnce(wait.promise);
 		const action = button(operation).onClick;
 		const pending = action(); await action();
 		expect(button('Capture Snapshot').disabled).toBe(true);
 		button('Cancel').onClick();
 		expect(service.mock.calls.at(-1)[0].signal.aborted).toBe(true);
-		wait.resolve(operation === 'Generate ZIP' ? archive() : snapshot()); await pending;
+		wait.resolve(operation === 'Generate SGA' ? archive() : snapshot()); await pending;
 		expect(harness.states[0].status).toBe('Cancelled');
 		expect(harness.states[0].archive).toBeNull();
 		expect(service).toHaveBeenCalledOnce();
 	});
-	it.each(['Capture Snapshot', 'Generate ZIP'])('aborts %s on unmount and ignores late results', async (operation) => {
-		if (operation === 'Generate ZIP') await capture();
+	it.each(['Capture Snapshot', 'Generate SGA'])('aborts %s on unmount and ignores late results', async (operation) => {
+		if (operation === 'Generate SGA') await capture();
 		const wait = deferred();
-		const service = operation === 'Generate ZIP' ? generate : harness.storage.backupSnapshotSource.capture;
+		const service = operation === 'Generate SGA' ? generate : harness.storage.backupSnapshotSource.capture;
 		service.mockReturnValueOnce(wait.promise);
 		const pending = button(operation).onClick(); const previous = harness.states[0];
 		harness.effects[0]();
-		wait.resolve(operation === 'Generate ZIP' ? archive() : snapshot()); await pending;
+		wait.resolve(operation === 'Generate SGA' ? archive() : snapshot()); await pending;
 		expect(harness.states[0]).toBe(previous);
 		expect(service.mock.calls.at(-1)[0].signal.aborted).toBe(true);
 		expect(downloadFactory).not.toHaveBeenCalled();
 	});
 	it('releases a retained generated result on unmount without closing application storage', async () => {
-		harness.storage.close = vi.fn(); await exportZip(); harness.effects[0]();
+		harness.storage.close = vi.fn(); await exportArchive(); harness.effects[0]();
 		expect(dispose).toHaveBeenCalledOnce(); expect(harness.storage.close).not.toHaveBeenCalled();
 	});
 });
@@ -163,7 +163,7 @@ function reportNode() {
 	return nodes(render()).find(node => node.type === ArchiveReport);
 }
 
-describe('ZIP archive selection', () => {
+describe('SGA selection', () => {
 	it('allows inspection without active storage and validates the exact same local File independently', async () => {
 		harness.storage = { status: 'recovery-required' };
 		expect(picker().accept).toBe('.sga,.zip');
@@ -199,8 +199,8 @@ describe('ZIP archive selection', () => {
 		expect(validate.mock.calls[1][0]).toBe(second);
 	});
 
-	it.each(['Generate ZIP', 'Capture Snapshot'])('clears a generated selection on %s while preserving local selections', async operation => {
-		await exportZip();
+	it.each(['Generate SGA', 'Capture Snapshot'])('clears a generated selection on %s while preserving local selections', async operation => {
+		await exportArchive();
 		button('Use Generated Archive').onClick();
 		validate.mockResolvedValueOnce({ valid: true, errors: [], warnings: [{ code: 'STALE_TEMPLATE_LOCATION' }] });
 		await button('Validate Backup').onClick();
@@ -217,7 +217,7 @@ describe('ZIP archive selection', () => {
 	});
 
 	it.each(['Inspect Contents', 'Validate Backup'])('guards %s against overlap, selection changes and late success after cancel', async operation => {
-		await exportZip();
+		await exportArchive();
 		select(new File(['abc'], 'first.sga'));
 		const wait = deferred();
 		const service = operation === 'Validate Backup' ? validate : inspect;
@@ -228,7 +228,7 @@ describe('ZIP archive selection', () => {
 		expect(picker().disabled).toBe(true);
 		select(new File(['xyz'], 'second.zip'));
 		await capture();
-		button('Download ZIP').onClick();
+		button('Download SGA').onClick();
 		expect(initiate).not.toHaveBeenCalled();
 		expect(harness.storage.backupSnapshotSource.capture).toHaveBeenCalledOnce();
 		expect(service).toHaveBeenCalledOnce();

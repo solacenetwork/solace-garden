@@ -132,19 +132,19 @@ Keep development tooling out of the distributed production PWA, regardless of it
 
 ## Portable backup test bench — promoted to V1 8H (November 24, 2026)
 
-The isolated backup prototype and production current-data foundation are now planned in 8H1–8H4; see ROADMAP and TECH_SPEC. Future synthetic portable fixtures can support repeated desktop/phone acceptance and isolated Wizard testing. Keep fixture data synthetic and retain existing direct IndexedDB Playwright fixtures; do not make all tests depend on ZIP restore. The full Wizard test host remains deferred.
+The isolated backup prototype and production current-data foundation are now planned in 8H1–8H4; see ROADMAP and TECH_SPEC. Future synthetic portable fixtures can support repeated desktop/phone acceptance and isolated Wizard testing. Keep fixture data synthetic and retain existing direct IndexedDB Playwright fixtures; do not make all tests depend on SGA restore. The full Wizard test host remains deferred.
 
 ## Future development tooling: Configurable Wizard Engine and isolated full-Wizard test harness
 
-**Status (updated November 21, 2026):** The **full configurable Wizard Engine and isolated test host remain deferred**; the small navigation core and Garden-specific form registration are implemented and accepted. Revisit the test host after ZIP export/import is available, since portable fixtures may simplify setup.
+**Status (updated November 21, 2026):** The **full configurable Wizard Engine and isolated test host remain deferred**; the small navigation core and Garden-specific form registration are implemented and accepted. Revisit the test host after SGA export/import is available, since portable fixtures may simplify setup.
 
 - **Existing foundation:** The presentation-only WizardStepper and its development prototype are accepted; do not reopen them as prerequisites.
 - **Future Wizard Engine:** Separate the reusable stepper *display* from orchestration of ordered step definitions, step-form component registration/rendering, Back/Continue navigation, URL history, validation, draft autosave/resume, and final creation. Reuse the same engine in production and in a development testing host; avoid special production URLs, `showInWizard` switches, or test-only branches in the production Wizard.
 - **Full step-form testing:** Eventually extend `/dev/wizard` beyond visual stepper previews to test newly implemented or experimental form steps and their validation before adding them to the production Wizard configuration. Development-only components/configurations must not accidentally enter the production bundle.
 - **Storage isolation:** The future test host injects a **separate storage session** pointing to an isolated, disposable IndexedDB database, never the active production Garden database. Keep Dexie selection and database naming outside the Wizard Engine; use existing storage-neutral services, not global production singletons. Testing may create/delete draft and Garden records **only in this test database**.
-- **Fixture setup:** Start from empty/seeded test data; consider one-way snapshots of selected real data or import of portable sample ZIP fixtures after ZIP export/import exists. No live synchronization or writes back to production. Provide an explicit **Reset Test Database** control.
+- **Fixture setup:** Start from empty/seeded test data; consider one-way snapshots of selected real data or import of portable sample ZIP fixtures after SGA export/import exists. No live synchronization or writes back to production. Provide an explicit **Reset Test Database** control.
 - **Integrity boundary:** Test operations must not affect the active Garden database. Alpha test data in the isolated database is expendable; no legacy alpha-format migrations are needed, while ordinary operational write/transaction integrity remains necessary.
-- **Delivery sequence:** Consider the full engine/test harness only as a separate scoped effort, potentially after ZIP export/import.
+- **Delivery sequence:** Consider the full engine/test harness only as a separate scoped effort, potentially after SGA export/import.
 
 ## V2 candidate: Re-enable switching between Garden Wizard and Advanced during creation
 
@@ -249,7 +249,7 @@ The isolated backup prototype and production current-data foundation are now pla
 **Purpose:** After V1 ships, expand the established local Chromium/IndexedDB browser-test suite into a CI-supported regression pipeline before V2 work. Keep the established Vitest suite and hands-on device testing; Playwright complements rather than replaces them.
 
 **Initial proposed coverage:**
-- Critical flows: Garden creation through Wizard and Advanced, Template save/apply, Location reassignment/deletion safeguards, draft recovery, and ZIP backup/restore.
+- Critical flows: Garden creation through Wizard and Advanced, Template save/apply, Location reassignment/deletion safeguards, draft recovery, and SGA backup/restore.
 - Cross-mode/browser behavior: Simple and Standard presentations, representative phone/tablet/desktop viewports, and Chromium/Firefox where practical.
 - Offline-first integrity: installed PWA startup and navigation offline, IndexedDB persistence across reload/reopen and app updates, and safe behavior when storage or restore fails.
 - Repeatable test fixtures with clean isolated browser profiles and disposable synthetic data; after public V1 release, never destroy or reset actual user data for testing.
@@ -257,9 +257,9 @@ The isolated backup prototype and production current-data foundation are now pla
 
 ### V1.0 beta versus V1.5 build identification and diagnostics
 
-**Beta backup guidance:** The Welcome page and Help should communicate a simple, consistent message: SOLACE Garden is beta software; data lives locally in the browser/PWA; unexpected bugs, device loss, or clearing browser data may cause loss; **create regular ZIP backups and keep a copy somewhere safe**. Explain the manual export, backup validation, and replace-only restore path once implemented. Avoid implying that a beta label excuses unsafe saves or that remote redundancy already exists. Possible post-V1 improvements—backup reminders, easier backup management and later optional online backup/sync—remain exploratory, not V1 requirements.
+**Beta backup guidance:** The Welcome page and Help should communicate a simple, consistent message: SOLACE Garden is beta software; data lives locally in the browser/PWA; unexpected bugs, device loss, or clearing browser data may cause loss; **create regular SGA backups and keep a copy somewhere safe**. Explain the manual export, backup validation, and replace-only restore path once implemented. Avoid implying that a beta label excuses unsafe saves or that remote redundancy already exists. Possible post-V1 improvements—backup reminders, easier backup management and later optional online backup/sync—remain exploratory, not V1 requirements.
 
-**V1 soft launch:** Label the first public build **1.0 beta** and clearly explain that bugs may remain. Show **running version/build identity and a simple online PWA freshness check** in the About page's read-only Build Information area (8G), plus an obvious Help/contact link (e.g. `feedback@solace.network`), and explain local-only storage and the importance of ZIP backups. Avoid suggesting cloud redundancy or guaranteed recovery. Keep existing service-worker update consent, stable offline use, safe storage operations, and V1 acceptance checks; a beta label is not permission to silently lose real user data.
+**V1 soft launch:** Label the first public build **1.0 beta** and clearly explain that bugs may remain. Show **running version/build identity and a simple online PWA freshness check** in the About page's read-only Build Information area (8G), plus an obvious Help/contact link (e.g. `feedback@solace.network`), and explain local-only storage and the importance of SGA backups. Avoid suggesting cloud redundancy or guaranteed recovery. Keep existing service-worker update consent, stable offline use, safe storage operations, and V1 acceptance checks; a beta label is not permission to silently lose real user data.
 
 **8G:** Current build identity/freshness requirements are owned by ROADMAP.md and TECH_SPEC.md; do not duplicate them here.
 

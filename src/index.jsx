@@ -31,7 +31,7 @@ import { applyWelcomeStartupPreference } from './services/welcomePreference.js';
 import { CAROUSEL_POC_PATH } from './dev/carousel/route.js';
 import { HUBTEST_PATH } from './dev/hubtest/route.js';
 import { WIZARD_PREVIEW_PATH } from './dev/wizard/route.js';
-import { ZIPTEST_PATH } from './dev/ziptest/route.js';
+import { ARCHIVE_TEST_PATH } from './dev/archivetest/route.js';
 import './style.css';
 
 const pageComponents = {
@@ -140,9 +140,9 @@ async function startApplication() {
 	const storage = await initializeStorage();
 	globalThis.addEventListener('pagehide', () => storage.close?.(), { once: true });
 
-	if (import.meta.env.DEV && globalThis.location?.pathname === ZIPTEST_PATH) {
-		const { ZipTest } = await import('./dev/ziptest/ZipTest.jsx');
-		render(<StorageProvider storage={storage}><ZipTest /></StorageProvider>, root);
+	if (import.meta.env.DEV && globalThis.location?.pathname === ARCHIVE_TEST_PATH) {
+		const { ArchiveTest } = await import('./dev/archivetest/ArchiveTest.jsx');
+		render(<StorageProvider storage={storage}><ArchiveTest /></StorageProvider>, root);
 		return;
 	}
 

@@ -1,12 +1,12 @@
 # Backup & Restore Prototype
 
-**Status:** 8H1D implemented December 3, 2026; developer accepted December 9, 2026. 8H1 and 8H2A are developer accepted. Panel B inspection and validation are implemented in 8H2B, pending developer acceptance. Sandbox controls remain planned. GARDEN-V1-8H1–8H3; production activation belongs to 8H4. This document consolidates the previously discussed four-area test bench concept, the 8H1A source audit and 8H1A.1 ZIP feasibility benchmark. Layout details are a proposed implementation design, not a previously accepted visual mockup.
+**Status:** 8H1D implemented December 3, 2026; developer accepted December 9, 2026. 8H1, 8H2A and 8H2B are developer accepted. Sandbox controls remain planned. GARDEN-V1-8H1–8H3; production activation belongs to 8H4. This document consolidates the previously discussed four-area test bench concept, the 8H1A source audit and 8H1A.1 ZIP feasibility benchmark. Layout details are a proposed implementation design, not a previously accepted visual mockup.
 
 Related: [TECH_SPEC.md §7](TECH_SPEC.md#7-backup-and-restore-confirmed-v1-policy-implementation-in-progress), [ROADMAP.md](ROADMAP.md), [TESTING_NOTES.md — ZIP benchmark](TESTING_NOTES.md#8h1a1--zip-library-feasibility-benchmark), [PARKING_LOT.md](PARKING_LOT.md). TECH_SPEC owns the portable format and production safety contract; this document owns the development tool design.
 
 ## 1. Purpose and boundaries
 
-Create a standalone development-only page at `/dev/ziptest` to exercise reusable backup services against real current-format data without risking the active Garden dataset. The page is a diagnostic workbench, not the final gardener-facing backup UI.
+Create a standalone development-only page at `/dev/archivetest` to exercise reusable backup services against real current-format data without risking the active Garden dataset. The page is a diagnostic workbench, not the final gardener-facing backup UI.
 
 Data flow:
 
@@ -14,7 +14,7 @@ Data flow:
 Active Garden database (read-only)
         |
         v
-Consistent snapshot -> portable ZIP -> independent validation
+Consistent snapshot -> portable SGA -> independent validation
                                             |
                                             v
                                   Owned disposable sandbox
@@ -51,11 +51,11 @@ Display the resolved physical source name, schema version, read status, snapshot
 
 Counts are illustrative; derive actual values from the selected source. The protected Default Location and complete Garden Type catalog belong to the dataset. The control record is not exported.
 
-Implemented 8H1D controls: Capture Snapshot; Generate ZIP from retained snapshot; Download ZIP; Cancel while capturing/generating. Display progress, generated filename, payload/archive byte counts and elapsed time. Capture all stores in one read-only transaction; serialize/package outside the transaction. Capture approved effective portable preferences separately. Clearly state that queued, uncommitted edits are not part of the snapshot.
+Implemented 8H1D controls: Capture Snapshot; Generate SGA from retained snapshot; Download SGA; Cancel while capturing/generating. Display progress, generated filename, payload/archive byte counts and elapsed time. Capture all stores in one read-only transaction; serialize/package outside the transaction. Capture approved effective portable preferences separately. Clearly state that queued, uncommitted edits are not part of the snapshot.
 
-### Panel B — ZIP archive
+### Panel B — Select an SGA
 
-Select a local SOLACE Garden Archive (`.sga`, or renamed `.zip`) using a file input; drag-and-drop may supplement it. Also allow the newly generated in-memory ZIP to become the selected archive without a disk round trip.
+Select a local SOLACE Garden Archive (`.sga`, or renamed `.zip`) using a file input; drag-and-drop may supplement it. Also allow the newly generated in-memory SGA to become the selected archive without a disk round trip.
 
 Display filename, input size, inspection status, supported format version where readable, member inventory, declared and verified sizes/counts as distinct values, manifest and configuration preview. Show unsupported features and errors without rendering untrusted content as HTML.
 
@@ -119,9 +119,9 @@ The standalone `BackupValidator.validate(file)` returns structured errors/warnin
 | 8H1A / 8H1A.1 | Source audit and ZIP feasibility benchmark reviewed; library selected. |
 | 8H1B | Shared backup definition, manifest, portable preferences, filename and current record validation implemented. Accepted December 3, 2026: schema coverage, 239 records with zero errors and one expected warning; full Vitest and desktop Playwright passed. |
 | 8H1C | Developer-accepted: full Vitest 1,037/1,037 across 89 files; full Playwright 57/57; source review passed; canonical 239 records, zero errors and one expected warning. |
-| 8H1D | Implemented `/dev/ziptest`, `ZipTest`: source snapshot, ZIP generation/download and generated manifest/inventory preview. Developer accepted December 9, 2026; independent archive inspection belongs to 8H2. |
+| 8H1D | Implemented `/dev/archivetest`, `ArchiveTest`: source snapshot, SGA generation/download and generated manifest/inventory preview. Developer accepted December 9, 2026; independent archive inspection belongs to 8H2. |
 | 8H2A | Restricted archive admission, extraction, shared limits and .sga exports. Developer accepted with all manual, Vitest and Playwright checks passing without regressions. |
-| 8H2B | Standalone validator, selection, inspection and diagnostics implemented. Developer acceptance pending. |
+| 8H2B | Standalone validator, selection, inspection and diagnostics accepted by the developer. |
 | 8H2C/D | Owned sandbox restore/readback, comparison, integration and failure simulations remain planned. |
 | 8H3 | Prototype gardener-facing preview, replacement confirmation, progress and validation feedback using sandbox only; desktop/mobile UX acceptance. |
 | 8H4 | Production integration, quota/staging/activation/recovery and proportionate single-instance safeguards; not a capability of this bench. |
@@ -136,9 +136,9 @@ These lettered subdivisions are planning details, not additional Monday.com mile
 - [ ] A coordinated multi-store mutation is observed entirely before or after commit, not partially.
 - [ ] Seven-store inventory and export coverage match actual schema; empty stores and system records included.
 - [ ] Canonical 239-record fixture exports with exact membership, counts, UTF-8 bytes and approved filename.
-- [ ] Generated ZIP can be downloaded and selected again; safe inspection displays actual metadata.
+- [ ] Generated SGA can be downloaded and selected again; safe inspection displays actual metadata.
 - [ ] Source and control state remain unchanged.
-- [ ] Production build does not emit dev-only page/fixtures/failure controls or precache them; production /dev/ziptest cannot expose bench.
+- [ ] Production build does not emit dev-only page/fixtures/failure controls or precache them; production /dev/archivetest cannot expose bench.
 
 ### 8H2 — validation and sandbox
 
@@ -150,7 +150,7 @@ These lettered subdivisions are planning details, not additional Monday.com mile
 - [ ] Quota/write/readback failures never alter source/control data; failed sandbox cleanup is reported.
 - [ ] Reset/delete cannot target real Garden or control databases, including through forged names.
 - [ ] Readback comparison reports deliberate differences and passes for unchanged data.
-- [ ] Existing direct Chromium/Playwright storage-state fixtures remain independent of ZIP restore; synthetic portable fixtures may supplement them.
+- [ ] Existing direct Chromium/Playwright storage-state fixtures remain independent of SGA restore; synthetic portable fixtures may supplement them.
 
 ### 8H3 — workflow acceptance
 
@@ -182,43 +182,43 @@ Developer acceptance for this slice:
 - Review read-only handle ownership, transaction scope and service APIs.
 - Confirm populated and fresh initialized sources export with the inventories above.
 - Confirm warning-bearing data is preserved and invalid data fails without an archive.
-- Exercise HTTP LAN/offline and target-device ZIP generation through the 8H1D test bench.
+- Exercise HTTP LAN/offline and target-device SGA generation through the 8H1D test bench.
 - Run developer Playwright storage regressions; Codex has not run browser E2E.
 
-8H1D now provides the isolated `/dev/ziptest` test bench. 8H2B adds independent archive validation. Sandbox restoration, activation and preference application remain unimplemented. 8H1 accepted December 9, 2026; 8H remains open. No UI convention was introduced.
+8H1D now provides the isolated `/dev/archivetest` test bench. 8H2B adds independent archive validation. Sandbox restoration, activation and preference application remain unimplemented. 8H1 accepted December 9, 2026; 8H remains open. No UI convention was introduced.
 
 
-## 8H1D — ZIP Test Bench implementation and manual acceptance
+## 8H1D — SGA Test Bench implementation and manual acceptance
 
-`/dev/ziptest` loads `ZipTest` from `src/dev/ziptest/ZipTest.jsx`. The earlier proposed `/dev/backup` name is superseded and has no alias. `src/index.jsx` conditionally imports the page inside `import.meta.env.DEV` after the normal application storage initialization, supplying that exact session through `StorageProvider`. Recovery-required sessions render actionable unavailable-source feedback. The bench never initializes, seeds, upgrades or closes a source; normal application startup continues to own initialization and pagehide closure. No route is added to the production catalog or normal navigation. Vite eliminates the conditional import, page, styles and testing controls from production output and hence Workbox precache. Backup services remain reusable separately.
+`/dev/archivetest` loads `ArchiveTest` from `src/dev/archivetest/ArchiveTest.jsx`. The SGA Test Bench has no legacy route aliases. `src/index.jsx` conditionally imports the page inside `import.meta.env.DEV` after the normal application storage initialization, supplying that exact session through `StorageProvider`. Recovery-required sessions render actionable unavailable-source feedback. The bench never initializes, seeds, upgrades or closes a source; normal application startup continues to own initialization and pagehide closure. No route is added to the production catalog or normal navigation. Vite eliminates the conditional import, page, styles and testing controls from production output and hence Workbox precache. Backup services remain reusable separately.
 
 Area A and export-related Area D are implemented. Capture Snapshot uses the session's `backupSnapshotSource.capture({ signal })` and retains one detached snapshot in page-local memory. All seven stores come from `BACKUP_DEFINITION`, including zero counts. Physical name is available from the session; schema version comes from the last capture. Counts/timestamp explicitly describe historical captured state. Committed saved drafts are included; pending autosaves and uncommitted editor state are excluded. Welcome is read separately at generation time.
 
-Generate ZIP passes the exact retained snapshot to `exportBackup`, with no silent recapture. It displays filename, application/format versions, UTC export time, counts, exact and human-readable payload/media/ZIP bytes, elapsed times, warnings, nine-member inventory and safe formatted manifest text. This describes the generated archive; independent ZIP admission is not claimed. No record bodies are dumped or rendered as HTML. The expected `STALE_TEMPLATE_LOCATION` warning preserves the Temporary Garden Setup Template unchanged.
+Generate SGA passes the exact retained snapshot to `exportBackup`, with no silent recapture. It displays filename, application/format versions, UTC export time, counts, exact and human-readable payload/media/SGA bytes, elapsed times, warnings, nine-member inventory and safe formatted manifest text. This describes the generated archive; independent ZIP admission is not claimed. No record bodies are dumped or rendered as HTML. The expected `STALE_TEMPLATE_LOCATION` warning preserves the Temporary Garden Setup Template unchanged.
 
-Only one capture/generation can run at a time; an immediate ref guard prevents double activation. Cancel aborts the owned controller; late cancelled/unmounted results are discarded. Reads, synchronous serialization and zip.js finalization may finish before cancellation is observed. Source unavailable, capture failure, invalid dataset, serialization rejection, writer failure, cancellation and download initiation failure are distinct. Failed recapture retains the earlier successful snapshot/archive with their original labels and timestamps; successful recapture invalidates the previous ZIP. A generation retry discards previous output before starting. No persistent copy or global task state is created.
+Only one capture/generation can run at a time; an immediate ref guard prevents double activation. Cancel aborts the owned controller; late cancelled/unmounted results are discarded. Reads, synchronous serialization and zip.js finalization may finish before cancellation is observed. Source unavailable, capture failure, invalid dataset, serialization rejection, writer failure, cancellation and download initiation failure are distinct. Failed recapture retains the earlier successful snapshot/archive with their original labels and timestamps; successful recapture invalidates the previous SGA. A generation retry discards previous output before starting. No persistent copy or global task state is created.
 
-Download ZIP uses the returned Blob and filename without capture or regeneration. The bench lazily owns one object URL per result and permits repeated downloads. Discard/unmount releases it immediately if unused or older than 30 seconds; a recently initiated URL is revoked after the remainder of that grace period so navigation/recapture does not revoke it during initiation. Browser feedback says download requested, never that a file was certainly saved. The temporary revocation timer retains the URL only. No network upload, preference writes, pointer changes, sandboxes or source writes occur.
+Download SGA uses the returned Blob and filename without capture or regeneration. The bench lazily owns one object URL per result and permits repeated downloads. Discard/unmount releases it immediately if unused or older than 30 seconds; a recently initiated URL is revoked after the remainder of that grace period so navigation/recapture does not revoke it during initiation. Browser feedback says download requested, never that a file was certainly saved. The temporary revocation timer retains the URL only. No network upload, preference writes, pointer changes, sandboxes or source writes occur.
 
 Developer manual acceptance (all tests reported passed December 9, 2026; 8H1D and 8H1 accepted; 8H remains open):
 
-- Open `/dev/ziptest` directly during Vite development on desktop and phone, including HTTP LAN access; confirm no normal navigation entry and no `/dev/backup` alias.
-- With the canonical fixture, capture 239 records, generate ZIP, inspect the single expected stale Template Location warning and formatted manifest. With initialized minimal storage, capture nine system records, including zero-count user stores, and generate without warnings.
+- Open `/dev/archivetest` directly during Vite development on desktop and phone, including HTTP LAN access; confirm no normal navigation entry and no `/dev/backup` alias.
+- With the canonical fixture, capture 239 records, generate an SGA, inspect the single expected stale Template Location warning and formatted manifest. With initialized minimal storage, capture nine system records, including zero-count user stores, and generate without warnings.
 - Confirm eight payload entries/nine archive members, exact displayed byte totals, approved filename and repeated native downloads. Confirm ordinary Garden navigation and unchanged source records/pointers/preferences afterward.
-- Exercise Cancel while capture/generation is active; retry, rapidly activate controls, recapture after generation, and navigate away. Confirm no overlapping work, misleading new success, obsolete ZIP or database closure.
+- Exercise Cancel while capture/generation is active; retry, rapidly activate controls, recapture after generation, and navigate away. Confirm no overlapping work, misleading new success, obsolete SGA or database closure.
 - Check unavailable storage feedback, narrow phone wrapping, keyboard access and target browser download behavior. Production build must contain no route, page/style or fixture/control assets and must not precache them. Do not deploy for this check.
 
 ## 8H2B — Selected archive and diagnostics
 
-The [ZIP Test Bench](../src/dev/ziptest/ZipTest.jsx) offers a local file picker with `.sga,.zip` hints and **Use Generated Archive** for the retained Blob. Local checks work even if snapshot capture is unavailable. The visible selection identifies its source, filename and size. Choosing a file again, even with identical name and size, clears previous results. The picker resets after selection to support retries. Successful recapture and generation retries discard selections tied to obsolete generated output. Independent local selections survive export operations.
+The [SGA Test Bench](../src/dev/archivetest/ArchiveTest.jsx) offers a local file picker with `.sga,.zip` hints and **Use Generated Archive** for the retained Blob. Local checks work even if snapshot capture is unavailable. The visible selection identifies its source, filename and size. Choosing a file again, even with identical name and size, clears previous results. The picker resets after selection to support retries. Successful recapture and generation retries discard selections tied to obsolete generated output. Independent local selections survive export operations.
 
 Each check replaces the previous report and runs against the selected File or Blob. **Inspect Manifest** checks admission, CRC and the manifest. **Inspect Contents** also checks the configuration, array shapes, byte lengths and counts. **Validate Backup** independently runs the full [§7 validator](TECH_SPEC.md#7-backup-and-restore-confirmed-v1-policy-implementation-in-progress). The bench reports inspection separately from validity and distinguishes warnings, invalid input, runtime failure and cancellation. One operation guard covers capture, generation, download, selection and validation. Cancel and unmount suppress late results.
 
-[ArchiveReport](../src/dev/ziptest/ArchiveReport.jsx) shows measured inventory alongside manifest declarations and presents the checked manifest and portable configuration as escaped text in native disclosures. Technical details show up to 50 errors and 50 warnings with bounded text previews. Record bodies are omitted. Results include elapsed time, status announcements and focus on completion. No sandbox, activation or preference application controls are present.
+[ArchiveReport](../src/dev/archivetest/ArchiveReport.jsx) shows measured inventory alongside manifest declarations and presents the checked manifest and portable configuration as escaped text in native disclosures. Technical details show up to 50 errors and 50 warnings with bounded text previews. Record bodies are omitted. Results include elapsed time, status announcements and focus on completion. No sandbox, activation or preference application controls are present.
 
-**Developer acceptance pending.** Check the following on desktop and phone.
+**8H2B developer acceptance.** The developer reported that all manual, Vitest and Playwright tests passed without regressions. The following checks remain useful for desktop and phone regression testing.
 
-- Select generated and downloaded canonical and minimal exports, including a renamed ZIP. Confirm the canonical 239 records and stale Template Location warning, and nine minimal records without warnings.
+- Select generated and downloaded canonical and minimal exports, including a backup renamed to `.zip`. Confirm the canonical 239 records and stale Template Location warning, and nine minimal records without warnings.
 - Compare inspection and validation, declared and observed values, text previews and keyboard focus. Check malformed data and cancellation, then retry.
 - Switch between same-name files and generated output, regenerate and recapture. Confirm stale results disappear and overlapping operations are blocked. Verify unchanged source records, preferences and control pointers.
 - Check phone wrapping, status announcements and production exclusion. Installed production PWA offline acceptance remains in 8H4.

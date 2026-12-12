@@ -29,10 +29,10 @@ function failureLabel(error, operation) {
 	if (operation === 'Capture Snapshot') return 'Snapshot capture failure';
 	if (error.code === 'INVALID_BACKUP_DATASET') return 'Invalid dataset';
 	if (error.code === 'NON_JSON_BACKUP_VALUE') return 'Serialization failure';
-	return 'ZIP generation failure';
+	return 'SGA generation failure';
 }
 
-export function ZipTest({ generate = exportBackup, validate = BackupValidator.validate, inspect = inspectBackup, downloadFactory = createArchiveDownload } = {}) {
+export function ArchiveTest({ generate = exportBackup, validate = BackupValidator.validate, inspect = inspectBackup, downloadFactory = createArchiveDownload } = {}) {
 	const storage = useStorage();
 	const ready = storage.status === 'ready' && typeof storage.backupSnapshotSource?.capture === 'function';
 	const [state, setState] = useState({ snapshot: null, archive: null, status: 'Ready', result: 'No operation yet.' });
@@ -103,15 +103,15 @@ export function ZipTest({ generate = exportBackup, validate = BackupValidator.va
 	}, [selection]);
 
 	async function run(operation) {
-		if (active.current || !ready || (operation === 'Generate ZIP' && !state.snapshot)) return;
+		if (active.current || !ready || (operation === 'Generate SGA' && !state.snapshot)) return;
 		const controller = new AbortController();
 		active.current = controller;
 		const start = performance.now();
 		// A generation retry discards earlier output; a failed recapture retains
 		// the last successful snapshot/archive with their original timestamps.
-		if (operation === 'Generate ZIP') invalidateGenerated();
-		setState((previous) => ({ ...previous, ...(operation === 'Generate ZIP' ? { archive: null } : {}),
-			status: operation === 'Capture Snapshot' ? 'Capturing snapshot' : 'Generating ZIP',
+		if (operation === 'Generate SGA') invalidateGenerated();
+		setState((previous) => ({ ...previous, ...(operation === 'Generate SGA' ? { archive: null } : {}),
+			status: operation === 'Capture Snapshot' ? 'Capturing snapshot' : 'Generating SGA',
 			result: `${operation} in progress.`, diagnostics: null }));
 		try {
 			const value = operation === 'Capture Snapshot'
@@ -123,17 +123,17 @@ export function ZipTest({ generate = exportBackup, validate = BackupValidator.va
 			if (operation === 'Capture Snapshot') {
 				invalidateGenerated();
 				setState((previous) => ({ ...previous, snapshot: { value, capturedAt: new Date().toISOString(), elapsed },
-					archive: null, status: 'Completed', result: 'Snapshot captured. Earlier ZIP output discarded.' }));
+					archive: null, status: 'Completed', result: 'Snapshot captured. Earlier SGA output discarded.' }));
 			} else {
 				download.current = downloadFactory(value.blob, value.filename);
 				setState((previous) => ({ ...previous, archive: { ...value, elapsed, capturedAt: state.snapshot.capturedAt },
-					status: 'Completed', result: 'ZIP generated from the retained snapshot.' }));
+					status: 'Completed', result: 'SGA generated from the retained snapshot.' }));
 			}
 		} catch (error) {
 			if (!mounted.current) return;
 			const cancelled = controller.signal.aborted || error.name === 'AbortError';
 			setState((previous) => ({ ...previous, status: cancelled ? 'Cancelled' : 'Failed',
-				result: `${operation}: ${cancelled ? 'Cancelled; no new result.' : failureLabel(error, operation)} (${(performance.now() - start).toFixed(1)} ms). Any displayed snapshot/ZIP is the retained earlier successful result.`,
+				result: `${operation}: ${cancelled ? 'Cancelled; no new result.' : failureLabel(error, operation)} (${(performance.now() - start).toFixed(1)} ms). Any snapshot or SGA shown is from an earlier successful operation.`,
 				diagnostics: cancelled ? null : issues(error) }));
 		} finally {
 			if (active.current === controller) active.current = null;
@@ -151,15 +151,15 @@ export function ZipTest({ generate = exportBackup, validate = BackupValidator.va
 	}
 
 	const { snapshot, archive } = state;
-	const busy = !!selection?.running || state.status === 'Capturing snapshot' || state.status === 'Generating ZIP';
+	const busy = !!selection?.running || state.status === 'Capturing snapshot' || state.status === 'Generating SGA';
 	const counts = snapshot && Object.fromEntries(stores.map(({ store }) => [store, snapshot.value.dataset[store].length]));
 	return (
-		<div class="ziptest container py-4">
-			<PageHeader title="ZIP Test Bench" eyebrow="Development only" description="Read-only snapshot, export and backup validation diagnostics." />
+		<div class="archivetest container py-4">
+			<PageHeader title="SGA Test Bench" eyebrow="Development only" description="Read-only snapshot, export and backup validation diagnostics." />
 			<div class="page-content">
 				<p><a href="/">Return to Garden</a></p>
-				<section aria-labelledby="ziptest-source">
-					<h2 id="ziptest-source">Source database and snapshot/export</h2>
+				<section aria-labelledby="archivetest-source">
+					<h2 id="archivetest-source">Source database and snapshot/export</h2>
 					<dl>
 						<dt>Source availability</dt><dd>{ready ? 'Available' : 'Source unavailable'}</dd>
 						<dt>Current source status</dt><dd>{storage.status}</dd>
@@ -167,14 +167,14 @@ export function ZipTest({ generate = exportBackup, validate = BackupValidator.va
 						<dt>Dexie schema version (last capture)</dt><dd>{snapshot?.value.source?.schemaVersion ?? 'Available after capture'}</dd>
 					</dl>
 					{!ready && <p role="alert">Open Garden to finish storage initialization or follow its storage recovery instructions, then reload this page. {storage.error?.message} {storage.error?.action}</p>}
-					<p>A snapshot contains committed persistent records, including saved drafts. It excludes uncommitted editor state and pending autosaves. The portable Welcome preference is captured separately when generating the ZIP.</p>
+					<p>A snapshot contains committed persistent records, including saved drafts. It excludes uncommitted editor state and pending autosaves. The portable Welcome preference is captured separately when generating the SGA.</p>
 					<div class="d-flex flex-wrap gap-2 mb-3">
 						<button class="btn-solid theme-primary" disabled={!ready || busy} onClick={() => run('Capture Snapshot')}>Capture Snapshot</button>
-						<button class="btn-outline" disabled={!ready || !snapshot || busy} onClick={() => run('Generate ZIP')}>Generate ZIP</button>
-						<button class="btn-outline" disabled={!archive || busy} onClick={initiateDownload}>Download ZIP</button>
+						<button class="btn-outline" disabled={!ready || !snapshot || busy} onClick={() => run('Generate SGA')}>Generate SGA</button>
+						<button class="btn-outline" disabled={!archive || busy} onClick={initiateDownload}>Download SGA</button>
 						{busy && !selection?.running && <button class="btn-outline" onClick={() => active.current?.abort()}>Cancel</button>}
 					</div>
-					{busy && !selection?.running && <p>Cancellation is checked between stages. An in-flight read, synchronous serialization or ZIP finalization may finish before output can be discarded.</p>}
+					{busy && !selection?.running && <p>Cancellation is checked between stages. An in-flight read, synchronous serialization or ZIP container finalization may finish before output can be discarded.</p>}
 					<h3>Last successful captured snapshot</h3>
 					<p>Captured counts are historical snapshot inventory, not live database state. No automatic recapture occurs.</p>
 					<p>Last captured snapshot time: {snapshot?.capturedAt ?? 'Not captured'}</p>
@@ -184,9 +184,9 @@ export function ZipTest({ generate = exportBackup, validate = BackupValidator.va
 						<tfoot><tr><th scope="row">Total records</th><td data-testid="snapshot-total">{counts ? Object.values(counts).reduce((a, b) => a + b, 0) : 'Not captured'}</td></tr></tfoot>
 					</table>
 				</section>
-				{archive && <section aria-labelledby="ziptest-archive">
-					<h2 id="ziptest-archive">Generated archive</h2>
-					<p>Generated from snapshot captured at {archive.capturedAt}. These are export-service results, not independent validation of an arbitrary ZIP file.</p>
+				{archive && <section aria-labelledby="archivetest-archive">
+					<h2 id="archivetest-archive">Generated archive</h2>
+					<p>Generated from snapshot captured at {archive.capturedAt}. Use Validate Backup below to check this SGA independently.</p>
 					<dl>
 						<dt>Suggested filename</dt><dd>{archive.filename}</dd>
 						<dt>Application version</dt><dd>{archive.manifest.appVersion}</dd>
@@ -195,7 +195,7 @@ export function ZipTest({ generate = exportBackup, validate = BackupValidator.va
 						<dt>Total record count</dt><dd>{archive.statistics.totalRecords}</dd>
 						<dt>Total uncompressed payload bytes</dt><dd>{bytes(archive.statistics.payloadBytes)}</dd>
 						<dt>Media bytes</dt><dd>{bytes(archive.manifest.storage.mediaBytes)}</dd>
-						<dt>Final ZIP size</dt><dd>{bytes(archive.statistics.zipBytes)}</dd>
+						<dt>Final SGA size</dt><dd>{bytes(archive.statistics.zipBytes)}</dd>
 						<dt>Generation elapsed time</dt><dd>{archive.elapsed.toFixed(1)} ms</dd>
 						<dt>Validation warning count</dt><dd>{archive.warnings.length}</dd>
 					</dl>
@@ -208,11 +208,11 @@ export function ZipTest({ generate = exportBackup, validate = BackupValidator.va
 						<li key={file.path}><code>{file.path}</code>: {bytes(file.bytes)}{file.recordCount !== undefined && `; ${file.recordCount} records`}</li>)}</ul>
 					<details><summary>Manifest preview (formatted JSON)</summary><pre>{JSON.stringify(archive.manifest, null, 2)}</pre></details>
 				</section>}
-				<section aria-labelledby="ziptest-selection">
-					<h2 id="ziptest-selection">ZIP archive</h2>
-					<p>Choose a local backup or use the generated archive. Checks run locally without restoring data or applying preferences.</p>
-					<label for="ziptest-file">Local backup (.sga or .zip)</label>
-					<input id="ziptest-file" class="form-control mb-3" type="file" accept=".sga,.zip" disabled={busy}
+				<section aria-labelledby="archivetest-selection">
+					<h2 id="archivetest-selection">Select an SGA</h2>
+					<p>Choose a local SOLACE Garden Archive (SGA) or use the generated archive. Checks run locally without restoring data or applying preferences.</p>
+					<label for="archivetest-file">Local backup (.sga or .zip)</label>
+					<input id="archivetest-file" class="form-control mb-3" type="file" accept=".sga,.zip" disabled={busy}
 						onChange={({ currentTarget }) => {
 							const file = currentTarget.files?.[0];
 							if (file) selectArchive(file, file.name);
@@ -232,8 +232,8 @@ export function ZipTest({ generate = exportBackup, validate = BackupValidator.va
 						selection.result ?? 'Not yet inspected or validated.'}</p>}
 					{selection?.report && <ArchiveReport report={selection.report} />}
 				</section>
-				<section aria-labelledby="ziptest-diagnostics">
-					<h2 id="ziptest-diagnostics">Diagnostics</h2>
+				<section aria-labelledby="archivetest-diagnostics">
+					<h2 id="archivetest-diagnostics">Diagnostics</h2>
 					<div role="status" aria-live="polite"><p>Operation state: {state.status}</p><p>Most recent operation result: {state.result}</p></div>
 					{state.diagnostics && <pre role="alert">{JSON.stringify(state.diagnostics, null, 2)}</pre>}
 				</section>
