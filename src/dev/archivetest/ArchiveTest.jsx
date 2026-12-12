@@ -1,3 +1,4 @@
+import { simulateFailure, simulations } from './failures.js';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { PageHeader } from '../../components/PageHeader.jsx';
 import { useStorage } from '../../context/StorageContext.jsx';
@@ -142,6 +143,15 @@ export function ArchiveTest({ createSession = createBackupSandboxSession, genera
 		}
 		try {
 			let status = 'Completed';
+			if (Object.hasOwn(simulations, operation)) {
+				const diagnostics = await simulateFailure(operation, signal);
+				signal.throwIfAborted();
+				if (!mounted.current) return;
+				status = diagnostics.passed ? 'Simulation passed' : 'Simulation failed';
+				setState(previous => ({ ...previous, sandboxOperation: null, status, diagnostics,
+					result: `${operation} — ${status}. Observed ${diagnostics.code ?? 'unexpected outcome'}.` }));
+				return;
+			}
 			if (operation === 'Restore to Sandbox') {
 				const restored = await session.current.restore(selection.file, {
 					signal, snapshot: selection.generated ? state.snapshot.value : undefined,
@@ -337,8 +347,17 @@ export function ArchiveTest({ createSession = createBackupSandboxSession, genera
 				</section>
 				<section aria-labelledby="archivetest-diagnostics">
 					<h2 id="archivetest-diagnostics">Diagnostics</h2>
+					<details>
+						<summary>Failure simulations</summary>
+						<p>Each check uses synthetic data in isolation. Your selected archive stays in place. Cancellation runs automatically during a write.</p>
+						<div class="d-flex flex-wrap gap-2 mb-3">
+							{Object.keys(simulations).map(scenario =>
+								<button key={scenario} class="btn-outline" disabled={busy}
+									onClick={() => runSandbox(scenario)}>{scenario}</button>)}
+						</div>
+					</details>
 					<div role="status" aria-live="polite"><p>Operation state: {state.status}</p><p>Most recent operation result: {state.result}</p></div>
-					{state.diagnostics && <pre role="alert">{JSON.stringify(state.diagnostics, null, 2)}</pre>}
+					{state.diagnostics && <pre role={state.diagnostics.passed ? undefined : 'alert'}>{JSON.stringify(state.diagnostics, null, 2)}</pre>}
 				</section>
 			</div>
 		</div>

@@ -193,10 +193,11 @@ describe('SGA selection', () => {
 		validate.mockResolvedValueOnce({ valid: false, errors: [{ code: 'INVALID_ARCHIVE' }], warnings: [] });
 		await button('Validate Backup').onClick();
 		expect(reportNode().props.report.valid).toBe(false);
-		expect(text(render())).toContain('Invalid');
+		const status = () => text(nodes(render()).find(node => node.props?.role === 'status'));
+		expect(status()).toContain('Invalid');
 		select(second);
 		expect(reportNode()).toBeUndefined();
-		expect(text(render())).not.toContain('Invalid');
+		expect(status()).not.toContain('Invalid');
 		await button('Validate Backup').onClick();
 		expect(validate.mock.calls[1][0]).toBe(second);
 	});
@@ -366,4 +367,17 @@ describe('sandbox operations', () => {
 		wait.resolve(restored);
 		await pending;
 	});
+});
+
+it('keeps simulations collapsed and shares the operation guard without touching the normal session', async () => {
+	const disclosure = nodes(render()).find(node => node.type === 'details' && text(node).includes('Failure simulations'));
+	expect(disclosure.props.open).toBeFalsy();
+	const running = button('Malformed ZIP').onClick();
+	expect(button('Capture Snapshot').disabled).toBe(true);
+	expect(button('Write failure').disabled).toBe(true);
+	await running;
+	expect(text(render())).toContain('Simulation passed');
+	expect(text(render())).toContain('INVALID_ARCHIVE');
+	expect(button('Capture Snapshot').disabled).toBe(false);
+	expect(sandbox.restore).not.toHaveBeenCalled();
 });

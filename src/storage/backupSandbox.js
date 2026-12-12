@@ -6,3 +6,5 @@ import { createEmptySandbox } from './dexie/backupSandbox.js';
 export function createBackupSandboxSession() {
 	return createSandboxSession(createEmptySandbox);
 }
+
+export { createEmptySandbox };

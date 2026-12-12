@@ -1,6 +1,6 @@
 # Backup & Restore Prototype
 
-**Status:** 8H1D implemented December 3, 2026; developer accepted December 9, 2026. 8H1, 8H2A and 8H2B are developer accepted. 8H2C sandbox restoration and readback are implemented, pending developer acceptance. GARDEN-V1-8H1–8H3; production activation belongs to 8H4. This document consolidates the previously discussed four-area test bench concept, the 8H1A source audit and 8H1A.1 ZIP feasibility benchmark. Layout details are a proposed implementation design, not a previously accepted visual mockup.
+**Status:** 8H1D implemented December 3, 2026; developer accepted December 9, 2026. 8H1, 8H2A and 8H2B are developer accepted. 8H2C was accepted December 12, 2026. 8H2D awaits developer acceptance. GARDEN-V1-8H1–8H3; production activation belongs to 8H4. This document consolidates the previously discussed four-area test bench concept, the 8H1A source audit and 8H1A.1 ZIP feasibility benchmark. Layout details are a proposed implementation design, not a previously accepted visual mockup.
 
 Related: [TECH_SPEC.md §7](TECH_SPEC.md#7-backup-and-restore-confirmed-v1-policy-implementation-in-progress), [ROADMAP.md](ROADMAP.md), [TESTING_NOTES.md — ZIP benchmark](TESTING_NOTES.md#8h1a1--zip-library-feasibility-benchmark), [PARKING_LOT.md](PARKING_LOT.md). TECH_SPEC owns the portable format and production safety contract; this document owns the development tool design.
 
@@ -122,8 +122,8 @@ The standalone `BackupValidator.validate(file)` returns structured errors/warnin
 | 8H1D | Implemented `/dev/archivetest`, `ArchiveTest`: source snapshot, SGA generation/download and generated manifest/inventory preview. Developer accepted December 9, 2026; independent archive inspection belongs to 8H2. |
 | 8H2A | Restricted archive admission, extraction, shared limits and .sga exports. Developer accepted with all manual, Vitest and Playwright checks passing without regressions. |
 | 8H2B | Standalone validator, selection, inspection and diagnostics accepted by the developer. |
-| 8H2C | Owned sandbox restoration, readback, comparison, inspection and deletion implemented. Developer acceptance pending. |
-| 8H2D | Expanded failure simulation controls remain planned. |
+| 8H2C | Owned sandbox restoration, readback, comparison, inspection and deletion accepted December 12, 2026. |
+| 8H2D | Failure simulations implemented. Developer acceptance pending. |
 | 8H3 | Prototype gardener-facing preview, replacement confirmation, progress and validation feedback using sandbox only; desktop/mobile UX acceptance. |
 | 8H4 | Production integration, quota/staging/activation/recovery and proportionate single-instance safeguards; not a capability of this bench. |
 
@@ -236,7 +236,7 @@ The developer reported successful smoke and Playwright tests after the 8H2B term
 
 **Delete Sandbox** permanently deletes only that entry's owned database. Delete sandboxes explicitly before leaving. Unmount and non-persisted page exit attempt cleanup, but the browser can interrupt it. Cleanup failures remain visible during the session. No later session can delete by name. There is no production activation or sandbox ownership registry.
 
-**Developer acceptance pending**
+The developer accepted 8H2C on December 12, 2026. All manual, Vitest and Playwright tests passed, including desktop, phone and tablet acceptance.
 
 - Restore generated and reselected canonical and minimal archives. Confirm 239 records with the expected stale Template Location warning and nine system records with empty user stores respectively. Check all seven counts, readback, comparisons, IDs, timestamps, list order and draft values.
 - Check restore gating after inspection, failed validation and same-name selection changes. Cancel a restore and confirm previous successful entries remain identifiable. Recompare after changing the selected file.
@@ -244,3 +244,25 @@ The developer reported successful smoke and Playwright tests after the 8H2B term
 - Delete one sandbox and verify other owned entries, active data, control pointers and preferences remain unchanged. Delete remaining entries before leaving.
 
 UI review retained existing button, table, disclosure, select and feedback conventions. No new shared convention was introduced.
+
+## 8H2D — Failure simulations
+
+Developer acceptance pending. At `/dev/archivetest`, open **Diagnostics → Failure simulations**. Each button runs one independent check. No file selection is required. Only the synthetic archive and a disposable sandbox participate. Quota is simulated with an exception and requires no disk filling.
+
+| Button | Expected diagnostic | Evidence |
+| --- | --- | --- |
+| Malformed ZIP | INVALID_ARCHIVE | No sandbox created |
+| Invalid record | UNKNOWN_GARDEN_TYPE | Valid ZIP with an unknown Garden Type ID, no sandbox created |
+| Quota failure | SANDBOX_QUOTA | Write stage, rollback true, deleted |
+| Write failure | SANDBOX_RESTORE_FAILED | Duplicate primary key during bulk add, rollback true, deleted |
+| Readback mismatch | SANDBOX_MISMATCH | One missing Location in detached readback, deleted |
+| Cancel during write | AbortError | Automatic abort, rollback true, deleted |
+
+### Manual acceptance
+
+1. On desktop, phone and tablet, generate, validate and restore a backup. Keep the verified entry open. Record active data, control configuration, local preferences and database names in developer tools.
+2. Confirm the disclosure starts closed. Use keyboard or touch to run each check. Confirm competing actions are disabled during execution and the announced result says **Simulation passed** with the expected code. Check the evidence above and readable wrapping. Treat any cleanup alert as a failure.
+3. After each run verify no new database remains, the selection and validation are intact, **Compare Datasets** still passes for the earlier sandbox and inspection works. Check the active records, pointers and preferences against the baseline.
+4. Restore again, compare both entries and delete them independently. Verify production has no bench route or simulation controls.
+
+The existing disclosure, button and feedback conventions cover this workflow. No shared UI change is needed.
