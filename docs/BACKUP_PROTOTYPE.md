@@ -55,7 +55,7 @@ Implemented 8H1D controls: Capture Snapshot; Generate ZIP from retained snapshot
 
 ### Panel B — ZIP archive
 
-Select a local ZIP using a file input; drag-and-drop may supplement it. Also allow the newly generated in-memory ZIP to become the selected archive without a disk round trip.
+Select a local SOLACE Garden Archive (`.sga`, or renamed `.zip`) using a file input; drag-and-drop may supplement it. Also allow the newly generated in-memory ZIP to become the selected archive without a disk round trip.
 
 Display filename, input size, inspection status, supported format version where readable, member inventory, declared and verified sizes/counts as distinct values, manifest and configuration preview. Show unsupported features and errors without rendering untrusted content as HTML.
 
@@ -104,9 +104,9 @@ data/listItems.json
 data/drafts.json
 ```
 
-Filename: `solace_garden_backup_YYYY-MM-DD_HHmmss.zip`. Capture one instant; use device-local date/24-hour time for filename and precise UTC timestamp in manifest. No counter; names do not determine validity.
+Filename: `solace_garden_backup_YYYY-MM-DD_HHmmss.sga`. Capture one instant; use device-local date/24-hour time for filename and precise UTC timestamp in manifest. No counter; names do not determine validity.
 
-One application-owned definition drives export, validation and restore. Test its exact store set against the actual schema factory. The manifest describes the particular archive, never grants membership or increases limits. Empty supported datasets are arrays; no placeholders for future features. Portable configuration excludes all control pointers and device-local state. The implemented 8H1B contract APIs live in [`src/services/backup/`](../src/services/backup) and are documented in TECH_SPEC §7. Export only the effective boolean showWelcomeAtStartup; preserve recoverable draft exceptions. Optional ZIP metadata policy and production resource limits remain pending.
+One application-owned definition drives export, validation and restore. Test its exact store set against the actual schema factory. The manifest describes the particular archive, never grants membership or increases limits. Empty supported datasets are arrays; no placeholders for future features. Portable configuration excludes all control pointers and device-local state. The implemented 8H1B contract APIs live in [`src/services/backup/`](../src/services/backup) and are documented in TECH_SPEC §7. Export only the effective boolean showWelcomeAtStartup; preserve recoverable draft exceptions. 8H2A adopts the restricted exporter metadata profile and centrally configurable 100 MiB input and aggregate extracted-byte ceilings specified in TECH_SPEC §7. `.sga` is the user-facing extension; ordinary ZIP tools can inspect it and validity is independent of the extension.
 
 Archive admission must precede extraction: cap input, enumerate strictly to completion, verify exact raw/decoded member names and count, check allowed features and declared limits, preflight local header agreement and overlaps, check contiguous local ranges and equal STORE sizes. Strict mode alone is insufficient. Extract sequentially into bounded writable sinks with CRC and cancellation, verify actual lengths before parsing. See TECH_SPEC and benchmark notes for details. Production byte/record ceilings require device measurements; benchmark thresholds are not production defaults.
 
@@ -161,7 +161,7 @@ Full installed-PWA cross-device production transfer and recovery acceptance belo
 
 ## 6. Outstanding decisions
 
-- Optional ZIP metadata allowlist and production byte/record limits.
+- Verify the exact exporter metadata allowlist during 8H2A; measure resource behavior and reassess production ceilings in later acceptance.
 - Sandbox ownership/cleanup across bench reloads, if needed.
 - Final visual placement and diagnostic presentation during prototype acceptance.
 - Production activation fencing, pending-edit handling and rollback retention in 8H4.
