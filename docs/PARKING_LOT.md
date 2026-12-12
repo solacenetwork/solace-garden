@@ -4,6 +4,10 @@ Unassigned ideas, deferred alternatives and research for future scoping. This is
 
 **Reviewed November 30, 2026:** Completed redesign proposals and roadmap-owned duplicate requirements have been retired or shortened. [Previous full revision](https://github.com/solacenetwork/solace-garden/blob/0512fde5eb1d51ed5d779828deb749654018073b/docs/PARKING_LOT.md) preserves their reasoning and original wording. No new feature or dependency is authorized by this cleanup.
 
+## Future idea: Android Web Share Target for SOLACE Garden Archives
+
+**Status (December 11, 2026):** Parked research; no assigned milestone. Investigate whether an installed Android PWA can receive `.sga` files from the system Share menu using Web Share Target. Verify WebAPK/browser support and whether incoming files can be handled locally without a server upload, including offline behavior. Feed the ordinary archive validation and explicit restore-confirmation workflow; never restore automatically. Keep the in-app file picker available. No native Android packaging or implementation authorized by this entry. See [Web Share Target](https://developer.chrome.com/docs/capabilities/web-apis/web-share-target).
+
 ## Future prototype: Searchable Garden association selector with Bootstrap 6 Combobox
 
 **Status (November 30, 2026):** Parked prototype, no assigned milestone. UI-026 in [UI_ISSUES.md](UI_ISSUES.md) records the observed duplicate-label ambiguity during CP-11. No production change approved.
