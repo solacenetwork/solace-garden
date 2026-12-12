@@ -11,6 +11,7 @@ vi.mock('preact/hooks', () => ({
 	useEffect: (effect) => { if (!harness.effects.length) harness.effects.push(effect()); },
 }));
 vi.mock('../../context/StorageContext.jsx', () => ({ useStorage: () => harness.storage }));
+import { ArchiveReport } from './ArchiveReport.jsx';
 import { ZipTest } from './ZipTest.jsx';
 import { BACKUP_DEFINITION } from '../../services/backup/definition.js';
 
@@ -21,10 +22,10 @@ const archive = () => ({ blob: new Blob(['zip']), filename: 'solace_garden_backu
 		files: BACKUP_DEFINITION.payloads.map(({ path, store }) => ({ path, bytes: 2, ...(store ? { recordCount: 0 } : {}) })) },
 	statistics: { totalRecords: 0, payloadBytes: 16, zipBytes: 3 },
 	warnings: [{ code: 'STALE_TEMPLATE_LOCATION', message: 'Missing Location', store: 'gardenTemplates', recordId: 'template', field: 'locationId', referenceId: 'deleted' }] });
-let generate, initiate, dispose, downloadFactory;
+let validate, inspect, generate, initiate, dispose, downloadFactory;
 function render() {
 	harness.cursor = 0; harness.refCursor = 0;
-	return ZipTest({ generate, downloadFactory });
+	return ZipTest({ generate, downloadFactory, validate, inspect });
 }
 function nodes(node) {
 	if (!node || typeof node !== 'object') return [];
@@ -45,12 +46,14 @@ const deferred = () => { let resolve, reject; const promise = new Promise((a, b)
 beforeEach(() => {
 	harness.states = []; harness.refs = []; harness.effects = [];
 	harness.storage = { status: 'ready', databaseName: 'owned-source', backupSnapshotSource: { capture: vi.fn(async () => snapshot()) } };
+	validate = vi.fn(async () => ({ valid: true, errors: [], warnings: [], inventory: [], statistics: {} }));
+	inspect = vi.fn(async () => ({ errors: [], warnings: [], inventory: [], statistics: {} }));
 	generate = vi.fn(async () => archive()); initiate = vi.fn(); dispose = vi.fn();
 	downloadFactory = vi.fn(() => ({ initiate, dispose }));
 });
 
 describe('ZIP Test Bench', () => {
-	it('starts with only capture enabled and all seven unmeasured store rows', () => {
+	it('starts with only capture enabled for export and all seven unmeasured store rows', () => {
 		const tree = render();
 		expect(button('Capture Snapshot', tree).disabled).toBe(false);
 		expect(button('Generate ZIP', tree).disabled).toBe(true);
@@ -145,5 +148,125 @@ describe('ZIP Test Bench', () => {
 	it('releases a retained generated result on unmount without closing application storage', async () => {
 		harness.storage.close = vi.fn(); await exportZip(); harness.effects[0]();
 		expect(dispose).toHaveBeenCalledOnce(); expect(harness.storage.close).not.toHaveBeenCalled();
+	});
+});
+
+function picker() {
+	return nodes(render()).find(node => node.props?.type === 'file').props;
+}
+function select(file) {
+	const currentTarget = { files: [file], value: file.name };
+	picker().onChange({ currentTarget });
+	expect(currentTarget.value).toBe('');
+}
+function reportNode() {
+	return nodes(render()).find(node => node.type === ArchiveReport);
+}
+
+describe('ZIP archive selection', () => {
+	it('allows inspection without active storage and validates the exact same local File independently', async () => {
+		harness.storage = { status: 'recovery-required' };
+		expect(picker().accept).toBe('.sga,.zip');
+		expect(picker().disabled).toBe(false);
+		expect(button('Validate Backup').disabled).toBe(true);
+		const file = new File(['abc'], 'local.zip');
+		select(file);
+		expect(text(render())).toContain('local.zip');
+		await button('Inspect Manifest').onClick();
+		expect(inspect.mock.calls[0][0]).toBe(file);
+		expect(inspect.mock.calls[0][1].manifestOnly).toBe(true);
+		await button('Inspect Contents').onClick();
+		expect(inspect.mock.calls[1][1].manifestOnly).toBe(false);
+		expect(validate).not.toHaveBeenCalled();
+		await button('Validate Backup').onClick();
+		expect(validate.mock.calls[0][0]).toBe(file);
+		expect(reportNode().props.report.valid).toBe(true);
+		expect(generate).not.toHaveBeenCalled();
+	});
+
+	it('discards a result when selecting another file of identical name and size', async () => {
+		const first = new File(['abc'], 'same.sga');
+		const second = new File(['def'], first.name);
+		select(first);
+		validate.mockResolvedValueOnce({ valid: false, errors: [{ code: 'INVALID_ARCHIVE' }], warnings: [] });
+		await button('Validate Backup').onClick();
+		expect(reportNode().props.report.valid).toBe(false);
+		expect(text(render())).toContain('Invalid');
+		select(second);
+		expect(reportNode()).toBeUndefined();
+		expect(text(render())).not.toContain('Invalid');
+		await button('Validate Backup').onClick();
+		expect(validate.mock.calls[1][0]).toBe(second);
+	});
+
+	it.each(['Generate ZIP', 'Capture Snapshot'])('clears a generated selection on %s while preserving local selections', async operation => {
+		await exportZip();
+		button('Use Generated Archive').onClick();
+		validate.mockResolvedValueOnce({ valid: true, errors: [], warnings: [{ code: 'STALE_TEMPLATE_LOCATION' }] });
+		await button('Validate Backup').onClick();
+		expect(validate.mock.calls[0][0]).toBe(harness.states[0].archive.blob);
+		expect(text(render())).toContain('Warning');
+		await button(operation).onClick();
+		expect(reportNode()).toBeUndefined();
+		expect(button('Validate Backup').disabled).toBe(true);
+		select(new File(['abc'], 'keep.sga'));
+		await button('Validate Backup').onClick();
+		await button(operation).onClick();
+		expect(reportNode().props.report.valid).toBe(true);
+		expect(text(render())).toContain('keep.sga');
+	});
+
+	it.each(['Inspect Contents', 'Validate Backup'])('guards %s against overlap, selection changes and late success after cancel', async operation => {
+		await exportZip();
+		select(new File(['abc'], 'first.sga'));
+		const wait = deferred();
+		const service = operation === 'Validate Backup' ? validate : inspect;
+		service.mockReturnValueOnce(wait.promise);
+		const action = button(operation).onClick;
+		const pending = action();
+		await action();
+		expect(picker().disabled).toBe(true);
+		select(new File(['xyz'], 'second.zip'));
+		await capture();
+		button('Download ZIP').onClick();
+		expect(initiate).not.toHaveBeenCalled();
+		expect(harness.storage.backupSnapshotSource.capture).toHaveBeenCalledOnce();
+		expect(service).toHaveBeenCalledOnce();
+		button('Cancel').onClick();
+		expect(service.mock.calls[0][1].signal.aborted).toBe(true);
+		wait.resolve({ valid: true, errors: [], warnings: [] });
+		await pending;
+		expect(reportNode()).toBeUndefined();
+		expect(text(render())).toContain('Cancelled');
+		expect(text(render())).toContain('first.sga');
+		expect(button('Validate Backup').disabled).toBe(false);
+	});
+
+	it('drops late validation after unmount', async () => {
+		select(new File(['abc'], 'test.zip'));
+		const wait = deferred();
+		validate.mockReturnValueOnce(wait.promise);
+		const pending = button('Validate Backup').onClick();
+		const previous = [...harness.states];
+		harness.effects[0]();
+		wait.resolve({ valid: true, errors: [], warnings: [] });
+		await pending;
+		expect(validate.mock.calls[0][1].signal.aborted).toBe(true);
+		expect(harness.states).toEqual(previous);
+	});
+
+	it('renders declared and measured inventory, text-only previews and actionable errors', () => {
+		const path = 'data/notes.json';
+		const markup = '<img onerror="alert(1)">';
+		const tree = ArchiveReport({ report: { valid: false, formatVersion: 1,
+			manifest: { appVersion: markup, files: [{ path, bytes: 44, recordCount: 2 }] },
+			configuration: { preferences: { showWelcomeAtStartup: false } },
+			inventory: [{ path, bytes: 22, recordCount: 1 }], statistics: { extractedBytes: 500, payloadBytes: 300, totalRecords: 1 },
+			errors: [{ code: 'BACKUP_PAYLOAD_MISMATCH', path, message: 'Check count.' }], warnings: [] } });
+		for (const label of ['44 bytes, 2 records', '22 bytes, 1 record', 'showWelcomeAtStartup', 'Check count.', path]) {
+			expect(text(tree)).toContain(label);
+		}
+		expect(nodes(tree).some(node => node.props?.dangerouslySetInnerHTML || node.type === 'img')).toBe(false);
+		expect(nodes(tree).find(node => node.type === 'pre').props.children).toContain('<img');
 	});
 });

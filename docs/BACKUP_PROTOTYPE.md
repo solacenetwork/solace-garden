@@ -1,8 +1,8 @@
 # Backup & Restore Prototype
 
-**Status:** 8H1D implemented December 3, 2026; developer accepted December 9, 2026. 8H1 complete; 8H remains open. Future panels remain a planning baseline. GARDEN-V1-8H1–8H3; production activation belongs to 8H4. This document consolidates the previously discussed four-area test bench concept, the 8H1A source audit and 8H1A.1 ZIP feasibility benchmark. Layout details are a proposed implementation design, not a previously accepted visual mockup.
+**Status:** 8H1D implemented December 3, 2026; developer accepted December 9, 2026. 8H1 and 8H2A are developer accepted. Panel B inspection and validation are implemented in 8H2B, pending developer acceptance. Sandbox controls remain planned. GARDEN-V1-8H1–8H3; production activation belongs to 8H4. This document consolidates the previously discussed four-area test bench concept, the 8H1A source audit and 8H1A.1 ZIP feasibility benchmark. Layout details are a proposed implementation design, not a previously accepted visual mockup.
 
-Related: [TECH_SPEC.md §7](TECH_SPEC.md#7-backup-and-restore-confirmed-v1-policy-implementation-pending), [ROADMAP.md](ROADMAP.md), [TESTING_NOTES.md — ZIP benchmark](TESTING_NOTES.md#8h1a1--zip-library-feasibility-benchmark), [PARKING_LOT.md](PARKING_LOT.md). TECH_SPEC owns the portable format and production safety contract; this document owns the development tool design.
+Related: [TECH_SPEC.md §7](TECH_SPEC.md#7-backup-and-restore-confirmed-v1-policy-implementation-in-progress), [ROADMAP.md](ROADMAP.md), [TESTING_NOTES.md — ZIP benchmark](TESTING_NOTES.md#8h1a1--zip-library-feasibility-benchmark), [PARKING_LOT.md](PARKING_LOT.md). TECH_SPEC owns the portable format and production safety contract; this document owns the development tool design.
 
 ## 1. Purpose and boundaries
 
@@ -120,7 +120,9 @@ The standalone `BackupValidator.validate(file)` returns structured errors/warnin
 | 8H1B | Shared backup definition, manifest, portable preferences, filename and current record validation implemented. Accepted December 3, 2026: schema coverage, 239 records with zero errors and one expected warning; full Vitest and desktop Playwright passed. |
 | 8H1C | Developer-accepted: full Vitest 1,037/1,037 across 89 files; full Playwright 57/57; source review passed; canonical 239 records, zero errors and one expected warning. |
 | 8H1D | Implemented `/dev/ziptest`, `ZipTest`: source snapshot, ZIP generation/download and generated manifest/inventory preview. Developer accepted December 9, 2026; independent archive inspection belongs to 8H2. |
-| 8H2 | Standalone validation, owned sandbox restore/readback, comparison, failure simulations and regression tests. |
+| 8H2A | Restricted archive admission, extraction, shared limits and .sga exports. Developer accepted with all manual, Vitest and Playwright checks passing without regressions. |
+| 8H2B | Standalone validator, selection, inspection and diagnostics implemented. Developer acceptance pending. |
+| 8H2C/D | Owned sandbox restore/readback, comparison, integration and failure simulations remain planned. |
 | 8H3 | Prototype gardener-facing preview, replacement confirmation, progress and validation feedback using sandbox only; desktop/mobile UX acceptance. |
 | 8H4 | Production integration, quota/staging/activation/recovery and proportionate single-instance safeguards; not a capability of this bench. |
 
@@ -161,12 +163,12 @@ Full installed-PWA cross-device production transfer and recovery acceptance belo
 
 ## 6. Outstanding decisions
 
-- Verify the exact exporter metadata allowlist during 8H2A; measure resource behavior and reassess production ceilings in later acceptance.
+- Measure resource behavior and reassess production ceilings in later acceptance.
 - Sandbox ownership/cleanup across bench reloads, if needed.
 - Final visual placement and diagnostic presentation during prototype acceptance.
 - Production activation fencing, pending-edit handling and rollback retention in 8H4.
 
-Area A/export diagnostics are implemented and accepted in 8H1D; remaining panels belong to 8H2 and later.
+Area A/export diagnostics were accepted in 8H1D. Panel B and its diagnostics are described below.
 
 
 ## 8H1C — Reusable source and export implementation
@@ -183,7 +185,7 @@ Developer acceptance for this slice:
 - Exercise HTTP LAN/offline and target-device ZIP generation through the 8H1D test bench.
 - Run developer Playwright storage regressions; Codex has not run browser E2E.
 
-8H1D now provides the isolated `/dev/ziptest` test bench. Independent untrusted archive validation, sandbox restoration, activation and preference application remain unimplemented. 8H1 accepted December 9, 2026; 8H remains open. No UI convention was introduced.
+8H1D now provides the isolated `/dev/ziptest` test bench. 8H2B adds independent archive validation. Sandbox restoration, activation and preference application remain unimplemented. 8H1 accepted December 9, 2026; 8H remains open. No UI convention was introduced.
 
 
 ## 8H1D — ZIP Test Bench implementation and manual acceptance
@@ -206,4 +208,19 @@ Developer manual acceptance (all tests reported passed December 9, 2026; 8H1D an
 - Exercise Cancel while capture/generation is active; retry, rapidly activate controls, recapture after generation, and navigate away. Confirm no overlapping work, misleading new success, obsolete ZIP or database closure.
 - Check unavailable storage feedback, narrow phone wrapping, keyboard access and target browser download behavior. Production build must contain no route, page/style or fixture/control assets and must not precache them. Do not deploy for this check.
 
-8H2A adds storage-independent ZIP admission and bounded extraction (see TECH_SPEC §7), pending developer acceptance. The bench still only exports. Archive selection and validation orchestration follow in 8H2B. Sandbox restore/readback/comparison and scoped failure simulation remain pending. No inactive future controls are present. UI review: existing PageHeader, Bootstrap buttons, table, disclosure and feedback conventions suffice; no new application-wide convention or documentation change to UI_CONVENTIONS is needed. Developer reported all 8H1D acceptance tests passed. Installed production PWA offline backup acceptance remains in 8H4 because the development bench is excluded from production.
+## 8H2B — Selected archive and diagnostics
+
+The [ZIP Test Bench](../src/dev/ziptest/ZipTest.jsx) offers a local file picker with `.sga,.zip` hints and **Use Generated Archive** for the retained Blob. Local checks work even if snapshot capture is unavailable. The visible selection identifies its source, filename and size. Choosing a file again, even with identical name and size, clears previous results. The picker resets after selection to support retries. Successful recapture and generation retries discard selections tied to obsolete generated output. Independent local selections survive export operations.
+
+Each check replaces the previous report and runs against the selected File or Blob. **Inspect Manifest** checks admission, CRC and the manifest. **Inspect Contents** also checks the configuration, array shapes, byte lengths and counts. **Validate Backup** independently runs the full [§7 validator](TECH_SPEC.md#7-backup-and-restore-confirmed-v1-policy-implementation-in-progress). The bench reports inspection separately from validity and distinguishes warnings, invalid input, runtime failure and cancellation. One operation guard covers capture, generation, download, selection and validation. Cancel and unmount suppress late results.
+
+[ArchiveReport](../src/dev/ziptest/ArchiveReport.jsx) shows measured inventory alongside manifest declarations and presents the checked manifest and portable configuration as escaped text in native disclosures. Technical details show up to 50 errors and 50 warnings with bounded text previews. Record bodies are omitted. Results include elapsed time, status announcements and focus on completion. No sandbox, activation or preference application controls are present.
+
+**Developer acceptance pending.** Check the following on desktop and phone.
+
+- Select generated and downloaded canonical and minimal exports, including a renamed ZIP. Confirm the canonical 239 records and stale Template Location warning, and nine minimal records without warnings.
+- Compare inspection and validation, declared and observed values, text previews and keyboard focus. Check malformed data and cancellation, then retry.
+- Switch between same-name files and generated output, regenerate and recapture. Confirm stale results disappear and overlapping operations are blocked. Verify unchanged source records, preferences and control pointers.
+- Check phone wrapping, status announcements and production exclusion. Installed production PWA offline acceptance remains in 8H4.
+
+UI review found no new shared convention. Existing PageHeader, Bootstrap buttons, file input, tables, disclosure and feedback patterns apply.

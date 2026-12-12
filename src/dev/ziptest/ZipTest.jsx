@@ -4,6 +4,8 @@ import { useStorage } from '../../context/StorageContext.jsx';
 import { BACKUP_DEFINITION } from '../../services/backup/definition.js';
 import { exportBackup } from '../../services/backup/export.js';
 import { getUtf8ByteLength } from '../../services/backup/manifest.js';
+import { BackupValidator, inspectBackup } from '../../services/backup/validator.js';
+import { ArchiveReport } from './ArchiveReport.jsx';
 import { createArchiveDownload } from './download.js';
 import './style.css';
 
@@ -30,10 +32,12 @@ function failureLabel(error, operation) {
 	return 'ZIP generation failure';
 }
 
-export function ZipTest({ generate = exportBackup, downloadFactory = createArchiveDownload } = {}) {
+export function ZipTest({ generate = exportBackup, validate = BackupValidator.validate, inspect = inspectBackup, downloadFactory = createArchiveDownload } = {}) {
 	const storage = useStorage();
 	const ready = storage.status === 'ready' && typeof storage.backupSnapshotSource?.capture === 'function';
 	const [state, setState] = useState({ snapshot: null, archive: null, status: 'Ready', result: 'No operation yet.' });
+	const [selection, setSelection] = useState(null);
+	const resultHeading = useRef(null);
 	const active = useRef(null);
 	const mounted = useRef(true);
 	const download = useRef(null);
@@ -52,6 +56,52 @@ export function ZipTest({ generate = exportBackup, downloadFactory = createArchi
 		};
 	}, []);
 
+	function selectArchive(file, name, generated = false) {
+		if (active.current || !file) return;
+		setSelection({ file, name, generated });
+		setState(previous => ({ ...previous, status: 'Ready', result: 'Archive selected. Awaiting inspection or validation.', diagnostics: null }));
+	}
+
+	function invalidateGenerated() {
+		discardArchive();
+		setSelection(previous => previous?.generated ? null : previous);
+	}
+
+	async function checkSelection(operation) {
+		if (active.current || !selection) return;
+		const controller = new AbortController();
+		active.current = controller;
+		const start = performance.now();
+		const { file, name, generated } = selection;
+		const selected = { file, name, generated };
+		setSelection({ ...selected, running: true, operation });
+		setState(previous => ({ ...previous, status: 'Running', result: `${operation} in progress.`, diagnostics: null }));
+		try {
+			const signal = controller.signal;
+			const report = operation === 'Validate Backup' ? await validate(file, { signal }) :
+				await inspect(file, { signal, manifestOnly: operation === 'Inspect Manifest' });
+			signal.throwIfAborted();
+			if (!mounted.current) return;
+			const status = report.errors.length ? 'Invalid' : report.warnings.length ? 'Warning' : 'Completed';
+			const result = `${operation} — ${status} (${(performance.now() - start).toFixed(1)} ms).`;
+			setSelection({ ...selected, report, result });
+			setState(previous => ({ ...previous, status, result }));
+		} catch (error) {
+			if (!mounted.current) return;
+			const cancelled = controller.signal.aborted || error?.name === 'AbortError';
+			const status = cancelled ? 'Cancelled' : 'Failed';
+			const result = `${operation} — ${status} (${(performance.now() - start).toFixed(1)} ms). ${cancelled ? 'No result retained.' : 'Retry or choose another file.'}`;
+			setSelection({ ...selected, result });
+			setState(previous => ({ ...previous, status, result }));
+		} finally {
+			if (active.current === controller) active.current = null;
+		}
+	}
+
+	useEffect(() => {
+		if (selection?.result) resultHeading.current?.focus();
+	}, [selection]);
+
 	async function run(operation) {
 		if (active.current || !ready || (operation === 'Generate ZIP' && !state.snapshot)) return;
 		const controller = new AbortController();
@@ -59,7 +109,7 @@ export function ZipTest({ generate = exportBackup, downloadFactory = createArchi
 		const start = performance.now();
 		// A generation retry discards earlier output; a failed recapture retains
 		// the last successful snapshot/archive with their original timestamps.
-		if (operation === 'Generate ZIP') discardArchive();
+		if (operation === 'Generate ZIP') invalidateGenerated();
 		setState((previous) => ({ ...previous, ...(operation === 'Generate ZIP' ? { archive: null } : {}),
 			status: operation === 'Capture Snapshot' ? 'Capturing snapshot' : 'Generating ZIP',
 			result: `${operation} in progress.`, diagnostics: null }));
@@ -71,7 +121,7 @@ export function ZipTest({ generate = exportBackup, downloadFactory = createArchi
 			if (!mounted.current) return;
 			const elapsed = performance.now() - start;
 			if (operation === 'Capture Snapshot') {
-				discardArchive();
+				invalidateGenerated();
 				setState((previous) => ({ ...previous, snapshot: { value, capturedAt: new Date().toISOString(), elapsed },
 					archive: null, status: 'Completed', result: 'Snapshot captured. Earlier ZIP output discarded.' }));
 			} else {
@@ -101,11 +151,11 @@ export function ZipTest({ generate = exportBackup, downloadFactory = createArchi
 	}
 
 	const { snapshot, archive } = state;
-	const busy = state.status === 'Capturing snapshot' || state.status === 'Generating ZIP';
+	const busy = !!selection?.running || state.status === 'Capturing snapshot' || state.status === 'Generating ZIP';
 	const counts = snapshot && Object.fromEntries(stores.map(({ store }) => [store, snapshot.value.dataset[store].length]));
 	return (
 		<div class="ziptest container py-4">
-			<PageHeader title="ZIP Test Bench" eyebrow="Development only" description="Read-only snapshot and ZIP export diagnostics." />
+			<PageHeader title="ZIP Test Bench" eyebrow="Development only" description="Read-only snapshot, export and backup validation diagnostics." />
 			<div class="page-content">
 				<p><a href="/">Return to Garden</a></p>
 				<section aria-labelledby="ziptest-source">
@@ -122,9 +172,9 @@ export function ZipTest({ generate = exportBackup, downloadFactory = createArchi
 						<button class="btn-solid theme-primary" disabled={!ready || busy} onClick={() => run('Capture Snapshot')}>Capture Snapshot</button>
 						<button class="btn-outline" disabled={!ready || !snapshot || busy} onClick={() => run('Generate ZIP')}>Generate ZIP</button>
 						<button class="btn-outline" disabled={!archive || busy} onClick={initiateDownload}>Download ZIP</button>
-						{busy && <button class="btn-outline" onClick={() => active.current?.abort()}>Cancel</button>}
+						{busy && !selection?.running && <button class="btn-outline" onClick={() => active.current?.abort()}>Cancel</button>}
 					</div>
-					{busy && <p>Cancellation is checked between stages. An in-flight read, synchronous serialization or ZIP finalization may finish before output can be discarded.</p>}
+					{busy && !selection?.running && <p>Cancellation is checked between stages. An in-flight read, synchronous serialization or ZIP finalization may finish before output can be discarded.</p>}
 					<h3>Last successful captured snapshot</h3>
 					<p>Captured counts are historical snapshot inventory, not live database state. No automatic recapture occurs.</p>
 					<p>Last captured snapshot time: {snapshot?.capturedAt ?? 'Not captured'}</p>
@@ -158,6 +208,30 @@ export function ZipTest({ generate = exportBackup, downloadFactory = createArchi
 						<li key={file.path}><code>{file.path}</code>: {bytes(file.bytes)}{file.recordCount !== undefined && `; ${file.recordCount} records`}</li>)}</ul>
 					<details><summary>Manifest preview (formatted JSON)</summary><pre>{JSON.stringify(archive.manifest, null, 2)}</pre></details>
 				</section>}
+				<section aria-labelledby="ziptest-selection">
+					<h2 id="ziptest-selection">ZIP archive</h2>
+					<p>Choose a local backup or use the generated archive. Checks run locally without restoring data or applying preferences.</p>
+					<label for="ziptest-file">Local backup (.sga or .zip)</label>
+					<input id="ziptest-file" class="form-control mb-3" type="file" accept=".sga,.zip" disabled={busy}
+						onChange={({ currentTarget }) => {
+							const file = currentTarget.files?.[0];
+							if (file) selectArchive(file, file.name);
+							currentTarget.value = '';
+						}} />
+					<button class="btn-outline" disabled={!archive || busy}
+						onClick={() => selectArchive(archive?.blob, archive?.filename, true)}>Use Generated Archive</button>
+					{selection ? <p>Selected {selection.generated ? 'generated archive' : 'local file'}: <bdi>{selection.name}</bdi> · {bytes(selection.file.size)}</p> :
+						<p>No archive selected.</p>}
+					<div class="d-flex flex-wrap gap-2 mb-3">
+						{['Inspect Manifest', 'Inspect Contents', 'Validate Backup'].map(operation =>
+							<button key={operation} class={operation === 'Validate Backup' ? 'btn-solid theme-primary' : 'btn-outline'}
+								disabled={!selection || busy} onClick={() => checkSelection(operation)}>{operation}</button>)}
+						{selection?.running && <button class="btn-outline" onClick={() => active.current?.abort()}>Cancel</button>}
+					</div>
+					{selection && <p tabIndex={-1} ref={resultHeading}>{selection.running ? `${selection.operation} in progress…` :
+						selection.result ?? 'Not yet inspected or validated.'}</p>}
+					{selection?.report && <ArchiveReport report={selection.report} />}
+				</section>
 				<section aria-labelledby="ziptest-diagnostics">
 					<h2 id="ziptest-diagnostics">Diagnostics</h2>
 					<div role="status" aria-live="polite"><p>Operation state: {state.status}</p><p>Most recent operation result: {state.result}</p></div>
