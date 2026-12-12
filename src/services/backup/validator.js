@@ -49,7 +49,7 @@ async function scan(file, mode, { signal, limits } = {}) {
 		if (Number.isSafeInteger(manifest?.formatVersion)) report.formatVersion = manifest.formatVersion;
 		validateBackupManifest(manifest);
 		report.manifest = manifest;
-		if (mode === 'manifest') return report;
+		if (mode === 'manifest') return { report };
 
 		const dataset = {};
 		const actual = report.inventory.filter(member => member.path !== manifestPath);
@@ -77,6 +77,7 @@ async function scan(file, mode, { signal, limits } = {}) {
 			report.errors = result.errors.map(datasetIssue);
 			report.warnings = result.warnings.map(datasetIssue);
 			await checkpoint(signal);
+			if (result.valid) return { report, dataset };
 		}
 	} catch (error) {
 		signal?.throwIfAborted();
@@ -86,12 +87,18 @@ async function scan(file, mode, { signal, limits } = {}) {
 		}
 		report.errors.push({ category, code: error.code, message: error.message, path: error.path ?? path, field: error.field });
 	}
-	return report;
+	return { report };
+}
+
+// Restoration consumes the exact records checked by this invocation. Public
+// diagnostic reports never carry a dataset or grant permission to restore.
+export async function validateForRestore(file, options) {
+	const { report, dataset } = await scan(file, 'validate', options);
+	return { report: { ...report, valid: dataset !== undefined }, dataset };
 }
 
 async function validate(file, options) {
-	const report = await scan(file, 'validate', options);
-	return { ...report, valid: report.errors.length === 0 };
+	return (await validateForRestore(file, options)).report;
 }
 
 export const BackupValidator = Object.freeze({
@@ -102,6 +109,6 @@ export const BackupValidator = Object.freeze({
 });
 
 // Inspection intentionally has no validity flag. Never reuse its results to validate.
-export function inspectBackup(file, { manifestOnly = false, ...options } = {}) {
-	return scan(file, manifestOnly ? 'manifest' : 'contents', options);
+export async function inspectBackup(file, { manifestOnly = false, ...options } = {}) {
+	return (await scan(file, manifestOnly ? 'manifest' : 'contents', options)).report;
 }

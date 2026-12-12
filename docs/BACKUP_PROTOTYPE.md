@@ -1,6 +1,6 @@
 # Backup & Restore Prototype
 
-**Status:** 8H1D implemented December 3, 2026; developer accepted December 9, 2026. 8H1, 8H2A and 8H2B are developer accepted. Sandbox controls remain planned. GARDEN-V1-8H1–8H3; production activation belongs to 8H4. This document consolidates the previously discussed four-area test bench concept, the 8H1A source audit and 8H1A.1 ZIP feasibility benchmark. Layout details are a proposed implementation design, not a previously accepted visual mockup.
+**Status:** 8H1D implemented December 3, 2026; developer accepted December 9, 2026. 8H1, 8H2A and 8H2B are developer accepted. 8H2C sandbox restoration and readback are implemented, pending developer acceptance. GARDEN-V1-8H1–8H3; production activation belongs to 8H4. This document consolidates the previously discussed four-area test bench concept, the 8H1A source audit and 8H1A.1 ZIP feasibility benchmark. Layout details are a proposed implementation design, not a previously accepted visual mockup.
 
 Related: [TECH_SPEC.md §7](TECH_SPEC.md#7-backup-and-restore-confirmed-v1-policy-implementation-in-progress), [ROADMAP.md](ROADMAP.md), [TESTING_NOTES.md — ZIP benchmark](TESTING_NOTES.md#8h1a1--zip-library-feasibility-benchmark), [PARKING_LOT.md](PARKING_LOT.md). TECH_SPEC owns the portable format and production safety contract; this document owns the development tool design.
 
@@ -122,7 +122,8 @@ The standalone `BackupValidator.validate(file)` returns structured errors/warnin
 | 8H1D | Implemented `/dev/archivetest`, `ArchiveTest`: source snapshot, SGA generation/download and generated manifest/inventory preview. Developer accepted December 9, 2026; independent archive inspection belongs to 8H2. |
 | 8H2A | Restricted archive admission, extraction, shared limits and .sga exports. Developer accepted with all manual, Vitest and Playwright checks passing without regressions. |
 | 8H2B | Standalone validator, selection, inspection and diagnostics accepted by the developer. |
-| 8H2C/D | Owned sandbox restore/readback, comparison, integration and failure simulations remain planned. |
+| 8H2C | Owned sandbox restoration, readback, comparison, inspection and deletion implemented. Developer acceptance pending. |
+| 8H2D | Expanded failure simulation controls remain planned. |
 | 8H3 | Prototype gardener-facing preview, replacement confirmation, progress and validation feedback using sandbox only; desktop/mobile UX acceptance. |
 | 8H4 | Production integration, quota/staging/activation/recovery and proportionate single-instance safeguards; not a capability of this bench. |
 
@@ -164,7 +165,7 @@ Full installed-PWA cross-device production transfer and recovery acceptance belo
 ## 6. Outstanding decisions
 
 - Measure resource behavior and reassess production ceilings in later acceptance.
-- Sandbox ownership/cleanup across bench reloads, if needed.
+- Revisit cleanup across reloads only if persistent ownership is separately approved.
 - Final visual placement and diagnostic presentation during prototype acceptance.
 - Production activation fencing, pending-edit handling and rollback retention in 8H4.
 
@@ -185,7 +186,7 @@ Developer acceptance for this slice:
 - Exercise HTTP LAN/offline and target-device SGA generation through the 8H1D test bench.
 - Run developer Playwright storage regressions; Codex has not run browser E2E.
 
-8H1D now provides the isolated `/dev/archivetest` test bench. 8H2B adds independent archive validation. Sandbox restoration, activation and preference application remain unimplemented. 8H1 accepted December 9, 2026; 8H remains open. No UI convention was introduced.
+8H1D now provides the isolated `/dev/archivetest` test bench. 8H2B adds independent archive validation. 8H2C adds sandbox restoration. Activation and preference application remain outside the bench. 8H1 accepted December 9, 2026; 8H remains open. No UI convention was introduced.
 
 
 ## 8H1D — SGA Test Bench implementation and manual acceptance
@@ -214,7 +215,7 @@ The [SGA Test Bench](../src/dev/archivetest/ArchiveTest.jsx) offers a local file
 
 Each check replaces the previous report and runs against the selected File or Blob. **Inspect Manifest** checks admission, CRC and the manifest. **Inspect Contents** also checks the configuration, array shapes, byte lengths and counts. **Validate Backup** independently runs the full [§7 validator](TECH_SPEC.md#7-backup-and-restore-confirmed-v1-policy-implementation-in-progress). The bench reports inspection separately from validity and distinguishes warnings, invalid input, runtime failure and cancellation. One operation guard covers capture, generation, download, selection and validation. Cancel and unmount suppress late results.
 
-[ArchiveReport](../src/dev/archivetest/ArchiveReport.jsx) shows measured inventory alongside manifest declarations and presents the checked manifest and portable configuration as escaped text in native disclosures. Technical details show up to 50 errors and 50 warnings with bounded text previews. Record bodies are omitted. Results include elapsed time, status announcements and focus on completion. No sandbox, activation or preference application controls are present.
+[ArchiveReport](../src/dev/archivetest/ArchiveReport.jsx) shows measured inventory alongside manifest declarations and presents the checked manifest and portable configuration as escaped text in native disclosures. Technical details show up to 50 errors and 50 warnings with bounded text previews. Record bodies are omitted. Results include elapsed time, status announcements and focus on completion. Restore to Sandbox is a separate action. There are no activation or preference application controls.
 
 **8H2B developer acceptance.** The developer reported that all manual, Vitest and Playwright tests passed without regressions. The following checks remain useful for desktop and phone regression testing.
 
@@ -224,3 +225,22 @@ Each check replaces the previous report and runs against the selected File or Bl
 - Check phone wrapping, status announcements and production exclusion. Installed production PWA offline acceptance remains in 8H4.
 
 UI review found no new shared convention. Existing PageHeader, Bootstrap buttons, file input, tables, disclosure and feedback patterns apply.
+
+## 8H2C — Sandbox restoration and readback
+
+The developer reported successful smoke and Playwright tests after the 8H2B terminology cleanup. The [SGA Test Bench](../src/dev/archivetest/ArchiveTest.jsx) remains development-only at `/dev/archivetest`.
+
+**Restore to Sandbox** is enabled after successful validation of the current selection, including valid archives with warnings. The action revalidates the file and restores into a new empty sandbox. All bench operations share one guard. Results remain attached to the issuing session and original archive even after another selection, recapture or failed restore. Each success creates a separate [Panel C entry](../src/dev/archivetest/SandboxPanel.jsx) with database identity, schema, filename, elapsed time, warnings, actual counts and initial readback status.
+
+**Compare Datasets** rereads the named sandbox and compares it with the private validated archive baseline. Generated archives also display the comparison made at restore time with the original captured snapshot. **Inspect Records** reads one record at a time from the chosen store, with previous and next controls. The preview uses text only and displays up to 8,192 characters. Technical comparison details report IDs and field paths. Routine diagnostics omit record bodies.
+
+**Delete Sandbox** permanently deletes only that entry's owned database. Delete sandboxes explicitly before leaving. Unmount and non-persisted page exit attempt cleanup, but the browser can interrupt it. Cleanup failures remain visible during the session. No later session can delete by name. There is no production activation or sandbox ownership registry.
+
+**Developer acceptance pending**
+
+- Restore generated and reselected canonical and minimal archives. Confirm 239 records with the expected stale Template Location warning and nine system records with empty user stores respectively. Check all seven counts, readback, comparisons, IDs, timestamps, list order and draft values.
+- Check restore gating after inspection, failed validation and same-name selection changes. Cancel a restore and confirm previous successful entries remain identifiable. Recompare after changing the selected file.
+- Inspect empty stores and page through populated stores. Check text escaping, narrow-screen layout, keyboard navigation, focus and status announcements.
+- Delete one sandbox and verify other owned entries, active data, control pointers and preferences remain unchanged. Delete remaining entries before leaving.
+
+UI review retained existing button, table, disclosure, select and feedback conventions. No new shared convention was introduced.

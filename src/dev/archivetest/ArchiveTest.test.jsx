@@ -11,6 +11,7 @@ vi.mock('preact/hooks', () => ({
 	useEffect: (effect) => { if (!harness.effects.length) harness.effects.push(effect()); },
 }));
 vi.mock('../../context/StorageContext.jsx', () => ({ useStorage: () => harness.storage }));
+import { SandboxPanel } from './SandboxPanel.jsx';
 import { ArchiveReport } from './ArchiveReport.jsx';
 import { ArchiveTest } from './ArchiveTest.jsx';
 import { BACKUP_DEFINITION } from '../../services/backup/definition.js';
@@ -22,10 +23,10 @@ const archive = () => ({ blob: new Blob(['zip']), filename: 'solace_garden_backu
 		files: BACKUP_DEFINITION.payloads.map(({ path, store }) => ({ path, bytes: 2, ...(store ? { recordCount: 0 } : {}) })) },
 	statistics: { totalRecords: 0, payloadBytes: 16, zipBytes: 3 },
 	warnings: [{ code: 'STALE_TEMPLATE_LOCATION', message: 'Missing Location', store: 'gardenTemplates', recordId: 'template', field: 'locationId', referenceId: 'deleted' }] });
-let validate, inspect, generate, initiate, dispose, downloadFactory;
+let validate, inspect, generate, initiate, dispose, downloadFactory, sandbox;
 function render() {
 	harness.cursor = 0; harness.refCursor = 0;
-	return ArchiveTest({ generate, downloadFactory, validate, inspect });
+	return ArchiveTest({ createSession: () => sandbox, generate, downloadFactory, validate, inspect });
 }
 function nodes(node) {
 	if (!node || typeof node !== 'object') return [];
@@ -45,6 +46,7 @@ const deferred = () => { let resolve, reject; const promise = new Promise((a, b)
 
 beforeEach(() => {
 	harness.states = []; harness.refs = []; harness.effects = [];
+	sandbox = { restore: vi.fn(), compare: vi.fn(), inspect: vi.fn(), remove: vi.fn(), dispose: vi.fn(async () => {}) };
 	harness.storage = { status: 'ready', databaseName: 'owned-source', backupSnapshotSource: { capture: vi.fn(async () => snapshot()) } };
 	validate = vi.fn(async () => ({ valid: true, errors: [], warnings: [], inventory: [], statistics: {} }));
 	inspect = vi.fn(async () => ({ errors: [], warnings: [], inventory: [], statistics: {} }));
@@ -268,5 +270,100 @@ describe('SGA selection', () => {
 		}
 		expect(nodes(tree).some(node => node.props?.dangerouslySetInnerHTML || node.type === 'img')).toBe(false);
 		expect(nodes(tree).find(node => node.type === 'pre').props.children).toContain('<img');
+	});
+});
+
+describe('sandbox operations', () => {
+	const handle = Object.freeze({ databaseName: 'owned-sandbox', schemaVersion: 2 });
+	const comparison = { equal: true, counts: { notes: 2 }, differences: [] };
+	const restored = { handle, comparison, warnings: [] };
+	const panel = () => nodes(render()).find(node => node.type === SandboxPanel)?.props;
+	async function restore() {
+		select(new File(['a'], 'original.sga'));
+		await button('Validate Backup').onClick();
+		sandbox.restore.mockResolvedValueOnce(restored);
+		await button('Restore to Sandbox').onClick();
+	}
+	it('requires successful validation of the current selection and passes only the selected input and original snapshot', async () => {
+		await exportArchive();
+		button('Use Generated Archive').onClick();
+		await button('Inspect Contents').onClick();
+		expect(button('Restore to Sandbox').disabled).toBe(true);
+		validate.mockResolvedValueOnce({ valid: true, errors: [], warnings: [{ code: 'STALE_TEMPLATE_LOCATION' }] });
+		await button('Validate Backup').onClick();
+		expect(button('Restore to Sandbox').disabled).toBe(false);
+		sandbox.restore.mockResolvedValueOnce(restored);
+		await button('Restore to Sandbox').onClick();
+		expect(sandbox.restore).toHaveBeenCalledExactlyOnceWith(harness.states[0].archive.blob, {
+			snapshot: harness.states[0].snapshot.value, signal: expect.any(AbortSignal),
+		});
+		select(new File(['a'], 'another.sga'));
+		expect(button('Restore to Sandbox').disabled).toBe(true);
+		expect(panel().item.handle).toBe(handle);
+	});
+	it('compares and deletes only the owned handle and keeps previews bounded', async () => {
+		await restore();
+		expect(sandbox.restore.mock.calls[0][1].snapshot).toBeUndefined();
+		const tree = SandboxPanel(panel());
+		expect(text(tree)).toContain('original.sga');
+		expect(text(tree)).toContain('owned-sandbox');
+		sandbox.inspect.mockResolvedValueOnce({ record: { text: '<img>'.repeat(4000) }, offset: 0, total: 2, store: 'notes' });
+		await panel().run('Inspect Records', panel().item, 'notes', 0);
+		expect(panel().item.page.preview).toHaveLength(8192);
+		expect(panel().item.page.truncated).toBe(true);
+		expect(panel().item.page.record).toBeUndefined();
+		sandbox.compare.mockResolvedValueOnce({ ...comparison, equal: false });
+		await button('Compare Datasets', tree).onClick();
+		expect(sandbox.compare.mock.calls[0][0]).toBe(handle);
+		expect(panel().item.comparison.equal).toBe(false);
+		expect(panel().item.page).toBeNull();
+		await button('Delete Sandbox', tree).onClick();
+		expect(sandbox.remove).toHaveBeenCalledExactlyOnceWith(handle);
+		expect(panel()).toBeUndefined();
+	});
+	it('keeps a successful sandbox distinct after failure and reports failed cleanup across selections', async () => {
+		await restore();
+		sandbox.restore.mockRejectedValueOnce({ code: 'SANDBOX_CLEANUP_FAILED', databaseName: 'failed-attempt' });
+		await button('Restore to Sandbox').onClick();
+		select(new File(['b'], 'another.sga'));
+		expect(panel().item.handle).toBe(handle);
+		expect(text(render())).toMatch(/Cleanup failed for\s+failed-attempt/);
+	});
+	it('invalidates the diagnostic success if fresh validation fails', async () => {
+		await restore();
+		sandbox.restore.mockRejectedValueOnce({ code: 'INVALID_SANDBOX_BACKUP', report: { valid: false, errors: [] } });
+		await button('Restore to Sandbox').onClick();
+		expect(button('Restore to Sandbox').disabled).toBe(true);
+		expect(panel().item.handle).toBe(handle);
+	});
+	it('guards selection and other operations during restore and discards a late result on cancellation', async () => {
+		select(new File(['a'], 'original.sga'));
+		await button('Validate Backup').onClick();
+		const wait = deferred();
+		sandbox.restore.mockReturnValueOnce(wait.promise);
+		const run = button('Restore to Sandbox').onClick;
+		const pending = run();
+		await run();
+		expect(picker().disabled).toBe(true);
+		expect(button('Capture Snapshot').disabled).toBe(true);
+		button('Cancel').onClick();
+		expect(sandbox.restore.mock.calls[0][1].signal.aborted).toBe(true);
+		wait.resolve(restored);
+		await pending;
+		expect(sandbox.restore).toHaveBeenCalledOnce();
+		expect(sandbox.remove).toHaveBeenCalledWith(handle);
+		expect(panel()).toBeUndefined();
+		expect(text(render())).toContain('Cancelled');
+	});
+	it('aborts outstanding work and disposes session ownership on unmount', async () => {
+		await restore();
+		const wait = deferred();
+		sandbox.restore.mockReturnValueOnce(wait.promise);
+		const pending = button('Restore to Sandbox').onClick();
+		harness.effects[0]();
+		expect(sandbox.dispose).toHaveBeenCalledOnce();
+		expect(sandbox.restore.mock.calls[1][1].signal.aborted).toBe(true);
+		wait.resolve(restored);
+		await pending;
 	});
 });

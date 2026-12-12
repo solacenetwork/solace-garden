@@ -384,3 +384,11 @@ Developer manual acceptance remains required on actual desktop/phone and HTTP LA
 ## 8H2B — Standalone validator and SGA Test Bench
 
 The developer accepted 8H2B after all manual, Vitest and Playwright tests passed without regressions. The subsequent terminology cleanup moves the development-only bench to `/dev/archivetest` with no legacy alias. The [Playwright coverage](../tests/e2e/dev/archivetest.spec.mjs) uses the current page title and **Generate SGA** and **Download SGA** controls. SOLACE Garden Archives retain the ZIP container and the picker still accepts both `.sga` and `.zip`.
+
+The developer reported that smoke and Playwright tests passed after the terminology cleanup. This evidence predates 8H2C.
+
+## 8H2C — Isolated sandbox restoration
+
+[Sandbox tests](../src/services/backup/sandbox.test.js) use fake IndexedDB and the actual Garden schema for canonical and minimal round trips, transaction rollback, cancellation, name collisions, forged and retired handles, replacement databases, blocked deletion and source/control isolation. Injected failures cover quota, readback errors, mismatches and cleanup reporting. [Bench tests](../src/dev/archivetest/ArchiveTest.test.jsx) cover selection gating, late cancellation, operation exclusion, bounded previews, retained results and owned deletion.
+
+Focused Vitest passed 248 tests across 12 files. Full Vitest passed 1,150 tests across 95 files. The production build generated 17 Workbox precache entries. A scan of all 152 emitted files, including the service worker, found no bench or sandbox markers. Playwright and manual acceptance for 8H2C remain with the developer. Browser teardown timing and real device quota behavior have not been established by fake IndexedDB tests.

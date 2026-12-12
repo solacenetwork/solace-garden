@@ -2,3 +2,5 @@
 .archivetest pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .archivetest section + section { margin-block-start: 2rem; }
 .archivetest dd { margin-inline-start: 0; }
+.archivetest article + article { margin-block-start: 2rem; }
+.archivetest select { max-inline-size: 100%; }
