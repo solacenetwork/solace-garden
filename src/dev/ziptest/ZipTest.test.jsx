@@ -16,7 +16,7 @@ import { BACKUP_DEFINITION } from '../../services/backup/definition.js';
 
 const snapshot = () => ({ source: { databaseName: 'owned-source', schemaVersion: 1 },
 	dataset: Object.fromEntries(BACKUP_DEFINITION.payloads.filter(({ store }) => store).map(({ store }) => [store, []])) });
-const archive = () => ({ blob: new Blob(['zip']), filename: 'solace_garden_backup_2026-12-03_120000.zip',
+const archive = () => ({ blob: new Blob(['zip']), filename: 'solace_garden_backup_2026-12-03_120000.sga',
 	manifest: { appVersion: 'test-version', formatVersion: 1, exportedAt: '2026-12-03T17:00:00.000Z', storage: { mediaBytes: 0 },
 		files: BACKUP_DEFINITION.payloads.map(({ path, store }) => ({ path, bytes: 2, ...(store ? { recordCount: 0 } : {}) })) },
 	statistics: { totalRecords: 0, payloadBytes: 16, zipBytes: 3 },

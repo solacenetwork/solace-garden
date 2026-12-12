@@ -9,6 +9,7 @@ import { createBackupSnapshotSource } from '../../storage/dexie/backupSnapshot.j
 import { initializeDexieStorage } from '../../storage/dexie/initializeDexieStorage.js';
 import { BACKUP_DEFINITION } from './definition.js';
 import { exportBackup } from './export.js';
+import { extractBackupArchive } from './extract.js';
 import { formatBackupFilename } from './filename.js';
 import { verifyBackupPayloadMetadata } from './manifest.js';
 import { writeBackupZip, BACKUP_ZIP_OPTIONS } from './zip.js';
@@ -119,6 +120,7 @@ it.each([true, false, null])('round-trips exact bytes, records and ZIP profile w
 	expect(result.manifest.exportedAt).toBe(instant.toISOString());
 	expect(result.manifest.appVersion).toBe(getBuildInfo().version);
 	expect(result.blob.type).toBe('application/zip');
+	const extracted = await extractBackupArchive(result.blob);
 	const reader = new ZipReader(new BlobReader(result.blob), { useWebWorkers: false, strictness: 'strict', checkSignature: true, checkOverlappingEntry: true, checkLocalDirectory: true });
 	try {
 		const entries = await reader.getEntries();
@@ -130,6 +132,9 @@ it.each([true, false, null])('round-trips exact bytes, records and ZIP profile w
 		for (const entry of entries) {
 			const bytes = await entry.getData(new Uint8ArrayWriter(), { checkSignature: true, checkOverlappingEntry: true });
 			expect(entry.rawFilename).toEqual(new TextEncoder().encode(entry.filename));
+			expect(extracted.members.get(entry.filename)).toEqual(bytes);
+			expect(entry).toMatchObject({ version: 10, versionMadeBy: 768, rawBitFlag: 0, extraFieldLength: 0,
+				internalFileAttributes: 0, externalFileAttributes: 0x81a40000, comment: '', unixMode: 0o100644 });
 			expect(entry).toMatchObject({ compressionMethod: 0, encrypted: false, directory: false, compressedSize: bytes.length, uncompressedSize: bytes.length });
 			expect(entry.bitFlag.dataDescriptor).toBe(false);
 			expect(entry.extraFieldZip64).toBeUndefined();
@@ -236,4 +241,17 @@ it.each(['sparse', 'extended', 'cycle', 'symbol', 'getter', 'hidden'])('rejects 
 	if (kind === 'getter') Object.defineProperty(dataset, 'extra', { enumerable: true, get: () => true });
 	if (kind === 'hidden') Object.defineProperty(dataset, 'extra', { value: true });
 	await expect(exportBackup({ snapshot: { dataset }, ...options })).rejects.toMatchObject({ code: 'NON_JSON_BACKUP_VALUE' });
+});
+
+it('applies inclusive export limits including manifest bytes and ZIP overhead', async () => {
+	const input = { snapshot: { dataset: minimal() }, ...options };
+	const { blob, manifest } = await exportBackup(input);
+	const extractedBytes = manifest.storage.dataBytes + new TextEncoder().encode(JSON.stringify(manifest)).length;
+	await exportBackup({ ...input, limits: { archiveBytes: blob.size, extractedBytes } });
+	const writeZip = vi.fn();
+	await expect(exportBackup({ ...input, writeZip, limits: { extractedBytes: extractedBytes - 1 } }))
+		.rejects.toMatchObject({ code: 'EXTRACTED_TOO_LARGE', path: 'manifest.json' });
+	expect(writeZip).not.toHaveBeenCalled();
+	await expect(exportBackup({ ...input, limits: { archiveBytes: blob.size - 1 } }))
+		.rejects.toMatchObject({ code: 'ARCHIVE_TOO_LARGE' });
 });

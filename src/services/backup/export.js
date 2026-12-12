@@ -1,3 +1,4 @@
+import { archiveLimits, checkArchiveBytes, checkExtractedBytes } from './archiveLimits.js';
 import { getBuildInfo } from '../../buildInfo.js';
 import { ValidationError } from '../../storage/errors.js';
 import { capturePortableConfiguration, validatePortableConfiguration } from './configuration.js';
@@ -33,8 +34,9 @@ function assertJson(value, path, ancestors = new Set()) {
 
 // Pass snapshot to retain/compare an explicit capture; otherwise supply the ready
 // session's source. No dataset is retained in global state or returned redundantly.
-export async function exportBackup({ source, snapshot, storage, signal, now = () => new Date(), writeZip = writeBackupZip } = {}) {
+export async function exportBackup({ source, snapshot, storage, signal, limits, now = () => new Date(), writeZip = writeBackupZip } = {}) {
 	signal?.throwIfAborted();
+	const bounds = archiveLimits(limits);
 	const instant = new Date(now().getTime());
 	const filename = formatBackupFilename(instant);
 	const captured = snapshot ?? await source.capture({ signal });
@@ -52,12 +54,15 @@ export async function exportBackup({ source, snapshot, storage, signal, now = ()
 		throw error;
 	}
 	const encoder = new TextEncoder();
+	let total = 0;
 	const files = [];
 	const recordCounts = {};
 	const members = BACKUP_DEFINITION.payloads.map(({ kind, store, path }) => {
 		signal?.throwIfAborted();
 		const value = kind === 'records' ? dataset[store] : configuration;
 		const bytes = encoder.encode(JSON.stringify(value));
+		total += bytes.byteLength;
+		checkExtractedBytes(total, bounds, path);
 		const metadata = { path, bytes: bytes.byteLength };
 		if (kind === 'records') metadata.recordCount = recordCounts[store] = value.length;
 		files.push(metadata);
@@ -66,9 +71,11 @@ export async function exportBackup({ source, snapshot, storage, signal, now = ()
 	const manifest = createBackupManifest({ appVersion: getBuildInfo().version, instant, files });
 	verifyBackupPayloadMetadata(manifest, files);
 	members.unshift({ path: BACKUP_DEFINITION.manifestPath, bytes: encoder.encode(JSON.stringify(manifest)) });
+	checkExtractedBytes(total + members[0].bytes.byteLength, bounds, BACKUP_DEFINITION.manifestPath);
 	signal?.throwIfAborted();
 	const blob = await writeZip(members, { signal });
 	signal?.throwIfAborted();
+	checkArchiveBytes(blob.size, bounds);
 	return {
 		blob, filename, manifest, warnings: validation.warnings,
 		statistics: { recordCounts, totalRecords: Object.values(recordCounts).reduce((sum, count) => sum + count, 0),

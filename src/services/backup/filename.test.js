@@ -10,7 +10,7 @@ it.each([
 ])('formats local components %j as %s', (parts, stamp) => {
 	const instant = new Date(...parts);
 	const timestamp = instant.toISOString();
-	expect(formatBackupFilename(instant)).toBe(`solace_garden_backup_${stamp}.zip`);
+	expect(formatBackupFilename(instant)).toBe(`solace_garden_backup_${stamp}.sga`);
 	expect(instant.toISOString()).toBe(timestamp);
 });
 
