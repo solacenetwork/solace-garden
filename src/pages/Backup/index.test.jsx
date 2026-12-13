@@ -82,7 +82,7 @@ it('downloads, independently validates, previews and restores only after confirm
 	expect(nodes(render()).find(node => node.type === 'time').props.dateTime).toBeTruthy();
 	await select('restore', file);
 	await select('validate', new Blob(['broken']));
-	expect(text(render())).toContain('Choose another .sga');
+	expect(text(render())).toContain('Please choose a different .sga');
 	button('Restore Backup').onClick();
 	expect(dialog()).toMatchObject({ open: true, title: 'Confirm Restore', confirmLabel: 'Replace My Data', confirmTheme: 'danger' });
 	expect(text(render())).toContain('This action cannot be undone.');
