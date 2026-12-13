@@ -150,6 +150,30 @@ These are the **recorded candidate swatches**, not a complete mapping of semanti
 - The upper-right `.btn-close` is an empty element with an accessible label and an approximately 48 × 48 target. It always means Close/Cancel, never Save.
 - Preserve the Plants quick-close guard: if Close is requested during the opening transition, hide immediately after `shown.bs.dialog` rather than dropping the request.
 
+### Reusable dialogs
+
+Use [Dialog](../src/components/Dialog.jsx) for a titled modal with custom children and optional `footer` actions. Keep it mounted and control visibility with `open` (default `false`). Supply a visible `title` for the generated accessible label. Set `open` to false in `onDismiss` for Close, Escape or backdrop dismissal. Closing through props does not fire the callback. Use `staticBackdrop` (default `false`) to block outside clicks and `keyboard` (default `true`) to control Escape independently.
+
+Close receives initial focus by default. To target a different control, give it `autofocus` and pass its ref as `initialFocusRef` for the post-transition fallback. Bootstrap and the browser manage modal focus and return focus to the opener. Avoid additional Bootstrap triggers or focus traps.
+
+[ConfirmDialog](../src/components/ConfirmDialog.jsx) takes the same visibility, title, children and keyboard props. It supplies the footer, defaults to a static backdrop and focuses Cancel. Supply both `onCancel` and `onConfirm` and close in each handler. Only the first decision per opening runs. Close, Escape and any enabled backdrop dismissal count as cancellation. Defaults are `cancelLabel="Cancel"`, `confirmLabel="Confirm"` and `confirmTheme="primary"`. Pass the Bootstrap theme name without the `theme-` prefix.
+
+```jsx
+<Dialog open={showDetails} title="Details" onDismiss={() => setShowDetails(false)}
+	footer={<button type="button" class="btn-outline" onClick={() => setShowDetails(false)}>Done</button>}>
+	{details}
+</Dialog>
+
+<ConfirmDialog open={discardOpen} title="Discard changes?" confirmLabel="Discard"
+	confirmTheme="danger" onCancel={() => setDiscardOpen(false)}
+	onConfirm={() => {
+		setDiscardOpen(false);
+		discardChanges();
+	}}>
+	Unsaved changes will be lost.
+</ConfirmDialog>
+```
+
 ## Close, Save, and unsaved changes
 
 - Close and Cancel return to the prior working context. They must not save or silently discard dirty data.

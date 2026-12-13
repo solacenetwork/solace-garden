@@ -1,6 +1,8 @@
 # Backup & Restore Prototype
 
-**Status:** 8H1D implemented December 3, 2026; developer accepted December 9, 2026. 8H1, 8H2A and 8H2B are developer accepted. 8H2C was accepted December 12, 2026. 8H2D awaits developer acceptance. GARDEN-V1-8H1–8H3; production activation belongs to 8H4. This document consolidates the previously discussed four-area test bench concept, the 8H1A source audit and 8H1A.1 ZIP feasibility benchmark. Layout details are a proposed implementation design, not a previously accepted visual mockup.
+**Status:** 8H1 is accepted. The developer accepted 8H2, including 8H2D, on December 12, 2026. All required manual, Vitest and Playwright tests passed. Automated coverage satisfied the competing-operation protection requirement. Detailed screen-reader testing was deferred to the final accessibility audit.
+
+8H3A introduces shared dialogs. 8H3B covers the sandbox workflow. Production activation belongs to 8H4. This document consolidates the previously discussed four-area test bench concept, the 8H1A source audit and 8H1A.1 ZIP feasibility benchmark. Layout details are a proposed implementation design, not a previously accepted visual mockup.
 
 Related: [TECH_SPEC.md §7](TECH_SPEC.md#7-backup-and-restore-confirmed-v1-policy-implementation-in-progress), [ROADMAP.md](ROADMAP.md), [TESTING_NOTES.md — ZIP benchmark](TESTING_NOTES.md#8h1a1--zip-library-feasibility-benchmark), [PARKING_LOT.md](PARKING_LOT.md). TECH_SPEC owns the portable format and production safety contract; this document owns the development tool design.
 
@@ -123,8 +125,9 @@ The standalone `BackupValidator.validate(file)` returns structured errors/warnin
 | 8H2A | Restricted archive admission, extraction, shared limits and .sga exports. Developer accepted with all manual, Vitest and Playwright checks passing without regressions. |
 | 8H2B | Standalone validator, selection, inspection and diagnostics accepted by the developer. |
 | 8H2C | Owned sandbox restoration, readback, comparison, inspection and deletion accepted December 12, 2026. |
-| 8H2D | Failure simulations implemented. Developer acceptance pending. |
-| 8H3 | Prototype gardener-facing preview, replacement confirmation, progress and validation feedback using sandbox only; desktop/mobile UX acceptance. |
+| 8H2D | Failure simulations accepted December 12, 2026. |
+| 8H3A | Shared [Dialog and ConfirmDialog](UI_CONVENTIONS.md#reusable-dialogs) implemented. Developer acceptance pending. |
+| 8H3B | Prototype gardener-facing preview, replacement confirmation, progress and validation feedback using sandbox only; desktop/mobile UX acceptance. |
 | 8H4 | Production integration, quota/staging/activation/recovery and proportionate single-instance safeguards; not a capability of this bench. |
 
 These lettered subdivisions are planning details, not additional Monday.com milestones. Adjust internal sequencing if implementation evidence requires it without weakening isolation.
@@ -143,17 +146,21 @@ These lettered subdivisions are planning details, not additional Monday.com mile
 
 ### 8H2 — validation and sandbox
 
-- [ ] Standalone validation changes no storage; identical validator used by restore.
-- [ ] Canonical and minimal datasets round-trip with exact record values and IDs; preserve incomplete drafts and intentional stale references.
-- [ ] Missing/extra/duplicate members, unsafe paths, malformed/truncated ZIPs, unsupported methods/encryption, local/central mismatch, overlapping/unlisted records, false sizes, CRC failures, malformed JSON, duplicate IDs and invalid mandatory references produce appropriate errors.
-- [ ] Count, input and actual output budgets reject controlled excess; cancellation stops work and closes resources.
-- [ ] Manifest mismatches, Unicode byte counts and optional/null record fields are tested under the approved current contract.
-- [ ] Quota/write/readback failures never alter source/control data; failed sandbox cleanup is reported.
-- [ ] Reset/delete cannot target real Garden or control databases, including through forged names.
-- [ ] Readback comparison reports deliberate differences and passes for unchanged data.
-- [ ] Existing direct Chromium/Playwright storage-state fixtures remain independent of SGA restore; synthetic portable fixtures may supplement them.
+- [x] Standalone validation changes no storage; identical validator used by restore.
+- [x] Canonical and minimal datasets round-trip with exact record values and IDs; preserve incomplete drafts and intentional stale references.
+- [x] Missing/extra/duplicate members, unsafe paths, malformed/truncated ZIPs, unsupported methods/encryption, local/central mismatch, overlapping/unlisted records, false sizes, CRC failures, malformed JSON, duplicate IDs and invalid mandatory references produce appropriate errors.
+- [x] Count, input and actual output budgets reject controlled excess; cancellation stops work and closes resources.
+- [x] Manifest mismatches, Unicode byte counts and optional/null record fields are tested under the approved current contract.
+- [x] Quota/write/readback failures never alter source/control data; failed sandbox cleanup is reported.
+- [x] Reset/delete cannot target real Garden or control databases, including through forged names.
+- [x] Readback comparison reports deliberate differences and passes for unchanged data.
+- [x] Existing direct Chromium/Playwright storage-state fixtures remain independent of SGA restore; synthetic portable fixtures may supplement them.
 
-### 8H3 — workflow acceptance
+### 8H3A — reusable dialogs
+
+Review the shared components independently of the backup workflow. Check keyboard and backdrop dismissal, Cancel focus, focus return, repeated confirmation and teardown. Playwright and acceptance remain with the developer.
+
+### 8H3B — sandbox workflow acceptance
 
 - [ ] Desktop and phone layout, keyboard navigation, focus, progress, warnings, error messages and cancellation are usable.
 - [ ] Preview communicates replacement scope and differentiates valid/warning/invalid from quota feasibility.
@@ -247,7 +254,7 @@ UI review retained existing button, table, disclosure, select and feedback conve
 
 ## 8H2D — Failure simulations
 
-Developer acceptance pending. At `/dev/archivetest`, open **Diagnostics → Failure simulations**. Each button runs one independent check. No file selection is required. Only the synthetic archive and a disposable sandbox participate. Quota is simulated with an exception and requires no disk filling.
+Developer accepted December 12, 2026. At `/dev/archivetest`, open **Diagnostics → Failure simulations**. Each button runs one independent check. No file selection is required. Only the synthetic archive and a disposable sandbox participate. Quota is simulated with an exception and requires no disk filling.
 
 | Button | Expected diagnostic | Evidence |
 | --- | --- | --- |

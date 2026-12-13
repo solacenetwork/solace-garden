@@ -461,6 +461,10 @@ Limit values must be nonnegative safe integers or configuration raises `RangeErr
 
 Production quota preflight, activation and recovery remain separate from this disposable development flow.
 
+The developer accepted 8H2, including 8H2D, on December 12, 2026. All required manual, Vitest and Playwright tests passed. Automated coverage satisfied the competing-operation protection requirement. Detailed screen-reader testing was deferred to the final accessibility audit.
+
+8H3A provides [shared dialogs](UI_CONVENTIONS.md#reusable-dialogs). 8H3B applies them to sandbox-only preview and replacement confirmation. Production activation remains in 8H4.
+
 **8H2D failure simulations.** The [development runner](../src/dev/archivetest/failures.js) creates a separate session per attempt. It generates nine system records with a synthetic preference source. Invalid input must fail before sandbox creation. The injected write adapter triggers faults when Dexie requests Garden Types after adding Locations. It reads all seven stores after rejection and before deletion to verify rollback. The mismatch adapter changes only detached readback. Cleanup errors take precedence and retain the database name in the bench. See [manual acceptance](BACKUP_PROTOTYPE.md#8h2d--failure-simulations).
 
 **Validation layers:** (1) file/archive validation (supported version, manifest, required members, path safety, count and decompression bounds, declared/actual lengths and integrity); (2) entity-specific record validation (required/optional fields, IDs, values and enums, with shared domain validators used by ordinary CRUD); (3) dataset-wide validation (unique IDs, cross-store references, media existence/checksums and coherent tombstones). Provide actionable coded errors, including affected paths/record IDs when available, and distinguish fatal errors from non-fatal warnings. Apply resource limits during scanning; validation means a supported, internally consistent **archive**, not a guarantee of enough device storage or a successful restore. Device-specific quota/runtime/preflight and staged-database readback are separate restore-feasibility checks.
