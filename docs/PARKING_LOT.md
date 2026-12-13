@@ -120,6 +120,8 @@ Candidate keyboard shortcuts proposed by the developer:
 | Shift + T | Tasks |
 | Shift + S | Settings |
 
+**Approved preference direction:** Keyboard shortcuts are disabled by default and explicitly enabled in Settings by advanced users. Store this as a device-local preference, excluded from portable SGA backup/restore, so each device can retain its own choice.
+
 Evaluate modifier-key alternatives, browser/OS and assistive-technology conflicts, and a way to disable or remap character shortcuts. Never intercept normal typing in inputs, textareas or rich-text editors, or bypass modal focus, unsaved-change guards or existing navigation return conventions. Shortcuts should navigate only, never initiate backup or restoration operations. Consider discoverability and an accessible shortcut reference when scoped. The proposed key combinations are candidates, not a finalized keyboard contract.
 
 ## Future performance review: Bundle organization and lazy loading
