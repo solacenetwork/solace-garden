@@ -103,6 +103,27 @@ Review development-only utilities and test harnesses, including `/dev/wizard` (W
 
 Keep development tooling out of the distributed production PWA, regardless of its source repository. Verify existing development-only build exclusions before relocating anything. Coordinate this review with the final repository sweep for unused files and assets, without disrupting active V1 development or regression coverage.
 
+## Future idea: Add key command shortcuts
+
+**Status (December 12, 2026):** Parked navigation enhancement identified during 8H3B acceptance. No assigned milestone or implementation approval.
+
+Candidate keyboard shortcuts proposed by the developer:
+
+| Shortcut | Destination |
+| --- | --- |
+| Shift + H | Home |
+| Shift + G | Gardens |
+| Shift + B | Backup & Restore |
+| Shift + N | Notes |
+| Shift + W | Wish List |
+| Shift + C | Calendar |
+| Shift + T | Tasks |
+| Shift + S | Settings |
+
+**Approved preference direction:** Keyboard shortcuts are disabled by default and explicitly enabled in Settings by advanced users. Store this as a device-local preference, excluded from portable SGA backup/restore, so each device can retain its own choice.
+
+Evaluate modifier-key alternatives, browser/OS and assistive-technology conflicts, and a way to disable or remap character shortcuts. Never intercept normal typing in inputs, textareas or rich-text editors, or bypass modal focus, unsaved-change guards or existing navigation return conventions. Shortcuts should navigate only, never initiate backup or restoration operations. Consider discoverability and an accessible shortcut reference when scoped. The proposed key combinations are candidates, not a finalized keyboard contract.
+
 ## Future performance review: Bundle organization and lazy loading
 
 **Status (December 12, 2026):** Parked for production integration or later performance review; no assigned milestone. The 8H3B production build reported a 689 kB main-chunk size warning after the Backup & Restore page and ZIP services entered the normal application bundle.
