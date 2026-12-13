@@ -10,7 +10,7 @@ export function invalidReason(issue) {
 	if (issue.code === 'UNSUPPORTED_BACKUP_VERSION') return 'This version of Garden cannot read that backup format. Try the version that created it.';
 	if (['ARCHIVE_TOO_LARGE', 'EXTRACTED_TOO_LARGE'].includes(issue.code)) return 'This backup exceeds the 100 MiB limit. Choose a smaller backup.';
 	if (issue.category === 'dataset') return 'Some saved records or their links are incomplete. Choose another backup or make a new one on the original device.';
-	return 'This file is damaged or is not a supported Garden backup. Choose another .sga file or download a fresh copy.';
+	return 'This file is damaged or is not a supported Garden backup. Please choose a different .sga file.';
 }
 
 export function Warnings({ warnings }) {
