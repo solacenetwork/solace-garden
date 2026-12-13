@@ -103,6 +103,12 @@ Review development-only utilities and test harnesses, including `/dev/wizard` (W
 
 Keep development tooling out of the distributed production PWA, regardless of its source repository. Verify existing development-only build exclusions before relocating anything. Coordinate this review with the final repository sweep for unused files and assets, without disrupting active V1 development or regression coverage.
 
+## Future performance review: Bundle organization and lazy loading
+
+**Status (December 12, 2026):** Parked for production integration or later performance review; no assigned milestone. The 8H3B production build reported a 689 kB main-chunk size warning after the Backup & Restore page and ZIP services entered the normal application bundle.
+
+Review actual bundle composition and startup costs before choosing optimizations. Evaluate route-level lazy loading of Backup & Restore (`/settings/backup`) and its ZIP/validation dependencies, and other infrequently used features where measurement justifies splitting. Preserve offline-first behavior: verify that required lazy-loaded chunks are available through the installed PWA service worker, including first navigation to a lazy-loaded route while offline after a completed installation. Compare build output and startup performance before and after any changes; do not merely suppress the chunk-size warning. No dependency changes, code splitting or performance refactor authorized during 8H3B.
+
 ## Future appearance work (8T and later)
 
 **Status:** PageHeader and baseline visual standardization were implemented and accepted in Step 10. UI-011/012/013/020/025 and UI_CONVENTIONS.md own the remaining UI work. Retain the following research ideas only:
