@@ -38,7 +38,7 @@ export function Settings() {
 				eyebrow="Application preferences"
 				title="Settings"
 				titleId="settings-title"
-				description="Choose how SOLACE Garden presents its workspace."
+				description="Manage your SOLACE Garden preferences and data."
 				actions={<a class="settings-close" href={returnPath} aria-label="Close" title="Close"><i class="bi bi-x-lg" aria-hidden="true"></i><span class="d-none sm:d-inline">Close</span></a>}
 			/>
 			<div class="page-content settings-content">
