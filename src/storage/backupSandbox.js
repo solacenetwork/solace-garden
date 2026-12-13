@@ -1,5 +1,4 @@
-// Separate development entry point. Production storage startup does not
-// import the sandbox adapter or restore service.
+// Separate sandbox entry point for the backup page and development bench.
 import { createSandboxSession } from '../services/backup/sandbox.js';
 import { createEmptySandbox } from './dexie/backupSandbox.js';
 

@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { createArchiveDownload } from './download.js';
+import { createArchiveDownload } from '../../utils/archiveDownload.js';
 afterEach(() => vi.useRealTimers());
 function browser() {
 	const anchor = { click: vi.fn(), remove: vi.fn() };

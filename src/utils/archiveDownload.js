@@ -1,4 +1,4 @@
-// Browser behavior belongs to the bench, never to the reusable export service.
+// Keep browser download behavior outside the archive service.
 export function createArchiveDownload(blob, filename, browser = globalThis) {
 	let url;
 	let lastInitiated = 0;

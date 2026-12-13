@@ -4,6 +4,7 @@ import {
 	applicationRoutes,
 	findRoute,
 	findRouteById,
+	getBackupHref, getBackupReturn,
 	getLocationsHref,
 	getLocationsReturn,
 	routeCatalog,
@@ -25,6 +26,16 @@ function resolveRoute(path) {
 }
 
 describe('application routes', () => {
+	it('keeps backup under Settings and validates both return references', () => {
+		expect(resolveRoute('/settings/backup').route.view).toBe('backup');
+		expect(findRoute('/settings/backup').id).toBe('settings');
+		expect(getBackupHref('notes')).toBe('/settings/backup?ref=settings&settingsRef=notes');
+		expect(getBackupReturn('settings', 'notes')).toBe('/settings?ref=notes');
+		expect(getBackupReturn('settings', '//other')).toBe('/settings?ref=home');
+		expect(getBackupReturn('gardens', 'notes')).toBe('/settings');
+		expect(getBackupReturn()).toBe('/settings');
+	});
+
 	it('resolves Garden overview and UUID detail routes without shadowing static workspaces', () => {
 		expect(resolveRoute('/gardens')).toMatchObject({ route: { view: 'gardens' }, params: {} });
 		expect(resolveRoute('/gardens/drafts')).toMatchObject({ route: { view: 'garden-drafts' }, params: {} });
@@ -147,6 +158,7 @@ describe('destination registry and route contracts', () => {
 
 	it('preserves the complete route registration order', () => {
 		expect(applicationRoutes.map(({ path }) => path)).toEqual([
+			'/settings/backup',
 			'/notes/new/:draftId', '/notes/new', '/notes/:id',
 			'/gardens/new/wizard/:draftId', '/gardens/new/advanced/:draftId', '/gardens/new/quickstart/:draftId',
 			'/gardens/new/wizard', '/gardens/new/advanced', '/gardens/new/quickstart', '/gardens/new', '/gardens/drafts',

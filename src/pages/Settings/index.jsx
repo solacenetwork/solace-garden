@@ -1,7 +1,7 @@
 import { useLocation } from 'preact-iso';
 import { PageHeader } from '../../components/PageHeader.jsx';
 import { useInterfaceMode } from '../../context/InterfaceModeContext.jsx';
-import { getLocationsHref, getSettingsReturnPath } from '../../routes.js';
+import { getBackupHref, getLocationsHref, getSettingsReturnPath } from '../../routes.js';
 import './style.css';
 
 const modeOptions = [
@@ -97,6 +97,17 @@ export function Settings() {
 				<a class="btn-outline" href={getLocationsHref('settings', query.ref)}>
 					<i class="bi bi-geo-alt" aria-hidden="true"></i>
 					Manage Locations
+				</a>
+			</section>
+
+			<section class="settings-card settings-locations" aria-labelledby="settings-backup-title">
+				<div>
+					<h2 id="settings-backup-title">Backup &amp; Restore</h2>
+					<p class="settings-card__help">Save a copy of your Garden data or check a backup file.</p>
+				</div>
+				<a class="btn-outline" href={getBackupHref(query.ref)}>
+					<i class="bi bi-arrow-down-up" aria-hidden="true"></i>
+					Manage Backups
 				</a>
 			</section>
 			</div>

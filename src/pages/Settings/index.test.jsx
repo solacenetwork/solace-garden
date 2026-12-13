@@ -79,6 +79,7 @@ describe('Settings page', () => {
 		expect(links.map(({ props }) => props.href)).toEqual([
 			'/notes',
 			'/locations?ref=settings&settingsRef=notes',
+			'/settings/backup?ref=settings&settingsRef=notes',
 		]);
 
 		context.query = {};
@@ -86,6 +87,7 @@ describe('Settings page', () => {
 		expect(directLinks.map(({ props }) => props.href)).toEqual([
 			'/',
 			'/locations?ref=settings&settingsRef=home',
+			'/settings/backup?ref=settings&settingsRef=home',
 		]);
 	});
 });

@@ -1,0 +1,85 @@
+.backup-content {
+	display: grid;
+	gap: 1rem;
+	overflow-wrap: anywhere;
+}
+
+.backup-content .settings-card {
+	min-width: 0;
+}
+
+.backup-content h2 {
+	font-size: 1.35rem;
+	font-weight: 700;
+}
+
+.backup-content button {
+	min-height: 3rem;
+	white-space: normal;
+}
+
+.backup-file,
+.backup-content [role="status"] p,
+.backup-content [role="alert"] {
+	margin-block: 0.75rem;
+}
+
+.backup-progress {
+	margin-block-end: 1rem;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 1rem;
+}
+
+.backup-notice {
+	margin-block: 1rem;
+	padding: 1rem;
+	background: var(--bs-warning-bg-subtle);
+	color: var(--bs-warning-fg-emphasis);
+	border-inline-start: 0.25rem solid currentColor;
+	border-radius: 0.5rem;
+}
+
+.backup-inventory {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+	column-gap: 2rem;
+}
+
+.backup-inventory div {
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+	padding-block: 0.5rem;
+	border-bottom: 1px solid var(--bs-border-color);
+}
+
+.backup-inventory dd {
+	margin: 0;
+	font-variant-numeric: tabular-nums;
+}
+
+/* Respect a host's explicit Bootstrap dark theme without changing app preferences. */
+[data-bs-theme="dark"] .backup-page {
+	color-scheme: dark;
+	--sg-color-background: #18221b;
+	--sg-color-surface: #233027;
+	--sg-color-border: #58695c;
+	--sg-color-text: #eef5ef;
+	--sg-color-text-muted: #c0d0c3;
+	--sg-color-primary: #acd5a9;
+	--sg-color-primary-strong: #c2e5bf;
+	--sg-color-primary-soft: #304c36;
+	--bs-bg-body: var(--sg-color-background);
+	--bs-bg-1: var(--sg-color-surface);
+	--bs-fg-body: var(--sg-color-text);
+	--bs-fg-1: var(--sg-color-text);
+	--bs-border-color: var(--sg-color-border);
+	--bs-warning-bg-subtle: #40341f;
+	--bs-warning-fg-emphasis: #ffdf9a;
+	--bs-theme-fg: var(--sg-color-primary);
+	--bs-theme-border: var(--sg-color-primary);
+	color: var(--sg-color-text);
+	background: var(--sg-color-background);
+}

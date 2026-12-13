@@ -2,7 +2,7 @@
 
 **Status:** 8H1 is accepted. The developer accepted 8H2, including 8H2D, on December 12, 2026. All required manual, Vitest and Playwright tests passed. Automated coverage satisfied the competing-operation protection requirement. Detailed screen-reader testing was deferred to the final accessibility audit.
 
-8H3A introduces shared dialogs. 8H3B covers the sandbox workflow. Production activation belongs to 8H4. This document consolidates the previously discussed four-area test bench concept, the 8H1A source audit and 8H1A.1 ZIP feasibility benchmark. Layout details are a proposed implementation design, not a previously accepted visual mockup.
+8H3A regression passed with 1,160 Vitest and 59 Playwright tests. The 8H3B Settings page is implemented and awaits developer acceptance. Production activation belongs to 8H4. This document consolidates the previously discussed four-area test bench concept, the 8H1A source audit and 8H1A.1 ZIP feasibility benchmark. Layout details are a proposed implementation design, not a previously accepted visual mockup.
 
 Related: [TECH_SPEC.md §7](TECH_SPEC.md#7-backup-and-restore-confirmed-v1-policy-implementation-in-progress), [ROADMAP.md](ROADMAP.md), [TESTING_NOTES.md — ZIP benchmark](TESTING_NOTES.md#8h1a1--zip-library-feasibility-benchmark), [PARKING_LOT.md](PARKING_LOT.md). TECH_SPEC owns the portable format and production safety contract; this document owns the development tool design.
 
@@ -126,8 +126,8 @@ The standalone `BackupValidator.validate(file)` returns structured errors/warnin
 | 8H2B | Standalone validator, selection, inspection and diagnostics accepted by the developer. |
 | 8H2C | Owned sandbox restoration, readback, comparison, inspection and deletion accepted December 12, 2026. |
 | 8H2D | Failure simulations accepted December 12, 2026. |
-| 8H3A | Shared [Dialog and ConfirmDialog](UI_CONVENTIONS.md#reusable-dialogs) implemented. Developer acceptance pending. |
-| 8H3B | Prototype gardener-facing preview, replacement confirmation, progress and validation feedback using sandbox only; desktop/mobile UX acceptance. |
+| 8H3A | Shared [Dialog and ConfirmDialog](UI_CONVENTIONS.md#reusable-dialogs) implemented. Regression passed with 1,160 Vitest and 59 Playwright tests. |
+| 8H3B | Settings → Backup & Restore implemented. Test restores use disposable sandboxes. Developer acceptance pending. |
 | 8H4 | Production integration, quota/staging/activation/recovery and proportionate single-instance safeguards; not a capability of this bench. |
 
 These lettered subdivisions are planning details, not additional Monday.com milestones. Adjust internal sequencing if implementation evidence requires it without weakening isolation.
@@ -158,9 +158,16 @@ These lettered subdivisions are planning details, not additional Monday.com mile
 
 ### 8H3A — reusable dialogs
 
-Review the shared components independently of the backup workflow. Check keyboard and backdrop dismissal, Cancel focus, focus return, repeated confirmation and teardown. Playwright and acceptance remain with the developer.
+The developer reported 1,160 Vitest and 59 Playwright tests passing. See [testing notes](TESTING_NOTES.md) for the additional browser component checks.
 
 ### 8H3B — sandbox workflow acceptance
+
+Open Settings → Manage Backups. Close returns to Settings and preserves the original workspace reference. Direct entry at `/settings/backup` returns to Settings. The page runs locally, including in a production build. The separate development bench retains its diagnostic controls.
+
+1. Download an SGA and confirm the file is present. A download request alone cannot establish that the browser saved it. Keep the readable archive private.
+2. Choose it under Restore. Check the local creation date, all seven record counts and any warnings. Try an invalid file and confirm the old restore action disappears. Validate independently in the third section and verify the restore selection stays intact.
+3. Check the replacement warning and temporary notice. Verify Cancel receives focus, outside clicks leave the dialog open, and Escape, Close and Cancel return without writes. Only **Replace My Data** starts the test restore.
+4. Verify the successful test copy disappears and active data, control pointers and preferences are unchanged. Exercise cancellation and navigation during work. Never delete a database based on a name alone. If removal cannot be confirmed, record the reported name for support.
 
 - [ ] Desktop and phone layout, keyboard navigation, focus, progress, warnings, error messages and cancellation are usable.
 - [ ] Preview communicates replacement scope and differentiates valid/warning/invalid from quota feasibility.

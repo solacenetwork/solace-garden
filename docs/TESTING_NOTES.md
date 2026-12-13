@@ -398,3 +398,15 @@ Focused Vitest passed 248 tests across 12 files. Full Vitest passed 1,150 tests 
 Full Vitest passed 1,152 tests across 96 files. After strengthening the diagnostic assertions, focused bench Vitest passed 39 tests across four files. The [integration test](../src/dev/archivetest/failures.test.js) uses fake IndexedDB with the real Dexie adapter and checks the surviving database list, verified baseline, active snapshot, control configuration and preference writes after each simulation. The production build passed with 17 precache entries. A scan of all 152 emitted files including the service worker found no bench, simulation or sandbox markers.
 
 The developer accepted 8H2, including 8H2D, on December 12, 2026. All required manual, Vitest and Playwright tests passed. Automated coverage satisfied the competing-operation protection requirement. Detailed screen-reader testing was deferred to the final accessibility audit. The simulated quota error exercises handling without measuring device capacity.
+
+## 8H3A — Shared dialogs
+
+The developer reported 1,160 Vitest and 59 Playwright tests passing. During 8H3B an isolated headless Chrome component check used real Preact and Bootstrap 6 alpha.2. Cancel received initial focus. A static backdrop click kept the dialog open. Both a native close request and an Escape keypress triggered cancellation and restored focus. The header close button worked during opening, rapid open/close/reopen ended open with Cancel focused, and unmount closed the element, disposed its Bootstrap instance and released scroll locking.
+
+## 8H3B — Backup & Restore
+
+[Workflow tests](../src/pages/Backup/index.test.jsx) use the sample dataset with real export, validation, sandbox restore and fake IndexedDB. The browser download boundary is mocked. Tests cover separate selections, invalid replacement files, warnings, cancellation, concurrent actions, unmount, quota failure and cleanup failure. See the [developer checklist](BACKUP_PROTOTYPE.md#8h3b--sandbox-workflow-acceptance) for physical devices, downloads, keyboard interaction and offline behavior. Manual and Playwright acceptance remain with the developer.
+
+Focused Vitest passed 76 tests across five files. Full Vitest passed 1,168 tests across 98 files. The production build passed with 17 precache entries and a 689 kB main chunk size warning. The emitted files contained the Settings backup route and no SGA Test Bench route or simulation labels.
+
+An isolated Chrome component check at 360 and 1280 CSS pixels validated a generated sample SGA with a long filename, displayed all seven record counts and warnings, and opened the restore confirmation. With both light and dark Bootstrap hosts, the page and dialog fit horizontally, Cancel received focus and dismissal returned focus to Restore Backup. The page responds to an explicit dark host locally. The application still defaults to light and has no theme selector. No shared dialog defect surfaced.

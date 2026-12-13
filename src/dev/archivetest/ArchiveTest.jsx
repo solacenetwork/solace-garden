@@ -9,7 +9,7 @@ import { BackupValidator, inspectBackup } from '../../services/backup/validator.
 import { createBackupSandboxSession } from '../../storage/backupSandbox.js';
 import { SandboxPanel } from './SandboxPanel.jsx';
 import { ArchiveReport } from './ArchiveReport.jsx';
-import { createArchiveDownload } from './download.js';
+import { createArchiveDownload } from '../../utils/archiveDownload.js';
 import './style.css';
 
 const stores = BACKUP_DEFINITION.payloads.filter(({ kind }) => kind === 'records');

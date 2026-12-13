@@ -147,6 +147,7 @@ export const routeCatalog = [
 // treated as a create view rather than as a record ID. Destination registration
 // is independent of navigation placement.
 export const applicationRoutes = [
+	{ path: '/settings/backup', view: 'backup' },
 	{ path: '/notes/new/:draftId', view: 'note-new-draft' },
 	{ path: '/notes/new', view: 'note-new' },
 	{ path: '/notes/:id', view: 'note-edit' },
@@ -164,6 +165,7 @@ export const applicationRoutes = [
 ];
 
 export function findRoute(path) {
+	if (path === '/settings/backup') return findRouteById('settings');
 	return routeCatalog.find((route) => route.path === path) ?? (
 		path.startsWith('/notes/')
 			? routeCatalog.find((route) => route.id === 'notes')
@@ -195,6 +197,14 @@ export function getSettingsReturnPath(reference) {
 function validSettingsReference(reference) {
 	const route = findRouteById(reference);
 	return route && route.id !== 'settings' ? route.id : 'home';
+}
+
+export function getBackupHref(settingsReference) {
+	return `/settings/backup?ref=settings&settingsRef=${validSettingsReference(settingsReference)}`;
+}
+
+export function getBackupReturn(reference, settingsReference) {
+	return reference === 'settings' ? `/settings?ref=${validSettingsReference(settingsReference)}` : '/settings';
 }
 
 export function getLocationsHref(origin, settingsReference) {

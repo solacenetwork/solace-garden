@@ -19,6 +19,7 @@ import { Locations } from './pages/Locations/index.jsx';
 import { Plants } from './pages/Plants/index.jsx';
 import { EditNote, NewNote, NewNoteDraft, Notes } from './pages/Notes/index.jsx';
 import { PlaceholderPage } from './pages/PlaceholderPage.jsx';
+import { Backup } from './pages/Backup/index.jsx';
 import { Settings } from './pages/Settings/index.jsx';
 import { Templates } from './pages/Templates/index.jsx';
 import { Welcome } from './pages/Welcome/index.jsx';
@@ -54,6 +55,7 @@ const pageComponents = {
 	'note-new-draft': NewNoteDraft,
 	'note-edit': EditNote,
 	settings: Settings,
+	backup: Backup,
 	templates: Templates,
 	welcome: Welcome,
 	help: Help,
