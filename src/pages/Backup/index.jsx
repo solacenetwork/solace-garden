@@ -71,7 +71,7 @@ export function Backup() {
 				signal.throwIfAborted();
 				const download = createArchiveDownload(archive.blob, archive.filename);
 				try { download.initiate(); } finally { download.dispose(); }
-				update({ message: `Download requested. Check your downloads for ${archive.filename}.`, warnings: archive.warnings });
+				update({ message: `Check your downloads folder for ${archive.filename}.`, warnings: archive.warnings });
 			} else if (operation === 'validate') {
 				const report = await BackupValidator.validate(file, { signal });
 				signal.throwIfAborted();
