@@ -4,6 +4,15 @@ Unassigned ideas, deferred alternatives and research for future scoping. This is
 
 **Reviewed November 30, 2026:** Completed redesign proposals and roadmap-owned duplicate requirements have been retired or shortened. [Previous full revision](https://github.com/solacenetwork/solace-garden/blob/0512fde5eb1d51ed5d779828deb749654018073b/docs/PARKING_LOT.md) preserves their reasoning and original wording. No new feature or dependency is authorized by this cleanup.
 
+## Feedback and messaging ideas for the 8T review
+
+Consider these options alongside [UI-025](UI_ISSUES.md#ui-025--standardize-application-wide-alerts-and-feedback). Keep the current one-time flash delivery in 8H4C.1. No message queue or additional infrastructure is planned for 8H.
+
+- Report one outcome per operation. Show distinct, actionable warnings alongside it. Evaluate suppressing duplicates and replacing stale results so one dismissal never reveals the same success message again.
+- Consider keeping important messages visible on their destination across refresh and Back/Forward navigation until dismissed. Dismissed messages should stay gone.
+- Evaluate Preact Signals for delivering new feedback to an already mounted page and Bootstrap Toasts for a sequence of distinct notifications.
+- Revisit optional automatic dismissal (proposed default 3000 ms, 0 for persistent display), including keyboard focus, pointer interaction and accessibility. Keep critical information available.
+
 ## Future idea: Android Web Share Target for SOLACE Garden Archives
 
 **Status (December 11, 2026):** Parked research; no assigned milestone. Investigate whether an installed Android PWA can receive `.sga` files from the system Share menu using Web Share Target. Verify WebAPK/browser support and whether incoming files can be handled locally without a server upload, including offline behavior. Feed the ordinary archive validation and explicit restore-confirmation workflow; never restore automatically. Keep the in-app file picker available. No native Android packaging or implementation authorized by this entry. See [Web Share Target](https://developer.chrome.com/docs/capabilities/web-apis/web-share-target).
