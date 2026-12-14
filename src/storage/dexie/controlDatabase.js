@@ -70,7 +70,7 @@ export function validateConfiguration(record) {
 		return false;
 	}
 
-	return record.recoveryState === null || isInitialConfiguration(record);
+	return record.recoveryState === null || isInitialConfiguration(record) || isStagingConfiguration(record);
 }
 
 export function validateControlSchema(database) {
@@ -92,3 +92,14 @@ export async function markInitializationComplete(database) {
 	}
 }
 
+export function isStagingConfiguration(record) {
+	const state = record?.recoveryState;
+	return state?.type === 'staging' &&
+		['reserved', 'owned', 'verified'].includes(state.phase) &&
+		record.previousDatabase === null &&
+		state.sourceDatabase === record.activeDatabase &&
+		isGardenDatabaseName(state.databaseName) &&
+		state.databaseName !== record.activeDatabase &&
+		typeof state.operationId === 'string' &&
+		state.databaseName === createGardenDatabaseName(() => state.operationId);
+}

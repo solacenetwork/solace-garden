@@ -405,8 +405,16 @@ The developer reported 1,160 Vitest and 59 Playwright tests passing. During 8H3B
 
 ## 8H3B — Backup & Restore
 
-[Workflow tests](../src/pages/Backup/index.test.jsx) use the sample dataset with real export, validation, sandbox restore and fake IndexedDB. The browser download boundary is mocked. Tests cover separate selections, invalid replacement files, warnings, cancellation, concurrent actions, unmount, quota failure and cleanup failure. See the [developer checklist](BACKUP_PROTOTYPE.md#8h3b--sandbox-workflow-acceptance) for physical devices, downloads, keyboard interaction and offline behavior. Manual and Playwright acceptance remain with the developer.
+[Workflow tests](../src/pages/Backup/index.test.jsx) use the sample dataset with real export, validation, sandbox restore and fake IndexedDB. The browser download boundary is mocked. Tests cover separate selections, invalid replacement files, warnings, cancellation, concurrent actions, unmount, quota failure and cleanup failure. See the [developer checklist](BACKUP_PROTOTYPE.md#8h3b--sandbox-workflow-acceptance) for physical devices, downloads, keyboard interaction and offline behavior. The developer accepted 8H3B on December 12, 2026. Manual, responsive layout, dialog, Vitest and Playwright checks passed.
 
 Focused Vitest passed 76 tests across five files. Full Vitest passed 1,168 tests across 98 files. The production build passed with 17 precache entries and a 689 kB main chunk size warning. The emitted files contained the Settings backup route and no SGA Test Bench route or simulation labels.
 
 An isolated Chrome component check at 360 and 1280 CSS pixels validated a generated sample SGA with a long filename, displayed all seven record counts and warnings, and opened the restore confirmation. With both light and dark Bootstrap hosts, the page and dialog fit horizontally, Cancel received focus and dismissal returned focus to Restore Backup. The page responds to an explicit dark host locally. The application still defaults to light and has no theme selector. No shared dialog defect surfaced.
+
+## 8H4A — Production staging
+
+[Staging tests](../src/services/backup/staging.test.js) export the sample dataset, validate it afresh and exercise the production adapter against isolated fake IndexedDB. Each case checks active records, pointers and preference writes. Coverage includes the exact capacity threshold, configurable overhead, denied or malformed estimates, explicit retry with changed bytes, runtime quota injection, cancellation, altered readback, restart, stale or unsafe markers, missing targets and blocked deletion with retry. [Sandbox tests](../src/services/backup/sandbox.test.js) exercise late transaction rollback through the same writer.
+
+Run `npm test -- src/services/backup/staging.test.js src/services/backup/sandbox.test.js src/storage/dexie/initializeDexieStorage.test.js` for the focused suite. These tests simulate interruption and quota pressure. Real browser storage limits, cross-tab activation and installed-PWA recovery require later integration acceptance. Settings still restores only to a sandbox.
+
+December 14, 2026 verification passed all 52 focused tests and all 1,182 Vitest tests across 99 files. The full run used Node 24 with Git subprocess access for disposable repository fixtures. The production build passed with 17 precache entries and the existing main chunk warning (689 kB). Codex did not run Playwright for 8H4A.
