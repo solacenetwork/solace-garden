@@ -205,6 +205,12 @@ Place results near the affected content, above it for page-wide feedback. Stack 
 
 Keep delivery separate from presentation. `FlashMessage` displays one-time messages on the intended destination after navigation or reload. Consume them once so refreshing or revisiting does not replay them. Keep persisted content to serializable message data. Derive outcomes from the operation's confirmed result.
 
+**8H4C.1 implementation.** [Alert](../src/components/Alert.jsx) uses a polite status region by default, including for ordinary failures. Set `urgent` only for time-sensitive errors. Render adjacent alerts with stable keys for independent dismissal. Give a replacement result a new key.
+
+Call [queueFlashMessage](../src/services/flashMessages.js) with the destination pathname and a record containing required `message` text and optional `type`, `title`, `icon`, `dismissible` and `urgent`. Mount one [FlashMessage](../src/components/FlashMessage.jsx) above the affected content on the receiving page. It reads the router pathname (ignoring query and fragment), consumes the matching batch on mount and displays it in insertion order. JSX and callbacks are for inline alerts only.
+
+The queue uses tab-scoped `sessionStorage`. A `false` return means the message is available in memory for same-document navigation only. A reload loses that fallback. If removal fails, stored messages remain pending to prevent duplicate announcements. Keep the operation’s confirmed outcome independent of flash availability.
+
 **Deferred timeout proposal.** Alerts currently have no automatic dismissal in the approved design. Omit timers and the `timeout` prop from 8H4C.1. A future `timeout` would use milliseconds, default to 3000 when omitted and accept 0 for persistent display. Review accessibility, focus, pointer interaction and critical messages before enabling it.
 
 ## Contextual Drawer

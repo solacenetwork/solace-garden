@@ -1,0 +1,33 @@
+.garden-alert {
+	--bs-alert-gap: clamp(0.5rem, 2vw, 1rem);
+	--bs-alert-padding-x: clamp(0.5rem, 3vw, 1rem);
+	min-width: 0;
+}
+
+.garden-alert + .garden-alert {
+	margin-block-start: var(--bs-spacer);
+}
+
+.garden-alert__content {
+	flex: 1;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.garden-alert .alert-heading {
+	display: block;
+}
+
+.garden-alert__close {
+	flex: none;
+	min-width: 2.75rem;
+	min-height: 2.75rem;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+}
+
+.garden-alert__close:focus-visible {
+	outline: 2px solid currentColor;
+}
