@@ -105,6 +105,17 @@ it('uses current dismissal callbacks and leaves focus inside the dialog alone', 
 	expect(hooks.instances).toHaveLength(1);
 });
 
+it('uses the latest focus target and ignores a late shown event after closing', () => {
+	const target = { focus: vi.fn() };
+	const view = mount(Dialog, { open: true });
+	view.render({ initialFocusRef: { current: target } });
+	view.emit('shown');
+	view.render({ open: false });
+	view.emit('shown');
+	expect(target.focus).toHaveBeenCalledOnce();
+	expect(view.close.focus).not.toHaveBeenCalled();
+});
+
 it('reconfigures and disposes controllers and detaches listeners', () => {
 	const onDismiss = vi.fn();
 	const view = mount(Dialog, { open: true, onDismiss });
@@ -121,7 +132,7 @@ it('reconfigures and disposes controllers and detaches listeners', () => {
 	expect(view.close.focus).not.toHaveBeenCalled();
 });
 
-it.each(['Escape via Bootstrap hide', 'Close', 'Cancel'])('treats %s as cancellation', action => {
+it.each(['Escape via Bootstrap hide', 'Close', 'Cancel', 'native close'])('treats %s as cancellation', action => {
 	const onCancel = vi.fn();
 	const onConfirm = vi.fn();
 	const view = mount(ConfirmDialog, { onCancel, onConfirm });
@@ -135,7 +146,10 @@ it.each(['Escape via Bootstrap hide', 'Close', 'Cancel'])('treats %s as cancella
 	expect(view.cancel.focus).toHaveBeenCalledOnce();
 	if (action === 'Close') view.button.props.onClick();
 	else if (action === 'Cancel') view.cancelButton.props.onClick();
-	else view.instance.hide();
+	else if (action === 'native close') {
+		view.element.open = false;
+		view.emit('hidden');
+	} else view.instance.hide();
 	view.confirmButton.props.onClick();
 	expect(onCancel).toHaveBeenCalledOnce();
 	expect(onConfirm).not.toHaveBeenCalled();

@@ -155,7 +155,7 @@ The developer accepted 8H2, including 8H2D, on December 12, 2026. All required m
 |---|---|
 | 8H1 | Development-only test bench (approved `/dev/archivetest`, superseding proposed `/dev/backup` without alias), shared backup definition and read-only consistent snapshot/export from active data; inventory actual current stores and portable preferences. |
 | 8H2 | A: restricted ZIP admission/extraction, configurable 100 MiB limits and `.sga` filename adoption; B: standalone validator and archive selection; C: owned sandbox restoration using actual target schema and readback comparison; D: bench integration and failure simulations. No real active pointer writes. |
-| 8H3A | Shared [Dialog and ConfirmDialog](UI_CONVENTIONS.md#reusable-dialogs) implemented. Regression passed with 1,160 Vitest and 59 Playwright tests. |
+| 8H3A | Shared [Dialog and ConfirmDialog](UI_CONVENTIONS.md#reusable-dialogs) implemented with controlled visibility, focus management and one decision per confirmation. Regression passed with 1,160 Vitest and 59 Playwright tests. |
 | 8H3B | Implemented Settings → Backup & Restore at `/settings/backup` with local SGA export, independent validation, preview and confirmed sandbox-only test restore. Developer Playwright and manual acceptance pending. |
 | 8H4 | Production export/validate/restore for current records, separate staging, advisory quota preflight, explicit replacement, pointer switch, interrupted-switch recovery and temporary prior database rollback; offline laptop/phone transfer and failure acceptance. Evaluate desktop PWA `.sga` file association as progressive enhancement; ordinary file picker remains available, no automatic restore. |
 

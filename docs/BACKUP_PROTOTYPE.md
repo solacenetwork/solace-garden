@@ -158,6 +158,8 @@ These lettered subdivisions are planning details, not additional Monday.com mile
 
 ### 8H3A — reusable dialogs
 
+8H3A supplies the [shared dialog components](UI_CONVENTIONS.md#reusable-dialogs). 8H3B owns the restore prompt and starts a sandbox restore only on confirmation. Cancel, Close and Escape leave the preview intact.
+
 The developer reported 1,160 Vitest and 59 Playwright tests passing. See [testing notes](TESTING_NOTES.md) for the additional browser component checks.
 
 ### 8H3B — sandbox workflow acceptance

@@ -152,7 +152,7 @@ These are the **recorded candidate swatches**, not a complete mapping of semanti
 
 ### Reusable dialogs
 
-Use [Dialog](../src/components/Dialog.jsx) for a titled modal with custom children and optional `footer` actions. Keep it mounted and control visibility with `open` (default `false`). Supply a visible `title` for the generated accessible label. Set `open` to false in `onDismiss` for Close, Escape or backdrop dismissal. Closing through props does not fire the callback. Use `staticBackdrop` (default `false`) to block outside clicks and `keyboard` (default `true`) to control Escape independently.
+Use [Dialog](../src/components/Dialog.jsx) for a titled modal with custom children and optional `footer` actions. Keep it mounted and control visibility with `open` (default `false`). Supply a visible `title` for the generated accessible label. Set `open` to false in `onDismiss` for Close, Escape or backdrop dismissal. Closing through props does not fire the callback. A native close (for example, a form with `method="dialog"`) also triggers dismissal. Use explicit button handlers for confirmation. Use `staticBackdrop` (default `false`) to block outside clicks and `keyboard` (default `true`) to control Escape independently.
 
 Close receives initial focus by default. To target a different control, give it `autofocus` and pass its ref as `initialFocusRef` for the post-transition fallback. Bootstrap and the browser manage modal focus and return focus to the opener. Avoid additional Bootstrap triggers or focus traps.
 
