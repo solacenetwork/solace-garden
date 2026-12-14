@@ -434,3 +434,9 @@ December 14, 2026 verification passed all 67 focused tests and all 1,197 Vitest 
 [Activation tests](../src/storage/dexie/backupActivation.test.js) pair isolated fake IndexedDB factories with a simulated Web Locks manager. Coverage includes competing sessions, unavailable exclusivity, stale and released ownership, pending writes, atomic switch, portable preferences, interrupted staging, pre-seed verification, rollback and missing or contradictory recovery evidence. Cleanup cases cover changed previous data, a blocked native delete, a terminal failure followed by retry, uncertain deletion and loss of the accepted database.
 
 December 14, 2026 verification passed 82 focused tests and all 1,212 Vitest tests across 100 files on Node 24. The full suite required Git subprocess access for disposable fixtures. Production build passed with 17 precache entries and the existing 689 kB main chunk warning. Whitespace checks passed. Codex did not run Playwright. Real multi-tab lock scheduling, browser termination and developer acceptance remain outstanding for 8H4B.
+
+## 8H4B.1 — Previous database retirement timing
+
+The [activation regressions](../src/storage/dexie/backupActivation.test.js) interrupt default Location setup, Garden Type seeding and snapshot source construction on first acceptance and again on Cleanup pending startup. Each failure retains both pointers without issuing a delete. A successful retry retires the original. Separate checks cover usable-session rejection, rejection after closure and failure to regain shared access.
+
+December 14, 2026 verification passed 87 focused tests, all 1,217 Vitest tests across 100 files, the production build and whitespace checks. The build retained 17 precache entries and the existing 689 kB main chunk warning. Codex did not run Playwright.

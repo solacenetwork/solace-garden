@@ -145,15 +145,22 @@ export async function recoverRestore(control, config, dependencies) {
 				throw new Error('Accepted database unavailable.');
 			}
 		}
-		const configuration = await retire(control, config, database, dependencies);
-		const current = await control.table(CONTROL_STORE_NAME).get(MAIN_CONFIG_ID);
-		if (!validateConfiguration(current) || current.activeDatabase !== configuration.activeDatabase ||
-			current.previousDatabase !== configuration.previousDatabase ||
-			!matchesRestoreMarker(current.recoveryState, configuration.recoveryState) ||
-			!database.isOpen()) throw new Error('Cleanup ownership changed.');
-		return { configuration, database, recovery: { status: configuration.previousDatabase ? 'cleanup-pending' : 'accepted' } };
+		return { configuration: config, database };
 	} catch (error) {
 		database?.close();
 		throw error;
 	}
+}
+
+export async function finishRestoreCleanup(control, config, database, dependencies) {
+	if (config.recoveryState?.type !== 'cleanup-pending' || database.name !== config.activeDatabase) {
+		throw new Error('Restore cleanup is not authorized.');
+	}
+	const configuration = await retire(control, config, database, dependencies);
+	const current = await control.table(CONTROL_STORE_NAME).get(MAIN_CONFIG_ID);
+	if (!validateConfiguration(current) || current.activeDatabase !== configuration.activeDatabase ||
+		current.previousDatabase !== configuration.previousDatabase ||
+		!matchesRestoreMarker(current.recoveryState, configuration.recoveryState) ||
+		!database.isOpen()) throw new Error('Cleanup ownership changed.');
+	return { status: configuration.previousDatabase ? 'cleanup-pending' : 'accepted' };
 }

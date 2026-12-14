@@ -1,5 +1,5 @@
 import { applicationAccess } from './applicationAccess.js';
-import { activate, recoverRestore } from './backupActivation.js';
+import { activate, finishRestoreCleanup, recoverRestore } from './backupActivation.js';
 import { createBackupSnapshotSource } from './backupSnapshot.js';
 import { startupDiagnostics } from './startupDiagnostics.js';
 import {
@@ -178,11 +178,14 @@ async function initialize({
 		(locks || configuration.recoveryState.type !== 'staging')) {
 		initializationStage = 'restore-recovery';
 		try {
-			const result = await access.recover(() => recoverRestore(controlDatabase, configuration, dependencies));
-			configuration = result.configuration;
-			gardenDatabase = result.database;
-			recovery = result.recovery;
+			await access.recover(async () => {
+				const result = await recoverRestore(controlDatabase, configuration, dependencies);
+				configuration = result.configuration;
+				gardenDatabase = result.database;
+				recovery = result.recovery;
+			});
 		} catch (error) {
+			gardenDatabase?.close();
 			controlDatabase.close();
 			return recover('RESTORE_RECOVERY_FAILED', error);
 		}
@@ -205,13 +208,24 @@ async function initialize({
 			initializationStage = 'configuration-finalize';
 			await markInitializationComplete(controlDatabase);
 		}
+		initializationStage = 'session-create';
+		const session = createSession();
+		if (configuration.recoveryState?.type === 'cleanup-pending') {
+			// Exclusive recovery drained other sessions. The admission gate
+			// remains held through shared lock reacquisition and session setup.
+			initializationStage = 'restore-cleanup';
+			session.recovery = await finishRestoreCleanup(controlDatabase, configuration, gardenDatabase, dependencies);
+		}
+		return session;
 	} catch (error) {
 		gardenDatabase?.close();
-		controlDatabase.close();
 
 		if (initializationInProgress) {
 			return recover('INITIALIZATION_INCOMPLETE', error);
 		}
+
+		if (initializationStage === 'restore-cleanup') return recover('RESTORE_RECOVERY_FAILED', error);
+		if (initializationStage === 'session-create') return recover('GARDEN_OPEN_FAILED', error);
 
 		return recover(error?.code === 'GARDEN_DATABASE_MISSING'
 			? 'GARDEN_DATABASE_MISSING'
@@ -220,41 +234,49 @@ async function initialize({
 				: gardenDatabase
 					? 'LOCATION_INITIALIZATION_FAILED'
 					: 'GARDEN_OPEN_FAILED', error);
+	} finally {
+		controlDatabase.close();
 	}
 
-	controlDatabase.close();
-	const repositories = Object.freeze({
-		gardens: createGardensRepository(gardenDatabase, { randomUUID }),
-		notes: createNotesRepository(gardenDatabase, { randomUUID }),
-		drafts: createDraftsRepository(gardenDatabase),
-		listItems: createListItemsRepository(gardenDatabase, { randomUUID }),
-		locations: locationsRepository,
-		gardenTypes: gardenTypesRepository,
-		gardenTemplates: createGardenTemplatesRepository(gardenDatabase, { randomUUID }),
-	});
+	function createSession() {
+		const repositories = Object.freeze({
+			gardens: createGardensRepository(gardenDatabase, { randomUUID }),
+			notes: createNotesRepository(gardenDatabase, { randomUUID }),
+			drafts: createDraftsRepository(gardenDatabase),
+			listItems: createListItemsRepository(gardenDatabase, { randomUUID }),
+			locations: locationsRepository,
+			gardenTypes: gardenTypesRepository,
+			gardenTemplates: createGardenTemplatesRepository(gardenDatabase, { randomUUID }),
+		});
 
-	function close() {
-		gardenDatabase.close();
-		access.close();
+		function close() {
+			gardenDatabase.close();
+			access.close();
+		}
+
+		return {
+			status: 'ready',
+			recovery,
+			pendingPreferences: configuration.pendingPreferences,
+			async activateRestore(marker, options) {
+				try {
+					if (options?.authorized !== true) throw new Error('Explicit restore authorization required.');
+					return await access.activate(() => locks.request('solace-garden-staging', () =>
+						activate(gardenDatabase, marker, dependencies, close)), close);
+				} catch (cause) {
+					throw Object.assign(new Error(cause?.message ?? 'Restore activation failed.', { cause }), {
+						restartRequired: !gardenDatabase.isOpen(),
+					});
+				}
+			},
+			restart() {
+				close();
+				return initializeDexieStorage({ dependencies, randomUUID, now, openGarden });
+			},
+			databaseName: configuration.activeDatabase,
+			backupSnapshotSource: createBackupSnapshotSource(gardenDatabase),
+			repositories,
+			close,
+		};
 	}
-
-	return {
-		status: 'ready',
-		recovery,
-		pendingPreferences: configuration.pendingPreferences,
-		async activateRestore(marker, { authorized } = {}) {
-			if (authorized !== true) throw new Error('Explicit restore authorization required.');
-			return access.activate(() => locks.request('solace-garden-staging', () =>
-				activate(gardenDatabase, marker, dependencies, close)), close);
-		},
-		restart() {
-			close();
-			return initializeDexieStorage({ dependencies, randomUUID, now, openGarden });
-		},
-		databaseName: configuration.activeDatabase,
-		backupSnapshotSource: createBackupSnapshotSource(gardenDatabase),
-		repositories,
-		close,
-	};
 }
-

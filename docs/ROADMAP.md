@@ -160,6 +160,7 @@ The developer accepted 8H2, including 8H2D, on December 12, 2026. All required m
 | 8H4A | Implemented production staging, advisory quota preflight, verified readback and explicit disposal of durable staging. The developer accepted 8H4A including 8H4A.1 on December 14, 2026. Vitest and all 59 Playwright tests passed. |
 | 8H4A.1 | Implemented live staging ownership, SHA-256 corroboration after interruption, safe abandonment and durable pending deletion. |
 | 8H4B | Production activation, exclusive access, restart verification, rollback and retryable cleanup implemented. Developer acceptance pending. Settings still uses sandboxes. |
+| 8H4B.1 | Previous database retirement follows successful session initialization on every startup. Activation failures report whether a restart is required. |
 | 8H4C | Gardener-facing production replacement, confirmation, reload triggering and portable preference application. Include offline laptop/phone transfer and failure acceptance. Evaluate desktop PWA `.sga` file association as progressive enhancement; ordinary file picker remains available, no automatic restore. |
 | 8H5 | **Emergency Restoration** from the recovery-required screen when ordinary startup cannot safely proceed. |
 

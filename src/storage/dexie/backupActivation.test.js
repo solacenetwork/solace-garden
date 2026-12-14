@@ -1,3 +1,6 @@
+import * as locations from '../../services/locations.js';
+import * as gardenTypes from './gardenTypesRepository.js';
+import * as snapshots from './backupSnapshot.js';
 import Dexie from 'dexie';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
@@ -246,4 +249,66 @@ it('keeps acceptance durable and retries a terminal deletion failure on restart'
 	expect(session.databaseName).toBe(marker.databaseName);
 	expect(await exists(source)).toBe(false);
 	expect((await read()).recoveryState).toBeNull();
+});
+
+it.each([
+	['Location', locations, 'createLocationsService', 'LOCATION_INITIALIZATION_FAILED'],
+	['Garden Type', gardenTypes, 'seedGardenTypes', 'GARDEN_TYPE_INITIALIZATION_FAILED'],
+	['session', snapshots, 'createBackupSnapshotSource', 'GARDEN_OPEN_FAILED'],
+])('retains the original across repeated %s initialization failures after acceptance', async (_, module, method, code) => {
+	await activate();
+	const interrupt = () => { throw new Error('Initialization failed'); };
+	const fail = vi.spyOn(module, method).mockImplementation(
+		module === locations ? () => ({ ensureDefault: interrupt }) : interrupt,
+	);
+	const deletion = vi.spyOn(Dexie.prototype, 'delete');
+	try {
+		// Exercise both the first accepted startup and a Cleanup pending retry.
+		for (let attempt = 0; attempt < 2; attempt++) {
+			session = await initializeDexieStorage({ dependencies });
+			expect(session).toMatchObject({ status: 'recovery-required', error: { code } });
+			const config = await read();
+			expect(config).toMatchObject({
+				activeDatabase: marker.databaseName,
+				previousDatabase: source,
+				recoveryState: { type: 'cleanup-pending' },
+				pendingPreferences: { showWelcomeAtStartup: false },
+			});
+			expect(config.recoveryState.deleting).toBeUndefined();
+			expect(await exists(source)).toBe(true);
+			expect(deletion).not.toHaveBeenCalled();
+		}
+	} finally {
+		fail.mockRestore();
+		deletion.mockRestore();
+	}
+	session = await initializeDexieStorage({ dependencies });
+	expect(session).toMatchObject({ status: 'ready', databaseName: marker.databaseName, recovery: { status: 'accepted' } });
+	expect(await exists(source)).toBe(false);
+});
+
+it('reports whether activation failure requires restart based on the actual session lifetime', async () => {
+	await expect(session.activateRestore(marker)).rejects.toMatchObject({ restartRequired: false });
+	await expect(session.activateRestore({ ...marker }, { authorized: true })).rejects.toMatchObject({ restartRequired: false });
+	expect((await session.backupSnapshotSource.capture()).dataset).toBeDefined();
+
+	await change(marker.databaseName);
+	await expect(activate()).rejects.toMatchObject({ restartRequired: true, cause: expect.any(Error) });
+	await expect(session.backupSnapshotSource.capture()).rejects.toThrow();
+	expect((await read()).activeDatabase).toBe(source);
+	await restart();
+	expect(session).toMatchObject({ status: 'ready', databaseName: source });
+});
+
+it('requires restart if an early rejection also loses the session lock', async () => {
+	const request = dependencies.locks.request.bind(dependencies.locks);
+	dependencies.locks.request = async (name, options, callback) => {
+		if (options.mode === 'shared') throw new Error('Lock reacquisition failed');
+		return request(name, options, callback);
+	};
+	await expect(session.activateRestore({ ...marker }, { authorized: true })).rejects.toMatchObject({
+		restartRequired: true, message: 'Lock reacquisition failed',
+	});
+	await expect(session.backupSnapshotSource.capture()).rejects.toThrow();
+	expect((await read()).activeDatabase).toBe(source);
 });
