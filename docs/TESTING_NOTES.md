@@ -418,3 +418,11 @@ An isolated Chrome component check at 360 and 1280 CSS pixels validated a genera
 Run `npm test -- src/services/backup/staging.test.js src/services/backup/sandbox.test.js src/storage/dexie/initializeDexieStorage.test.js` for the focused suite. These tests simulate interruption and quota pressure. Real browser storage limits, cross-tab activation and installed-PWA recovery require later integration acceptance. Settings still restores only to a sandbox.
 
 December 14, 2026 verification passed all 52 focused tests and all 1,182 Vitest tests across 99 files. The full run used Node 24 with Git subprocess access for disposable repository fixtures. The production build passed with 17 precache entries and the existing main chunk warning (689 kB). Codex did not run Playwright for 8H4A.
+
+## 8H4A.1 — Staging ownership and disposal
+
+The [staging regressions](../src/services/backup/staging.test.js) use isolated fake IndexedDB factories. Verify the expected fingerprint is durable before the first write, canonical ordering agrees with dataset comparison, live disposal avoids reopening by name, and release requires corroboration. Recreate a same-name Garden database with independent records after owned, verified and discarding states. Check that uncertain targets survive with a diagnostic warning and a later restore succeeds. Include missing, empty, reserved, unexpected-schema and altered-fingerprint cases.
+
+Hold a native connection open during disposal. Check the durable discarding marker, a single delete request across retries, eventual completion without retry and protection of changed ownership. Queue an independent deletion to simulate recovery without local request tracking. Check bounded pending status and subsequent absence reconciliation. Keep active records, pointers, preferences, unrelated databases and sandbox behavior covered. Browser-specific scheduling, process termination and cross-tab behavior remain for developer acceptance.
+
+December 14, 2026 verification passed all 67 focused tests and all 1,197 Vitest tests across 99 files, including the missing-control and target-disappears-during-open regressions. Production build passed with 17 precache entries and the existing 689 kB main chunk warning. Codex did not run Playwright.

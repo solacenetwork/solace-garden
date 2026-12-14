@@ -39,6 +39,7 @@
 	},
 	"dependencies": {
 		"@fullcalendar/rrule": "^7.1.3",
+		"@noble/hashes": "2.0.1",
 		"@tiptap/core": "^3.32.2",
 		"@tiptap/pm": "^3.32.2",
 		"@tiptap/starter-kit": "^3.32.2",

@@ -1,3 +1,4 @@
+import { datasetFingerprint } from './fingerprint.js';
 import { compareDatasets } from './compare.js';
 import { validateBackupDataset } from './datasetValidation.js';
 import { validateForRestore } from './validator.js';
@@ -50,7 +51,7 @@ export function createStagingService(adapter, {
 		}
 
 		try {
-			const { marker, comparison } = await adapter.stage(signal, async database => {
+			const { marker, comparison } = await adapter.stage(signal, datasetFingerprint(dataset), async database => {
 				signal?.throwIfAborted();
 				await database.write(dataset, signal);
 				signal?.throwIfAborted();
@@ -72,5 +73,5 @@ export function createStagingService(adapter, {
 		}
 	}
 
-	return Object.freeze({ prepare, inspect: adapter.inspect, discard: adapter.discard });
+	return Object.freeze({ prepare, inspect: adapter.inspect, discard: adapter.discard, release: adapter.release });
 }

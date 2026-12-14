@@ -95,7 +95,7 @@ export async function markInitializationComplete(database) {
 export function isStagingConfiguration(record) {
 	const state = record?.recoveryState;
 	return state?.type === 'staging' &&
-		['reserved', 'owned', 'verified'].includes(state.phase) &&
+		['reserved', 'owned', 'verified', 'discarding'].includes(state.phase) &&
 		record.previousDatabase === null &&
 		state.sourceDatabase === record.activeDatabase &&
 		isGardenDatabaseName(state.databaseName) &&
