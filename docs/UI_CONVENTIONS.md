@@ -188,6 +188,25 @@ Close receives initial focus by default. To target a different control, give it 
 - Contextual recovery information uses a restrained semantic surface plus a text explanation and non-color icon cue; a successful recovery is not presented as a destructive error.
 - Create a shared feedback component only after a real data-backed page demonstrates repeated empty, loading, or error markup.
 
+### Shared alerts and flash messages
+
+Approved for 8H4C.1 under [UI-025](UI_ISSUES.md#ui-025--standardize-application-wide-alerts-and-feedback). Use the shared Preact `Alert` for inline operation results. Keep field errors beside their controls and use confirmation dialogs for decisions.
+
+| `type` | Default Bootstrap Icon | Use |
+| --- | --- | --- |
+| `info` (default) | `bi-info-circle-fill` | Informational updates |
+| `success` | `bi-check-circle-fill` | Completed operations |
+| `warning` | `bi-exclamation-triangle-fill` | Conditions needing attention |
+| `danger` | `bi-exclamation-octagon-fill` | Failures |
+
+Use Bootstrap 6 semantic colors and plain-language text. Supply `message` as text or use JSX children for richer content. A `title` is optional. Prefer the standard icon. Pass an `icon` class for a meaningful contextual override or `false` to omit it. Hide decorative icons from assistive technology.
+
+Place results near the affected content, above it for page-wide feedback. Stack multiple alerts vertically with consistent spacing and allow text to wrap in both interface modes. Announce routine changes politely and reserve urgent announcements for time-sensitive errors. Set `dismissible` (default `false`) to provide a labeled, keyboard-operable close button. Dismiss each alert independently and call its optional `onDismiss` once.
+
+Keep delivery separate from presentation. `FlashMessage` displays one-time messages on the intended destination after navigation or reload. Consume them once so refreshing or revisiting does not replay them. Keep persisted content to serializable message data. Derive outcomes from the operation's confirmed result.
+
+**Deferred timeout proposal.** Alerts currently have no automatic dismissal in the approved design. Omit timers and the `timeout` prop from 8H4C.1. A future `timeout` would use milliseconds, default to 3000 when omitted and accept 0 for persistent display. Review accessibility, focus, pointer interaction and critical messages before enabling it.
+
 ## Contextual Drawer
 
 - `AppDrawer` provides a reusable Bootstrap 6 `Drawer` on a native `<dialog>`. The default Information trigger remains for optional secondary information, not a substitute for a fullscreen editor. Standard Mode also uses a custom trigger for its phone and medium navigation overlay.
