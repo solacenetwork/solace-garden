@@ -426,3 +426,11 @@ The [staging regressions](../src/services/backup/staging.test.js) use isolated f
 Hold a native connection open during disposal. Check the durable discarding marker, a single delete request across retries, eventual completion without retry and protection of changed ownership. Queue an independent deletion to simulate recovery without local request tracking. Check bounded pending status and subsequent absence reconciliation. Keep active records, pointers, preferences, unrelated databases and sandbox behavior covered. Browser-specific scheduling, process termination and cross-tab behavior remain for developer acceptance.
 
 December 14, 2026 verification passed all 67 focused tests and all 1,197 Vitest tests across 99 files, including the missing-control and target-disappears-during-open regressions. Production build passed with 17 precache entries and the existing 689 kB main chunk warning. Codex did not run Playwright.
+
+**Developer acceptance, December 14, 2026.** The developer accepted 8H4A including 8H4A.1. Vitest and all 59 Playwright tests passed.
+
+## 8H4B — Production activation, rollback and startup recovery
+
+[Activation tests](../src/storage/dexie/backupActivation.test.js) pair isolated fake IndexedDB factories with a simulated Web Locks manager. Coverage includes competing sessions, unavailable exclusivity, stale and released ownership, pending writes, atomic switch, portable preferences, interrupted staging, pre-seed verification, rollback and missing or contradictory recovery evidence. Cleanup cases cover changed previous data, a blocked native delete, a terminal failure followed by retry, uncertain deletion and loss of the accepted database.
+
+December 14, 2026 verification passed 82 focused tests and all 1,212 Vitest tests across 100 files on Node 24. The full suite required Git subprocess access for disposable fixtures. Production build passed with 17 precache entries and the existing 689 kB main chunk warning. Whitespace checks passed. Codex did not run Playwright. Real multi-tab lock scheduling, browser termination and developer acceptance remain outstanding for 8H4B.

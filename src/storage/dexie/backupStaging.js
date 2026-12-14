@@ -7,13 +7,26 @@ import { createGardenDatabaseName } from './databaseNames.js';
 import { createGardenDatabase, databaseExists, validateGardenSchema } from './gardenDatabase.js';
 import { restoreDatabase } from './restoreDatabase.js';
 
+// Only the marker returned by this live preparation can authorize activation.
+const preparations = new WeakMap();
+
+export function livePreparation(marker) {
+	const preparation = preparations.get(marker);
+	if (!preparation?.db.isOpen() || !matchesRestoreMarker(preparation.marker, marker)) {
+		throw new Error('Verified staging ownership lost.');
+	}
+	return preparation;
+}
+
 const liveOperations = new Set();
 const pendingDeletes = new Set();
 
-function matches(current, expected) {
+export function matchesRestoreMarker(current, expected) {
 	return current === expected || (current && expected &&
 		current.operationId === expected.operationId && current.databaseName === expected.databaseName &&
 		current.sourceDatabase === expected.sourceDatabase && current.phase === expected.phase &&
+		current.showWelcomeAtStartup === expected.showWelcomeAtStartup &&
+		current.sourceFingerprint === expected.sourceFingerprint && current.deleting === expected.deleting &&
 		current.type === expected.type && current.fingerprint === expected.fingerprint);
 }
 
@@ -22,28 +35,28 @@ function cleanupFailure(marker, cause, originalError) {
 		{ code: 'STAGING_CLEANUP_FAILED', marker, originalError });
 }
 
-export function createStagingAdapter(dependencies) {
-	// Dexie's default dynamic open issues deleteDatabase on a missing name.
-	// Take over the creation event and abort it without queuing that delete.
-	async function openExisting(name) {
-		const db = new Dexie(name, { ...dependencies, allowEmptyDB: true });
-		let missing = false;
-		db.on('populate', transaction => {
-			missing = true;
-			transaction.abort();
-		});
-		try {
-			await db.open();
-			return db;
-		} catch (cause) {
-			db.close();
-			if (missing && cause.name === 'AbortError') return null;
-			throw cause;
-		}
+// Dexie's default dynamic open issues deleteDatabase on a missing name.
+// Take over the creation event and abort it without queuing that delete.
+export async function openExisting(name, dependencies) {
+	const db = new Dexie(name, { ...dependencies, allowEmptyDB: true });
+	let missing = false;
+	db.on('populate', transaction => {
+		missing = true;
+		transaction.abort();
+	});
+	try {
+		await db.open();
+		return db;
+	} catch (cause) {
+		db.close();
+		if (missing && cause.name === 'AbortError') return null;
+		throw cause;
 	}
+}
 
+export function createStagingAdapter(dependencies) {
 	async function withControl(action) {
-		const control = await openExisting(CONTROL_DATABASE_NAME);
+		const control = await openExisting(CONTROL_DATABASE_NAME, dependencies);
 		if (!control) throw new Error('Missing staging control database.');
 		try {
 			if (!validateControlSchema(control)) throw new Error('Invalid control schema.');
@@ -59,7 +72,7 @@ export function createStagingAdapter(dependencies) {
 			function transition(expected, next) {
 				return control.transaction('rw', table, async () => {
 					const config = await read();
-					if (!matches(config.recoveryState, expected) ||
+					if (!matchesRestoreMarker(config.recoveryState, expected) ||
 						(next && !isStagingConfiguration({ ...config, recoveryState: next }))) {
 						throw new Error('Staging ownership changed.');
 					}
@@ -73,14 +86,14 @@ export function createStagingAdapter(dependencies) {
 	}
 
 	function exclusive(action) {
-		const locks = globalThis.navigator?.locks;
+		const locks = dependencies ? dependencies.locks : globalThis.navigator?.locks;
 		return locks ? locks.request('solace-garden-staging', () => withControl(action)) : withControl(action);
 	}
 
 	let live;
 
 	function release(expected) {
-		if (!live || !matches(live.marker, expected)) return false;
+		if (!live || !matchesRestoreMarker(live.marker, expected)) return false;
 		live.db.close();
 		live = undefined;
 		return true;
@@ -91,7 +104,7 @@ export function createStagingAdapter(dependencies) {
 	async function remove(db, marker, read, transition) {
 		const deleting = { ...marker, phase: 'discarding' };
 		await transition(marker, deleting);
-		if (!matches((await read()).recoveryState, deleting) || !db.isOpen()) {
+		if (!matchesRestoreMarker((await read()).recoveryState, deleting) || !db.isOpen()) {
 			throw new Error('Staging ownership lost before deletion.');
 		}
 		const blocked = new Promise(resolve => {
@@ -107,7 +120,7 @@ export function createStagingAdapter(dependencies) {
 		return Promise.race([completion, blocked]);
 	}
 
-	function stage(signal, fingerprint, verify) {
+	function stage(signal, fingerprint, verify, showWelcomeAtStartup) {
 		return exclusive(async (read, transition) => {
 			signal?.throwIfAborted();
 			const { activeDatabase, recoveryState } = await read();
@@ -119,7 +132,7 @@ export function createStagingAdapter(dependencies) {
 			const db = createGardenDatabase(databaseName, dependencies);
 			let created = false;
 			db.on('populate', () => { created = true; });
-			let marker = { type: 'staging', sourceDatabase: activeDatabase, operationId, databaseName, fingerprint, phase: 'reserved' };
+			let marker = { type: 'staging', sourceDatabase: activeDatabase, operationId, databaseName, fingerprint, showWelcomeAtStartup, phase: 'reserved' };
 			signal?.throwIfAborted();
 			liveOperations.add(operationId);
 			let reserved = false;
@@ -140,6 +153,7 @@ export function createStagingAdapter(dependencies) {
 				marker = verified;
 				signal?.throwIfAborted();
 				live = { db, marker: { ...marker } };
+				preparations.set(marker, live);
 				return { marker, comparison };
 			} catch (originalError) {
 				if (!reserved) throw originalError;
@@ -185,7 +199,7 @@ export function createStagingAdapter(dependencies) {
 	function discard(expected) {
 		return exclusive(async (read, transition) => {
 			const { recoveryState: marker } = await read();
-			if (!marker || !matches(marker, expected)) throw new Error('Staging ownership changed.');
+			if (!marker || !matchesRestoreMarker(marker, expected)) throw new Error('Staging ownership changed.');
 			if (liveOperations.has(marker.operationId)) throw new Error('Staging still running.');
 
 			async function abandon(reason) {
@@ -197,7 +211,7 @@ export function createStagingAdapter(dependencies) {
 				};
 			}
 
-			const original = live?.db.isOpen() && matches(live.marker, marker);
+			const original = live?.db.isOpen() && matchesRestoreMarker(live.marker, marker);
 			if (live && !original) release(live.marker);
 			let db;
 			try {
@@ -214,7 +228,7 @@ export function createStagingAdapter(dependencies) {
 					if (marker.phase === 'discarding') return await abandon('DELETE_UNCONFIRMED');
 					if (marker.phase === 'reserved') return await abandon('CREATION_UNCONFIRMED');
 					if (!marker.fingerprint) return await abandon('MISSING_FINGERPRINT');
-					db = await openExisting(marker.databaseName);
+					db = await openExisting(marker.databaseName, dependencies);
 					if (!db) {
 						await transition(marker, null);
 						return { status: 'missing' };

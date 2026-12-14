@@ -70,7 +70,18 @@ export function validateConfiguration(record) {
 		return false;
 	}
 
-	return record.recoveryState === null || isInitialConfiguration(record) || isStagingConfiguration(record);
+	if (record.previousDatabase === null) {
+		return record.recoveryState === null || isInitialConfiguration(record) || isStagingConfiguration(record);
+	}
+	const state = record.recoveryState;
+	return ['activating', 'cleanup-pending'].includes(state?.type) &&
+		(state.deleting === undefined || (state.type === 'cleanup-pending' && state.deleting === true)) &&
+		state.phase === 'verified' && state.databaseName === record.activeDatabase &&
+		state.sourceDatabase === record.previousDatabase && record.activeDatabase !== record.previousDatabase &&
+		typeof state.operationId === 'string' && state.databaseName === createGardenDatabaseName(() => state.operationId) &&
+		typeof state.showWelcomeAtStartup === 'boolean' &&
+		[state.fingerprint, state.sourceFingerprint].every(value =>
+			typeof value === 'string' && /^sha256:[0-9a-f]{64}$/.test(value));
 }
 
 export function validateControlSchema(database) {

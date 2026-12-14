@@ -63,7 +63,7 @@ export function createStagingService(adapter, {
 					throw failure('STAGING_MISMATCH', 'Staging readback failed verification.', { validation, comparison });
 				}
 				return comparison;
-			});
+			}, report.configuration.preferences.showWelcomeAtStartup);
 			return { status: 'verified', marker, comparison, storage, warnings };
 		} catch (cause) {
 			if (cause.code === 'STAGING_CLEANUP_FAILED') throw cause;

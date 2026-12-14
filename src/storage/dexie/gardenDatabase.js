@@ -108,6 +108,7 @@ export async function openGardenDatabase(
 	}
 
 	const database = createGardenDatabase(databaseName, dependencies);
+	if (!allowCreate) database.on('populate', transaction => transaction.abort());
 
 	try {
 		await database.open();

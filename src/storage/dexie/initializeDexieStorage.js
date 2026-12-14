@@ -1,3 +1,5 @@
+import { applicationAccess } from './applicationAccess.js';
+import { activate, recoverRestore } from './backupActivation.js';
 import { createBackupSnapshotSource } from './backupSnapshot.js';
 import { startupDiagnostics } from './startupDiagnostics.js';
 import {
@@ -27,6 +29,10 @@ import { createGardenTemplatesRepository } from './gardenTemplatesRepository.js'
 import { createLocationsService } from '../../services/locations.js';
 
 const RECOVERY_DETAILS = {
+	RESTORE_RECOVERY_FAILED: {
+		message: 'Garden could not establish safe access to the restored data.',
+		action: 'Close other Garden instances and retry. Preserve site data if the problem continues.',
+	},
 	CONTROL_OPEN_FAILED: {
 		message: 'The local storage configuration could not be opened.',
 		action: 'Retry. If this continues, preserve this browser profile before seeking help.',
@@ -81,12 +87,26 @@ function recoveryRequired(code, stage, cause) {
 	};
 }
 
-export async function initializeDexieStorage({
+export async function initializeDexieStorage(options = {}) {
+	let access;
+	try {
+		const locks = options.dependencies ? options.dependencies.locks : globalThis.navigator?.locks;
+		access = applicationAccess(locks);
+		const session = await access.start(() => initialize(options, access, locks));
+		if (session.status !== 'ready') access.close();
+		return session;
+	} catch (error) {
+		access?.close();
+		return recoveryRequired('RESTORE_RECOVERY_FAILED', 'application-access', error);
+	}
+}
+
+async function initialize({
 	dependencies,
 	randomUUID,
 	now,
 	openGarden = openGardenDatabase,
-} = {}) {
+}, access, locks) {
 	let controlDatabase;
 	let gardenDatabase;
 	let hasControlDatabase;
@@ -123,6 +143,7 @@ export async function initializeDexieStorage({
 			randomUUID,
 			onStage: (stage) => { initializationStage = stage; },
 		});
+		if (hasControlDatabase) controlDatabase.on('populate', transaction => transaction.abort());
 		initializationStage = 'control-open';
 		await controlDatabase.open();
 		initializationStage = 'control-schema';
@@ -152,9 +173,24 @@ export async function initializeDexieStorage({
 
 	const initializationInProgress = isInitialConfiguration(configuration);
 
+	let recovery;
+	if (configuration.recoveryState && !initializationInProgress &&
+		(locks || configuration.recoveryState.type !== 'staging')) {
+		initializationStage = 'restore-recovery';
+		try {
+			const result = await access.recover(() => recoverRestore(controlDatabase, configuration, dependencies));
+			configuration = result.configuration;
+			gardenDatabase = result.database;
+			recovery = result.recovery;
+		} catch (error) {
+			controlDatabase.close();
+			return recover('RESTORE_RECOVERY_FAILED', error);
+		}
+	}
+
 	try {
 		initializationStage = 'garden-open';
-		gardenDatabase = await openGarden(configuration.activeDatabase, {
+		gardenDatabase ??= await openGarden(configuration.activeDatabase, {
 			allowCreate: initializationInProgress,
 			dependencies,
 		});
@@ -197,14 +233,28 @@ export async function initializeDexieStorage({
 		gardenTemplates: createGardenTemplatesRepository(gardenDatabase, { randomUUID }),
 	});
 
+	function close() {
+		gardenDatabase.close();
+		access.close();
+	}
+
 	return {
 		status: 'ready',
+		recovery,
+		pendingPreferences: configuration.pendingPreferences,
+		async activateRestore(marker, { authorized } = {}) {
+			if (authorized !== true) throw new Error('Explicit restore authorization required.');
+			return access.activate(() => locks.request('solace-garden-staging', () =>
+				activate(gardenDatabase, marker, dependencies, close)), close);
+		},
+		restart() {
+			close();
+			return initializeDexieStorage({ dependencies, randomUUID, now, openGarden });
+		},
 		databaseName: configuration.activeDatabase,
 		backupSnapshotSource: createBackupSnapshotSource(gardenDatabase),
 		repositories,
-		close() {
-			gardenDatabase.close();
-		},
+		close,
 	};
 }
 
