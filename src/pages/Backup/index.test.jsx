@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import fixture from '../../../tests/fixtures/sample-data.json';
 import { Backup } from './index.jsx';
+import { Alert } from '../../components/Alert.jsx';
 import { ConfirmDialog } from '../../components/ConfirmDialog.jsx';
 import { Preview, Warnings } from './Preview.jsx';
 
@@ -36,6 +37,7 @@ function nodes(node) {
 }
 const text = node => nodes(node).filter(value => typeof value === 'string').join(' ');
 const button = label => nodes(render()).find(node => node.type === 'button' && text(node).includes(label))?.props;
+const progress = () => nodes(render()).filter(node => node.type === 'progress');
 const dialog = () => nodes(render()).find(node => node.type === ConfirmDialog).props;
 const select = (section, file) => nodes(render()).find(node => node.props?.id === 'backup-' + section)
 	.props.onChange({ currentTarget: { files: [file] } });
@@ -94,6 +96,14 @@ it('downloads, independently validates, previews and activates only after verifi
 	await vi.waitFor(() => expect(dialog().open).toBe(true));
 	const old = dialog();
 	expect(old).toMatchObject({ title: 'Confirm Restore', confirmLabel: 'Replace My Data', confirmTheme: 'danger' });
+	const checks = nodes(old.children).filter(node => node.type === 'li');
+	expect(checks.map(item => text(item).trim())).toEqual(['Backup verified', 'Temporary copy prepared', 'Temporary copy checked']);
+	for (const item of checks) {
+		expect(nodes(item).find(node => node.type === 'i').props).toMatchObject({
+			class: 'bi bi-check-circle-fill fg-success', 'aria-hidden': 'true',
+		});
+	}
+	expect(text(old.children)).toMatch(/Temporary copy checked.*Are you sure you want to replace your current Garden data with the data from this backup\?/);
 	expect(text(render())).toContain('This action cannot be undone.');
 	expect(text(render())).toContain('could not estimate');
 	old.onCancel();
@@ -110,6 +120,36 @@ it('downloads, independently validates, previews and activates only after verifi
 	expect(location.reload).toHaveBeenCalledOnce();
 	expect(hooks.session.discard).toHaveBeenCalledOnce();
 	expect(text(render())).not.toContain('was restored');
+});
+
+it('keeps creation and validation progress and shows one cancellable preparation alert through readback', async () => {
+	const download = create();
+	expect(progress()).toHaveLength(1);
+	const file = await download;
+	const validation = select('validate', file);
+	expect(progress()).toHaveLength(1);
+	await validation;
+	await select('restore', file);
+	let reportPhase;
+	hooks.session.prepare.mockImplementationOnce(async (_, { onProgress }) => {
+		reportPhase = onProgress;
+		return hooks.prepared;
+	});
+	const done = button('Restore Backup').onClick();
+	for (const phase of ['validate', 'estimate', 'write', 'verify']) {
+		reportPhase(phase);
+		const alerts = nodes(render()).filter(node => node.type === Alert && text(node).includes('Preparing your backup for restoration…'));
+		expect(alerts).toHaveLength(1);
+		expect(alerts[0].props.type).toBe('info');
+		expect(text(alerts[0])).toContain('Your current Garden data will remain unchanged until you confirm replacement.');
+		expect(progress()).toHaveLength(0);
+		expect(text(dialog().children)).not.toContain('Temporary copy checked');
+	}
+	button('Cancel').onClick();
+	await done;
+	expect(text(render())).toContain('Cancelled');
+	expect(text(render())).not.toContain('Preparing your backup for restoration…');
+	expect(dialog().open).toBe(false);
 });
 
 it('invalidates the old preview immediately and rejects competing operations', async () => {
@@ -160,6 +200,7 @@ it('requires explicit continuation and reports runtime quota failure', async () 
 	const done = button('Restore Backup').onClick();
 	await vi.waitFor(() => expect(button('Continue Anyway')).toBeTruthy());
 	expect(dialog().open).toBe(false);
+	expect(text(dialog().children)).not.toContain('Backup verified');
 	button('Continue Anyway').onClick();
 	await done;
 	expect(hooks.session.prepare.mock.calls[1][1].continueIfInsufficient).toBe(true);

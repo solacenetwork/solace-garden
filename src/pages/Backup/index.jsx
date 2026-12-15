@@ -15,13 +15,7 @@ import { invalidReason, Preview, Warnings } from './Preview.jsx';
 import '../Settings/style.css';
 import './style.css';
 
-const progress = {
-	validate: 'Rechecking your backup…',
-	save: 'Finishing pending saves…',
-	estimate: 'Checking available storage…',
-	write: 'Writing a separate copy of your backup…',
-	verify: 'Reading back and verifying your data…',
-};
+const completedChecks = ['Backup verified', 'Temporary copy prepared', 'Temporary copy checked'];
 
 function failure(error, operation) {
 	if (error.code === 'DRAFT_SAVE_FAILED') return 'Restore stopped because Garden could not save a draft. Keep this tab open, check available storage, then try Restore Backup again to retry the save.';
@@ -76,9 +70,8 @@ export function Backup() {
 			if (mounted.current) setResults(previous => ({ ...previous, [section]: { file, ...result } }));
 		}
 		const preview = operation === 'restore' ? results.restore.report : undefined;
-		update({ report: preview, message: {
-			create: 'Preparing your backup…', validate: 'Checking your backup…', restore: progress.validate,
-		}[operation] });
+		if (operation === 'restore') update({ report: preview, preparing: true });
+		else update({ message: operation === 'create' ? 'Preparing your backup…' : 'Checking your backup…' });
 		try {
 			if (operation === 'create') {
 				const archive = await exportBackup({ source: storage.backupSnapshotSource, signal });
@@ -97,7 +90,10 @@ export function Backup() {
 			} else {
 				restarting = await restoreBackup(file, {
 					staging: createBackupStaging(), session: storage, signal, ask,
-					onProgress: phase => update({ report: preview, message: progress[phase] }),
+					onProgress(phase) {
+						if (phase === 'validate') update({ report: preview, preparing: true });
+						if (phase === 'save') update({ report: preview, message: 'Finishing pending saves…' });
+					},
 					onAbandoned: () => { if (mounted.current) setCleanupError('abandoned'); },
 					beginActivation() {
 						if (selected.current !== file || !mounted.current) throw new Error('Selection changed');
@@ -161,10 +157,14 @@ export function Backup() {
 	function feedback(section) {
 		const result = results[section];
 		return <>
+			{result?.preparing && <Alert type="info">
+				<strong class="d-block">Preparing your backup for restoration…</strong>
+				Your current Garden data will remain unchanged until you confirm replacement.
+			</Alert>}
 			{result?.message && <Alert key={result.message}>{result.message}</Alert>}
 			{result?.error && <Alert key={result.error} type="danger">{result.error}</Alert>}
 			{busy === section && !decision && <div class="backup-progress">
-				<progress aria-label={result.message} />
+				{!result.preparing && <progress aria-label={result.message} />}
 				{!activating && <button class="btn-outline" type="button" onClick={() => active.current?.abort()}>Cancel</button>}
 			</div>}
 		</>;
@@ -236,6 +236,11 @@ export function Backup() {
 			</div>
 			<ConfirmDialog open={decision?.kind === 'confirm'} title="Confirm Restore" confirmLabel="Replace My Data" confirmTheme="danger"
 				onCancel={() => decision?.answer(false)} onConfirm={() => decision?.kind === 'confirm' && decision.answer(true)}>
+				{decision?.kind === 'confirm' && <ul class="list-unstyled">
+					{completedChecks.map(check => (
+						<li key={check}><i class="bi bi-check-circle-fill fg-success" aria-hidden="true" /> {check}</li>
+					))}
+				</ul>}
 				<p>Are you sure you want to replace your current Garden data with the data from this backup?</p>
 				<p><strong>This action cannot be undone.</strong></p>
 				{decision?.kind === 'confirm' && decision.warning && <Alert type="warning">{decision.warning}</Alert>}

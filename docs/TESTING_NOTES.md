@@ -461,3 +461,9 @@ December 14, 2026 verification passed 68 focused Vitest tests and all 1,238 test
 [Backup workflow tests](../src/pages/Backup/index.test.jsx) exercise scheduled, already failing and in-flight draft writes. Verify that failure discards staging, leaves activation and reload untouched, and offers a retry. After recovery, verify that the retained snapshot saves and only a newly verified and confirmed marker activates. [Autosave tests](../src/services/draftAutosave.test.js) cover failed deletion, ordinary flush recovery, superseding edits and explicit stop.
 
 December 14, 2026 verification passed 84 focused tests, 1,243 full Vitest tests across 103 files, the production build and whitespace checks. The build retained 17 precache entries and the existing main chunk size warning. Codex did not run Playwright.
+
+## 8H4C.2.2 — Restore preparation feedback
+
+Check that Restore Backup shows a cancellable informational alert through preparation, including after quota continuation. Creation and independent validation retain their progress bars. Only after verified readback should Confirm Restore show “Backup verified”, “Temporary copy prepared” and “Temporary copy checked” with success icons above the existing replacement question. Check the storage warning when estimates are unavailable and confirm that dismissal still cancels replacement.
+
+December 15, 2026 verification passed 58 focused tests, all 1,244 Vitest tests across 103 files, the production build and whitespace checks. The build retained 17 precache entries and the existing main chunk size warning. Codex did not run Playwright or manual acceptance.
