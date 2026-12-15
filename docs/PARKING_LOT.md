@@ -13,6 +13,13 @@ Consider these options alongside [UI-025](UI_ISSUES.md#ui-025--standardize-appli
 - Evaluate Preact Signals for delivering new feedback to an already mounted page and Bootstrap Toasts for a sequence of distinct notifications.
 - Revisit optional automatic dismissal (proposed default 3000 ms, 0 for persistent display), including keyboard focus, pointer interaction and accessibility. Keep critical information available.
 
+### Backup restore messages for 8T
+
+Replace the combined Web Locks message with guidance specific to the cause.
+
+- **Another instance open:** “Garden is open in another tab or window. Close it and try again.”
+- **Unsupported browser:** “Your browser doesn't support the features needed to safely restore a backup. Please try an updated browser.”
+
 ## Future idea: Android Web Share Target for SOLACE Garden Archives
 
 **Status (December 11, 2026):** Parked research; no assigned milestone. Investigate whether an installed Android PWA can receive `.sga` files from the system Share menu using Web Share Target. Verify WebAPK/browser support and whether incoming files can be handled locally without a server upload, including offline behavior. Feed the ordinary archive validation and explicit restore-confirmation workflow; never restore automatically. Keep the in-app file picker available. No native Android packaging or implementation authorized by this entry. See [Web Share Target](https://developer.chrome.com/docs/capabilities/web-apis/web-share-target).
