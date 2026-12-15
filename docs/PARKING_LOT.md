@@ -20,6 +20,19 @@ Replace the combined Web Locks message with guidance specific to the cause.
 - **Another instance open:** “Garden is open in another tab or window. Close it and try again.”
 - **Unsupported browser:** “Your browser doesn't support the features needed to safely restore a backup. Please try an updated browser.”
 
+## Browser capability baseline and graceful degradation
+
+Consider during 8U readiness, with an earlier 8T review if useful. Define the minimum features Garden needs to operate safely and identify which features are optional.
+
+- Check capabilities at startup so gardeners learn about limitations before starting an affected workflow. Detect actual feature support and distinguish browser limitations from connection or permission issues.
+- Keep Garden and existing data accessible wherever safe. Offer a fallback when available. Otherwise disable only the affected feature and explain why. For example, if Garden cannot obtain exclusive access for restoration, keep ordinary Garden use available.
+- Reserve a startup block for cases where no safe way to use Garden remains. Explain what went wrong and how to retry.
+- Treat memory and available storage estimates as advisory. Missing estimates alone must never prevent access.
+
+**Support FAQ example**
+
+**Why don’t I have this feature?** Your browser doesn’t support this feature. You can keep using the rest of Garden. Updating your browser or trying another supported browser may make the feature available.
+
 ## Future idea: Android Web Share Target for SOLACE Garden Archives
 
 **Status (December 11, 2026):** Parked research; no assigned milestone. Investigate whether an installed Android PWA can receive `.sga` files from the system Share menu using Web Share Target. Verify WebAPK/browser support and whether incoming files can be handled locally without a server upload, including offline behavior. Feed the ordinary archive validation and explicit restore-confirmation workflow; never restore automatically. Keep the in-app file picker available. No native Android packaging or implementation authorized by this entry. See [Web Share Target](https://developer.chrome.com/docs/capabilities/web-apis/web-share-target).
