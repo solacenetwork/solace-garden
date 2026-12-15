@@ -19,7 +19,11 @@ export async function restoreBackup(file, {
 		await ask('confirm', prepared.storage);
 		signal.throwIfAborted();
 		onProgress('save');
-		await settleDraftSaves();
+		try {
+			await settleDraftSaves();
+		} catch (cause) {
+			throw Object.assign(new Error('Could not save pending drafts.', { cause }), { code: 'DRAFT_SAVE_FAILED' });
+		}
 		signal.throwIfAborted();
 		beginActivation();
 		try {

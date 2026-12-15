@@ -24,6 +24,7 @@ const progress = {
 };
 
 function failure(error, operation) {
+	if (error.code === 'DRAFT_SAVE_FAILED') return 'Restore stopped because Garden could not save a draft. Keep this tab open, check available storage, then try Restore Backup again to retry the save.';
 	if (error.code === 'STAGING_QUOTA') return 'There is not enough device space to restore. Free some space and try again.';
 	if (error.code === 'INVALID_BACKUP') return invalidReason(error.report.errors[0]);
 	if (operation === 'restore') return 'Garden could not prepare this backup. Check browser storage and try again.';

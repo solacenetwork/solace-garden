@@ -197,3 +197,47 @@ it('cancels during save settlement and never authorizes a stale file', async () 
 	await stale.onClick();
 	expect(hooks.session.prepare).toHaveBeenCalledOnce();
 });
+
+it.each(['scheduled', 'previously failed', 'in flight'])('blocks activation for a failed %s draft until a fresh restore succeeds', async state => {
+	const { createDraftAutosave } = await import('../../services/draftAutosave.js');
+	const { done } = await prepare();
+	const error = new Error('storage unavailable');
+	const write = vi.fn().mockRejectedValue(error);
+	const autosave = createDraftAutosave({ write, onStatus() {} });
+	const snapshot = { name: 'Unsaved changes' };
+	let rejectWrite;
+	if (state === 'in flight') {
+		write.mockImplementationOnce(() => new Promise((_, reject) => { rejectWrite = reject; }));
+	}
+	autosave.schedule(snapshot);
+	if (state === 'previously failed') await autosave.flush();
+	if (state === 'in flight') {
+		void autosave.flush();
+		await vi.waitFor(() => expect(rejectWrite).toBeDefined());
+	}
+	dialog().onConfirm();
+	if (state === 'in flight') {
+		await vi.waitFor(() => expect(text(render())).toContain('Finishing pending saves'));
+		rejectWrite(error);
+	}
+	await done;
+	expect(write).toHaveBeenCalledTimes(state === 'previously failed' ? 2 : 1);
+	expect(hooks.storage.activateRestore).not.toHaveBeenCalled();
+	expect(location.reload).not.toHaveBeenCalled();
+	expect(hooks.session.discard).toHaveBeenCalledExactlyOnceWith(hooks.marker);
+	expect(text(render())).toContain('could not save a draft');
+	expect(button('Restore Backup').disabled).toBe(false);
+	expect(button('Download Backup').disabled).toBe(false);
+
+	write.mockResolvedValue(undefined);
+	const nextMarker = { databaseName: 'fresh' };
+	hooks.session.prepare.mockResolvedValueOnce({ ...hooks.prepared, marker: nextMarker });
+	const retry = button('Restore Backup').onClick();
+	await vi.waitFor(() => expect(dialog().open).toBe(true));
+	dialog().onConfirm();
+	await retry;
+	expect(write.mock.calls.at(-1)[0]).toBe(snapshot);
+	expect(write).toHaveBeenCalledTimes(state === 'previously failed' ? 3 : 2);
+	expect(hooks.storage.activateRestore).toHaveBeenCalledExactlyOnceWith(nextMarker, { authorized: true });
+	expect(location.reload).toHaveBeenCalledOnce();
+});

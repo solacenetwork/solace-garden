@@ -455,3 +455,9 @@ Use a disposable browser profile with distinguishable original and imported reco
 - Check rollback to Backup & Restore, interrupted preparation, cleanup retry and the recovery screen with isolated fixtures. Verify offline and installed-app behavior on target devices.
 
 December 14, 2026 verification passed 68 focused Vitest tests and all 1,238 tests across 103 files on Node 24. The full suite required Git subprocess access for disposable fixtures. The production build passed with 17 precache entries and a 707 kB main chunk warning. Whitespace checks passed. Codex did not run Playwright or manual acceptance for 8H4C.2.
+
+## 8H4C.2.1 — Failed draft settlement
+
+[Backup workflow tests](../src/pages/Backup/index.test.jsx) exercise scheduled, already failing and in-flight draft writes. Verify that failure discards staging, leaves activation and reload untouched, and offers a retry. After recovery, verify that the retained snapshot saves and only a newly verified and confirmed marker activates. [Autosave tests](../src/services/draftAutosave.test.js) cover failed deletion, ordinary flush recovery, superseding edits and explicit stop.
+
+December 14, 2026 verification passed 84 focused tests, 1,243 full Vitest tests across 103 files, the production build and whitespace checks. The build retained 17 precache entries and the existing main chunk size warning. Codex did not run Playwright.

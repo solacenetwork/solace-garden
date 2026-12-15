@@ -2,7 +2,11 @@
 const saving = new Set();
 
 export async function settleDraftSaves() {
-	while (saving.size) await Promise.all([...saving].map(flush => flush()));
+	while (saving.size) {
+		const results = await Promise.allSettled([...saving].map(settle => settle()));
+		const failure = results.find(result => result.status === 'rejected');
+		if (failure) throw failure.reason;
+	}
 }
 
 export function createDraftAutosave({
@@ -54,15 +58,22 @@ export function createDraftAutosave({
 				}
 			}
 		});
-		saving.add(flush);
+		saving.add(settle);
 		unregisterWhenSettled();
 		return writeChain;
+	}
+
+	// Ordinary flush reports errors through onStatus. Restore also needs a
+	// failing result before another pass could retry the same snapshot.
+	async function settle() {
+		await flush();
+		if (pendingNeedsRetry) throw new Error('Draft write still needs retry.');
 	}
 
 	function unregisterWhenSettled() {
 		const current = writeChain;
 		const finished = () => {
-			if (current === writeChain && timer === null) saving.delete(flush);
+			if (current === writeChain && timer === null && !pendingNeedsRetry) saving.delete(settle);
 		};
 		current.then(finished, finished);
 	}
@@ -76,7 +87,7 @@ export function createDraftAutosave({
 			if (timer !== null) {
 				clearTimer(timer);
 			}
-			saving.add(flush);
+			saving.add(settle);
 			timer = setTimer(flush, delay);
 		},
 

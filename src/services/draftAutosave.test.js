@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createDraftAutosave } from './draftAutosave.js';
+import { createDraftAutosave, settleDraftSaves } from './draftAutosave.js';
 
 describe('Draft autosave failure recovery', () => {
 	it('retries a failed snapshot without another field change and clears the error status', async () => {
@@ -57,4 +57,29 @@ describe('Draft autosave failure recovery', () => {
 		expect(write.mock.calls.map(([value]) => value)).toEqual(['older', 'newer']);
 		expect(statuses.at(-1)).toBe('draft-saved');
 	});
+});
+
+it('retains a failed deletion until ordinary flush recovers it and unregisters it', async () => {
+	const write = vi.fn().mockRejectedValueOnce(new Error('storage full')).mockResolvedValue(undefined);
+	const autosave = createDraftAutosave({ write, onStatus() {} });
+	autosave.schedule(null);
+	await expect(settleDraftSaves()).rejects.toThrow();
+	expect(write).toHaveBeenCalledOnce();
+	await autosave.flush();
+	await settleDraftSaves();
+	expect(write.mock.calls).toEqual([[null], [null]]);
+});
+
+it('does not revive a stopped draft or retry a superseded failure', async () => {
+	const write = vi.fn().mockRejectedValue(new Error('storage full'));
+	const stopped = createDraftAutosave({ write, onStatus() {} });
+	const edited = createDraftAutosave({ write, onStatus() {} });
+	stopped.schedule('discarded');
+	edited.schedule('old');
+	await expect(settleDraftSaves()).rejects.toThrow();
+	await stopped.stop();
+	edited.schedule('new');
+	write.mockResolvedValue(undefined);
+	await settleDraftSaves();
+	expect(write.mock.calls).toEqual([['discarded'], ['old'], ['new']]);
 });
