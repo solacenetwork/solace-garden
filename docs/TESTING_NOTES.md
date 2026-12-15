@@ -405,7 +405,7 @@ The developer reported 1,160 Vitest and 59 Playwright tests passing. During 8H3B
 
 ## 8H3B — Backup & Restore
 
-[Workflow tests](../src/pages/Backup/index.test.jsx) use the sample dataset with real export, validation, sandbox restore and fake IndexedDB. The browser download boundary is mocked. Tests cover separate selections, invalid replacement files, warnings, cancellation, concurrent actions, unmount, quota failure and cleanup failure. See the [developer checklist](BACKUP_PROTOTYPE.md#8h3b--sandbox-workflow-acceptance) for physical devices, downloads, keyboard interaction and offline behavior. The developer accepted 8H3B on December 12, 2026. Manual, responsive layout, dialog, Vitest and Playwright checks passed.
+[Workflow tests](../src/pages/Backup/index.test.jsx) at 8H3B used the sample dataset with real export, validation, sandbox restore and fake IndexedDB. The browser download boundary is mocked. Tests cover separate selections, invalid replacement files, warnings, cancellation, concurrent actions, unmount, quota failure and cleanup failure. See the [developer checklist](BACKUP_PROTOTYPE.md#8h3b--sandbox-workflow-acceptance) for physical devices, downloads, keyboard interaction and offline behavior. The developer accepted 8H3B on December 12, 2026. Manual, responsive layout, dialog, Vitest and Playwright checks passed.
 
 Focused Vitest passed 76 tests across five files. Full Vitest passed 1,168 tests across 98 files. The production build passed with 17 precache entries and a 689 kB main chunk size warning. The emitted files contained the Settings backup route and no SGA Test Bench route or simulation labels.
 
@@ -415,7 +415,7 @@ An isolated Chrome component check at 360 and 1280 CSS pixels validated a genera
 
 [Staging tests](../src/services/backup/staging.test.js) export the sample dataset, validate it afresh and exercise the production adapter against isolated fake IndexedDB. Each case checks active records, pointers and preference writes. Coverage includes the exact capacity threshold, configurable overhead, denied or malformed estimates, explicit retry with changed bytes, runtime quota injection, cancellation, altered readback, restart, stale or unsafe markers, missing targets and blocked deletion with retry. [Sandbox tests](../src/services/backup/sandbox.test.js) exercise late transaction rollback through the same writer.
 
-Run `npm test -- src/services/backup/staging.test.js src/services/backup/sandbox.test.js src/storage/dexie/initializeDexieStorage.test.js` for the focused suite. These tests simulate interruption and quota pressure. Real browser storage limits, cross-tab activation and installed-PWA recovery require later integration acceptance. Settings still restores only to a sandbox.
+Run `npm test -- src/services/backup/staging.test.js src/services/backup/sandbox.test.js src/storage/dexie/initializeDexieStorage.test.js` for the focused suite. These tests simulate interruption and quota pressure. Real browser storage limits, cross-tab activation and installed-PWA recovery require later integration acceptance.
 
 December 14, 2026 verification passed all 52 focused tests and all 1,182 Vitest tests across 99 files. The full run used Node 24 with Git subprocess access for disposable repository fixtures. The production build passed with 17 precache entries and the existing main chunk warning (689 kB). Codex did not run Playwright for 8H4A.
 
@@ -440,3 +440,18 @@ December 14, 2026 verification passed 82 focused tests and all 1,212 Vitest test
 The [activation regressions](../src/storage/dexie/backupActivation.test.js) interrupt default Location setup, Garden Type seeding and snapshot source construction on first acceptance and again on Cleanup pending startup. Each failure retains both pointers without issuing a delete. A successful retry retires the original. Separate checks cover usable-session rejection, rejection after closure and failure to regain shared access.
 
 December 14, 2026 verification passed 87 focused tests, all 1,217 Vitest tests across 100 files, the production build and whitespace checks. The build retained 17 precache entries and the existing 689 kB main chunk warning. Codex did not run Playwright.
+
+## 8H4C.1 — Shared feedback
+
+The developer accepted 8H4C.1 and reported passing Vitest and Playwright suites.
+
+## 8H4C.2 — Production restore
+
+Use a disposable browser profile with distinguishable original and imported records. Settings now replaces real data. The development SGA Test Bench remains isolated.
+
+- Check export, separate validation, preview replacement and navigation. Exercise insufficient and unavailable storage estimates, cancellation during preparation and leaving the page. Verify the original remains active.
+- Check confirmation only after verification, initial Cancel focus, static backdrop, Escape, Close and repeated actions. Check refusal with another Garden instance open, then close it and retry.
+- Check reload to Settings, one success, imported records, device-local settings and the next normal launch with each Welcome value. Block preference storage and check for a separate warning. Refresh and revisit to check delivery once.
+- Check rollback to Backup & Restore, interrupted preparation, cleanup retry and the recovery screen with isolated fixtures. Verify offline and installed-app behavior on target devices.
+
+December 14, 2026 verification passed 68 focused Vitest tests and all 1,238 tests across 103 files on Node 24. The full suite required Git subprocess access for disposable fixtures. The production build passed with 17 precache entries and a 707 kB main chunk warning. Whitespace checks passed. Codex did not run Playwright or manual acceptance for 8H4C.2.

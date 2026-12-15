@@ -1,3 +1,4 @@
+import { restoreStartup } from './services/backup/restoreStartup.js';
 import { render } from 'preact';
 import { LocationProvider, Router, Route } from 'preact-iso';
 import 'bootstrap/dist/css/bootstrap.min.css';
@@ -141,6 +142,7 @@ async function startApplication() {
 	const { initializeStorage } = await import('./storage/index.js');
 	const storage = await initializeStorage();
 	globalThis.addEventListener('pagehide', () => storage.close?.(), { once: true });
+	globalThis.addEventListener('pageshow', event => { if (event.persisted) globalThis.location.reload(); });
 
 	if (import.meta.env.DEV && globalThis.location?.pathname === ARCHIVE_TEST_PATH) {
 		const { ArchiveTest } = await import('./dev/archivetest/ArchiveTest.jsx');
@@ -159,7 +161,7 @@ async function startApplication() {
 		return;
 	}
 
-	applyWelcomeStartupPreference();
+	if (!await restoreStartup(storage)) applyWelcomeStartupPreference();
 	render(<App storage={storage} />, root);
 }
 

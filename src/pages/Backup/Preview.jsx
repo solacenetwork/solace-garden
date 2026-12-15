@@ -34,7 +34,7 @@ export function Preview({ report }) {
 				<dd>{report.inventory.find(entry => entry.path === path).recordCount}</dd>
 			</div>)}
 		</dl>
-		<p>Includes your Welcome screen preference. Available device space has not been checked.</p>
+		<p>Includes your Welcome screen preference. Validation alone does not check available device space.</p>
 		<Warnings warnings={report.warnings} />
 	</>;
 }

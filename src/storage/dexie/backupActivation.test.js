@@ -5,6 +5,8 @@ import Dexie from 'dexie';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import fixture from '../../../tests/fixtures/sample-data.json';
+import { restoreStartup } from '../../services/backup/restoreStartup.js';
+import { consumeFlashMessages } from '../../services/flashMessages.js';
 import { exportBackup } from '../../services/backup/export.js';
 import { datasetFingerprint } from '../../services/backup/fingerprint.js';
 import { createBackupStaging } from '../backupStaging.js';
@@ -311,4 +313,31 @@ it('requires restart if an early rejection also loses the session lock', async (
 	});
 	await expect(session.backupSnapshotSource.capture()).rejects.toThrow();
 	expect((await read()).activeDatabase).toBe(source);
+});
+
+it.each([true, false])('acknowledges accepted Welcome preference once even when saving returns %s', async saved => {
+	await activate();
+	await restart();
+	const apply = vi.fn(() => saved);
+	const results = await Promise.all([session.acknowledgeRestore(apply), session.acknowledgeRestore(apply)]);
+	expect(results.filter(Boolean)).toEqual([{ applied: saved }]);
+	expect(apply).toHaveBeenCalledExactlyOnceWith(false);
+	expect((await read()).pendingPreferences).toBeUndefined();
+	await restart();
+	expect(session.pendingPreferences).toBeUndefined();
+	expect(session.databaseName).toBe(marker.databaseName);
+});
+
+it('delivers verified record warnings once through the startup destination', async () => {
+	await activate();
+	await restart();
+	const history = { replaceState: vi.fn() };
+	expect(await restoreStartup(session, history)).toBe(true);
+	expect(history.replaceState).toHaveBeenCalledWith(null, '', '/settings');
+	const messages = consumeFlashMessages('/settings');
+	expect(messages.filter(item => item.type === 'success')).toHaveLength(1);
+	expect(messages.filter(item => item.message.includes('Review these restored records'))).toHaveLength(1);
+	await restart();
+	expect(await restoreStartup(session, history)).toBe(false);
+	expect(consumeFlashMessages('/settings')).toEqual([]);
 });

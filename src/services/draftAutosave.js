@@ -1,3 +1,10 @@
+// Editors flush on unmount. Their serialized writes can outlive the route.
+const saving = new Set();
+
+export async function settleDraftSaves() {
+	while (saving.size) await Promise.all([...saving].map(flush => flush()));
+}
+
 export function createDraftAutosave({
 	write,
 	onStatus,
@@ -17,6 +24,7 @@ export function createDraftAutosave({
 			timer = null;
 		}
 		if (pendingValue === undefined) {
+			unregisterWhenSettled();
 			return writeChain;
 		}
 
@@ -46,7 +54,17 @@ export function createDraftAutosave({
 				}
 			}
 		});
+		saving.add(flush);
+		unregisterWhenSettled();
 		return writeChain;
+	}
+
+	function unregisterWhenSettled() {
+		const current = writeChain;
+		const finished = () => {
+			if (current === writeChain && timer === null) saving.delete(flush);
+		};
+		current.then(finished, finished);
 	}
 
 	return Object.freeze({
@@ -58,6 +76,7 @@ export function createDraftAutosave({
 			if (timer !== null) {
 				clearTimer(timer);
 			}
+			saving.add(flush);
 			timer = setTimer(flush, delay);
 		},
 
@@ -71,6 +90,7 @@ export function createDraftAutosave({
 				clearTimer(timer);
 				timer = null;
 			}
+			unregisterWhenSettled();
 			await writeChain.catch(() => undefined);
 		},
 	});

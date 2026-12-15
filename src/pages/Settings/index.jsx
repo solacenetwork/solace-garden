@@ -1,3 +1,4 @@
+import { FlashMessage } from '../../components/FlashMessage.jsx';
 import { useLocation } from 'preact-iso';
 import { PageHeader } from '../../components/PageHeader.jsx';
 import { useInterfaceMode } from '../../context/InterfaceModeContext.jsx';
@@ -42,6 +43,7 @@ export function Settings() {
 				actions={<a class="settings-close" href={returnPath} aria-label="Close" title="Close"><i class="bi bi-x-lg" aria-hidden="true"></i><span class="d-none sm:d-inline">Close</span></a>}
 			/>
 			<div class="page-content settings-content">
+				<FlashMessage />
 
 			<fieldset class="settings-card" aria-describedby="interface-mode-help">
 				<legend>Interface mode</legend>

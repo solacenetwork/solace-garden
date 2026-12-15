@@ -35,11 +35,12 @@ function quotaExceeded(error) {
 export function createStagingService(adapter, {
 	estimate = () => globalThis.navigator?.storage?.estimate(), multiplier = 2,
 } = {}) {
-	async function prepare(file, { signal, continueIfInsufficient = false } = {}) {
+	async function prepare(file, { signal, continueIfInsufficient = false, onProgress } = {}) {
 		signal?.throwIfAborted();
 		const { report, dataset } = await validateForRestore(file, { signal });
 		signal?.throwIfAborted();
 		if (!report.valid) throw failure('INVALID_BACKUP', 'Backup failed fresh validation.', { report });
+		onProgress?.('estimate');
 		const storage = await preflight(report.statistics.payloadBytes, multiplier, estimate);
 		signal?.throwIfAborted();
 		const warnings = [...report.warnings];
@@ -53,8 +54,10 @@ export function createStagingService(adapter, {
 		try {
 			const { marker, comparison } = await adapter.stage(signal, datasetFingerprint(dataset), async database => {
 				signal?.throwIfAborted();
+				onProgress?.('write');
 				await database.write(dataset, signal);
 				signal?.throwIfAborted();
+				onProgress?.('verify');
 				const restored = await database.read();
 				signal?.throwIfAborted();
 				const validation = validateBackupDataset(restored);

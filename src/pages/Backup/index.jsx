@@ -6,18 +6,27 @@ import { useStorage } from '../../context/StorageContext.jsx';
 import { getBackupReturn } from '../../routes.js';
 import { exportBackup } from '../../services/backup/export.js';
 import { BackupValidator } from '../../services/backup/validator.js';
-import { createBackupSandboxSession } from '../../storage/backupSandbox.js';
+import { createBackupStaging } from '../../storage/backupStaging.js';
+import { restoreBackup } from '../../services/backup/restore.js';
+import { Alert } from '../../components/Alert.jsx';
+import { FlashMessage } from '../../components/FlashMessage.jsx';
 import { createArchiveDownload } from '../../utils/archiveDownload.js';
 import { invalidReason, Preview, Warnings } from './Preview.jsx';
 import '../Settings/style.css';
 import './style.css';
 
-const notice = 'Temporary test only. Restore checks a separate copy and removes it afterward. Your actual Garden data and preferences stay unchanged.';
+const progress = {
+	validate: 'Rechecking your backup…',
+	save: 'Finishing pending saves…',
+	estimate: 'Checking available storage…',
+	write: 'Writing a separate copy of your backup…',
+	verify: 'Reading back and verifying your data…',
+};
 
 function failure(error, operation) {
-	if (error.code === 'SANDBOX_QUOTA') return 'There is not enough device space for the temporary copy. Free some space and try again.';
-	if (error.code === 'INVALID_SANDBOX_BACKUP') return invalidReason(error.report.errors[0]);
-	if (operation === 'restore') return 'Garden could not verify the temporary copy. Try another backup or check your browser storage.';
+	if (error.code === 'STAGING_QUOTA') return 'There is not enough device space to restore. Free some space and try again.';
+	if (error.code === 'INVALID_BACKUP') return invalidReason(error.report.errors[0]);
+	if (operation === 'restore') return 'Garden could not prepare this backup. Check browser storage and try again.';
 	if (operation === 'create' && error.code === 'INVALID_BACKUP_DATASET') return 'Some Garden records are incomplete. Review recently saved changes and try again.';
 	if (operation === 'create' && ['ARCHIVE_TOO_LARGE', 'EXTRACTED_TOO_LARGE'].includes(error.code)) return 'Your data exceeds the 100 MiB backup limit. Keep your original device data safe.';
 	if (operation === 'create') return 'Could not create or download the backup. Check browser storage and download permissions, then try again.';
@@ -29,8 +38,11 @@ export function Backup() {
 	const storage = useStorage();
 	const [results, setResults] = useState({});
 	const [busy, setBusy] = useState(null);
-	const [confirming, setConfirming] = useState(false);
+	const [decision, setDecision] = useState(null);
+	const [activating, setActivating] = useState(false);
+	const selected = useRef(null);
 	const [cleanupError, setCleanupError] = useState(null);
+	const restoreBlocked = storage.status !== 'ready' || (cleanupError && cleanupError !== 'abandoned');
 	const restoreInput = useRef(null);
 	const validateInput = useRef(null);
 	const active = useRef(null);
@@ -42,20 +54,21 @@ export function Backup() {
 			mounted.current = false;
 			active.current?.abort();
 		}
-		function pageHide(event) {
-			if (!event.persisted) release();
-		}
-		globalThis.addEventListener?.('pagehide', pageHide);
+		globalThis.addEventListener?.('pagehide', release);
 		return () => {
-			globalThis.removeEventListener?.('pagehide', pageHide);
+			globalThis.removeEventListener?.('pagehide', release);
 			release();
 		};
 	}, []);
 
 	async function run(section, operation, file) {
-		if (active.current || !mounted.current || confirming && operation !== 'restore') return;
+		if (active.current || !mounted.current) return;
+		if (operation === 'restore' && (selected.current !== file || restoreBlocked)) return;
+		if (section === 'restore' && operation === 'validate') selected.current = null;
 		const controller = new AbortController();
 		const { signal } = controller;
+		let restarting = false;
+		let root;
 		active.current = controller;
 		setBusy(section);
 		function update(result) {
@@ -63,7 +76,7 @@ export function Backup() {
 		}
 		const preview = operation === 'restore' ? results.restore.report : undefined;
 		update({ report: preview, message: {
-			create: 'Preparing your backup…', validate: 'Checking your backup…', restore: 'Restoring and checking a temporary copy…',
+			create: 'Preparing your backup…', validate: 'Checking your backup…', restore: progress.validate,
 		}[operation] });
 		try {
 			if (operation === 'create') {
@@ -76,44 +89,82 @@ export function Backup() {
 				const report = await BackupValidator.validate(file, { signal });
 				signal.throwIfAborted();
 				if (!report.valid) update({ error: invalidReason(report.errors[0]) });
-				else update({ report, message: report.warnings.length ? 'Valid backup with warnings.' : 'Valid backup.' });
-			} else {
-				const session = createBackupSandboxSession();
-				try {
-					await session.restore(file, { signal });
-				} finally {
-					// Dispose even when cancellation races a successful readback.
-					await session.dispose();
+				else {
+					if (section === 'restore') selected.current = file;
+					update({ report, message: report.warnings.length ? 'Valid backup with warnings.' : 'Valid backup.' });
 				}
-				signal.throwIfAborted();
-				update({ report: preview, message: 'Test restore complete. The temporary copy was verified and removed. Your Garden data is unchanged.' });
+			} else {
+				restarting = await restoreBackup(file, {
+					staging: createBackupStaging(), session: storage, signal, ask,
+					onProgress: phase => update({ report: preview, message: progress[phase] }),
+					onAbandoned: () => { if (mounted.current) setCleanupError('abandoned'); },
+					beginActivation() {
+						if (selected.current !== file || !mounted.current) throw new Error('Selection changed');
+						root = globalThis.document?.getElementById('app');
+						if (root) root.inert = true;
+						setActivating(true);
+						update({ report: preview, message: 'Replacing your data and restarting Garden…' });
+					},
+				});
+				if (restarting) {
+					globalThis.location.reload();
+				} else {
+					update({ report: preview, error: 'Garden could not activate this backup. Close other Garden tabs and windows, then retry in a browser that supports Web Locks.' });
+				}
 			}
 		} catch (error) {
-			if (error.code === 'SANDBOX_CLEANUP_FAILED') {
-				if (mounted.current) setCleanupError(error.databaseName);
-				else console.error(error.code, error.databaseName);
-				update({ error: 'Could not confirm removal of the temporary copy. Your Garden data is unchanged.' });
+			if (error.code === 'STAGING_CLEANUP_FAILED') {
+				if (mounted.current) setCleanupError(error.marker.databaseName);
+				else console.error(error.code, error.marker.databaseName);
+				update({ report: preview, error: 'Could not confirm cleanup. Close other Garden instances and restart Garden before trying again.' });
 			} else if (signal.aborted || error.name === 'AbortError') {
 				update({ report: preview, message: 'Cancelled. Your Garden data is unchanged.' });
 			} else {
-				update({ error: failure(error, operation), report: error.code === 'INVALID_SANDBOX_BACKUP' ? undefined : preview });
+				update({ error: failure(error, operation), report: error.code === 'INVALID_BACKUP' ? undefined : preview });
 			}
 		} finally {
-			active.current = null;
-			if (mounted.current) setBusy(null);
+			if (!restarting) {
+				if (root) root.inert = false;
+				active.current = null;
+				if (mounted.current) {
+					setActivating(false);
+					setBusy(null);
+				}
+			}
+		}
+
+		function ask(kind, capacity) {
+			signal.throwIfAborted();
+			const quota = kind === 'quota';
+			update({ report: preview, message: quota ? 'Waiting for your storage decision.' : 'Backup verified. Waiting for confirmation.' });
+			const warning = quota
+				? `Garden estimates it needs ${capacity.requiredBytes.toLocaleString()} bytes, but only ${capacity.availableBytes.toLocaleString()} bytes may be available. Restore may fail.`
+				: capacity.status === 'unavailable' ? 'Garden could not estimate available storage.' : null;
+			return new Promise(resolve => {
+				function cancel() { answer(false); }
+				function answer(yes) {
+					if (answered) return;
+					answered = true;
+					signal.removeEventListener('abort', cancel);
+					if (mounted.current) setDecision(null);
+					if (!yes) controller.abort();
+					resolve();
+				}
+				let answered = false;
+				signal.addEventListener('abort', cancel);
+				setDecision({ kind, warning, answer });
+			});
 		}
 	}
 
 	function feedback(section) {
 		const result = results[section];
 		return <>
-			<div role="status">
-				{result?.message && <p>{result.message}</p>}
-			</div>
-			{result?.error && <p role="alert">{result.error}</p>}
-			{busy === section && <div class="backup-progress">
+			{result?.message && <Alert key={result.message}>{result.message}</Alert>}
+			{result?.error && <Alert key={result.error} type="danger">{result.error}</Alert>}
+			{busy === section && !decision && <div class="backup-progress">
 				<progress aria-label={result.message} />
-				<button class="btn-outline" type="button" onClick={() => active.current?.abort()}>Cancel</button>
+				{!activating && <button class="btn-outline" type="button" onClick={() => active.current?.abort()}>Cancel</button>}
 			</div>}
 		</>;
 	}
@@ -147,6 +198,7 @@ export function Backup() {
 					<i class="bi bi-x-lg" aria-hidden="true" /><span class="d-none sm:d-inline">Close</span>
 				</a>} />
 			<div class="page-content backup-content">
+				<FlashMessage />
 				<section class="settings-card" aria-labelledby="create-heading">
 					<h2 id="create-heading">Create a Backup</h2>
 					<p>Save your latest changes first. Keep the downloaded .sga file somewhere safe. Anyone with the file can read it.</p>
@@ -159,12 +211,19 @@ export function Backup() {
 				</section>
 				<section class="settings-card" aria-labelledby="restore-heading">
 					<h2 id="restore-heading">Restore a Backup</h2>
-					<p class="backup-notice"><strong>{notice}</strong></p>
 					<p>A full restore replaces your current records, drafts and Welcome screen preference. Back up your current data before continuing.</p>
-					{cleanupError && <p role="alert">A temporary database may remain. Contact support with this name: <bdi>{cleanupError}</bdi>. Avoid clearing browser data.</p>}
+					{cleanupError && <Alert type="warning">{cleanupError === 'abandoned'
+						? 'A possible restore copy was preserved and may occupy storage.'
+						: <>A temporary database may remain. Avoid clearing browser data. <bdi>{cleanupError}</bdi></>}</Alert>}
 					{picker('restore')}
+					{decision?.kind === 'quota' && <>
+						<Alert type="warning">{decision.warning}</Alert>
+						<button type="button" class="btn-outline" onClick={() => decision.answer(false)}>Cancel</button>
+						<button type="button" class="btn-solid theme-primary" onClick={() => decision.answer(true)}>Continue Anyway</button>
+					</>}
 					{results.restore?.report?.valid && <button type="button" class="btn-solid theme-primary"
-						disabled={!!busy || !!cleanupError} onClick={() => setConfirming(true)}>
+						disabled={!!busy || !!restoreBlocked}
+						onClick={() => run('restore', 'restore', results.restore.file)}>
 						<i class="bi bi-upload" aria-hidden="true" /> Restore Backup
 					</button>}
 				</section>
@@ -174,14 +233,11 @@ export function Backup() {
 					{picker('validate')}
 				</section>
 			</div>
-			<ConfirmDialog open={confirming} title="Confirm Restore" confirmLabel="Replace My Data" confirmTheme="danger"
-				onCancel={() => setConfirming(false)} onConfirm={() => {
-					setConfirming(false);
-					if (confirming && results.restore?.report?.valid && !cleanupError) return run('restore', 'restore', results.restore.file);
-				}}>
+			<ConfirmDialog open={decision?.kind === 'confirm'} title="Confirm Restore" confirmLabel="Replace My Data" confirmTheme="danger"
+				onCancel={() => decision?.answer(false)} onConfirm={() => decision?.kind === 'confirm' && decision.answer(true)}>
 				<p>Are you sure you want to replace your current Garden data with the data from this backup?</p>
 				<p><strong>This action cannot be undone.</strong></p>
-				<p class="backup-notice">{notice}</p>
+				{decision?.kind === 'confirm' && decision.warning && <Alert type="warning">{decision.warning}</Alert>}
 			</ConfirmDialog>
 		</section>
 	);

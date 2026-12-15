@@ -1,0 +1,46 @@
+import { settleDraftSaves } from '../draftAutosave.js';
+
+// A single attempt owns its verified marker until disposal or handoff to startup.
+export async function restoreBackup(file, {
+	staging, session, signal, onProgress, ask, beginActivation, onAbandoned,
+}) {
+	let prepared = await staging.prepare(file, { signal, onProgress });
+	if (prepared.status === 'confirmation-required') {
+		await ask('quota', prepared.storage);
+		signal.throwIfAborted();
+		onProgress('validate');
+		prepared = await staging.prepare(file, { signal, onProgress, continueIfInsufficient: true });
+	}
+	if (prepared.status !== 'verified' || !prepared.marker) throw new Error('Unverified backup');
+	const { marker } = prepared;
+	let restart = false;
+	try {
+		signal.throwIfAborted();
+		await ask('confirm', prepared.storage);
+		signal.throwIfAborted();
+		onProgress('save');
+		await settleDraftSaves();
+		signal.throwIfAborted();
+		beginActivation();
+		try {
+			const result = await session.activateRestore(marker, { authorized: true });
+			restart = result.status === 'restart-required';
+		} catch (error) {
+			restart = error.restartRequired === true;
+		}
+		return restart;
+	} finally {
+		if (restart) {
+			staging.release(marker);
+		} else {
+			try {
+				const outcome = await staging.discard(marker);
+				if (outcome.status === 'pending') throw new Error('Cleanup pending');
+				if (outcome.status === 'abandoned') onAbandoned();
+			} catch (cause) {
+				staging.release(marker);
+				throw Object.assign(new Error('Cleanup failed', { cause }), { code: 'STAGING_CLEANUP_FAILED', marker });
+			}
+		}
+	}
+}

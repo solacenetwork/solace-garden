@@ -165,6 +165,8 @@ The developer reported 1,160 Vitest and 59 Playwright tests passing. See [testin
 
 ### 8H3B — sandbox workflow acceptance
 
+**Superseded for Settings by 8H4C.2.** Settings now replaces real Garden data. Use the [production checklist](TESTING_NOTES.md#8h4c2--production-restore) with disposable data. The following checks describe the earlier sandbox milestone only.
+
 Open Settings → Manage Backups. Close returns to Settings and preserves the original workspace reference. Direct entry at `/settings/backup` returns to Settings. The page runs locally, including in a production build. The separate development bench retains its diagnostic controls.
 
 1. Download an SGA and confirm the file is present. A download request alone cannot establish that the browser saved it. Keep the readable archive private.

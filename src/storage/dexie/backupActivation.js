@@ -14,10 +14,11 @@ async function verified(name, expected, dependencies) {
 	const db = await openExisting(name, dependencies);
 	try {
 		const rows = db && await restoreDatabase(db).read();
-		if (!rows || datasetFingerprint(rows) !== expected || !validateBackupDataset(rows).valid || !db.isOpen()) {
+		const validation = rows && validateBackupDataset(rows);
+		if (!validation?.valid || datasetFingerprint(rows) !== expected || !db.isOpen()) {
 			throw new Error('Restore fingerprint verification failed.');
 		}
-		return db;
+		return { database: db, warnings: validation.warnings };
 	} catch (error) {
 		db?.close();
 		throw error;
@@ -116,7 +117,7 @@ async function retire(control, config, active, dependencies) {
 
 export async function recoverRestore(control, config, dependencies) {
 	const state = config.recoveryState;
-	let database;
+	let database, warnings;
 	try {
 		if (state.type === 'staging') {
 			database = await openExisting(config.activeDatabase, dependencies);
@@ -126,9 +127,9 @@ export async function recoverRestore(control, config, dependencies) {
 		}
 		if (state.type === 'activating') {
 			try {
-				database = await verified(config.activeDatabase, state.fingerprint, dependencies);
+				({ database, warnings } = await verified(config.activeDatabase, state.fingerprint, dependencies));
 			} catch {
-				database = await verified(config.previousDatabase, state.sourceFingerprint, dependencies);
+				({ database } = await verified(config.previousDatabase, state.sourceFingerprint, dependencies));
 				const configuration = await transition(control, config, {
 					activeDatabase: config.previousDatabase, previousDatabase: null, recoveryState: null,
 				}, [database]);
@@ -141,11 +142,14 @@ export async function recoverRestore(control, config, dependencies) {
 		} else {
 			// Accepted data may already contain new user writes.
 			database = await openExisting(config.activeDatabase, dependencies);
-			if (!database || !validateBackupDataset(await restoreDatabase(database).read()).valid) {
+			const validation = database && validateBackupDataset(await restoreDatabase(database).read());
+			if (!validation?.valid) {
 				throw new Error('Accepted database unavailable.');
 			}
+			warnings = validation.warnings;
 		}
-		return { configuration: config, database };
+		const messages = [...new Set(warnings.map(warning => warning.message))];
+		return { configuration: config, database, recovery: { recordWarnings: messages } };
 	} catch (error) {
 		database?.close();
 		throw error;

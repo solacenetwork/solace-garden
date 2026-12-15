@@ -1,8 +1,10 @@
+import { openExisting } from './backupStaging.js';
 import { applicationAccess } from './applicationAccess.js';
 import { activate, finishRestoreCleanup, recoverRestore } from './backupActivation.js';
 import { createBackupSnapshotSource } from './backupSnapshot.js';
 import { startupDiagnostics } from './startupDiagnostics.js';
 import {
+	CONTROL_DATABASE_NAME,
 	CONTROL_STORE_NAME,
 	MAIN_CONFIG_ID,
 } from './constants.js';
@@ -214,7 +216,8 @@ async function initialize({
 			// Exclusive recovery drained other sessions. The admission gate
 			// remains held through shared lock reacquisition and session setup.
 			initializationStage = 'restore-cleanup';
-			session.recovery = await finishRestoreCleanup(controlDatabase, configuration, gardenDatabase, dependencies);
+			const cleanup = await finishRestoreCleanup(controlDatabase, configuration, gardenDatabase, dependencies);
+			session.recovery = { ...recovery, ...cleanup };
 		}
 		return session;
 	} catch (error) {
@@ -258,6 +261,26 @@ async function initialize({
 			status: 'ready',
 			recovery,
 			pendingPreferences: configuration.pendingPreferences,
+			// Serialize one-time delivery across concurrently starting instances.
+			async acknowledgeRestore(applyPreference) {
+				if (!configuration.pendingPreferences) return;
+				const control = await openExisting(CONTROL_DATABASE_NAME, dependencies);
+				try {
+					const table = control.table(CONTROL_STORE_NAME);
+					return await control.transaction('rw', table, async () => {
+						const current = await table.get(MAIN_CONFIG_ID);
+						if (!validateConfiguration(current) || current.activeDatabase !== gardenDatabase.name ||
+							!gardenDatabase.isOpen()) throw new Error('Restore ownership changed.');
+						if (!current.pendingPreferences) return;
+						const { showWelcomeAtStartup } = current.pendingPreferences;
+						delete current.pendingPreferences;
+						await table.put(current);
+						return { applied: applyPreference(showWelcomeAtStartup) };
+					});
+				} finally {
+					control?.close();
+				}
+			},
 			async activateRestore(marker, options) {
 				try {
 					if (options?.authorized !== true) throw new Error('Explicit restore authorization required.');

@@ -1,8 +1,5 @@
-import { beforeEach, expect, it, vi } from 'vitest';
-import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import fixture from '../../../tests/fixtures/sample-data.json';
-import { createSandboxSession } from '../../services/backup/sandbox.js';
-import { createEmptySandbox } from '../../storage/dexie/backupSandbox.js';
 import { Backup } from './index.jsx';
 import { ConfirmDialog } from '../../components/ConfirmDialog.jsx';
 import { Preview, Warnings } from './Preview.jsx';
@@ -22,7 +19,7 @@ vi.mock('preact/hooks', () => ({
 vi.mock('preact-iso', () => ({ useLocation: () => ({ query: { ref: 'settings', settingsRef: 'notes' } }) }));
 vi.mock('../../components/ConfirmDialog.jsx', () => ({ ConfirmDialog: () => null }));
 vi.mock('../../context/StorageContext.jsx', () => ({ useStorage: () => hooks.storage }));
-vi.mock('../../storage/backupSandbox.js', () => ({ createBackupSandboxSession: () => hooks.session }));
+vi.mock('../../storage/backupStaging.js', () => ({ createBackupStaging: () => hooks.session }));
 vi.mock('../../utils/archiveDownload.js', () => ({ createArchiveDownload: (...args) => hooks.download(...args) }));
 
 function render() {
@@ -45,16 +42,24 @@ const select = (section, file) => nodes(render()).find(node => node.props?.id ==
 
 const stores = fixture.origins[0].indexedDB.find(db => db.stores.some(store => store.name === 'gardens')).stores;
 const dataset = Object.fromEntries(stores.map(({ name, records }) => [name, records.map(record => record.value)]));
-let indexedDB, download;
+let download;
+afterEach(() => vi.unstubAllGlobals());
 beforeEach(() => {
 	hooks.slots = [];
 	hooks.cleanup = null;
 	hooks.storage = { status: 'ready', backupSnapshotSource: { capture: vi.fn(async () => ({ dataset })) } };
 	download = { initiate: vi.fn(), dispose: vi.fn() };
 	hooks.download = vi.fn(() => download);
-	indexedDB = new IDBFactory();
-	const session = createSandboxSession(options => createEmptySandbox({ ...options, dependencies: { indexedDB, IDBKeyRange } }));
-	hooks.session = { restore: vi.fn(session.restore), dispose: vi.fn(session.dispose) };
+	hooks.marker = { databaseName: 'owned-test' };
+	hooks.prepared = { status: 'verified', marker: hooks.marker, storage: { status: 'unavailable' } };
+	hooks.session = {
+		prepare: vi.fn().mockResolvedValue(hooks.prepared),
+		discard: vi.fn().mockResolvedValue({ status: 'discarded' }),
+		release: vi.fn(),
+	};
+	hooks.storage.activateRestore = vi.fn().mockResolvedValue({ status: 'restart-required' });
+	vi.stubGlobal('location', { reload: vi.fn() });
+	vi.stubGlobal('history', { replaceState: vi.fn() });
 });
 
 async function create() {
@@ -63,13 +68,14 @@ async function create() {
 	return new File([blob], filename);
 }
 
-async function confirm() {
+async function prepare() {
 	await select('restore', await create());
-	button('Restore Backup').onClick();
-	return dialog().onConfirm();
+	const done = button('Restore Backup').onClick();
+	await vi.waitFor(() => expect(dialog().open).toBe(true));
+	return { done };
 }
 
-it('downloads, independently validates, previews and restores only after confirmation, then removes the copy', async () => {
+it('downloads, independently validates, previews and activates only after verified confirmation', async () => {
 	expect(render().props.children[0].props.actions.props.href).toBe('/settings?ref=notes');
 	const file = await create();
 	expect(file.name).toMatch(/\.sga$/);
@@ -83,18 +89,27 @@ it('downloads, independently validates, previews and restores only after confirm
 	await select('restore', file);
 	await select('validate', new Blob(['broken']));
 	expect(text(render())).toContain('Please choose a different .sga');
-	button('Restore Backup').onClick();
-	expect(dialog()).toMatchObject({ open: true, title: 'Confirm Restore', confirmLabel: 'Replace My Data', confirmTheme: 'danger' });
-	expect(text(render())).toContain('This action cannot be undone.');
-	dialog().onCancel();
+	const first = button('Restore Backup').onClick();
 	expect(dialog().open).toBe(false);
-	expect(hooks.session.restore).not.toHaveBeenCalled();
-	button('Restore Backup').onClick();
-	await dialog().onConfirm();
-	expect(hooks.session.restore).toHaveBeenCalledWith(file, { signal: expect.any(AbortSignal) });
-	expect(hooks.session.dispose).toHaveBeenCalledOnce();
-	expect(await indexedDB.databases()).toEqual([]);
-	expect(text(render())).toContain('verified and removed');
+	await vi.waitFor(() => expect(dialog().open).toBe(true));
+	const old = dialog();
+	expect(old).toMatchObject({ title: 'Confirm Restore', confirmLabel: 'Replace My Data', confirmTheme: 'danger' });
+	expect(text(render())).toContain('This action cannot be undone.');
+	expect(text(render())).toContain('could not estimate');
+	old.onCancel();
+	await first;
+	expect(hooks.session.discard).toHaveBeenCalledWith(hooks.marker);
+	const second = button('Restore Backup').onClick();
+	await vi.waitFor(() => expect(dialog().open).toBe(true));
+	old.onConfirm();
+	expect(hooks.storage.activateRestore).not.toHaveBeenCalled();
+	dialog().onConfirm();
+	dialog().onConfirm();
+	await second;
+	expect(hooks.storage.activateRestore).toHaveBeenCalledExactlyOnceWith(hooks.marker, { authorized: true });
+	expect(location.reload).toHaveBeenCalledOnce();
+	expect(hooks.session.discard).toHaveBeenCalledOnce();
+	expect(text(render())).not.toContain('was restored');
 });
 
 it('invalidates the old preview immediately and rejects competing operations', async () => {
@@ -119,27 +134,66 @@ it.each(['cancel', 'unmount'])('aborts capture without initiating a late downloa
 	if (action === 'cancel') expect(text(render())).toContain('Cancelled');
 });
 
-it('waits for disposal after cancellation during restore', async () => {
-	hooks.session.restore.mockImplementationOnce(async () => button('Cancel').onClick());
-	await confirm();
-	expect(hooks.session.dispose).toHaveBeenCalledOnce();
-	expect(text(render())).toContain('Cancelled');
-	expect(text(render())).not.toContain('Test restore complete');
+it.each(['cancel', 'unmount'])('discards even when verification races %s', async action => {
+	await select('restore', await create());
+	const done = button('Restore Backup').onClick();
+	if (action === 'cancel') button('Cancel').onClick();
+	else hooks.cleanup();
+	await done;
+	expect(hooks.session.discard).toHaveBeenCalledWith(hooks.marker);
+	expect(hooks.storage.activateRestore).not.toHaveBeenCalled();
 });
 
-it('keeps cleanup failures visible and blocks another restore', async () => {
-	hooks.session.restore.mockResolvedValueOnce({});
-	hooks.session.dispose.mockRejectedValueOnce({ code: 'SANDBOX_CLEANUP_FAILED', databaseName: 'owned-test' });
-	await confirm();
-	await select('restore', await create());
+it('blocks another restore when cleanup fails', async () => {
+	hooks.session.discard.mockRejectedValueOnce(new Error());
+	const { done } = await prepare();
+	dialog().onCancel();
+	await done;
 	expect(text(render())).toContain('owned-test');
 	expect(button('Restore Backup').disabled).toBe(true);
 });
 
-it('reports quota failure without exposing a successful restore', async () => {
-	hooks.session.restore.mockRejectedValueOnce({ code: 'SANDBOX_QUOTA' });
-	await confirm();
+it('requires explicit continuation and reports runtime quota failure', async () => {
+	await select('restore', await create());
+	hooks.session.prepare.mockResolvedValueOnce({ status: 'confirmation-required', storage: { requiredBytes: 99, availableBytes: 5 } })
+		.mockRejectedValueOnce({ code: 'STAGING_QUOTA' });
+	const done = button('Restore Backup').onClick();
+	await vi.waitFor(() => expect(button('Continue Anyway')).toBeTruthy());
+	expect(dialog().open).toBe(false);
+	button('Continue Anyway').onClick();
+	await done;
+	expect(hooks.session.prepare.mock.calls[1][1].continueIfInsufficient).toBe(true);
 	expect(text(render())).toContain('Free some space');
-	expect(hooks.session.dispose).toHaveBeenCalledOnce();
 	expect(button('Restore Backup').disabled).toBe(false);
+});
+
+it.each([true, false])('honors activation failure restartRequired=%s', async restartRequired => {
+	hooks.storage.activateRestore.mockRejectedValueOnce({ restartRequired });
+	const { done } = await prepare();
+	dialog().onConfirm();
+	await done;
+	expect(location.reload).toHaveBeenCalledTimes(Number(restartRequired));
+	expect(hooks.session.discard).toHaveBeenCalledTimes(Number(!restartRequired));
+	if (!restartRequired) expect(text(render())).toContain('Close other Garden');
+});
+
+it('cancels during save settlement and never authorizes a stale file', async () => {
+	const { createDraftAutosave } = await import('../../services/draftAutosave.js');
+	const { done } = await prepare();
+	let finish;
+	const write = vi.fn(() => new Promise(resolve => { finish = resolve; }));
+	const autosave = createDraftAutosave({ write, onStatus() {} });
+	autosave.schedule('pending');
+	dialog().onConfirm();
+	await vi.waitFor(() => expect(write).toHaveBeenCalledOnce());
+	expect(hooks.storage.activateRestore).not.toHaveBeenCalled();
+	button('Cancel').onClick();
+	finish();
+	await done;
+	expect(hooks.storage.activateRestore).not.toHaveBeenCalled();
+	expect(hooks.session.discard).toHaveBeenCalledOnce();
+	const stale = button('Restore Backup');
+	await select('restore', new Blob(['broken']));
+	await stale.onClick();
+	expect(hooks.session.prepare).toHaveBeenCalledOnce();
 });
