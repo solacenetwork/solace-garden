@@ -4,6 +4,7 @@ import { ConfirmDialog } from '../../components/ConfirmDialog.jsx';
 import { PageHeader } from '../../components/PageHeader.jsx';
 import { useStorage } from '../../context/StorageContext.jsx';
 import { getBackupReturn } from '../../routes.js';
+import { operationGuard } from '../../services/operationGuard.js';
 import { exportBackup } from '../../services/backup/export.js';
 import { BackupValidator } from '../../services/backup/validator.js';
 import { createBackupStaging } from '../../storage/backupStaging.js';
@@ -35,6 +36,7 @@ export function Backup() {
 	const [busy, setBusy] = useState(null);
 	const [decision, setDecision] = useState(null);
 	const [activating, setActivating] = useState(false);
+	const blocked = operationGuard.backupActive || operationGuard.updating;
 	const selected = useRef(null);
 	const [cleanupError, setCleanupError] = useState(null);
 	const restoreBlocked = storage.status !== 'ready' || (cleanupError && cleanupError !== 'abandoned');
@@ -59,6 +61,8 @@ export function Backup() {
 	async function run(section, operation, file) {
 		if (active.current || !mounted.current) return;
 		if (operation === 'restore' && (selected.current !== file || restoreBlocked)) return;
+		const release = operationGuard.beginBackup();
+		if (!release) return;
 		if (section === 'restore' && operation === 'validate') selected.current = null;
 		const controller = new AbortController();
 		const { signal } = controller;
@@ -123,6 +127,7 @@ export function Backup() {
 			if (!restarting) {
 				if (root) root.inert = false;
 				active.current = null;
+				release();
 				if (mounted.current) {
 					setActivating(false);
 					setBusy(null);
@@ -175,9 +180,9 @@ export function Backup() {
 		const id = `backup-${section}`;
 		const input = section === 'restore' ? restoreInput : validateInput;
 		return <>
-			<button type="button" class="btn-outline" aria-describedby={id + '-result'} disabled={!!busy}
+			<button type="button" class="btn-outline" aria-describedby={id + '-result'} disabled={blocked}
 				onClick={() => input.current.click()}>Choose a backup to {section}</button>
-			<input hidden ref={input} type="file" id={id} accept=".sga,.zip" disabled={!!busy}
+			<input hidden ref={input} type="file" id={id} accept=".sga,.zip" disabled={blocked}
 				onChange={({ currentTarget }) => {
 					const file = currentTarget.files?.[0];
 					currentTarget.value = '';
@@ -203,7 +208,7 @@ export function Backup() {
 				<section class="settings-card" aria-labelledby="create-heading">
 					<h2 id="create-heading">Create a Backup</h2>
 					<p>Save your latest changes first. Keep the downloaded .sga file somewhere safe. Anyone with the file can read it.</p>
-					<button type="button" class="btn-solid theme-primary" disabled={!!busy || storage.status !== 'ready'}
+					<button type="button" class="btn-solid theme-primary" disabled={blocked || storage.status !== 'ready'}
 						onClick={() => run('create', 'create')}>
 						<i class="bi bi-download" aria-hidden="true" /> Download Backup
 					</button>
@@ -223,7 +228,7 @@ export function Backup() {
 						<button type="button" class="btn-solid theme-primary" onClick={() => decision.answer(true)}>Continue Anyway</button>
 					</>}
 					{results.restore?.report?.valid && <button type="button" class="btn-solid theme-primary"
-						disabled={!!busy || !!restoreBlocked}
+						disabled={blocked || !!restoreBlocked}
 						onClick={() => run('restore', 'restore', results.restore.file)}>
 						<i class="bi bi-upload" aria-hidden="true" /> Restore Backup
 					</button>}

@@ -467,3 +467,14 @@ December 14, 2026 verification passed 84 focused tests, 1,243 full Vitest tests 
 Check that Restore Backup shows a cancellable informational alert through preparation, including after quota continuation. Creation and independent validation retain their progress bars. Only after verified readback should Confirm Restore show “Backup verified”, “Temporary copy prepared” and “Temporary copy checked” with success icons above the existing replacement question. Check the storage warning when estimates are unavailable and confirm that dismissal still cancels replacement.
 
 December 15, 2026 verification passed 58 focused tests, all 1,244 Vitest tests across 103 files, the production build and whitespace checks. The build retained 17 precache entries and the existing main chunk size warning. Codex did not run Playwright or manual acceptance.
+
+The developer accepted 8H4C, including draft settlement and restore preparation feedback.
+
+## 8H4D.1 — PWA update coordination
+
+Developer browser acceptance is pending. Use disposable data and two production builds in the same browser profile.
+
+- Detect a waiting worker during creation, validation or restore confirmation. Check that the notice waits until completion or cancellation cleanup and never activates automatically.
+- Start with a visible notice. Check the explanation, disabled Update now and available Later during backup work. Verify Later stays dismissed after cleanup. Without dismissal, verify Update now becomes available after cancellation or failure.
+- Request an update and verify download, both pickers and restore remain unavailable until reload. Check that an activation error permits retry and backup work.
+- Confirm restoration with a waiting update. Verify one controlled restart and the usual recovery or success feedback. Observe other open tabs and installed windows separately before deciding on cross-instance coordination.

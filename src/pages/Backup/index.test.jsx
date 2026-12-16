@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { createOperationGuard } from '../../services/operationGuard.js';
 import fixture from '../../../tests/fixtures/sample-data.json';
 import { Backup } from './index.jsx';
 import { Alert } from '../../components/Alert.jsx';
@@ -6,6 +7,10 @@ import { ConfirmDialog } from '../../components/ConfirmDialog.jsx';
 import { Preview, Warnings } from './Preview.jsx';
 
 const hooks = vi.hoisted(() => ({}));
+vi.mock('../../services/operationGuard.js', async importOriginal => ({
+	...await importOriginal(),
+	get operationGuard() { return hooks.guard; },
+}));
 vi.mock('preact/hooks', () => ({
 	useState(initial) {
 		const index = hooks.index++;
@@ -47,6 +52,7 @@ const dataset = Object.fromEntries(stores.map(({ name, records }) => [name, reco
 let download;
 afterEach(() => vi.unstubAllGlobals());
 beforeEach(() => {
+	hooks.guard = createOperationGuard();
 	hooks.slots = [];
 	hooks.cleanup = null;
 	hooks.storage = { status: 'ready', backupSnapshotSource: { capture: vi.fn(async () => ({ dataset })) } };
@@ -118,6 +124,7 @@ it('downloads, independently validates, previews and activates only after verifi
 	await second;
 	expect(hooks.storage.activateRestore).toHaveBeenCalledExactlyOnceWith(hooks.marker, { authorized: true });
 	expect(location.reload).toHaveBeenCalledOnce();
+	expect(hooks.guard.beginUpdate()).toBeNull();
 	expect(hooks.session.discard).toHaveBeenCalledOnce();
 	expect(text(render())).not.toContain('was restored');
 });
@@ -125,9 +132,11 @@ it('downloads, independently validates, previews and activates only after verifi
 it('keeps creation and validation progress and shows one cancellable preparation alert through readback', async () => {
 	const download = create();
 	expect(progress()).toHaveLength(1);
+	expect(hooks.guard.beginUpdate()).toBeNull();
 	const file = await download;
 	const validation = select('validate', file);
 	expect(progress()).toHaveLength(1);
+	expect(hooks.guard.beginUpdate()).toBeNull();
 	await validation;
 	await select('restore', file);
 	let reportPhase;
@@ -189,6 +198,7 @@ it('blocks another restore when cleanup fails', async () => {
 	const { done } = await prepare();
 	dialog().onCancel();
 	await done;
+	expect(hooks.guard.backupActive).toBe(false);
 	expect(text(render())).toContain('owned-test');
 	expect(button('Restore Backup').disabled).toBe(true);
 });
@@ -213,6 +223,7 @@ it.each([true, false])('honors activation failure restartRequired=%s', async res
 	const { done } = await prepare();
 	dialog().onConfirm();
 	await done;
+	expect(hooks.guard.backupActive).toBe(restartRequired);
 	expect(location.reload).toHaveBeenCalledTimes(Number(restartRequired));
 	expect(hooks.session.discard).toHaveBeenCalledTimes(Number(!restartRequired));
 	if (!restartRequired) expect(text(render())).toContain('Close other Garden');
@@ -281,4 +292,37 @@ it.each(['scheduled', 'previously failed', 'in flight'])('blocks activation for 
 	expect(write).toHaveBeenCalledTimes(state === 'previously failed' ? 3 : 2);
 	expect(hooks.storage.activateRestore).toHaveBeenCalledExactlyOnceWith(nextMarker, { authorized: true });
 	expect(location.reload).toHaveBeenCalledOnce();
+});
+
+it('holds off updates through confirmation and asynchronous cancellation cleanup', async () => {
+	const cleanup = Promise.withResolvers();
+	hooks.session.discard.mockReturnValueOnce(cleanup.promise);
+	const { done } = await prepare();
+	expect(hooks.guard.beginUpdate()).toBeNull();
+	dialog().onCancel();
+	await vi.waitFor(() => expect(hooks.session.discard).toHaveBeenCalledOnce());
+	expect(hooks.guard.beginUpdate()).toBeNull();
+	cleanup.resolve({ status: 'discarded' });
+	await done;
+	expect(hooks.guard.beginUpdate()).toBeTypeOf('function');
+});
+
+it('rejects stale backup actions and file selections after update consent', async () => {
+	await select('restore', await create());
+	const download = button('Download Backup');
+	const restore = button('Restore Backup');
+	const release = hooks.guard.beginUpdate();
+	for (const action of nodes(render()).filter(node => ['button', 'input'].includes(node.type))) {
+		expect(action.props.disabled).toBe(true);
+	}
+	await download.onClick();
+	await select('validate', new Blob(['invalid']));
+	await select('restore', new Blob(['invalid']));
+	expect(text(render())).not.toContain('damaged');
+	expect(button('Restore Backup')).toBeDefined();
+	await restore.onClick();
+	expect(hooks.download).toHaveBeenCalledOnce();
+	expect(hooks.session.prepare).not.toHaveBeenCalled();
+	release();
+	expect(button('Restore Backup').disabled).toBe(false);
 });

@@ -180,6 +180,10 @@ Close receives initial focus by default. To target a different control, give it 
 - Future data-entry screens use explicit Save/Done actions. Save availability follows the editor's validation and change rules; prevent duplicate submission while persistence is pending, and report success only after the repository confirms the write.
 - Dirty screens require confirmation before route changes or destructive close. Add `beforeunload` only while dirty, recognizing that browsers may suppress it. Implement this with a real editor workflow rather than a speculative global state manager.
 
+## Shared Signals usage
+
+Use `@preact/signals` for the shared [Backup & Restore and PWA update guard](../src/services/operationGuard.js). Keep the writable signal private to its owning module. Expose reactive read-only state for rendering and named actions that enforce exclusion synchronously. Keep component-specific progress, dialogs and errors in Preact hooks. This adoption is limited to 8H4D.1.
+
 ## Feedback states
 
 - Empty states explain what is absent and offer the next meaningful action when one exists.

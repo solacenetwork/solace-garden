@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { operationGuard } from '../services/operationGuard.js';
 import { registerSW } from 'virtual:pwa-register';
 
 export function PwaUpdateNotice() {
 	const updateServiceWorker = useRef(null);
-	const [updateAvailable, setUpdateAvailable] = useState(false);
-	const [updating, setUpdating] = useState(false);
+	const [notice, setNotice] = useState('hidden');
+	const { backupActive, updating } = operationGuard;
 	const [error, setError] = useState('');
 
 	useEffect(() => {
@@ -14,7 +15,8 @@ export function PwaUpdateNotice() {
 			onNeedRefresh() {
 				if (active) {
 					setError('');
-					setUpdateAvailable(true);
+					const defer = operationGuard.backupActive;
+					setNotice(previous => defer && previous !== 'visible' ? 'deferred' : 'visible');
 				}
 			},
 			onRegisterError(registrationError) {
@@ -28,24 +30,29 @@ export function PwaUpdateNotice() {
 		};
 	}, []);
 
+	useEffect(() => {
+		if (notice === 'deferred' && !backupActive) setNotice('visible');
+	}, [notice, backupActive]);
+
 	async function applyUpdate() {
 		if (!updateServiceWorker.current) {
 			return;
 		}
 
-		setUpdating(true);
+		const release = operationGuard.beginUpdate();
+		if (!release) return;
 		setError('');
 
 		try {
 			await updateServiceWorker.current(true);
 		} catch (updateError) {
 			console.error('SOLACE Garden update activation failed.', updateError);
-			setUpdating(false);
+			release();
 			setError('The update could not be applied. You can keep working and try again later.');
 		}
 	}
 
-	if (!updateAvailable) {
+	if (notice !== 'visible') {
 		return null;
 	}
 
@@ -61,7 +68,9 @@ export function PwaUpdateNotice() {
 				<i class="bi bi-arrow-repeat" aria-hidden="true"></i>
 				<div>
 					<strong id="pwa-update-title">An update is ready</strong>
-					<span>Apply it when you are ready to reload SOLACE Garden.</span>
+					<span>{backupActive
+						? 'Wait for the current Backup & Restore operation to finish before updating.'
+						: 'Apply it when you are ready to reload SOLACE Garden.'}</span>
 					{error && <span class="pwa-update-notice__error">{error}</span>}
 				</div>
 			</div>
@@ -69,7 +78,7 @@ export function PwaUpdateNotice() {
 				<button
 					class="btn-text pwa-update-notice__button"
 					type="button"
-					onClick={() => setUpdateAvailable(false)}
+					onClick={() => setNotice('hidden')}
 					disabled={updating}
 				>
 					Later
@@ -78,7 +87,7 @@ export function PwaUpdateNotice() {
 					class="btn-solid theme-primary pwa-update-notice__button"
 					type="button"
 					onClick={applyUpdate}
-					disabled={updating}
+					disabled={updating || backupActive}
 				>
 					{updating ? 'Updating…' : 'Update now'}
 				</button>
