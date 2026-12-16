@@ -12,14 +12,23 @@ describe('PWA build configuration', () => {
 	});
 
 	it('precaches the offline shell without runtime or PlantDB caching', () => {
-		expect(pwaOptions.workbox.globPatterns).toContain('**/*.{js,css,html,woff,woff2}');
-		expect(pwaOptions.workbox.globPatterns).toEqual(expect.arrayContaining([
+		expect(pwaOptions.workbox.globPatterns).toEqual([
+			'**/*.{js,css,html,woff,woff2}',
+			'assets/branding/solace-garden-green.svg',
+			'assets/branding/solace-logo.svg',
+			'assets/icons/android-chrome-192x192.png',
+			'assets/icons/android-chrome-512x512.png',
+			'assets/img/garden/placeholders/wheelbarrow.svg',
+			'assets/img/garden/placeholders/flowers.svg',
+			'assets/img/garden/placeholders/tools.svg',
+			'assets/img/garden/placeholders/veggies.svg',
 			'assets/data/welcome-slides.json',
 			'assets/temp/stock-images/placeholder-active.jpg',
 			'assets/temp/stock-images/placeholder-planned.jpg',
 			'assets/temp/stock-images/placeholder-archived.jpg',
 			'assets/temp/stock-images/placeholder-draft.jpg',
-		]));
+		]);
+		expect(pwaOptions.workbox.ignoreURLParametersMatching).toBeUndefined();
 		expect(pwaOptions.workbox.globIgnores).toContain('assets/plantdb/**/*');
 		expect(pwaOptions.workbox.globIgnores).toContain('build-info.json');
 		expect(pwaOptions.workbox.runtimeCaching).toEqual([]);
@@ -27,6 +36,15 @@ describe('PWA build configuration', () => {
 		expect(pwaOptions.workbox.navigateFallbackDenylist).toHaveLength(1);
 		expect(pwaOptions.workbox.navigateFallbackDenylist.some((pattern) => pattern.test('/build-info.json'))).toBe(true);
 		expect(pwaOptions.workbox.navigateFallbackDenylist.some((pattern) => pattern.test('/build-info.json?cache-bust=1'))).toBe(true);
+	});
+
+	it('normalizes only Bootstrap Icons font queries before production asset hashing', () => {
+		const plugin = createViteConfig({ command: 'build', buildInfo: {} }).plugins
+			.find(plugin => plugin.name === 'solace-bootstrap-icon-fonts');
+		const css = 'url("./fonts/bootstrap-icons.woff2?abc123"),url("./fonts/bootstrap-icons.woff?abc123"),url("other.svg?abc123")';
+		expect(plugin.transform(css, '/node_modules/bootstrap-icons/font/bootstrap-icons.css'))
+			.toBe('url("./fonts/bootstrap-icons.woff2"),url("./fonts/bootstrap-icons.woff"),url("other.svg?abc123")');
+		expect(plugin.transform(css, '/other.css')).toBeUndefined();
 	});
 
 	it('uses one production metadata object for the embedded and emitted representations', () => {

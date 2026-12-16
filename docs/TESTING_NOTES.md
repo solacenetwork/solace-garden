@@ -472,9 +472,24 @@ The developer accepted 8H4C, including draft settlement and restore preparation 
 
 ## 8H4D.1 — PWA update coordination
 
-Developer browser acceptance is pending. Use disposable data and two production builds in the same browser profile.
+The developer accepted 8H4D.1 with 1,249 Vitest and 59 Playwright tests passing. Cross-instance coordination remains deferred.
+
+Use disposable data and two production builds in the same browser profile.
 
 - Detect a waiting worker during creation, validation or restore confirmation. Check that the notice waits until completion or cancellation cleanup and never activates automatically.
 - Start with a visible notice. Check the explanation, disabled Update now and available Later during backup work. Verify Later stays dismissed after cleanup. Without dismissal, verify Update now becomes available after cancellation or failure.
 - Request an update and verify download, both pickers and restore remain unavailable until reload. Check that an activation error permits retry and backup work.
 - Confirm restoration with a waiting update. Verify one controlled restart and the usual recovery or success feedback. Observe other open tabs and installed windows separately before deciding on cross-instance coordination.
+
+## 8H4D.2 — Offline UI assets
+
+Production audit finding 8H4D-02 covered Bootstrap Icons font queries that missed the precache. UI-027 covered four omitted Garden Hub SVGs. The Welcome carousel still renders the four JPEGs referenced by its JSON. The audit also checked shell branding, the favicon and both manifest icons.
+
+Run `npm run build` to generate the worker and verify the emitted UI requests, including query strings, against its precache. The initial corrected build verified 16 requests against 21 entries. This checks artifact consistency only.
+
+Developer installed-PWA acceptance remains pending.
+
+- Install online with a fresh profile and repeat from the previous build using Update now. Confirm the new worker controls the app. Close all windows, disconnect and cold-start without relying on a warm HTTP cache.
+- Check navigation and action icons, branding, Welcome slides and all four Garden categories. Scroll lazy images into view and expand collections. Confirm no failed font or image requests.
+- Simulate a missing Garden SVG separately. Confirm a decorative flower replaces the broken image without shifting the card or obscuring identity, lock, draft controls or navigation.
+- Review cache contents for unexpected PlantDB or user media entries. Check future same-path artwork changes on upgrade because the generated worker currently assigns static assets under `assets/` a null revision.

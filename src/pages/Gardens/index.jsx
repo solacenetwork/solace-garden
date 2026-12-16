@@ -61,7 +61,9 @@ function GardenCardVisual({ src, garden = null }) {
 	return (
 		<>
 			<span class="garden-card__visual">
-				<img src={src} alt="" loading="lazy" decoding="async" />
+				<img key={src} src={src} alt="" loading="lazy" decoding="async"
+					onError={({ currentTarget }) => { currentTarget.hidden = true; }} />
+				<i class="garden-card__fallback bi bi-flower1" aria-hidden="true"></i>
 				{garden?.isClosed && (
 					<span class="garden-card__lock" role="img" aria-label="Locked">
 						<i class="bi bi-lock-fill" aria-hidden="true"></i>

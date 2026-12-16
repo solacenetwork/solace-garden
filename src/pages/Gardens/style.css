@@ -229,6 +229,16 @@
 	place-items: center;
 }
 
+.garden-card__visual img[hidden],
+.garden-card__visual img:not([hidden]) + .garden-card__fallback {
+	display: none;
+}
+
+.garden-card__fallback {
+	font-size: 3rem;
+	color: var(--sg-color-primary);
+}
+
 .garden-card__visual img {
 	display: block;
 	width: 100%;

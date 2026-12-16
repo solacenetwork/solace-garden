@@ -139,7 +139,14 @@ describe('Garden read-only views', () => {
 			'/assets/img/garden/placeholders/tools.svg',
 			'/assets/img/garden/placeholders/veggies.svg',
 		]);
-		expect(nodes(tree).filter((node) => node.type === 'img').every(({ props }) => props.alt === '')).toBe(true);
+		for (const visual of nodes(tree).filter(node => node.props?.class === 'garden-card__visual')) {
+			const [image, fallback] = visual.props.children;
+			expect(image.props.alt).toBe('');
+			const currentTarget = {};
+			image.props.onError({ currentTarget });
+			expect(currentTarget.hidden).toBe(true);
+			expect(fallback.props['aria-hidden']).toBe('true');
+		}
 	});
 
 	it('renders all Hub drafts in the shared filmstrip with a View All destination', () => {

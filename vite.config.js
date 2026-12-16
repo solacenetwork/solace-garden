@@ -44,6 +44,10 @@ export const pwaOptions = {
       'assets/branding/solace-logo.svg',
       'assets/icons/android-chrome-192x192.png',
       'assets/icons/android-chrome-512x512.png',
+      'assets/img/garden/placeholders/wheelbarrow.svg',
+      'assets/img/garden/placeholders/flowers.svg',
+      'assets/img/garden/placeholders/tools.svg',
+      'assets/img/garden/placeholders/veggies.svg',
       'assets/data/welcome-slides.json',
       'assets/temp/stock-images/placeholder-active.jpg',
       'assets/temp/stock-images/placeholder-planned.jpg',
@@ -74,7 +78,15 @@ export function createViteConfig({ command = 'serve', buildInfo } = {}) {
   const plugins = [preact(), VitePWA(pwaOptions)];
 
   if (command === 'build') {
-    plugins.push(createBuildInfoAssetPlugin(runningBuildInfo));
+    // Vite hashes these files. The upstream query would miss Workbox's exact URL.
+    plugins.push({
+      name: 'solace-bootstrap-icon-fonts',
+      enforce: 'pre',
+      transform(css, id) {
+        if (!id.endsWith('/bootstrap-icons/font/bootstrap-icons.css')) return;
+        return css.replace(/(\.\/fonts\/bootstrap-icons\.woff2?)\?[a-f\d]+(?=["'])/gi, '$1');
+      },
+    }, createBuildInfoAssetPlugin(runningBuildInfo));
   }
 
   return {
