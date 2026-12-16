@@ -44,6 +44,15 @@ Confirmed issues with an agreed correction.
 **Priority:** Nonblocking; explicitly deferred to 8T.
 
 
+### UI-028 — PWA update notice obscures page controls
+
+**Target milestone:** 8T  
+**Location:** Installed PWA, Settings → Manage Backups  
+**Observed:** During 8H4D.3 desktop acceptance, the bottom-right notice covered Manage Backups. Even with the window maximized, it overlapped the button’s right edge.  
+**Expected:** Keep page controls accessible without maximizing the window or dismissing the notice. Try bottom-left on desktop and tablets where space permits, and bottom-center with margins on phones. Check notice width, navigation access, both interface modes and browser zoom.  
+**Related:** UI-029  
+**Priority:** Confirmed usability issue
+
 ## To Investigate	
 Reproducible issues where the cause or solution is unknown.
 
@@ -253,6 +262,15 @@ Optional UI-specific improvements to otherwise functional UI. Non-UI stuff belon
 **Expected:** Distinguishable human-readable labels, including subtitle where present; preserve stable UUID values and optional No Garden selection. Evaluate a searchable rich selector separately rather than changing storage or introducing a dependency during unrelated feature work.  
 **Related:** [PARKING_LOT.md](PARKING_LOT.md), searchable Garden association selector prototype; [TESTING_NOTES.md](TESTING_NOTES.md), CP-11.  
 **Priority:** Nonblocking usability observation; no wrong-association defect demonstrated.
+
+### UI-029 — Evaluate a narrower desktop sidebar
+
+**Target milestone:** 8T  
+**Location:** Desktop Standard Mode  
+**Observed:** The 300px sidebar leaves unused space beside navigation labels.  
+**Expected:** Compare 225px, 240px and 250px, starting at 240px. Choose a width after checking workspace gains, nested navigation, longer labels, zoom and update notice placement. Preserve collapsed tablet navigation and Simple Mode.  
+**Related:** UI-028  
+**Priority:** Optional enhancement
 
 ## Resolved	
 Completed corrections with commit references and verification results.
