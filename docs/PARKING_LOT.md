@@ -43,6 +43,8 @@ The S22 ran Android 16 and Chrome 159.0.8154.58. Its backup transferred via Blue
 
 Garden suggests a `.sga` filename and supplies an `application/zip` Blob. Investigate whether Chrome or Android appends `.zip` based on the MIME type, or whether the file picker changes the displayed name. Compare the suggested name, the saved name in Downloads and the name returned by the picker across devices. Preserve content-based archive validation.
 
+**Candidate workaround (December 16, 2026):** Re-wrap the download Blob as `application/octet-stream` instead of `application/zip` before creating its object URL. This changes the advertised MIME type without changing the archive's binary contents. Test identical archive bytes with both MIME types (optionally also `application/vnd.solace.garden+zip`) on desktop and both Android test devices. Compare saved filenames, verify byte equality and successful archive validation/restoration. Prefer a universal MIME type if proven compatible; avoid browser-specific detection. Preserve the existing ZIP container, manifest, checksums and content-based admission, including `.sga.zip`. This is a nonblocking cosmetic compatibility experiment, not an approved production change.
+
 ## Desktop PWA file association for .sga archives
 
 Deferred from 8H4D. Neither evaluation nor implementation is required for 8H4 acceptance. No milestone assigned.
