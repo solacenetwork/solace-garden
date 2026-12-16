@@ -268,7 +268,7 @@ async function emergencyReset(options, expected, access, locks, initialize, work
 			cause.code === 'RECOVERY_CHANGED' ? cause.code :
 				stage === 'application-access' ? 'EXCLUSIVE_ACCESS_REQUIRED' : 'STORAGE_ACCESS_FAILED';
 		throw Object.assign(new Error('Garden reset could not finish.', { cause }), {
-			code, diagnostics: startupDiagnostics(code, stage, cause),
+			code, restartRequired: started, diagnostics: startupDiagnostics(code, stage, cause),
 		});
 	}
 }

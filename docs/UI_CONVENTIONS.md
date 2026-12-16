@@ -156,7 +156,7 @@ Use [Dialog](../src/components/Dialog.jsx) for a titled modal with custom childr
 
 Close receives initial focus by default. To target a different control, give it `autofocus` and pass its ref as `initialFocusRef` for the post-transition fallback. Bootstrap and the browser manage modal focus and return focus to the opener. Avoid additional Bootstrap triggers or focus traps.
 
-[ConfirmDialog](../src/components/ConfirmDialog.jsx) takes the same visibility, title, children and keyboard props. It supplies the footer, defaults to a static backdrop and focuses Cancel. Supply both `onCancel` and `onConfirm` and close in each handler. Only the first decision per opening runs. Close, Escape and any enabled backdrop dismissal count as cancellation. Defaults are `cancelLabel="Cancel"`, `confirmLabel="Confirm"` and `confirmTheme="primary"`. Pass the Bootstrap theme name without the `theme-` prefix.
+[ConfirmDialog](../src/components/ConfirmDialog.jsx) takes the same visibility, title, children and keyboard props. It supplies the footer, defaults to a static backdrop and focuses Cancel. Supply both `onCancel` and `onConfirm` and close in each handler. Only the first decision per opening runs. Close, Escape and any enabled backdrop dismissal count as cancellation. Defaults are `cancelLabel="Cancel"`, `confirmLabel="Confirm"` and `confirmTheme="primary"`. Pass the Bootstrap theme name without the `theme-` prefix. Use `confirmDisabled` to keep confirmation unavailable until a required acknowledgment is complete. Clear the acknowledgment on dismissal.
 
 ```jsx
 <Dialog open={showDetails} title="Details" onDismiss={() => setShowDetails(false)}
@@ -182,7 +182,7 @@ Close receives initial focus by default. To target a different control, give it 
 
 ## Shared Signals usage
 
-Use `@preact/signals` for the shared [Backup & Restore and PWA update guard](../src/services/operationGuard.js). Keep the writable signal private to its owning module. Expose reactive read-only state for rendering and named actions that enforce exclusion synchronously. Keep component-specific progress, dialogs and errors in Preact hooks. This adoption is limited to 8H4D.1.
+Use `@preact/signals` for the shared [Backup & Restore and PWA update guard](../src/services/operationGuard.js). Keep the writable signal private to its owning module. Expose reactive read-only state for rendering and named actions that enforce exclusion synchronously. Keep component-specific progress, dialogs and errors in Preact hooks. Standalone recovery shares this guard through confirmation, cancellation cleanup and controlled restart.
 
 ## Feedback states
 

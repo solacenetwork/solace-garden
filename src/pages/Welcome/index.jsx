@@ -1,3 +1,4 @@
+import { FlashMessage } from '../../components/FlashMessage.jsx';
 import Carousel from 'bootstrap/js/dist/carousel.js';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
@@ -103,6 +104,7 @@ export function WelcomeView({
 				</div>
 				<a class="btn-outline welcome-page__skip" href="/gardens">Skip Introduction / Go to Gardens</a>
 			</header>
+			<FlashMessage />
 			<WelcomeCarousel slides={slides} />
 			<div class="welcome-page__preference">
 				<div class="form-field">

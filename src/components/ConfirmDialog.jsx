@@ -3,7 +3,7 @@ import { Dialog } from './Dialog.jsx';
 
 export function ConfirmDialog({
 	open = false, staticBackdrop = true, keyboard = true, title, children,
-	confirmLabel = 'Confirm', cancelLabel = 'Cancel', confirmTheme = 'primary',
+	confirmLabel = 'Confirm', cancelLabel = 'Cancel', confirmTheme = 'primary', confirmDisabled = false,
 	onConfirm, onCancel,
 }) {
 	const cancelRef = useRef(null);
@@ -26,7 +26,7 @@ export function ConfirmDialog({
 				<button ref={cancelRef} type="button" class="btn-outline" autofocus onClick={cancel}>
 					{cancelLabel}
 				</button>
-				<button type="button" class={`btn-solid theme-${confirmTheme}`} onClick={() => decide(onConfirm)}>
+				<button type="button" class={`btn-solid theme-${confirmTheme}`} disabled={confirmDisabled} onClick={() => !confirmDisabled && decide(onConfirm)}>
 					{confirmLabel}
 				</button>
 			</>}>

@@ -629,7 +629,7 @@ Quota, permission, cancellation, unrecognized errors, failed independent checks 
 
 ### 8H5B Emergency SGA restoration
 
-Call `recovery.resetAndRestore(file, { ask, signal, onProgress })` on the failed startup result. The [service](../src/services/backup/emergencyRestore.js) runs offline without an application session. The recovery screen and PWA operation guard remain 8H5C work.
+Call `recovery.resetAndRestore(file, { ask, signal, onProgress })` on the failed startup result. The [service](../src/services/backup/emergencyRestore.js) runs offline without an application session. The standalone recovery screen and PWA operation guard use this contract in 8H5C.
 
 **Authorization.** Each attempt uses the [ordinary staging service](../src/services/backup/staging.js) to validate the archive and estimate space before reset. The estimate uses twice the uncompressed payload size and current free space. An unavailable estimate produces a warning. Insufficient space requires `ask('quota', storage)` to resolve to `true`. This decision alone never authorizes reset. Present the fresh validation results and irreversible loss warning in one combined confirmation using `ask('reset-and-restore', { report, storage, warnings })`. Only literal `true` authorizes both steps. The service retains the validated records, fingerprint and Welcome preference for this attempt. It never reads the file again after confirmation or takes records from the UI. Invalidate the attempt with its abort signal if selection changes.
 
@@ -646,6 +646,16 @@ Call `recovery.resetAndRestore(file, { ask, signal, onProgress })` on the failed
 | `after-reset` | Restoration failed after fresh initialization. Restart to reconcile staging or interrupted activation. If the fresh installation is usable, retry through ordinary Backup & Restore. |
 
 The latter two cases set `restartRequired: true`. Keep exception causes and database names private. A preflight estimate cannot reserve capacity. Reset permanently removes eligible old datasets, and an interruption cannot automatically resume reading an archive. See [integration tests](../src/storage/dexie/emergencyRestore.test.js).
+
+### 8H5C Recovery screen and PWA integration
+
+The [standalone recovery screen](../src/components/StorageRecoveryScreen.jsx) receives the failed startup result outside the ordinary router. Retry reloads Garden. The recovery sections appear immediately when their operations are available. A failed storage probe, unavailable IndexedDB, denied storage or confirmed quota failure replaces destructive actions with troubleshooting guidance. Competing instances leave the choices available and prompt the gardener to close other instances. The screen uses safe startup messages and redacted diagnostics. Raw exceptions and physical database names stay out of feedback.
+
+- **Restore from a Backup.** Selecting a file starts the 8H5B service. The quota prompt is separate. The danger dialog shows the fresh preview, warnings, permanent loss explanation and only the completed archive check. Temporary-copy checks run after reset. Cancel remains available through storage checks. From the reset boundary onward, progress asks the gardener to keep Garden open. On activation the screen reloads for ordinary startup, Settings feedback and preference handling. A failure requiring restart leaves Retry available and explains the outcome before reloading. It never repeats a destructive operation automatically.
+- **Start Fresh.** Factory Reset requires a new acknowledgment of data loss on each opening. Successful reset hands the ready session directly to the application, replaces the route with `/welcome` and queues a one-time backup reminder. This works with the flash queue’s in-memory fallback and preserves the existing Welcome preference. The page exit handler closes the current session.
+- **Update exclusion.** Recovery uses the shared operation guard from file selection or opening Factory Reset through decisions, cancellation cleanup and session handoff. Retry and successful restore keep ownership through reload. A pending update blocks new attempts. The same update notice remains mounted during the transition to Welcome. Web Locks still provide cross-instance storage exclusion. Application-wide browser capability detection remains deferred.
+
+[Component tests](../src/components/StorageRecoveryScreen.test.jsx) cover the decisions and recovery outcomes. Developer browser acceptance should include keyboard focus and dismissal, narrow screens, installed offline startup, competing tabs, and a pending PWA update during confirmation, cancellation and restart.
 
 ### V1 configuration
 

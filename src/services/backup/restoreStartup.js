@@ -1,6 +1,14 @@
 import { queueFlashMessage } from '../flashMessages.js';
 import { writeShowWelcomeAtStartup } from '../welcomePreference.js';
 
+export function factoryResetStartup(history = globalThis.history) {
+	history.replaceState(null, '', '/welcome');
+	queueFlashMessage('/welcome', {
+		type: 'info', dismissible: true,
+		message: 'Remember to create regular backups through Settings → Backup & Restore.',
+	});
+}
+
 export async function restoreStartup(session, history = globalThis.history) {
 	const { status } = session.recovery ?? {};
 	const backup = '/settings/backup';

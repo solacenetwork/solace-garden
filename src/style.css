@@ -150,38 +150,55 @@ body {
 	min-height: 100vh;
 	min-height: 100dvh;
 	place-items: center;
+	padding-block: clamp(1rem, 4vh, 3rem);
 }
 
 .storage-recovery__panel {
-	width: min(100%, 38rem);
+	width: min(100%, 40rem);
+	min-width: 0;
+	padding: clamp(1rem, 4vw, 2rem);
 	background: var(--sg-color-surface);
 	border: 1px solid var(--sg-color-border);
 	border-radius: var(--sg-radius-card);
 	box-shadow: var(--sg-shadow-soft);
+	overflow-wrap: anywhere;
+}
+
+.storage-recovery__panel h1 {
+	margin-block: 1rem;
 }
 
 .storage-recovery__icon {
-	display: block;
-	margin-block: 2rem 1rem;
 	color: var(--sg-color-warning);
-	font-size: 2.5rem;
 }
 
-.storage-recovery__retry {
-	display: inline-flex;
-	min-height: 3rem;
-	padding: 0.65rem 1rem;
-	color: var(--sg-color-surface);
+.storage-recovery__panel section,
+.storage-recovery__panel details {
+	margin-block-start: 1.25rem;
+	padding-block-start: 1.25rem;
+	border-block-start: 1px solid var(--sg-color-border);
+}
+
+.storage-recovery__panel h2 {
+	font-size: 1.35rem;
 	font-weight: 700;
-	background: var(--sg-color-primary);
-	border: 0;
-	border-radius: 0.75rem;
-	align-items: center;
-	gap: 0.6rem;
 }
 
-.storage-recovery__retry:hover {
-	background: var(--sg-color-primary-strong);
+.storage-recovery button {
+	min-height: 3rem;
+	white-space: normal;
+}
+
+.storage-recovery .dialog-body {
+	overflow-wrap: anywhere;
+}
+
+.storage-recovery__panel .garden-alert {
+	margin-block: 1rem;
+}
+
+.storage-recovery summary {
+	padding-block: 0.5rem;
 }
 
 #app,

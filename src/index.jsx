@@ -1,4 +1,4 @@
-import { restoreStartup } from './services/backup/restoreStartup.js';
+import { factoryResetStartup, restoreStartup } from './services/backup/restoreStartup.js';
 import { render } from 'preact';
 import { LocationProvider, Router, Route } from 'preact-iso';
 import 'bootstrap/dist/css/bootstrap.min.css';
@@ -94,16 +94,18 @@ function AppShell() {
 	);
 }
 
-export function App({ storage }) {
+export function App({ storage, onReady }) {
 	return (
 		<>
-			<LocationProvider>
-				<StorageProvider storage={storage}>
-					<InterfaceModeProvider>
-						<AppShell />
-					</InterfaceModeProvider>
-				</StorageProvider>
-			</LocationProvider>
+			{storage.status === 'recovery-required'
+				? <StorageRecoveryScreen recovery={storage} onReady={onReady} />
+				: <LocationProvider>
+					<StorageProvider storage={storage}>
+						<InterfaceModeProvider>
+							<AppShell />
+						</InterfaceModeProvider>
+					</StorageProvider>
+				</LocationProvider>}
 			<PwaUpdateNotice />
 		</>
 	);
@@ -140,7 +142,7 @@ async function startApplication() {
 	}
 
 	const { initializeStorage } = await import('./storage/index.js');
-	const storage = await initializeStorage();
+	let storage = await initializeStorage();
 	globalThis.addEventListener('pagehide', () => storage.close?.(), { once: true });
 	globalThis.addEventListener('pageshow', event => { if (event.persisted) globalThis.location.reload(); });
 
@@ -151,13 +153,12 @@ async function startApplication() {
 	}
 
 	if (storage.status === 'recovery-required') {
-		render(
-			<>
-				<StorageRecoveryScreen error={storage.error} />
-				<PwaUpdateNotice />
-			</>,
-			root,
-		);
+		function showWelcome(fresh) {
+			factoryResetStartup();
+			storage = fresh;
+			render(<App storage={storage} />, root);
+		}
+		render(<App storage={storage} onReady={showWelcome} />, root);
 		return;
 	}
 

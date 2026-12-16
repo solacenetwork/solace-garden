@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { restoreStartup } from './restoreStartup.js';
+import { factoryResetStartup, restoreStartup } from './restoreStartup.js';
 import { consumeFlashMessages } from '../flashMessages.js';
 import { applyWelcomeStartupPreference, SHOW_WELCOME_STORAGE_KEY } from '../welcomePreference.js';
 
@@ -37,4 +37,17 @@ it.each(['rolled-back', 'discarded'])('routes %s to Backup with a single warning
 	expect(history.replaceState).toHaveBeenCalledWith(null, '', '/settings/backup');
 	expect(consumeFlashMessages('/settings/backup').map(item => item.type)).toEqual(['warning']);
 	expect(consumeFlashMessages('/settings')).toEqual([]);
+});
+
+it('opens Welcome with one backup reminder even with session storage denied and Welcome disabled', () => {
+	const history = { replaceState: vi.fn() };
+	vi.stubGlobal('sessionStorage', undefined);
+	vi.stubGlobal('localStorage', { getItem: () => 'false', setItem: vi.fn() });
+	factoryResetStartup(history);
+	expect(history.replaceState).toHaveBeenCalledWith(null, '', '/welcome');
+	expect(localStorage.setItem).not.toHaveBeenCalled();
+	expect(consumeFlashMessages('/welcome')).toMatchObject([{
+		type: 'info', message: expect.stringContaining('Settings → Backup & Restore'),
+	}]);
+	expect(consumeFlashMessages('/welcome')).toEqual([]);
 });

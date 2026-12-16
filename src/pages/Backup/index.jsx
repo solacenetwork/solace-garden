@@ -13,10 +13,9 @@ import { Alert } from '../../components/Alert.jsx';
 import { FlashMessage } from '../../components/FlashMessage.jsx';
 import { createArchiveDownload } from '../../utils/archiveDownload.js';
 import { invalidReason, Preview, Warnings } from './Preview.jsx';
+import { backupProgress, quotaDecision, requestDecision, storageWarning, verifiedChecks } from './restoreControls.jsx';
 import '../Settings/style.css';
 import './style.css';
-
-const completedChecks = ['Backup verified', 'Temporary copy prepared', 'Temporary copy checked'];
 
 function failure(error, operation) {
 	if (error.code === 'DRAFT_SAVE_FAILED') return 'Restore stopped because Garden could not save a draft. Keep this tab open, check available storage, then try Restore Backup again to retry the save.';
@@ -139,23 +138,10 @@ export function Backup() {
 			signal.throwIfAborted();
 			const quota = kind === 'quota';
 			update({ report: preview, message: quota ? 'Waiting for your storage decision.' : 'Backup verified. Waiting for confirmation.' });
-			const warning = quota
-				? `Garden estimates it needs ${capacity.requiredBytes.toLocaleString()} bytes, but only ${capacity.availableBytes.toLocaleString()} bytes may be available. Restore may fail.`
-				: capacity.status === 'unavailable' ? 'Garden could not estimate available storage.' : null;
-			return new Promise(resolve => {
-				function cancel() { answer(false); }
-				function answer(yes) {
-					if (answered) return;
-					answered = true;
-					signal.removeEventListener('abort', cancel);
-					if (mounted.current) setDecision(null);
-					if (!yes) controller.abort();
-					resolve();
-				}
-				let answered = false;
-				signal.addEventListener('abort', cancel);
-				setDecision({ kind, warning, answer });
-			});
+			const warning = storageWarning(capacity, quota);
+			return requestDecision(signal, value => {
+				if (mounted.current) setDecision(value);
+			}, { kind, warning }, () => controller.abort());
 		}
 	}
 
@@ -168,10 +154,8 @@ export function Backup() {
 			</Alert>}
 			{result?.message && <Alert key={result.message}>{result.message}</Alert>}
 			{result?.error && <Alert key={result.error} type="danger">{result.error}</Alert>}
-			{busy === section && !decision && <div class="backup-progress">
-				{!result.preparing && <progress aria-label={result.message} />}
-				{!activating && <button class="btn-outline" type="button" onClick={() => active.current?.abort()}>Cancel</button>}
-			</div>}
+			{busy === section && !decision && backupProgress(!result.preparing && result.message,
+				!activating && (() => active.current?.abort()))}
 		</>;
 	}
 
@@ -222,11 +206,7 @@ export function Backup() {
 						? 'A possible restore copy was preserved and may occupy storage.'
 						: <>A temporary database may remain. Avoid clearing browser data. <bdi>{cleanupError}</bdi></>}</Alert>}
 					{picker('restore')}
-					{decision?.kind === 'quota' && <>
-						<Alert type="warning">{decision.warning}</Alert>
-						<button type="button" class="btn-outline" onClick={() => decision.answer(false)}>Cancel</button>
-						<button type="button" class="btn-solid theme-primary" onClick={() => decision.answer(true)}>Continue Anyway</button>
-					</>}
+					{quotaDecision(decision)}
 					{results.restore?.report?.valid && <button type="button" class="btn-solid theme-primary"
 						disabled={blocked || !!restoreBlocked}
 						onClick={() => run('restore', 'restore', results.restore.file)}>
@@ -241,11 +221,7 @@ export function Backup() {
 			</div>
 			<ConfirmDialog open={decision?.kind === 'confirm'} title="Confirm Restore" confirmLabel="Replace My Data" confirmTheme="danger"
 				onCancel={() => decision?.answer(false)} onConfirm={() => decision?.kind === 'confirm' && decision.answer(true)}>
-				{decision?.kind === 'confirm' && <ul class="list-unstyled">
-					{completedChecks.map(check => (
-						<li key={check}><i class="bi bi-check-circle-fill fg-success" aria-hidden="true" /> {check}</li>
-					))}
-				</ul>}
+				{decision?.kind === 'confirm' && verifiedChecks(true)}
 				<p>Are you sure you want to replace your current Garden data with the data from this backup?</p>
 				<p><strong>This action cannot be undone.</strong></p>
 				{decision?.kind === 'confirm' && decision.warning && <Alert type="warning">{decision.warning}</Alert>}

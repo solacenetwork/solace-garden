@@ -179,3 +179,14 @@ it('allows one decision per opening across rerenders and supports overrides', ()
 	view.confirmButton.props.onClick();
 	expect(onConfirm).toHaveBeenCalledTimes(2);
 });
+
+it('blocks disabled confirmation without consuming the decision', () => {
+	const onConfirm = vi.fn();
+	const view = mount(ConfirmDialog, { open: true, confirmDisabled: true, onConfirm });
+	expect(view.confirmButton.props.disabled).toBe(true);
+	view.confirmButton.props.onClick();
+	expect(onConfirm).not.toHaveBeenCalled();
+	view.render({ confirmDisabled: false });
+	view.confirmButton.props.onClick();
+	expect(onConfirm).toHaveBeenCalledOnce();
+});
