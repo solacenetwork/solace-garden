@@ -263,6 +263,15 @@ Optional UI-specific improvements to otherwise functional UI. Non-UI stuff belon
 **Related:** UI-028  
 **Priority:** Optional enhancement
 
+### UI-030 — Unchecked checkbox appears solid green
+
+**Target milestone:** 8T  
+**Location:** Recovery screen → Confirm Factory Reset  
+**Observed:** The unchecked acknowledgment checkbox appears solid green, which can make it look selected.  
+**Expected:** Make the checked and unchecked states easy to distinguish. Consider an empty outline for the unchecked state.  
+**Related:** 8H5D manual acceptance, ER-06 (acknowledgment behavior passed)  
+**Priority:** Optional visual refinement
+
 ## Resolved	
 Completed corrections with commit references and verification results.
 
