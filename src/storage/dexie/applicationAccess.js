@@ -62,3 +62,7 @@ export function applicationAccess(locks) {
 		},
 	};
 }
+
+export function withStagingLock(locks, action) {
+	return locks ? locks.request('solace-garden-staging', action) : action();
+}

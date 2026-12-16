@@ -1,6 +1,7 @@
 import { validateBackupDataset } from '../../services/backup/datasetValidation.js';
 import { datasetFingerprint } from '../../services/backup/fingerprint.js';
-import { createStagingAdapter, livePreparation, matchesRestoreMarker, openExisting } from './backupStaging.js';
+import { createStagingAdapter, livePreparation, matchesRestoreMarker } from './backupStaging.js';
+import { openExisting } from './databaseLifecycle.js';
 import { CONTROL_DATABASE_NAME, CONTROL_STORE_NAME, MAIN_CONFIG_ID } from './constants.js';
 import { validateConfiguration, validateControlSchema } from './controlDatabase.js';
 import { validateGardenSchema } from './gardenDatabase.js';

@@ -1,3 +1,4 @@
+import { quotaExceeded } from '../../utils/quotaExceeded.js';
 import { datasetFingerprint } from './fingerprint.js';
 import { compareDatasets } from './compare.js';
 import { validateBackupDataset } from './datasetValidation.js';
@@ -25,11 +26,6 @@ async function preflight(payloadBytes, multiplier, estimate) {
 	const availableBytes = Math.max(0, quota - usage);
 	return { status: availableBytes >= requiredBytes ? 'sufficient' : 'insufficient',
 		payloadBytes, requiredBytes, availableBytes };
-}
-
-function quotaExceeded(error) {
-	return error?.name === 'QuotaExceededError' || error?.failures?.some(quotaExceeded) ||
-		(error?.inner && quotaExceeded(error.inner)) || (error?.cause && quotaExceeded(error.cause));
 }
 
 export function createStagingService(adapter, {

@@ -1,4 +1,5 @@
-import Dexie from 'dexie';
+import { withStagingLock } from './applicationAccess.js';
+import { openExisting } from './databaseLifecycle.js';
 import { datasetFingerprint } from '../../services/backup/fingerprint.js';
 import { createUUID } from '../../utils/uuid.js';
 import { CONTROL_DATABASE_NAME, CONTROL_STORE_NAME, MAIN_CONFIG_ID } from './constants.js';
@@ -35,25 +36,6 @@ function cleanupFailure(marker, cause, originalError) {
 		{ code: 'STAGING_CLEANUP_FAILED', marker, originalError });
 }
 
-// Dexie's default dynamic open issues deleteDatabase on a missing name.
-// Take over the creation event and abort it without queuing that delete.
-export async function openExisting(name, dependencies) {
-	const db = new Dexie(name, { ...dependencies, allowEmptyDB: true });
-	let missing = false;
-	db.on('populate', transaction => {
-		missing = true;
-		transaction.abort();
-	});
-	try {
-		await db.open();
-		return db;
-	} catch (cause) {
-		db.close();
-		if (missing && cause.name === 'AbortError') return null;
-		throw cause;
-	}
-}
-
 export function createStagingAdapter(dependencies) {
 	async function withControl(action) {
 		const control = await openExisting(CONTROL_DATABASE_NAME, dependencies);
@@ -87,7 +69,7 @@ export function createStagingAdapter(dependencies) {
 
 	function exclusive(action) {
 		const locks = dependencies ? dependencies.locks : globalThis.navigator?.locks;
-		return locks ? locks.request('solace-garden-staging', () => withControl(action)) : withControl(action);
+		return withStagingLock(locks, () => withControl(action));
 	}
 
 	let live;

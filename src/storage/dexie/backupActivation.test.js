@@ -13,29 +13,7 @@ import { createBackupStaging } from '../backupStaging.js';
 import { createControlDatabase } from './controlDatabase.js';
 import { createGardenDatabase, databaseExists } from './gardenDatabase.js';
 import { initializeDexieStorage } from './initializeDexieStorage.js';
-
-// Isolate the lock namespace along with the IndexedDB factory.
-function lockManager() {
-	const held = new Map();
-	return {
-		async request(name, options, callback) {
-			if (!callback) return this.request(name, {}, options);
-			const owners = held.get(name) ?? new Set();
-			held.set(name, owners);
-			const lock = { name, mode: options.mode ?? 'exclusive' };
-			if (owners.size && (lock.mode === 'exclusive' || [...owners].some(owner => owner.mode === 'exclusive'))) {
-				if (options.ifAvailable) return callback(null);
-				throw new Error('Unexpected lock contention');
-			}
-			owners.add(lock);
-			try {
-				return await callback(lock);
-			} finally {
-				owners.delete(lock);
-			}
-		},
-	};
-}
+import { lockManager } from './testLockManager.js';
 
 let file, dependencies, session, control, staging, marker, source;
 const read = () => control.table('configuration').get('main');

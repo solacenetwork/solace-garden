@@ -1,3 +1,4 @@
+import { removeOpenDatabase } from './databaseLifecycle.js';
 import { GARDEN_STORES } from './constants.js';
 import { validateGardenSchema } from './gardenDatabase.js';
 
@@ -36,17 +37,6 @@ export function restoreDatabase(db) {
 				return Object.fromEntries(stores.map((store, index) => [store, rows[index]]));
 			});
 		},
-		async remove() {
-			// Dexie closes on version changes. Never reopen or delete a replacement.
-			if (!db.isOpen()) throw new Error('Restore database ownership lost.');
-			const blocked = new Promise((_, reject) => {
-				db.on('blocked', () => reject(new Error('Restore database deletion blocked by another connection.')));
-			});
-			try {
-				await Promise.race([db.delete(), blocked]);
-			} finally {
-				db.close();
-			}
-		},
+		remove: () => removeOpenDatabase(db),
 	};
 }

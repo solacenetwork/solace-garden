@@ -11,7 +11,7 @@ import { probeDatabaseExists } from './databaseProbe.js';
 
 const INITIALIZING_STATE = 'initializing';
 
-function createInitialConfig(randomUUID) {
+export function createInitialConfig(randomUUID) {
 	const activeDatabase = createGardenDatabaseName(randomUUID);
 
 	return {
@@ -26,7 +26,7 @@ function createInitialConfig(randomUUID) {
 	};
 }
 
-export function createControlDatabase({ dependencies, randomUUID, onStage = () => {} } = {}) {
+export function createControlDatabase({ dependencies, randomUUID, initialRecord, onStage = () => {} } = {}) {
 	const database = new Dexie(CONTROL_DATABASE_NAME, dependencies);
 	database.version(CONTROL_DATABASE_VERSION).stores({
 		[CONTROL_STORE_NAME]: 'id',
@@ -37,7 +37,7 @@ export function createControlDatabase({ dependencies, randomUUID, onStage = () =
 	// database if the first startup is interrupted.
 	database.on('populate', (transaction) => {
 		onStage('configuration-populate-uuid');
-		const configuration = createInitialConfig(randomUUID);
+		const configuration = initialRecord ?? createInitialConfig(randomUUID);
 		onStage('configuration-populate-write');
 		return transaction.table(CONTROL_STORE_NAME).add(configuration);
 	});

@@ -1,5 +1,7 @@
-import { openExisting } from './backupStaging.js';
-import { applicationAccess } from './applicationAccess.js';
+import { quotaExceeded } from '../../utils/quotaExceeded.js';
+import { createEmergencyRecovery } from './emergencyRecovery.js';
+import { openExisting } from './databaseLifecycle.js';
+import { applicationAccess, withStagingLock } from './applicationAccess.js';
 import { activate, finishRestoreCleanup, recoverRestore } from './backupActivation.js';
 import { createBackupSnapshotSource } from './backupSnapshot.js';
 import { startupDiagnostics } from './startupDiagnostics.js';
@@ -103,19 +105,25 @@ export async function initializeDexieStorage(options = {}) {
 	}
 }
 
-async function initialize({
-	dependencies,
-	randomUUID,
-	now,
-	openGarden = openGardenDatabase,
-}, access, locks) {
+async function initialize(options, access, locks) {
+	const { dependencies, randomUUID, now, openGarden = openGardenDatabase } = options;
 	let controlDatabase;
 	let gardenDatabase;
 	let hasControlDatabase;
 	let locationsRepository;
 	let gardenTypesRepository;
 	let initializationStage = 'control-existence';
-	const recover = (code, cause) => recoveryRequired(code, initializationStage, cause);
+	let configuration;
+	let orphanNames;
+	function recover(code, cause) {
+		const result = recoveryRequired(code, initializationStage, cause);
+		if (quotaExceeded(cause)) result.error.storageCode = 'INSUFFICIENT_STORAGE';
+		const expected = { code, configuration, hasControlDatabase, orphanNames };
+		return {
+			...result,
+			...createEmergencyRecovery(options, expected, locks, owner => initialize(options, owner, locks)),
+		};
+	}
 
 	try {
 		hasControlDatabase = await controlDatabaseExists(dependencies);
@@ -133,7 +141,8 @@ async function initialize({
 			return recover('DATABASE_DISCOVERY_UNAVAILABLE', error);
 		}
 
-		if (findGardenDatabaseNames(databaseNames).length > 0) {
+		orphanNames = findGardenDatabaseNames(databaseNames).sort();
+		if (orphanNames.length > 0) {
 			return recover('CONTROL_DATABASE_MISSING');
 		}
 	}
@@ -158,7 +167,6 @@ async function initialize({
 		return recover('CONTROL_OPEN_FAILED', error);
 	}
 
-	let configuration;
 	try {
 		initializationStage = 'configuration-read';
 		configuration = await controlDatabase.table(CONTROL_STORE_NAME).get(MAIN_CONFIG_ID);
@@ -284,7 +292,7 @@ async function initialize({
 			async activateRestore(marker, options) {
 				try {
 					if (options?.authorized !== true) throw new Error('Explicit restore authorization required.');
-					return await access.activate(() => locks.request('solace-garden-staging', () =>
+					return await access.activate(() => withStagingLock(locks, () =>
 						activate(gardenDatabase, marker, dependencies, close)), close);
 				} catch (cause) {
 					throw Object.assign(new Error(cause?.message ?? 'Restore activation failed.', { cause }), {
