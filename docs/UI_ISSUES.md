@@ -97,15 +97,6 @@ Reproducible issues where the cause or solution is unknown.
 **Related:** SOLACE QA report 13832071-f1ed-4e76-ae91-547bd0e92e3a; [Garden validation](../src/storage/gardenValidation.js); [Wizard fields](../src/pages/Gardens/gardenWizardSteps.jsx).  
 **Priority:** Nonblocking input UX investigation unless invalid dates can be finalized.
 
-### UI-027 — Garden Hub placeholder images missing offline
-
-**Target milestone:** 8H4D.2, brought forward from 8T.
-**Location:** Gardens Hub, installed production PWA, offline.  
-**Observed:** During 8G-D3.3 manual acceptance on December 1, 2026, Garden cards displayed broken image placeholders while offline. Garden records, identity icons/ring colors and the application shell remained visible. All 12 offline/recovery acceptance checks passed.  
-**Expected:** Built-in Garden card placeholder images remain available offline. Audit actual image URLs against generated Workbox precache entries, including built-in UI assets introduced during the redesign; verify asset paths and provide graceful missing-image fallback. Add focused regression coverage and retest offline cold start in the installed PWA. Keep PlantDB and user-uploaded media caching separate; do not indiscriminately precache all images.  
-**Related:** 8G-D3-F01; developer screenshot December 1, 2026, 22:05 local time; [PWA configuration](../vite.config.js). The four Garden SVGs were missing from the precache.
-**Implemented in 8H4D.2.** Workbox explicitly includes all four SVGs. Failed decorative images give way to a Bootstrap flower icon in the existing card area. Card labels, identity, lock state and controls remain independent. The Welcome carousel still uses all four older JPEGs. Production artifact verification covers both sets. Installed-PWA acceptance remains pending.
-
 ## Unconfirmed	
 Intermittent observations that haven't been reliably reproduced.
 
@@ -274,6 +265,17 @@ Optional UI-specific improvements to otherwise functional UI. Non-UI stuff belon
 
 ## Resolved	
 Completed corrections with commit references and verification results.
+
+### UI-027 — Garden Hub placeholder images missing offline
+
+**Target milestone:** 8H4D.2, brought forward from 8T.
+**Location:** Gardens Hub, installed production PWA, offline.  
+**Observed:** During 8G-D3.3 manual acceptance on December 1, 2026, Garden cards displayed broken image placeholders while offline. Garden records, identity icons/ring colors and the application shell remained visible. All 12 offline/recovery acceptance checks passed.  
+**Expected:** Built-in Garden card placeholder images remain available offline. Audit actual image URLs against generated Workbox precache entries, including built-in UI assets introduced during the redesign; verify asset paths and provide graceful missing-image fallback. Add focused regression coverage and retest offline cold start in the installed PWA. Keep PlantDB and user-uploaded media caching separate; do not indiscriminately precache all images.  
+**Related:** 8G-D3-F01; developer screenshot December 1, 2026, 22:05 local time; [PWA configuration](../vite.config.js). The four Garden SVGs were missing from the precache.
+**Implemented in 8H4D.2.** Workbox explicitly includes all four SVGs. Failed decorative images give way to a Bootstrap flower icon in the existing card area. Card labels, identity, lock state and controls remain independent. The Welcome carousel still uses all four older JPEGs. Production artifact verification covers both sets.
+
+**Resolved December 16, 2026.** The developer verified offline Garden Hub illustrations and Bootstrap Icons in the installed Chrome PWA on Linux desktop, Galaxy S22 and Samsung SM-T397U. See [8H4 acceptance](TESTING_NOTES.md#8h4-developer-acceptance).
 
 ### UI-023 — Missing feedback when deleting an in-use Location
 
