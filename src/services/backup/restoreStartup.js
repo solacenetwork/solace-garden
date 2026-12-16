@@ -44,7 +44,7 @@ export async function restoreStartup(session, history = globalThis.history) {
 		}
 	}
 	if (['discarded', 'missing', 'abandoned'].includes(status)) {
-		deliver(backup, 'warning', 'Restore did not finish. Garden is using your original data.');
+		deliver(backup, 'warning', 'Restore did not finish. Your backup was not activated. You can try restoring it again.');
 		for (const warning of session.recovery?.warnings ?? []) deliver(backup, 'warning', warning.message);
 		return destination(backup);
 	}
