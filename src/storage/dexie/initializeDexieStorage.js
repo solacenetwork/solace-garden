@@ -1,7 +1,7 @@
 import { quotaExceeded } from '../../utils/quotaExceeded.js';
 import { createEmergencyRecovery } from './emergencyRecovery.js';
 import { openExisting } from './databaseLifecycle.js';
-import { applicationAccess, withStagingLock } from './applicationAccess.js';
+import { applicationAccess } from './applicationAccess.js';
 import { activate, finishRestoreCleanup, recoverRestore } from './backupActivation.js';
 import { createBackupSnapshotSource } from './backupSnapshot.js';
 import { startupDiagnostics } from './startupDiagnostics.js';
@@ -131,6 +131,7 @@ async function initialize(options, access, locks) {
 		return recover('CONTROL_DATABASE_CHECK_FAILED', error);
 	}
 
+	if (access.freshName && !hasControlDatabase) return recover('CONTROL_DATABASE_MISSING');
 	if (!hasControlDatabase) {
 		let databaseNames;
 
@@ -182,6 +183,10 @@ async function initialize(options, access, locks) {
 	}
 
 	const initializationInProgress = isInitialConfiguration(configuration);
+	if (access.freshName && (!initializationInProgress || configuration.activeDatabase !== access.freshName)) {
+		controlDatabase.close();
+		return recover('CONFIGURATION_INVALID');
+	}
 
 	let recovery;
 	if (configuration.recoveryState && !initializationInProgress &&
@@ -202,21 +207,24 @@ async function initialize(options, access, locks) {
 	}
 
 	try {
+		access.requireAccess?.();
 		initializationStage = 'garden-open';
 		gardenDatabase ??= await openGarden(configuration.activeDatabase, {
 			allowCreate: initializationInProgress,
 			dependencies,
 		});
+		access.requireAccess?.();
 		initializationStage = 'locations';
 		locationsRepository = createLocationsRepository(gardenDatabase, { randomUUID });
 		await createLocationsService(locationsRepository, { now }).ensureDefault();
+		access.requireAccess?.();
 		initializationStage = 'garden-types';
 		await seedGardenTypes(gardenDatabase);
 		gardenTypesRepository = createGardenTypesRepository(gardenDatabase);
 
 		if (initializationInProgress) {
 			initializationStage = 'configuration-finalize';
-			await markInitializationComplete(controlDatabase);
+			await markInitializationComplete(controlDatabase, access.freshName, access.requireAccess);
 		}
 		initializationStage = 'session-create';
 		const session = createSession();
@@ -292,8 +300,8 @@ async function initialize(options, access, locks) {
 			async activateRestore(marker, options) {
 				try {
 					if (options?.authorized !== true) throw new Error('Explicit restore authorization required.');
-					return await access.activate(() => withStagingLock(locks, () =>
-						activate(gardenDatabase, marker, dependencies, close)), close);
+					return await access.activate(requireAccess =>
+						activate(gardenDatabase, marker, dependencies, close, requireAccess), close);
 				} catch (cause) {
 					throw Object.assign(new Error(cause?.message ?? 'Restore activation failed.', { cause }), {
 						restartRequired: !gardenDatabase.isOpen(),

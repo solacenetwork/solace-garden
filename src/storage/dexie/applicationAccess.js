@@ -58,7 +58,7 @@ export function applicationAccess(locks) {
 			if (!locks || closed) throw new Error('Exclusive Garden access unavailable.');
 			return locks.request(gate, async () => {
 				try {
-					return await this.recover(action);
+					return await this.recover(() => withStagingLock(locks, () => action()));
 				} catch (error) {
 					if (!release) onLost();
 					throw error;

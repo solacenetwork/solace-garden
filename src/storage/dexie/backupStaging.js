@@ -36,7 +36,7 @@ function cleanupFailure(marker, cause, originalError) {
 		{ code: 'STAGING_CLEANUP_FAILED', marker, originalError });
 }
 
-export function createStagingAdapter(dependencies) {
+export function createStagingAdapter(dependencies, requireHeldAccess) {
 	async function withControl(action) {
 		const control = await openExisting(CONTROL_DATABASE_NAME, dependencies);
 		if (!control) throw new Error('Missing staging control database.');
@@ -58,6 +58,7 @@ export function createStagingAdapter(dependencies) {
 						(next && !isStagingConfiguration({ ...config, recoveryState: next }))) {
 						throw new Error('Staging ownership changed.');
 					}
+					requireHeldAccess?.();
 					await table.update(MAIN_CONFIG_ID, { recoveryState: next });
 				});
 			}
@@ -68,6 +69,11 @@ export function createStagingAdapter(dependencies) {
 	}
 
 	function exclusive(action) {
+		// Emergency recovery already holds the staging lock across reset and activation.
+		if (requireHeldAccess) {
+			requireHeldAccess();
+			return withControl(action);
+		}
 		const locks = dependencies ? dependencies.locks : globalThis.navigator?.locks;
 		return withStagingLock(locks, () => withControl(action));
 	}
@@ -92,6 +98,7 @@ export function createStagingAdapter(dependencies) {
 		const blocked = new Promise(resolve => {
 			db.on('blocked', () => resolve({ status: 'pending', marker: { ...deleting } }));
 		});
+		requireHeldAccess?.();
 		const completion = db.delete().then(async () => {
 			// The original control connection may be closed by the time a
 			// blocker releases. Never clear a newer owner's recovery marker.

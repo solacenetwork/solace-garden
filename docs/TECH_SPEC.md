@@ -612,7 +612,7 @@ Scaled interactive map editing, automated plant-stage progression, per-individua
 
 ### 8H5A Emergency storage recovery
 
-A failed adapter startup exposes `factoryReset({ authorized: true })` on its `recovery-required` result. A ready session has no reset capability. The [recovery entry point](../src/storage/dexie/emergencyRecovery.js) takes no database names or archive content from the caller. The recovery screen and restoration from a validated SGA remain separate work. If application access itself fails before initialization, retry startup first.
+A failed adapter startup exposes `factoryReset({ authorized: true })` on its `recovery-required` result. A ready session has no reset capability. The [standalone reset](../src/storage/dexie/emergencyRecovery.js) takes no database names or archive content from the caller. The combined workflow is described in 8H5B. If application access itself fails before initialization, retry startup first.
 
 1. Hold Garden’s admission gate and require exclusive session access through Web Locks. A missing lock implementation or an open competing session blocks reset. Use the ordinary staging lock for replacement.
 2. Create a disposable sandbox, commit a random token, read it in a separate transaction and verify cleanup. A mismatch or cleanup failure stops the operation. This small probe cannot guarantee room for later writes. Explicit quota errors, including wrapped Dexie failures, indicate `INSUFFICIENT_STORAGE`. Other probe failures report `STORAGE_ACCESS_FAILED`. Rejections retain the cause and include redacted diagnostics with the failing stage. Keep raw errors private.
@@ -626,6 +626,26 @@ The ownership boundary assumes cooperating Garden instances and a reserved namin
 **8H5A.1 Unreadable candidates.** If opening an individual dataset fails with an IndexedDB or Dexie `UnknownError`, `VersionError`, `DataError`, `SchemaError` or `OpenFailedError`, reset repeats the disposable write/read check, verifies discovery and reopens control to confirm the current marker. Only after these checks succeed does it record the name for preservation and continue. The result lists it in `preserved` and reports the database name and redacted `candidate-open` diagnostics in `unreadable`. Treat database names as private. The preserved database may still occupy disk space.
 
 Quota, permission, cancellation, unrecognized errors, failed independent checks and control changes stop reset. The exception applies only to opening data candidates. Control access, schema inspection exceptions and deletion failures still stop the operation. If the exclusive lock request rejects, any outstanding callback must stop before issuing further control writes or dataset deletions. See [adapter tests](../src/storage/dexie/emergencyRecovery.test.js).
+
+### 8H5B Emergency SGA restoration
+
+Call `recovery.resetAndRestore(file, { ask, signal, onProgress })` on the failed startup result. The [service](../src/services/backup/emergencyRestore.js) runs offline without an application session. The recovery screen and PWA operation guard remain 8H5C work.
+
+**Authorization.** Each attempt uses the [ordinary staging service](../src/services/backup/staging.js) to validate the archive and estimate space before reset. The estimate uses twice the uncompressed payload size and current free space. An unavailable estimate produces a warning. Insufficient space requires `ask('quota', storage)` to resolve to `true`. This decision alone never authorizes reset. Present the fresh validation results and irreversible loss warning in one combined confirmation using `ask('reset-and-restore', { report, storage, warnings })`. Only literal `true` authorizes both steps. The service retains the validated records, fingerprint and Welcome preference for this attempt. It never reads the file again after confirmation or takes records from the UI. Invalidate the attempt with its abort signal if selection changes.
+
+**Progress and cancellation.** The synchronous progress callback receives `validate`, `estimate`, `storage-check`, `reset`, `write`, `verify` and `activate`. Use the abort signal until `reset`, which marks the first control mutation attempt. Later cancellation cannot undo deletion and is ignored. A declined decision or early abort resolves with `status: 'cancelled'`. The confirmation UI should dismiss pending prompts on abort.
+
+**Exclusion and verification.** The same admission gate and exclusive session lock cover reset, first-run setup, staging and activation. The staging lock stays held from replacement through activation. The private ready session borrows those locks and closes before the operation returns. Ordinary restore alone settles drafts. Both paths use the same staging write, data validation, exact comparison, activation fingerprint checks, control transitions and disposal. Recovery checks the fresh pointer again before finalizing initialization. No archive preference is applied during reset.
+
+**Restart contract.** A successful switch resolves with `status: 'restart-required'`, storage estimates, warnings and reset preservation diagnostics. Restart through ordinary application startup. Report success only after normal startup accepts the restored dataset. Existing startup handles rollback to fresh storage, previous database retirement, warnings and one-time Welcome preference delivery. No ready session is handed to the recovery screen.
+
+| Rejected attempt phase | Required handling |
+| --- | --- |
+| `before-reset` | No destructive reset began. Inspect the error code, validation report or diagnostics. Retry startup for changed state. |
+| `during-reset` | Reset or fresh initialization may be incomplete. Restart to resume initialization or obtain a new recovery result. |
+| `after-reset` | Restoration failed after fresh initialization. Restart to reconcile staging or interrupted activation. If the fresh installation is usable, retry through ordinary Backup & Restore. |
+
+The latter two cases set `restartRequired: true`. Keep exception causes and database names private. A preflight estimate cannot reserve capacity. Reset permanently removes eligible old datasets, and an interruption cannot automatically resume reading an archive. See [integration tests](../src/storage/dexie/emergencyRestore.test.js).
 
 ### V1 configuration
 

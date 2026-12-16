@@ -93,14 +93,21 @@ export function validateControlSchema(database) {
 	);
 }
 
-export async function markInitializationComplete(database) {
-	const updated = await database
-		.table(CONTROL_STORE_NAME)
-		.update(MAIN_CONFIG_ID, { recoveryState: null });
-
-	if (updated !== 1) {
-		throw new Error('The active database pointer could not be finalized.');
+export async function markInitializationComplete(database, freshName, requireAccess) {
+	const table = database.table(CONTROL_STORE_NAME);
+	async function finalize() {
+		const updated = await table.update(MAIN_CONFIG_ID, { recoveryState: null });
+		if (updated !== 1) throw new Error('The active database pointer could not be finalized.');
 	}
+
+	if (!freshName) return finalize();
+	return database.transaction('rw', table, async () => {
+		const current = await table.get(MAIN_CONFIG_ID);
+		if (!validateConfiguration(current) || !isInitialConfiguration(current) ||
+			current.activeDatabase !== freshName) throw new Error('Fresh installation changed.');
+		requireAccess();
+		await finalize();
+	});
 }
 
 export function isStagingConfiguration(record) {

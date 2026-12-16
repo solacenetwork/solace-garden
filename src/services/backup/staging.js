@@ -28,27 +28,29 @@ async function preflight(payloadBytes, multiplier, estimate) {
 		payloadBytes, requiredBytes, availableBytes };
 }
 
-export function createStagingService(adapter, {
-	estimate = () => globalThis.navigator?.storage?.estimate(), multiplier = 2,
+// Keep the parsed records private across confirmation. Neither changing
+// the selected file nor editing a diagnostic report changes what is staged.
+export async function planRestore(file, {
+	signal, onProgress, estimate = () => globalThis.navigator?.storage?.estimate(), multiplier = 2,
 } = {}) {
-	async function prepare(file, { signal, continueIfInsufficient = false, onProgress } = {}) {
-		signal?.throwIfAborted();
-		const { report, dataset } = await validateForRestore(file, { signal });
-		signal?.throwIfAborted();
-		if (!report.valid) throw failure('INVALID_BACKUP', 'Backup failed fresh validation.', { report });
-		onProgress?.('estimate');
-		const storage = await preflight(report.statistics.payloadBytes, multiplier, estimate);
-		signal?.throwIfAborted();
-		const warnings = [...report.warnings];
-		if (storage.status === 'unavailable') {
-			warnings.push({ code: 'ESTIMATE_UNAVAILABLE', message: 'Available storage could not be estimated.' });
-		}
-		if (storage.status === 'insufficient' && continueIfInsufficient !== true) {
-			return { status: 'confirmation-required', storage, warnings };
-		}
+	signal?.throwIfAborted();
+	const { report, dataset } = await validateForRestore(file, { signal });
+	signal?.throwIfAborted();
+	if (!report.valid) throw failure('INVALID_BACKUP', 'Backup failed fresh validation.', { report });
+	onProgress?.('estimate');
+	const storage = await preflight(report.statistics.payloadBytes, multiplier, estimate);
+	signal?.throwIfAborted();
+	const warnings = [...report.warnings];
+	if (storage.status === 'unavailable') {
+		warnings.push({ code: 'ESTIMATE_UNAVAILABLE', message: 'Available storage could not be estimated.' });
+	}
+	const welcome = report.configuration.preferences.showWelcomeAtStartup;
+	const fingerprint = datasetFingerprint(dataset);
+	return { report, storage, warnings, stage };
 
+	async function stage(adapter, signal) {
 		try {
-			const { marker, comparison } = await adapter.stage(signal, datasetFingerprint(dataset), async database => {
+			const { marker, comparison } = await adapter.stage(signal, fingerprint, async database => {
 				signal?.throwIfAborted();
 				onProgress?.('write');
 				await database.write(dataset, signal);
@@ -62,7 +64,7 @@ export function createStagingService(adapter, {
 					throw failure('STAGING_MISMATCH', 'Staging readback failed verification.', { validation, comparison });
 				}
 				return comparison;
-			}, report.configuration.preferences.showWelcomeAtStartup);
+			}, welcome);
 			return { status: 'verified', marker, comparison, storage, warnings };
 		} catch (cause) {
 			if (cause.code === 'STAGING_CLEANUP_FAILED') throw cause;
@@ -70,6 +72,16 @@ export function createStagingService(adapter, {
 			if (quotaExceeded(cause)) throw failure('STAGING_QUOTA', 'Insufficient storage for restore.', { cause });
 			throw cause;
 		}
+	}
+}
+
+export function createStagingService(adapter, { estimate, multiplier } = {}) {
+	async function prepare(file, { signal, continueIfInsufficient = false, onProgress } = {}) {
+		const { storage, warnings, stage } = await planRestore(file, { signal, onProgress, estimate, multiplier });
+		if (storage.status === 'insufficient' && continueIfInsufficient !== true) {
+			return { status: 'confirmation-required', storage, warnings };
+		}
+		return stage(adapter, signal);
 	}
 
 	return Object.freeze({ prepare, inspect: adapter.inspect, discard: adapter.discard, release: adapter.release });

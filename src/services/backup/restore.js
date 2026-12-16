@@ -11,10 +11,7 @@ export async function restoreBackup(file, {
 		onProgress('validate');
 		prepared = await staging.prepare(file, { signal, onProgress, continueIfInsufficient: true });
 	}
-	if (prepared.status !== 'verified' || !prepared.marker) throw new Error('Unverified backup');
-	const { marker } = prepared;
-	let restart = false;
-	try {
+	const outcome = await activatePrepared(prepared, staging, session, async () => {
 		signal.throwIfAborted();
 		await ask('confirm', prepared.storage);
 		signal.throwIfAborted();
@@ -26,13 +23,24 @@ export async function restoreBackup(file, {
 		}
 		signal.throwIfAborted();
 		beginActivation();
+	}, onAbandoned);
+	return outcome.restart;
+}
+
+export async function activatePrepared(prepared, staging, session, beforeActivation, onAbandoned) {
+	if (prepared.status !== 'verified' || !prepared.marker) throw new Error('Unverified backup');
+	const { marker } = prepared;
+	let restart = false;
+	try {
+		await beforeActivation();
 		try {
 			const result = await session.activateRestore(marker, { authorized: true });
 			restart = result.status === 'restart-required';
 		} catch (error) {
 			restart = error.restartRequired === true;
+			return { restart, error };
 		}
-		return restart;
+		return { restart };
 	} finally {
 		if (restart) {
 			staging.release(marker);
@@ -40,7 +48,7 @@ export async function restoreBackup(file, {
 			try {
 				const outcome = await staging.discard(marker);
 				if (outcome.status === 'pending') throw new Error('Cleanup pending');
-				if (outcome.status === 'abandoned') onAbandoned();
+				if (outcome.status === 'abandoned') onAbandoned?.();
 			} catch (cause) {
 				staging.release(marker);
 				throw Object.assign(new Error('Cleanup failed', { cause }), { code: 'STAGING_CLEANUP_FAILED', marker });

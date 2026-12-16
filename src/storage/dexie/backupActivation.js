@@ -27,7 +27,7 @@ async function verified(name, expected, dependencies) {
 }
 
 // Recheck both pointers and the complete operation inside every control write.
-function transition(control, expected, changes, connections) {
+function transition(control, expected, changes, connections, requireAccess) {
 	const table = control.table(CONTROL_STORE_NAME);
 	return control.transaction('rw', table, async () => {
 		const current = await table.get(MAIN_CONFIG_ID);
@@ -39,12 +39,13 @@ function transition(control, expected, changes, connections) {
 			connections.some(db => !db.isOpen())) {
 			throw new Error('Restore ownership changed.');
 		}
+		requireAccess?.();
 		await table.put(next);
 		return next;
 	});
 }
 
-export async function activate(database, marker, dependencies, close) {
+export async function activate(database, marker, dependencies, close, requireAccess) {
 	const prepared = livePreparation(marker);
 	const state = prepared.marker;
 	if (!database.isOpen() || state.phase !== 'verified' || state.sourceDatabase !== database.name) {
@@ -66,7 +67,7 @@ export async function activate(database, marker, dependencies, close) {
 		}, {
 			activeDatabase: state.databaseName, previousDatabase: database.name,
 			recoveryState: { ...state, type: 'activating', sourceFingerprint },
-		}, [source, prepared.db]);
+		}, [source, prepared.db], requireAccess);
 		prepared.db.close();
 		return { status: 'restart-required' };
 	} finally {

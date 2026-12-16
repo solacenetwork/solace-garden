@@ -1,3 +1,5 @@
+import { resetAndRestore as restoreEmergencyBackup } from '../../services/backup/emergencyRestore.js';
+import { createStagingAdapter } from './backupStaging.js';
 import { quotaExceeded } from '../../utils/quotaExceeded.js';
 import { createUUID } from '../../utils/uuid.js';
 import { applicationAccess, withStagingLock } from './applicationAccess.js';
@@ -75,7 +77,7 @@ function potentiallyUnreadable(error, seen = new Set()) {
 		(!error.inner || potentiallyUnreadable(error.inner, seen));
 }
 
-async function replaceStorage({ dependencies, randomUUID }, expected, requireAccess) {
+async function replaceStorage({ dependencies, randomUUID }, expected, requireAccess, beginReset) {
 	const names = await discoverDatabaseNames(dependencies);
 	if (expected.orphanNames && !sameRecord(findGardenDatabaseNames(names).sort(), expected.orphanNames)) throw changed();
 	if (expected.code === 'GARDEN_DATABASE_MISSING' && names.includes(expected.configuration.activeDatabase)) throw changed();
@@ -95,6 +97,7 @@ async function replaceStorage({ dependencies, randomUUID }, expected, requireAcc
 		if (Boolean(control) !== expected.hasControlDatabase) throw changed();
 		requireAccess();
 		if (!control) {
+			beginReset();
 			let created = false;
 			control = createControlDatabase({ dependencies, initialRecord: marker });
 			control.on('populate', () => { created = true; });
@@ -115,6 +118,7 @@ async function replaceStorage({ dependencies, randomUUID }, expected, requireAcc
 				if (!sameRecord(row, current) ||
 					await table.count() !== (row === undefined ? 0 : 1)) throw changed();
 				requireAccess();
+				beginReset();
 				await table.put(next);
 			});
 			current = next;
@@ -167,40 +171,56 @@ async function replaceStorage({ dependencies, randomUUID }, expected, requireAcc
 			}
 		}
 		await replaceMain(fresh);
-		return { preserved, unreadable };
+		return { preserved, unreadable, freshName: fresh.activeDatabase };
 	} finally {
 		control?.close();
 	}
 }
 
 export function createEmergencyRecovery(options, expected, locks, initialize) {
+	async function run(workflow) {
+		const access = applicationAccess(locks);
+		let session;
+		try {
+			session = await emergencyReset(options, expected, access, locks, initialize, workflow);
+			return session;
+		} finally {
+			if (session?.status !== 'ready') access.close();
+		}
+	}
+
 	return {
 		async factoryReset({ authorized } = {}) {
 			if (authorized !== true) throw new Error('Explicit factory reset authorization required.');
-			const access = applicationAccess(locks);
-			let session;
-			try {
-				session = await emergencyReset(options, expected, access, locks, initialize);
-				return session;
-			} finally {
-				if (session?.status !== 'ready') access.close();
-			}
+			return run();
+		},
+		resetAndRestore(file, settings) {
+			return restoreEmergencyBackup(file, settings, run);
 		},
 	};
 }
 
-async function emergencyReset(options, expected, access, locks, initialize) {
+async function emergencyReset(options, expected, access, locks, initialize, workflow) {
+	let started = false;
+	function beginReset() {
+		if (started) return;
+		workflow?.signal?.throwIfAborted();
+		started = true;
+		workflow?.beginReset();
+	}
 	let stage = 'application-access';
 	try {
 		if (!locks) throw new Error('Exclusive access required.');
 		return await access.start(async () => {
 			const report = await access.recover(async requireAccess => {
+				workflow?.signal?.throwIfAborted();
 				stage = 'storage-verification';
 				await verifyStorage(options.dependencies);
 				requireAccess();
 				stage = 'startup-recheck';
 				await checkControl(options.dependencies, expected);
 				requireAccess();
+				workflow?.signal?.throwIfAborted();
 				// Already exclusive. Ordinary startup may now recover without loss.
 				const retry = await initialize({ recover: action => action(), close() {} });
 				retry.close?.();
@@ -210,14 +230,41 @@ async function emergencyReset(options, expected, access, locks, initialize) {
 				}
 				stage = 'factory-reset';
 				requireAccess();
-				return withStagingLock(locks, () => replaceStorage(options, expected, requireAccess));
+				return withStagingLock(locks, async () => {
+					const { freshName, ...report } = await replaceStorage(options, expected, requireAccess, beginReset);
+					if (!workflow) return report;
+					requireAccess();
+					stage = 'first-run';
+					// Both locks belong to the enclosing recovery. Closing this
+					// temporary session must only close its database connection.
+					const fresh = await initialize({
+						freshName, requireAccess, close() {},
+						activate(action) {
+							requireAccess();
+							return action(requireAccess);
+						},
+					});
+					if (fresh.status !== 'ready') {
+						throw Object.assign(new Error(fresh.error.message), fresh.error);
+					}
+					try {
+						requireAccess();
+						stage = 'restore';
+						await workflow.restore(fresh, createStagingAdapter(options.dependencies, requireAccess), requireAccess);
+						return report;
+					} finally {
+						fresh.close();
+					}
+				});
 			});
+			if (workflow) return { status: 'restart-required', ...report };
 			stage = 'first-run';
 			const session = await initialize(access);
 			return { ...session, ...report };
 		});
 	} catch (cause) {
-		const code = quotaExceeded(cause) ? 'INSUFFICIENT_STORAGE' :
+		if (stage === 'restore') throw cause;
+		const code = quotaExceeded(cause) || cause.storageCode === 'INSUFFICIENT_STORAGE' ? 'INSUFFICIENT_STORAGE' :
 			cause.code === 'RECOVERY_CHANGED' ? cause.code :
 				stage === 'application-access' ? 'EXCLUSIVE_ACCESS_REQUIRED' : 'STORAGE_ACCESS_FAILED';
 		throw Object.assign(new Error('Garden reset could not finish.', { cause }), {
