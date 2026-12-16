@@ -43,7 +43,7 @@ The S22 ran Android 16 and Chrome 159.0.8154.58. Its backup transferred via Blue
 
 Garden suggests a `.sga` filename and supplies an `application/zip` Blob. Investigate whether Chrome or Android appends `.zip` based on the MIME type, or whether the file picker changes the displayed name. Compare the suggested name, the saved name in Downloads and the name returned by the picker across devices. Preserve content-based archive validation.
 
-**Workaround demonstrated on the S22 (December 16, 2026).** The [development experiment](https://github.com/solacenetwork/solace-garden/commit/74bb63f7d77e05d2e65134df98e72d35b8ab69df) at `/dev/octect` served a fixed SGA fixture and advertised its bytes as `application/octet-stream` when creating the download Blob. The spelling `octect` appears only in the test route and filenames.
+**Workaround demonstrated on the S22 (December 16, 2026).** The [development experiment](https://github.com/solacenetwork/solace-garden/commit/74bb63f7d77e05d2e65134df98e72d35b8ab69df) at `/dev/octet` served a fixed SGA fixture and advertised its bytes as `application/octet-stream` when creating the download Blob.
 
 | Test environment | Downloaded filename | Garden validation |
 | --- | --- | --- |

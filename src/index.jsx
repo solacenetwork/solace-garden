@@ -115,17 +115,17 @@ async function startApplication() {
 	const root = document.getElementById('app');
 
 	// Temporary download MIME experiment; never initialize or access Garden storage.
-	if (import.meta.env.DEV && globalThis.location?.pathname === '/dev/octect') {
+	if (import.meta.env.DEV && globalThis.location?.pathname === '/dev/octet') {
 		async function downloadOctet() {
 			try {
-				const response = await fetch('/tests/fixtures/octect.sga');
+				const response = await fetch('/tests/fixtures/octet.sga');
 				if (!response.ok || response.headers.get('content-type')?.includes('text/html')) {
-					throw new Error('Place a Playwright-generated SGA at tests/fixtures/octect.sga.');
+					throw new Error('Place a Playwright-generated SGA at tests/fixtures/octet.sga.');
 				}
 				const url = URL.createObjectURL(new Blob([await response.arrayBuffer()], { type: 'application/octet-stream' }));
 				const link = document.createElement('a');
 				link.href = url;
-				link.download = 'octect.sga';
+				link.download = 'octet.sga';
 				document.body.appendChild(link);
 				link.click();
 				link.remove();
