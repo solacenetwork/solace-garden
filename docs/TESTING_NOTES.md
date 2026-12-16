@@ -487,7 +487,7 @@ Production audit finding 8H4D-02 covered Bootstrap Icons font queries that misse
 
 Run `npm run build` to generate the worker and verify the emitted UI requests, including query strings, against its precache. The initial corrected build verified 16 requests against 21 entries. This checks artifact consistency only.
 
-Developer installed-PWA acceptance remains pending.
+Installed PWA checks passed during [8H4 acceptance](#8h4-developer-acceptance). Retain these checks for regression testing.
 
 - Install online with a fresh profile and repeat from the previous build using Update now. Confirm the new worker controls the app. Close all windows, disconnect and cold-start without relying on a warm HTTP cache.
 - Check navigation and action icons, branding, Welcome slides and all four Garden categories. Scroll lazy images into view and expand collections. Confirm no failed font or image requests.
@@ -503,3 +503,21 @@ After the correction, `npm run build` checks 15 content revisions against file b
 **Controlled comparison.** Build twice with identical build metadata, separate output directories and a temporary copy of `public/`. Between builds append only a newline, `<!-- revision integrity comparison -->` and a newline to the copied `assets/img/garden/placeholders/flowers.svg`. Both generated workers contained the same 21 URLs. The SVG revision changed from `f679b9b7145dbb019434730db34538a4` to `199ab80cd356ed14c3381fe2c36fd91b`. All other 20 entries matched. These values record the experiment and are never configured as revisions.
 
 **Developer acceptance.** Upgrade an installed PWA from a build with the old cache keys. Check Later and Update now, then cold-start offline after activation. Verify same-path artwork changes appear and Welcome, Garden cards and Bootstrap Icons remain available.
+
+## 8H4 developer acceptance
+
+**Accepted December 16, 2026.** The developer completed GARDEN-V1-8H4 production integration and cross-device acceptance. The 8H4D.3 sessions cover the roadmap’s 8H4E transfer and recovery checks. Emergency restoration when ordinary startup fails remains in 8H5.
+
+The developer reported 1,254 Vitest and 59 Playwright tests passing. The production build verified 16 offline UI requests against 21 precache entries, with 15 content revisions and six hashed filenames. Both production builds used clean source `90d1992cae55e2e49099cbffbc3269f71fd07672` (0.0.3-alpha).
+
+| Group | Verified behavior |
+| --- | --- |
+| A — Upgrade | Hostinger automatically deployed `20261216-041139-5a5b2a13` from GitHub. The existing Linux Chrome PWA detected the waiting update after refresh. Later and Update now worked. Five Gardens survived the upgrade and Manage Backups opened. |
+| B — Offline startup | After disconnecting and reopening, Welcome photos, Garden Hub illustrations, Bootstrap Icons and navigation worked. UI-027 passed on desktop, phone and tablet. |
+| C — Offline restoration | Desktop backup creation, validation, cancellation, restoration of the original dataset and replacement with the 239-record sample passed. Settings showed success and the expected missing Location warning. Data persisted after offline restart without replaying feedback. |
+| D — Recovery and updates | Reloading at Confirm Restore retained all 125 Gardens, reported interruption once and left only the control and active databases. During a second update, preparation disabled Update now. Cancellation restored it. Later and activation worked, and build `20261216-045829-529f7cc9` retained all 125 Gardens. |
+| E — Android | Both installed Chrome PWAs passed offline startup, creation, validation, restoration and restart persistence. The S22 refused activation while another Garden tab was open and succeeded after it closed. HTTPS testing showed no storage estimation warning. |
+
+The desktop sample reached the Galaxy S22 (SM-S901U1, Android 16, Chrome 159.0.8154.58) by email. A phone-generated backup transferred by Bluetooth to the Samsung SM-T397U (Android 9, Chrome 138.0.7204.179) validated and restored offline without manual renaming. The tablet retained the 239 records after restart. See the [Android filename observation](PARKING_LOT.md#android-backup-downloads-with-a-double-extension-sgazip).
+
+Cross-instance update activation remains unverified. The interrupted restore test exercised pre-confirmation recovery. UI-028 and UI-029 remain for 8T.
