@@ -33,6 +33,12 @@ Consider during 8U readiness, with an earlier 8T review if useful. Define the mi
 
 **Why don’t I have this feature?** Your browser doesn’t support this feature. You can keep using the rest of Garden. Updating your browser or trying another supported browser may make the feature available.
 
+## Desktop PWA file association for .sga archives
+
+Deferred from 8H4D. Neither evaluation nor implementation is required for 8H4 acceptance. No milestone assigned.
+
+Explore opening an `.sga` file from a desktop file manager in the installed Garden PWA. Validate the archive and display its preview in Backup & Restore. Opening a file must never initiate restoration or bypass explicit replacement confirmation. Keep the ordinary file picker available on all platforms.
+
 ## Future idea: Android Web Share Target for SOLACE Garden Archives
 
 **Status (December 11, 2026):** Parked research; no assigned milestone. Investigate whether an installed Android PWA can receive `.sga` files from the system Share menu using Web Share Target. Verify WebAPK/browser support and whether incoming files can be handled locally without a server upload, including offline behavior. Feed the ordinary archive validation and explicit restore-confirmation workflow; never restore automatically. Keep the in-app file picker available. No native Android packaging or implementation authorized by this entry. See [Web Share Target](https://developer.chrome.com/docs/capabilities/web-apis/web-share-target).
