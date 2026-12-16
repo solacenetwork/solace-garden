@@ -114,6 +114,30 @@ export function App({ storage, onReady }) {
 async function startApplication() {
 	const root = document.getElementById('app');
 
+	// Temporary download MIME experiment; never initialize or access Garden storage.
+	if (import.meta.env.DEV && globalThis.location?.pathname === '/dev/octect') {
+		async function downloadOctet() {
+			try {
+				const response = await fetch('/tests/fixtures/octect.sga');
+				if (!response.ok || response.headers.get('content-type')?.includes('text/html')) {
+					throw new Error('Place a Playwright-generated SGA at tests/fixtures/octect.sga.');
+				}
+				const url = URL.createObjectURL(new Blob([await response.arrayBuffer()], { type: 'application/octet-stream' }));
+				const link = document.createElement('a');
+				link.href = url;
+				link.download = 'octect.sga';
+				document.body.appendChild(link);
+				link.click();
+				link.remove();
+				setTimeout(() => URL.revokeObjectURL(url), 60000);
+			} catch (error) {
+				alert(error.message);
+			}
+		}
+		render(<main class="container py-4"><button type="button" class="btn btn-primary" onClick={downloadOctet}>Download SGA (octet-stream)</button></main>, root);
+		return;
+	}
+
 	if (
 		import.meta.env.DEV
 		&& globalThis.location?.pathname === CAROUSEL_POC_PATH
