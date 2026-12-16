@@ -223,3 +223,105 @@ it('aborts before reset and removes the disposable database on readback mismatch
 	expect((await names()).sort()).toEqual(['solace-config', source]);
 	expect(await change(table => table.get('main'))).toBeUndefined();
 });
+
+function failCandidate(error) {
+	const open = dependencies.indexedDB.open.bind(dependencies.indexedDB);
+	vi.spyOn(dependencies.indexedDB, 'open').mockImplementation((name, ...args) => {
+		if (name === source) throw error;
+		return open(name, ...args);
+	});
+	return vi.spyOn(dependencies.indexedDB, 'deleteDatabase');
+}
+
+it('preserves an unreadable active database, reports redacted diagnostics and retires verified peers', async () => {
+	const peer = createGardenDatabase(createGardenDatabaseName(), dependencies);
+	await peer.open();
+	peer.close();
+	const deletion = failCandidate(new DOMException('private contents', 'UnknownError'));
+	const failure = await start();
+	expect(failure.error.code).toBe('GARDEN_OPEN_FAILED');
+	await reset(failure);
+	expect(session.status).toBe('ready');
+	expect(session.preserved).toEqual([source]);
+	expect(session.unreadable).toMatchObject([{
+		databaseName: source,
+		diagnostics: {
+			code: 'DATABASE_UNREADABLE', stage: 'candidate-open',
+			exceptions: expect.arrayContaining([expect.objectContaining({ name: 'UnknownError' })]),
+		},
+	}]);
+	expect(JSON.stringify(session.unreadable)).not.toContain('private contents');
+	expect(deletion).not.toHaveBeenCalledWith(source);
+	expect(deletion).toHaveBeenCalledWith(peer.name);
+	expect((await names()).sort()).toEqual(['solace-config', source, session.databaseName].sort());
+	session = await session.restart();
+	expect(session.status).toBe('ready');
+});
+
+it.each(['QuotaExceededError', 'SecurityError', 'AbortError', 'InvalidStateError'])(
+	'stops on candidate open %s even when the sandbox works', async name => {
+		await removeMain();
+		const failure = await start();
+		const deletion = failCandidate(new DOMException('failed', name));
+		await expect(reset(failure)).rejects.toMatchObject({
+			code: name === 'QuotaExceededError' ? 'INSUFFICIENT_STORAGE' : 'STORAGE_ACCESS_FAILED',
+		});
+		expect(deletion).not.toHaveBeenCalledWith(source);
+		expect((await start()).error.code).toBe('CONFIGURATION_INVALID');
+	});
+
+it('stops if independent storage verification fails after a candidate error', async () => {
+	await removeMain();
+	const failure = await start();
+	const create = sandbox.createEmptySandbox;
+	const probe = vi.spyOn(sandbox, 'createEmptySandbox').mockImplementationOnce(create)
+		.mockRejectedValue(new DOMException('offline', 'UnknownError'));
+	const deletion = failCandidate(new DOMException('unavailable', 'UnknownError'));
+	await expect(reset(failure)).rejects.toMatchObject({ code: 'STORAGE_ACCESS_FAILED' });
+	expect(probe).toHaveBeenCalledTimes(2);
+	expect(deletion).not.toHaveBeenCalledWith(source);
+	expect((await start()).error.code).toBe('CONFIGURATION_INVALID');
+});
+
+it('refuses to overwrite changed control state during candidate isolation', async () => {
+	await removeMain();
+	const failure = await start();
+	const create = sandbox.createEmptySandbox;
+	vi.spyOn(sandbox, 'createEmptySandbox').mockImplementationOnce(create).mockImplementationOnce(async options => {
+		await change(table => table.put({ id: 'main', replacement: true }));
+		return create(options);
+	});
+	const deletion = failCandidate(new DOMException('unreadable', 'UnknownError'));
+	await expect(reset(failure)).rejects.toMatchObject({ code: 'RECOVERY_CHANGED' });
+	expect(deletion).not.toHaveBeenCalledWith(source);
+	expect(await change(table => table.get('main'))).toEqual({ id: 'main', replacement: true });
+});
+
+it('stops the outstanding callback when exclusive access is lost during the second probe', async () => {
+	await removeMain();
+	const failure = await start();
+	let revoke, finish, callback;
+	const revoked = new Promise((_, reject) => { revoke = reject; });
+	const request = dependencies.locks.request.bind(dependencies.locks);
+	vi.spyOn(dependencies.locks, 'request').mockImplementation((name, options, action) => {
+		if (name !== 'solace-garden-sessions' || !options.ifAvailable) return request(name, options, action);
+		return request(name, options, lock => {
+			callback = action(lock);
+			return Promise.race([callback, revoked]);
+		});
+	});
+	const create = sandbox.createEmptySandbox;
+	vi.spyOn(sandbox, 'createEmptySandbox').mockImplementationOnce(create).mockImplementationOnce(async options => {
+		await new Promise(resolve => {
+			finish = resolve;
+			revoke(new DOMException('lock lost', 'AbortError'));
+		});
+		return create(options);
+	});
+	const deletion = failCandidate(new DOMException('unreadable', 'UnknownError'));
+	await expect(reset(failure)).rejects.toThrow();
+	finish();
+	await expect(callback).rejects.toThrow(/access lost/);
+	expect(deletion).not.toHaveBeenCalledWith(source);
+	expect((await start()).error.code).toBe('CONFIGURATION_INVALID');
+});

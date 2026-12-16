@@ -621,7 +621,11 @@ A failed adapter startup exposes `factoryReset({ authorized: true })` on its `re
 5. Record each attempted deletion before issuing it on the still-open verified connection. On interruption, restart Garden and authorize reset again. Ordinary startup rejects the incomplete marker. A previously attempted name may now identify a replacement, so preserve any survivor. IndexedDB cannot cancel a blocked request or atomically combine multiple database deletions. There is no rollback. The returned `preserved` names are diagnostic information, and reset cannot guarantee secure erasure.
 6. Install a fresh initializing pointer, regain shared access under the admission gate and reuse first-run seeding and repository construction. The result is a normal ready session or a new recovery result. After pointer installation, startup can resume interrupted initialization. All steps work offline.
 
-The ownership boundary assumes cooperating Garden instances and a reserved naming and schema convention. An unrelated same-origin writer deliberately imitating both cannot be distinguished with the current data contract. A database that cannot be inspected safely can block reset. See [adapter tests](../src/storage/dexie/emergencyRecovery.test.js).
+The ownership boundary assumes cooperating Garden instances and a reserved naming and schema convention. An unrelated same-origin writer deliberately imitating both cannot be distinguished with the current data contract.
+
+**8H5A.1 Unreadable candidates.** If opening an individual dataset fails with an IndexedDB or Dexie `UnknownError`, `VersionError`, `DataError`, `SchemaError` or `OpenFailedError`, reset repeats the disposable write/read check, verifies discovery and reopens control to confirm the current marker. Only after these checks succeed does it record the name for preservation and continue. The result lists it in `preserved` and reports the database name and redacted `candidate-open` diagnostics in `unreadable`. Treat database names as private. The preserved database may still occupy disk space.
+
+Quota, permission, cancellation, unrecognized errors, failed independent checks and control changes stop reset. The exception applies only to opening data candidates. Control access, schema inspection exceptions and deletion failures still stop the operation. If the exclusive lock request rejects, any outstanding callback must stop before issuing further control writes or dataset deletions. See [adapter tests](../src/storage/dexie/emergencyRecovery.test.js).
 
 ### V1 configuration
 

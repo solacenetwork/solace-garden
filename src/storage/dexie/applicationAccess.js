@@ -18,12 +18,21 @@ export function applicationAccess(locks) {
 		});
 	}
 
-	function exclusive(action) {
+	async function exclusive(action) {
 		if (!locks) throw new Error('Web Locks required for restoration.');
-		return locks.request(sessions, { ifAvailable: true }, lock => {
-			if (!lock) throw new Error('Close other Garden instances before restoring.');
-			return action();
-		});
+		// A stolen lock rejects the request while its callback may still run.
+		let active = true;
+		function requireExclusive() {
+			if (!active || closed) throw new Error('Exclusive Garden access lost.');
+		}
+		try {
+			return await locks.request(sessions, { ifAvailable: true }, lock => {
+				if (!lock) throw new Error('Close other Garden instances before restoring.');
+				return action(requireExclusive);
+			});
+		} finally {
+			active = false;
+		}
 	}
 
 	return {

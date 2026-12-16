@@ -64,7 +64,18 @@ async function checkControl(dependencies, expected) {
 	}
 }
 
-async function replaceStorage({ dependencies, randomUUID }, expected) {
+// Only candidate opens can be isolated. Permission, cancellation, quota
+// and unknown wrapper causes must still stop the entire operation.
+const candidateErrors = new Set(['UnknownError', 'VersionError', 'DataError', 'SchemaError', 'OpenFailedError']);
+
+function potentiallyUnreadable(error, seen = new Set()) {
+	if (!candidateErrors.has(error?.name) || seen.has(error)) return false;
+	seen.add(error);
+	return (!error.cause || potentiallyUnreadable(error.cause, seen)) &&
+		(!error.inner || potentiallyUnreadable(error.inner, seen));
+}
+
+async function replaceStorage({ dependencies, randomUUID }, expected, requireAccess) {
 	const names = await discoverDatabaseNames(dependencies);
 	if (expected.orphanNames && !sameRecord(findGardenDatabaseNames(names).sort(), expected.orphanNames)) throw changed();
 	if (expected.code === 'GARDEN_DATABASE_MISSING' && names.includes(expected.configuration.activeDatabase)) throw changed();
@@ -79,8 +90,10 @@ async function replaceStorage({ dependencies, randomUUID }, expected) {
 	const marker = { id: MAIN_CONFIG_ID, resetPreserved: [...excluded] };
 	let control = await openExisting(CONTROL_DATABASE_NAME, dependencies);
 	const preserved = [];
+	const unreadable = [];
 	try {
 		if (Boolean(control) !== expected.hasControlDatabase) throw changed();
+		requireAccess();
 		if (!control) {
 			let created = false;
 			control = createControlDatabase({ dependencies, initialRecord: marker });
@@ -95,11 +108,13 @@ async function replaceStorage({ dependencies, randomUUID }, expected) {
 		// A reset marker is deliberately invalid for ordinary startup. A crash
 		// cannot cause startup to adopt a partially retired restore pair.
 		async function replaceMain(next) {
+			requireAccess();
 			if (!control.isOpen()) throw changed();
 			await control.transaction('rw', table, async () => {
 				const row = await table.get(MAIN_CONFIG_ID);
 				if (!sameRecord(row, current) ||
 					await table.count() !== (row === undefined ? 0 : 1)) throw changed();
+				requireAccess();
 				await table.put(next);
 			});
 			current = next;
@@ -112,7 +127,29 @@ async function replaceStorage({ dependencies, randomUUID }, expected) {
 				preserved.push(name);
 				continue;
 			}
-			const db = await openExisting(name, dependencies);
+			requireAccess();
+			let db;
+			try {
+				db = await openExisting(name, dependencies);
+			} catch (cause) {
+				if (quotaExceeded(cause) || !potentiallyUnreadable(cause)) throw cause;
+				// An UnknownError can also indicate an origin-wide failure.
+				// Confirm independent writes, discovery and durable ownership.
+				requireAccess();
+				await verifyStorage(dependencies);
+				requireAccess();
+				const inventory = await discoverDatabaseNames(dependencies);
+				if (!inventory.includes(name) || inventory.includes(fresh.activeDatabase)) throw changed();
+				await checkControl(dependencies, { hasControlDatabase: true, configuration: current });
+				excluded.add(name);
+				await replaceMain({ ...marker, resetPreserved: [...excluded] });
+				preserved.push(name);
+				unreadable.push({
+					databaseName: name,
+					diagnostics: startupDiagnostics('DATABASE_UNREADABLE', 'candidate-open', cause),
+				});
+				continue;
+			}
 			if (!db) continue;
 			try {
 				if (!validateGardenSchema(db) || db.tables.some(table => table.schema.primKey.auto)) {
@@ -123,13 +160,14 @@ async function replaceStorage({ dependencies, randomUUID }, expected) {
 				// cannot authorize deleting a replacement at an earlier name.
 				await replaceMain({ ...marker, resetPreserved: [...excluded], resetDeleting: name });
 				excluded.add(name);
+				requireAccess();
 				await removeOpenDatabase(db);
 			} finally {
 				db.close();
 			}
 		}
 		await replaceMain(fresh);
-		return preserved;
+		return { preserved, unreadable };
 	} finally {
 		control?.close();
 	}
@@ -156,11 +194,13 @@ async function emergencyReset(options, expected, access, locks, initialize) {
 	try {
 		if (!locks) throw new Error('Exclusive access required.');
 		return await access.start(async () => {
-			const preserved = await access.recover(async () => {
+			const report = await access.recover(async requireAccess => {
 				stage = 'storage-verification';
 				await verifyStorage(options.dependencies);
+				requireAccess();
 				stage = 'startup-recheck';
 				await checkControl(options.dependencies, expected);
+				requireAccess();
 				// Already exclusive. Ordinary startup may now recover without loss.
 				const retry = await initialize({ recover: action => action(), close() {} });
 				retry.close?.();
@@ -169,11 +209,12 @@ async function emergencyReset(options, expected, access, locks, initialize) {
 					throw new DOMException('Insufficient storage.', 'QuotaExceededError');
 				}
 				stage = 'factory-reset';
-				return withStagingLock(locks, () => replaceStorage(options, expected));
+				requireAccess();
+				return withStagingLock(locks, () => replaceStorage(options, expected, requireAccess));
 			});
 			stage = 'first-run';
 			const session = await initialize(access);
-			return { ...session, preserved };
+			return { ...session, ...report };
 		});
 	} catch (cause) {
 		const code = quotaExceeded(cause) ? 'INSUFFICIENT_STORAGE' :
