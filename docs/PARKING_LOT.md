@@ -43,13 +43,25 @@ The S22 ran Android 16 and Chrome 159.0.8154.58. Its backup transferred via Blue
 
 Garden suggests a `.sga` filename and supplies an `application/zip` Blob. Investigate whether Chrome or Android appends `.zip` based on the MIME type, or whether the file picker changes the displayed name. Compare the suggested name, the saved name in Downloads and the name returned by the picker across devices. Preserve content-based archive validation.
 
-**Candidate workaround (December 16, 2026):** Re-wrap the download Blob as `application/octet-stream` instead of `application/zip` before creating its object URL. This changes the advertised MIME type without changing the archive's binary contents. Test identical archive bytes with both MIME types (optionally also `application/vnd.solace.garden+zip`) on desktop and both Android test devices. Compare saved filenames, verify byte equality and successful archive validation/restoration. Prefer a universal MIME type if proven compatible; avoid browser-specific detection. Preserve the existing ZIP container, manifest, checksums and content-based admission, including `.sga.zip`. This is a nonblocking cosmetic compatibility experiment, not an approved production change.
+**Workaround demonstrated on the S22 (December 16, 2026).** The [development experiment](https://github.com/solacenetwork/solace-garden/commit/74bb63f7d77e05d2e65134df98e72d35b8ab69df) at `/dev/octect` served a fixed SGA fixture and advertised its bytes as `application/octet-stream` when creating the download Blob. The spelling `octect` appears only in the test route and filenames.
+
+| Test environment | Downloaded filename | Garden validation |
+| --- | --- | --- |
+| Galaxy S22, Android 16, Chrome | Retained `.sga` without the extra `.zip` | Passed in `/dev/archivetest` |
+| Linux desktop, Vivaldi | Retained `.sga` | Passed |
+| Galaxy Tab Active2, Android 9, Chrome | Octet-stream test pending | Pending |
+
+The S22 showed a download warning on the local HTTP test site. The download completed. The earlier tablet result above used the original download flow. These findings establish a viable S22 workaround while leaving the exact cause open.
+
+**If revisited**, compare identical bytes under both MIME types, check byte equality and restoration, and verify the installed HTTPS PWA and older tablet. Prefer a single download MIME type across browsers if compatible. Preserve the ZIP container, manifest, checksums and content-based admission, including `.sga.zip`. Remove the temporary test route when testing concludes. No production change is approved or required for 8H5.
 
 ## Desktop PWA file association for .sga archives
 
 Deferred from 8H4D. Neither evaluation nor implementation is required for 8H4 acceptance. No milestone assigned.
 
 Explore opening an `.sga` file from a desktop file manager in the installed Garden PWA. Validate the archive and display its preview in Backup & Restore. Opening a file must never initiate restoration or bypass explicit replacement confirmation. Keep the ordinary file picker available on all platforms.
+
+Explore a Garden-branded document icon for associated `.sga` files. Check browser and operating system support separately from the ability to open files, including how the icon appears when file extensions are hidden.
 
 ## Future idea: Android Web Share Target for SOLACE Garden Archives
 
