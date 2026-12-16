@@ -521,3 +521,20 @@ The developer reported 1,254 Vitest and 59 Playwright tests passing. The product
 The desktop sample reached the Galaxy S22 (SM-S901U1, Android 16, Chrome 159.0.8154.58) by email. A phone-generated backup transferred by Bluetooth to the Samsung SM-T397U (Android 9, Chrome 138.0.7204.179) validated and restored offline without manual renaming. The tablet retained the 239 records after restart. See the [Android filename observation](PARKING_LOT.md#android-backup-downloads-with-a-double-extension-sgazip).
 
 Cross-instance update activation remains unverified. The interrupted restore test exercised pre-confirmation recovery. UI-028 and UI-029 remain for 8T.
+
+## 8H5 developer acceptance
+
+**Accepted December 16, 2026.** Reported verification during 8H5 included 1,312 Vitest tests across 108 files, 59 Playwright tests, a production build and offline asset verification. The developer passed all ten desktop scenarios in Vivaldi on Linux using disposable local data.
+
+| Cases | Verified behavior |
+| --- | --- |
+| ER-01, ER-02 | Missing active or control database opened recovery without silently adopting or replacing data. |
+| ER-03, ER-04 | Invalid archive rejected. Cancelling a valid preview left both actions available and created no production database. |
+| ER-05, ER-10 | The canonical archive restored 239 records including 125 Gardens. Settings showed success and the expected missing Location warning once. Data persisted with one active dataset and cleared recovery state. |
+| ER-06, ER-07 | Factory Reset required fresh acknowledgment after cancellation. Reset initialized defaults, retained device preferences and opened Welcome with a one-time backup reminder. |
+| ER-08 | A competing session blocked reset. Closing it allowed retry and reset. |
+| ER-09 | Closing the tab at entry to `activate()` after verified staging left the fresh installation active. Startup removed staging, cleared the previous pointer and recovery marker, and warned in Backup & Restore. The warning was subsequently revised to clarify that the backup was never activated. |
+
+**PWA-ER-01 passed offline** in the installed Linux Chrome 159 PWA. The production repository recorded version `0.0.3-alpha`, build `20261216-212148-d2320d2d`, source `e86072d914bde58250b9bc10bea0808bf4805e3e`. With the active database removed, service-worker-controlled startup reported `GARDEN_DATABASE_MISSING`. The developer verified local SGA preview, Reset and Restore, automatic restart to Settings, both expected alerts, access to 125 Gardens and persistence without repeated alerts on another offline reload.
+
+Android emergency recovery remains untested. [8H4](#8h4-developer-acceptance) covered ordinary offline restoration on both Android devices.
