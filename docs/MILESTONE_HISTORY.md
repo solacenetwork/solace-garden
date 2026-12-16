@@ -1,7 +1,7 @@
 # SOLACE Garden — Milestone History
 
 **Created:** 2026-11-21  
-**Updated:** 2026-12-01  
+**Updated:** 2026-12-16  
 **Purpose:** Durable evidence for accepted milestones, whether or not their monday.com items are currently retained.
 
 ## Policy
@@ -429,3 +429,9 @@ Automated evidence: Codex reported A2 744/744 Vitest, B 795/795, C 823/823, D2 f
 Production acceptance: private deployment repository connected to public garden.solace.network; initial and subsequent manual hPanel deployment verified. HTTP 200 with no-store for build-info.json and no-cache for sw.js, index.html and /about; direct SPA route verified. Installed PWA updated without uninstalling or clearing storage; offline/recovery 12/12 (also closes deferred C.4), Older build running, consent-based activation, Git revert rollback, Newer build running, IndexedDB preservation 5/5, and final restoration Current all passed. No new cross-device matrix claimed.
 
 Deployment artifacts (same clean source bac40f6e8ecddb322bfec17cd8fe40d847174f8e, version 0.0.3-alpha): build 1 20261202-021824-937ac961; build 2 20261202-022824-122fd6ff; build 3 20261202-031411-a9317380. Build 3 was restored after rolling back to build 2; final server JSON and installed About diagnostics matched, worker active/controlling, waiting/installing No, checked 2026-12-02 03:39:08.287 UTC. UI-027 (8G-D3-F01, offline Garden Hub placeholders) remains nonblocking and deferred to 8T review; see UI_ISSUES.md. No application issue entry for hosting failure per developer. Next: 8H Backup & Restore Foundation; later release gates unchanged.
+
+## GARDEN-V1-8H — Backup & Restore Foundation
+
+**Accepted December 16, 2026.** 8H1–8H5 delivered portable SGA backups, independent validation, sandbox verification, staged production activation with rollback, and emergency recovery with or without a backup. Scope covers current records and the portable Welcome preference. Media remains future work.
+
+See [production and cross-device acceptance](TESTING_NOTES.md#8h4-developer-acceptance) and [emergency recovery acceptance](TESTING_NOTES.md#8h5-developer-acceptance). Installed desktop Chrome passed offline emergency restoration. Android emergency testing was deferred.
