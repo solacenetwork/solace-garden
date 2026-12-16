@@ -1,3 +1,4 @@
+import { hashedAsset } from './build/precacheRevisions.js';
 import { defineConfig } from 'vite';
 import preact from '@preact/preset-vite';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -38,6 +39,7 @@ export const pwaOptions = {
     ],
   },
   workbox: {
+    dontCacheBustURLsMatching: hashedAsset,
     globPatterns: [
       '**/*.{js,css,html,woff,woff2}',
       'assets/branding/solace-garden-green.svg',

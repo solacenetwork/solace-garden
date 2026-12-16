@@ -492,4 +492,14 @@ Developer installed-PWA acceptance remains pending.
 - Install online with a fresh profile and repeat from the previous build using Update now. Confirm the new worker controls the app. Close all windows, disconnect and cold-start without relying on a warm HTTP cache.
 - Check navigation and action icons, branding, Welcome slides and all four Garden categories. Scroll lazy images into view and expand collections. Confirm no failed font or image requests.
 - Simulate a missing Garden SVG separately. Confirm a decorative flower replaces the broken image without shifting the card or obscuring identity, lock, draft controls or navigation.
-- Review cache contents for unexpected PlantDB or user media entries. Check future same-path artwork changes on upgrade because the generated worker currently assigns static assets under `assets/` a null revision.
+- Review cache contents for unexpected PlantDB or user media entries.
+
+## 8H4D.2.1 — Static asset revision integrity
+
+The original generated worker had 19 null revisions. The PWA plugin exempted the entire Vite output directory prefix `assets/`, which also contains 13 stable public URLs. These were two branding SVGs, two application icons, four Garden illustrations, Welcome slide JSON and four Welcome JPEGs. HTML and the web manifest already had content revisions.
+
+After the correction, `npm run build` checks 15 content revisions against file bytes and permits null revisions for six filename-hashed outputs (three scripts, one stylesheet and two icon fonts). The UI request checks still cover 16 exact requests.
+
+**Controlled comparison.** Build twice with identical build metadata, separate output directories and a temporary copy of `public/`. Between builds append only a newline, `<!-- revision integrity comparison -->` and a newline to the copied `assets/img/garden/placeholders/flowers.svg`. Both generated workers contained the same 21 URLs. The SVG revision changed from `f679b9b7145dbb019434730db34538a4` to `199ab80cd356ed14c3381fe2c36fd91b`. All other 20 entries matched. These values record the experiment and are never configured as revisions.
+
+**Developer acceptance.** Upgrade an installed PWA from a build with the old cache keys. Check Later and Update now, then cold-start offline after activation. Verify same-path artwork changes appear and Welcome, Garden cards and Bootstrap Icons remain available.

@@ -166,6 +166,7 @@ The developer accepted 8H2, including 8H2D, on December 12, 2026. All required m
 | 8H4D | Verify production PWA integration and offline backup and restore using the ordinary file picker. [Desktop `.sga` association](PARKING_LOT.md#desktop-pwa-file-association-for-sga-archives) is deferred beyond 8H4. |
 | 8H4D.1 | Implemented same-instance PWA update coordination with Backup & Restore. Developer accepted 8H4D.1 with 1,249 Vitest and 59 Playwright tests passing. Cross-instance coordination remains deferred. |
 | 8H4D.2 | Implemented offline UI asset corrections for 8H4D-02 and UI-027. Production builds check exact precache matches for icon fonts and built-in graphics. Installed-PWA acceptance pending. |
+| 8H4D.2.1 | Implemented automatic content revisions for stable precache URLs and postbuild revision verification. Controlled same-path SVG build comparison passed. Installed-PWA upgrade acceptance pending. |
 | 8H4E | Complete offline laptop/phone transfer, installed PWA and failure acceptance. |
 | 8H5 | **Emergency Restoration** from the recovery-required screen when ordinary startup cannot safely proceed. |
 

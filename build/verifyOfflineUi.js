@@ -1,14 +1,17 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { verifyPrecacheRevisions } from './precacheRevisions.js';
 
 // Check the actual generateSW output independently of the source glob patterns.
 const read = path => readFileSync(join('dist', path), 'utf8');
 const manifest = read('sw.js').match(/\.precacheAndRoute\(\[([\s\S]*?)\]/)?.[1];
 assert.ok(manifest, 'Missing generated Workbox precache');
 const origin = 'https://garden.invalid';
-const precache = new Set(Array.from(manifest.matchAll(/\burl:"([^"]+)"/g), match =>
-	new URL(match[1], origin).href));
+const revisions = verifyPrecacheRevisions(manifest, path => readFileSync(join('dist', path)));
+const precache = new Set(Array.from(revisions.keys(), path => new URL(path, origin).href));
+const versioned = [...revisions.values()].filter(Boolean).length;
+console.log(`Verified ${versioned} content revisions and ${precache.size - versioned} hashed filenames.`);
 const requests = new Set();
 function verify(path, base = '/') {
 	const url = new URL(path, origin + base);

@@ -38,6 +38,18 @@ describe('PWA build configuration', () => {
 		expect(pwaOptions.workbox.navigateFallbackDenylist.some((pattern) => pattern.test('/build-info.json?cache-bust=1'))).toBe(true);
 	});
 
+	it('exempts only content-hashed Vite outputs from Workbox revisioning', () => {
+		const pattern = pwaOptions.workbox.dontCacheBustURLsMatching;
+		for (const path of ['assets/index-MCbdW5pG.js', 'assets/workbox-window.prod.es5-Bd17z0YL.js',
+			'assets/index-BZP0go5G.css', 'assets/bootstrap-icons-DJdhg9lH.woff2', 'assets/bootstrap-icons-BHUGvtHM.woff']) {
+			expect(path).toMatch(pattern);
+		}
+		for (const path of [...pwaOptions.workbox.globPatterns.slice(1), 'index.html', 'manifest.webmanifest',
+			'assets/index.js', 'assets/bootstrap-icons.woff2', 'assets/data/example-12345678.js']) {
+			expect(path).not.toMatch(pattern);
+		}
+	});
+
 	it('normalizes only Bootstrap Icons font queries before production asset hashing', () => {
 		const plugin = createViteConfig({ command: 'build', buildInfo: {} }).plugins
 			.find(plugin => plugin.name === 'solace-bootstrap-icon-fonts');
