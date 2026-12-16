@@ -33,6 +33,14 @@ Consider during 8U readiness, with an earlier 8T review if useful. Define the mi
 
 **Why don’t I have this feature?** Your browser doesn’t support this feature. You can keep using the rest of Garden. Updating your browser or trying another supported browser may make the feature available.
 
+## Android backup downloads with a double extension (.sga.zip)
+
+**Status (December 16, 2026)** — Parked for investigation. No milestone assigned.
+
+During 8H4D.3 E4 on a Samsung Galaxy S22, the installed Chrome PWA created a backup offline. The file selected for validation appeared as `solace_garden_backup_2026-12-16_002612.sga.zip`. Garden validated all 239 records with the expected warning.
+
+Garden suggests a `.sga` filename and supplies an `application/zip` Blob. Investigate whether Chrome or Android appends `.zip` based on the MIME type, or whether the file picker changes the displayed name. Compare the suggested name, the saved name in Downloads and the name returned by the picker across devices. Test transfer and restoration without renaming. Preserve content-based archive validation.
+
 ## Desktop PWA file association for .sga archives
 
 Deferred from 8H4D. Neither evaluation nor implementation is required for 8H4 acceptance. No milestone assigned.
