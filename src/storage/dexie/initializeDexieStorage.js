@@ -46,8 +46,8 @@ const RECOVERY_DETAILS = {
 		action: 'Retry. If this continues, preserve this browser profile before seeking help.',
 	},
 	CONTROL_DATABASE_MISSING: {
-		message: 'The local storage configuration is missing, but existing Garden data was found.',
-		action: 'Do not clear site data. Preserve this browser profile and seek recovery help.',
+		message: 'Garden found saved data on this device but couldn\'t open it safely.',
+		action: 'Try restarting Garden first. If the problem continues, you can restore a backup or start fresh using the options below.',
 	},
 	DATABASE_DISCOVERY_UNAVAILABLE: {
 		message: 'This browser could not safely check for existing Garden data.',
