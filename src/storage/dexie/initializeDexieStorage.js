@@ -58,8 +58,8 @@ const RECOVERY_DETAILS = {
 		action: 'Do not clear site data. Preserve this browser profile and seek recovery help.',
 	},
 	GARDEN_DATABASE_MISSING: {
-		message: 'The saved Garden database could not be found.',
-		action: 'Do not clear site data. Preserve this browser profile and seek recovery help.',
+		message: 'Garden couldn\'t find your saved data on this device.',
+		action: 'Try restarting Garden first. If the problem continues, you can restore a backup or start fresh using the options below.',
 	},
 	GARDEN_OPEN_FAILED: {
 		message: 'The saved Garden database could not be opened safely.',

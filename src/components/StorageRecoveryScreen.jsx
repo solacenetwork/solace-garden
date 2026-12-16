@@ -173,9 +173,9 @@ export function StorageRecoveryScreen({ recovery, onReady }) {
 				</>}
 				{!retryOnly && recovery.resetAndRestore && <section aria-labelledby="recovery-restore">
 					<h2 id="recovery-restore">Restore from a Backup</h2>
-					<p>Choose an .sga file to check it before replacing your Garden data on this device.</p>
+					<p>If you have a Garden backup file (.sga), you can use it to recover your saved information.</p>
 					<button type="button" class="btn-outline" disabled={blocked} onClick={() => input.current.click()}>
-						Choose a backup to restore
+						Choose Backup File
 					</button>
 					<input ref={input} hidden type="file" accept=".sga,.zip" disabled={blocked} onChange={({ currentTarget }) => {
 						const file = currentTarget.files?.[0];
