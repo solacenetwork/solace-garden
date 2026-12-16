@@ -163,7 +163,7 @@ The developer accepted 8H2, including 8H2D, on December 12, 2026. All required m
 | 8H4B.1 | Previous database retirement follows successful session initialization on every startup. Activation failures report whether a restart is required. |
 | 8H4C.1 | Developer accepted the shared infrastructure. Vitest and Playwright suites passed. Brought forward part of [UI-025](UI_ISSUES.md#ui-025--standardize-application-wide-alerts-and-feedback) from 8T. Added shared Bootstrap 6 alerts and one-time flash messages per [UI conventions](UI_CONVENTIONS.md#shared-alerts-and-flash-messages). Automatic dismissal remains deferred. |
 | 8H4C.2 | Implemented verified staging, confirmation, activation and controlled reload. Startup acknowledges the Welcome preference and delivers success and warnings on Settings or rollback on Backup & Restore. Developer acceptance pending. |
-| 8H4D | Verify production PWA integration and evaluate desktop PWA `.sga` file association as progressive enhancement. Keep the file picker available and never restore automatically. |
+| 8H4D | Verify production PWA integration and offline backup and restore using the ordinary file picker. [Desktop `.sga` association](PARKING_LOT.md#desktop-pwa-file-association-for-sga-archives) is deferred beyond 8H4. |
 | 8H4E | Complete offline laptop/phone transfer, installed PWA and failure acceptance. |
 | 8H5 | **Emergency Restoration** from the recovery-required screen when ordinary startup cannot safely proceed. |
 
