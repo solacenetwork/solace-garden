@@ -183,6 +183,16 @@ Review actual bundle composition and startup costs before choosing optimizations
 - **Light/dark theme switcher (candidate for 8T):** Parked December 12, 2026. Consider a Settings appearance preference with Automatic (follow system preference), Light and Dark options. Reuse Bootstrap 6 color modes; audit custom CSS, Garden cards, palettes, illustrations and third-party components for contrast, readability and consistent behavior in both modes. Keep this separate from the V2+ custom theme/font ideas below. No implementation or milestone assignment approved; outside 8H3B scope.
 - **Future appearance preferences (V2+):** Explore a restrained built-in choice of approximately 2–3 color themes and seven fonts. Later, potentially support schema-validated drop-in third-party themes/fonts, initially for the hosted web deployment and eventually offline PWA use if feasible. Keep the full theme architecture, validation/fallback concept, and version boundaries in `UI_CONVENTIONS.md`, rather than duplicating them here.
 
+## Data Storage Overview, Dataset Metadata & Cleanup (December 16, 2026)
+
+**Future discussion only.** Revisit alongside [8J Media/Gallery](ROADMAP.md) and consider the metadata decision before public release. No change to 8H5 or committed 8J scope.
+
+Consider **Settings → Data Storage** to answer “How much space does my Garden data use?” Show item counts and sizes by category, including gallery media and previous datasets. Distinguish calculated content sizes from estimated browser usage and quota. Avoid double-counting shared media.
+
+- Expect one active dataset. Identify other copies by date, Garden count and status, keeping UUIDs private. Show Unknown or Unreadable when details cannot be established.
+- Consider local metadata in each production database so it survives loss of the control database. Record physical creation time (`createdAt`), `creationSource` (`installation`, `restore` or `factory-reset`) and `lastActivatedAt`. Keep these out of portable SGAs. Restored record dates cannot establish database age.
+- Explore individual selection and **Clean Up Old Data** with explicit confirmation. Under exclusive access, recheck ownership and eligibility immediately before deletion. Protect active, staging, rollback and recovery data. Preserve uncertain copies, including unreadable ones whose ownership cannot be verified. Age alone never authorizes deletion.
+
 ## Media/Gallery encoder candidates and benchmark research (8I / 8J; November 21–23, 2026)
 
 **Status (approved November 23, 2026; renumbered November 24):** The isolated encoder benchmark has been **promoted to planned roadmap milestone GARDEN-V1-8I**, after 8H and before 8J; see [ROADMAP.md](ROADMAP.md) and [TECH_SPEC.md](TECH_SPEC.md) for its approved execution scope, acceptance and exact-version dependency prerequisite. This section preserves the research and alternatives, not a competing implementation specification. Keep the original development sample photographs for benchmark testing; production asset cleanup belongs to later release preparation. `@jsquash/webp` is not installed yet.
