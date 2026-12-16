@@ -39,7 +39,9 @@ Consider during 8U readiness, with an earlier 8T review if useful. Define the mi
 
 During 8H4D.3 E4 on a Samsung Galaxy S22, the installed Chrome PWA created a backup offline. The file selected for validation appeared as `solace_garden_backup_2026-12-16_002612.sga.zip`. Garden validated all 239 records with the expected warning.
 
-Garden suggests a `.sga` filename and supplies an `application/zip` Blob. Investigate whether Chrome or Android appends `.zip` based on the MIME type, or whether the file picker changes the displayed name. Compare the suggested name, the saved name in Downloads and the name returned by the picker across devices. Test transfer and restoration without renaming. Preserve content-based archive validation.
+The S22 ran Android 16 and Chrome 159.0.8154.58. Its backup transferred via Bluetooth and restored offline without manual renaming on a Samsung SM-T397U running Android 9 and Chrome 138.0.7204.179. A new tablet download ended in `.sga` alone. Both the OS and browser versions differ, so the cause remains open.
+
+Garden suggests a `.sga` filename and supplies an `application/zip` Blob. Investigate whether Chrome or Android appends `.zip` based on the MIME type, or whether the file picker changes the displayed name. Compare the suggested name, the saved name in Downloads and the name returned by the picker across devices. Preserve content-based archive validation.
 
 ## Desktop PWA file association for .sga archives
 
