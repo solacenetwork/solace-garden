@@ -207,6 +207,13 @@ Consider **Settings → Data Storage** to answer “How much space does my Garde
 - Consider local metadata in each production database so it survives loss of the control database. Record physical creation time (`createdAt`), `creationSource` (`installation`, `restore` or `factory-reset`) and `lastActivatedAt`. Keep these out of portable SGAs. Restored record dates cannot establish database age.
 - Explore individual selection and **Clean Up Old Data** with explicit confirmation. Under exclusive access, recheck ownership and eligibility immediately before deletion. Protect active, staging, rollback and recovery data. Preserve uncertain copies, including unreadable ones whose ownership cannot be verified. Age alone never authorizes deletion.
 
+### Media cleanup filters (December 17, 2026)
+
+Consider two filters inspired by Samsung’s **Manage storage** screen. Show a size summary for each and let gardeners review thumbnails and linked Gardens before confirming any cleanup.
+
+- **Large Files** — Show the largest photos first. Count the space Garden uses for the display image and thumbnail together.
+- **Duplicates** — Group identical stored copies and estimate how much space keeping one copy would save. A single photo linked to several Gardens counts once. Preserve those links when consolidating copies.
+
 ### Named Garden collections and separate media archives
 
 **Proposal for 8J and 8N discussion.** A collection includes all of a gardener’s records across gardens and seasons. Keep one active collection per installation for V1. Collection switching is outside this proposal.
