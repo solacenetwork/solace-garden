@@ -207,6 +207,12 @@ Consider **Settings → Data Storage** to answer “How much space does my Garde
 - Consider local metadata in each production database so it survives loss of the control database. Record physical creation time (`createdAt`), `creationSource` (`installation`, `restore` or `factory-reset`) and `lastActivatedAt`. Keep these out of portable SGAs. Restored record dates cannot establish database age.
 - Explore individual selection and **Clean Up Old Data** with explicit confirmation. Under exclusive access, recheck ownership and eligibility immediately before deletion. Protect active, staging, rollback and recovery data. Preserve uncertain copies, including unreadable ones whose ownership cannot be verified. Age alone never authorizes deletion.
 
+### Backup History and separate backup workflows (December 17, 2026)
+
+- Show **Backup History** on the Data Storage overview. List each archive’s creation date, filename and a short summary of its contents. Users locate the files themselves. History cannot confirm that a download still exists.
+- Link to **Garden Backup & Restore** in Settings (`.sga`) and **Media Backup & Restore** in the Media Archive (`.sgma`). Cross-link both screens and explain that garden backups exclude photos.
+- After a successful garden backup, offer **Back Up Media** or **Not Now** only when photos remain unarchived. Show their count and size based on which files were included in completed media archives. Open the media workflow only if requested.
+
 ### Media cleanup filters (December 17, 2026)
 
 Consider two filters inspired by Samsung’s **Manage storage** screen. Show a size summary for each and let gardeners review thumbnails and linked Gardens before confirming any cleanup.
