@@ -227,6 +227,24 @@ Kens_Backyard_Garden_Media_2026.sgma
 
 A stable collection ID could also support future V2/V3 discussions about synchronization, cloud backup, sharing and household ownership. No archive format change is approved by this entry.
 
+### Archive Previous Gardens — Historical Media Management
+
+**V3/V4 candidate for discussion.** Build on [named collections and separate media archives](#named-garden-collections-and-separate-media-archives). No milestone or implementation commitment.
+
+Let gardeners archive photographs by collection, garden or season while keeping historical records searchable and current and planned gardens available locally. Each proposed `.sgma` volume should contain its own manifest and media so it can be read independently. Keep this a manual archive and retrieval workflow without snapshot histories, backup chains or automatic age-based deletion.
+
+Offer to retain thumbnails. Before removing local images, verify the saved external archive, obtain explicit confirmation and protect media still needed by other records. Distinguish intentionally archived photos from missing or deleted ones. Show the last known archive name as a hint.
+
+#### Locate Archived Media
+
+When a gardener opens an archived photograph, offer **Search for Archives** and **Choose Archive File**. For example, “Connect your external drive and choose a folder. Garden can search it for this photograph.”
+
+- On supported browsers, search only the gardener-selected folder and its subfolders with read permission. Keep manual file selection available. Support local offline searches without background monitoring or a permanent drive index.
+- Inspect candidate manifests without extracting every image. Match the collection and media IDs, using the archive ID to identify the volume. A renamed or moved archive should still work. Verify the requested content against its hash before use.
+- Show the matching archive, garden or season and photo count. Offer **View Without Restoring**, **Restore This Photo** or **Restore All** for the selected garden. Confirm the selection before saving anything locally. If no match is found, offer another folder or file.
+
+Later, consider the same search experience for an authorized SOLACE OS home server or Nextcloud folder.
+
 ## Media/Gallery encoder candidates and benchmark research (8I / 8J; November 21–23, 2026)
 
 **Status (approved November 23, 2026; renumbered November 24):** The isolated encoder benchmark has been **promoted to planned roadmap milestone GARDEN-V1-8I**, after 8H and before 8J; see [ROADMAP.md](ROADMAP.md) and [TECH_SPEC.md](TECH_SPEC.md) for its approved execution scope, acceptance and exact-version dependency prerequisite. This section preserves the research and alternatives, not a competing implementation specification. Keep the original development sample photographs for benchmark testing; production asset cleanup belongs to later release preparation. `@jsquash/webp` is not installed yet.
