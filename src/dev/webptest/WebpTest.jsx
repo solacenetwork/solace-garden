@@ -4,7 +4,9 @@ import validateType from 'filepond-plugin-file-validate-type';
 import preview from 'filepond-plugin-image-preview';
 import 'filepond/dist/filepond.min.css';
 import 'filepond-plugin-image-preview/dist/filepond-plugin-image-preview.css';
-import { benchmark, defaults, inputType } from './benchmark.js';
+import { benchmark, inputType } from './benchmark.js';
+import { StorageTest } from './StorageTest.jsx';
+import { Options, readSettings } from './Options.jsx';
 import './style.css';
 
 registerPlugin(validateType, preview);
@@ -53,11 +55,27 @@ function Results({ report, urls }) {
 }
 
 export function WebpTest() {
+	const [storage, setStorage] = useState(false);
+	const [busy, setBusy] = useState(false);
+	const session = useRef(null);
+	return <main class="webptest container py-4">
+		<h1>WebP benchmark</h1>
+		<label>Benchmark mode
+			<select disabled={busy} value={storage ? 'storage' : 'compare'}
+				onChange={event => setStorage(event.currentTarget.value === 'storage')}>
+				<option value="compare">Encoder comparison</option>
+				<option value="storage">IndexedDB storage</option>
+			</select>
+		</label>
+		{storage ? <StorageTest busy={busy} setBusy={setBusy} sessionRef={session} />
+			: <Comparison busy={busy} setBusy={setBusy} />}
+	</main>;
+}
+
+function Comparison({ busy, setBusy }) {
 	const host = useRef();
 	const pond = useRef();
 	const urls = useRef(new Map());
-	const [quality, setQuality] = useState(defaults.quality);
-	const [busy, setBusy] = useState(false);
 	const [status, setStatus] = useState('');
 	const [report, setReport] = useState(null);
 
@@ -87,8 +105,7 @@ export function WebpTest() {
 			return;
 		}
 		const files = items.map(item => item.file);
-		const settings = { quality };
-		for (const key of ['display', 'thumbnail']) settings[key] = event.currentTarget.elements[key].valueAsNumber;
+		const settings = readSettings(event.currentTarget);
 		setBusy(true);
 		picker.disabled = true;
 		setReport(null);
@@ -110,21 +127,17 @@ export function WebpTest() {
 		}
 	}
 
-	return <main class="webptest container py-4">
-		<h1>WebP encoder benchmark</h1>
-		<p>Development only · Choose local JPEG or PNG files. Images stay in this tab. A new run replaces prior results.</p>
+	return <section>
+		<h2>WebP encoder benchmark</h2>
+		<p>Development only · Choose local JPEG or PNG files. Images stay in this tab. A new run or switching modes discards comparison results.</p>
 		<div ref={host} />
 		<form onSubmit={run}>
 			<fieldset disabled={busy}>
-				<label>Quality {quality}%<input type="range" min="0" max="100" value={quality}
-					onInput={event => setQuality(event.currentTarget.valueAsNumber)} /></label>
-				{['display', 'thumbnail'].map(key => <label key={key}>Maximum {key} edge (px)
-					<input type="number" name={key} required min="1" defaultValue={defaults[key]} />
-				</label>)}
+				<Options />
 				<button class="btn-solid theme-primary" type="submit">Run comparison</button>
 			</fieldset>
 		</form>
 		<p role="status">{status}</p>
 		{report && <Results report={report} urls={urls.current} />}
-	</main>;
+	</section>;
 }

@@ -21,7 +21,7 @@ export function dimensions({ width, height }, limit) {
 	};
 }
 
-async function timed(record, key, action) {
+export async function timed(record, key, action) {
 	const start = performance.now();
 	try {
 		return await action();
@@ -30,11 +30,26 @@ async function timed(record, key, action) {
 	}
 }
 
-function nativeEncode(canvas, quality) {
+export function nativeEncode(canvas, quality) {
 	return new Promise((resolve, reject) => canvas.toBlob(
 		blob => blob ? resolve(blob) : reject(new Error('Canvas returned no image.')),
 		'image/webp', quality
 	));
+}
+
+export async function isWebp(blob) {
+	const header = String.fromCharCode(...new Uint8Array(await blob.slice(0, 12).arrayBuffer()));
+	return blob.type === 'image/webp' && /^RIFF[\s\S]{4}WEBP$/.test(header);
+}
+
+export function draw(canvas, bitmap, width, height) {
+	canvas.width = width;
+	canvas.height = height;
+	const context = canvas.getContext('2d');
+	if (!context) throw new Error('Canvas unavailable at this size.');
+	context.imageSmoothingQuality = 'high';
+	context.drawImage(bitmap, 0, 0, width, height);
+	return context;
 }
 
 async function compare(bitmap, file, variant, settings, wasm, urls, index) {
@@ -43,12 +58,7 @@ async function compare(bitmap, file, variant, settings, wasm, urls, index) {
 	const canvas = document.createElement('canvas');
 	try {
 		const pixels = await timed(result, 'resizeAndReadMs', () => {
-			canvas.width = width;
-			canvas.height = height;
-			const context = canvas.getContext('2d');
-			if (!context) throw new Error('Canvas unavailable at this size.');
-			context.imageSmoothingQuality = 'high';
-			context.drawImage(bitmap, 0, 0, width, height);
+			const context = draw(canvas, bitmap, width, height);
 			return context.getImageData(0, 0, width, height);
 		});
 
@@ -69,8 +79,7 @@ async function compare(bitmap, file, variant, settings, wasm, urls, index) {
 				output.mime = blob.type;
 				output.bytes = blob.size;
 				output.reductionPercent = 100 * (1 - blob.size / file.size);
-				const header = String.fromCharCode(...new Uint8Array(await blob.slice(0, 12).arrayBuffer()));
-				output.webp = blob.type === 'image/webp' && /^RIFF[\s\S]{4}WEBP$/.test(header);
+				output.webp = await isWebp(blob);
 				const extension = output.webp ? 'webp' : blob.type === 'image/png' ? 'png' : 'bin';
 				output.download = `${index}-${file.name}-${variant}-${encoder}-q${settings.quality}.${extension}`;
 				urls.set(output.download, URL.createObjectURL(blob));
@@ -86,17 +95,21 @@ async function compare(bitmap, file, variant, settings, wasm, urls, index) {
 	return result;
 }
 
+export function environment() {
+	return {
+		userAgent: navigator.userAgent, platform: navigator.platform,
+		logicalProcessors: navigator.hardwareConcurrency, deviceMemoryGiB: navigator.deviceMemory ?? null,
+		secureContext: globalThis.isSecureContext, online: navigator.onLine,
+		execution: 'main thread', measuredPeakMemoryBytes: null,
+	};
+}
+
 export async function benchmark(files, settings, urls, progress) {
 	const wasm = { package: '@jsquash/webp', version, options: { ...defaultOptions, quality: settings.quality } };
 	const report = {
 		started: new Date().toISOString(), settings, wasm,
 		native: 'HTMLCanvasElement.toBlob(image/webp)',
-		environment: {
-			userAgent: navigator.userAgent, platform: navigator.platform,
-			logicalProcessors: navigator.hardwareConcurrency, deviceMemoryGiB: navigator.deviceMemory ?? null,
-			secureContext: globalThis.isSecureContext, online: navigator.onLine,
-			execution: 'main thread', measuredPeakMemoryBytes: null,
-		},
+		environment: environment(),
 		images: [],
 	};
 	try {
