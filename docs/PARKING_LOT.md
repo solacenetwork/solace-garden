@@ -207,6 +207,26 @@ Consider **Settings → Data Storage** to answer “How much space does my Garde
 - Consider local metadata in each production database so it survives loss of the control database. Record physical creation time (`createdAt`), `creationSource` (`installation`, `restore` or `factory-reset`) and `lastActivatedAt`. Keep these out of portable SGAs. Restored record dates cannot establish database age.
 - Explore individual selection and **Clean Up Old Data** with explicit confirmation. Under exclusive access, recheck ownership and eligibility immediately before deletion. Protect active, staging, rollback and recovery data. Preserve uncertain copies, including unreadable ones whose ownership cannot be verified. Age alone never authorizes deletion.
 
+### Named Garden collections and separate media archives
+
+**Proposal for 8J and 8N discussion.** A collection includes all of a gardener’s records across gardens and seasons. Keep one active collection per installation for V1. Collection switching is outside this proposal.
+
+- Let the gardener optionally set or edit `collectionName` under **Settings → Data Storage**. Give each collection a stable internal UUID (`collectionId`) and an original creation date (`collectionCreatedAt`). Preserve all three across backup, restore and device changes. A restore creates a new physical database without changing the collection’s age or identity.
+- Consider keeping structured records, media metadata and stable photo references in the SOLACE Garden Archive (`.sga`). Store optimized images and thumbnails separately in optional SOLACE Garden Media Archives (`.sgma`), potentially grouped by year. A gardener could restore years of records on a phone and bring back only selected photographs. Show placeholders for missing media and reconnect matching photos by ID when imported. Distinguish unavailable photos from intentional deletions.
+- Include collection identity in both manifests. Validate archive contents and match by ID even if the collection or file was renamed. Warn and stop before mixing collections. Decide how a records-only restore protects existing local photos before implementing it.
+- Show the collection name, original creation date, backup date, record counts, referenced photo count and media availability in the backup preview. Keep UUIDs private. Use a filename-safe version of the name as an optional prefix, omitting it when blank.
+
+Example exports for **Ken’s Backyard**:
+
+```text
+Kens_Backyard_Garden_Backup_20261216.sga
+Kens_Backyard_Garden_Media_2024.sgma
+Kens_Backyard_Garden_Media_2025.sgma
+Kens_Backyard_Garden_Media_2026.sgma
+```
+
+A stable collection ID could also support future V2/V3 discussions about synchronization, cloud backup, sharing and household ownership. No archive format change is approved by this entry.
+
 ## Media/Gallery encoder candidates and benchmark research (8I / 8J; November 21–23, 2026)
 
 **Status (approved November 23, 2026; renumbered November 24):** The isolated encoder benchmark has been **promoted to planned roadmap milestone GARDEN-V1-8I**, after 8H and before 8J; see [ROADMAP.md](ROADMAP.md) and [TECH_SPEC.md](TECH_SPEC.md) for its approved execution scope, acceptance and exact-version dependency prerequisite. This section preserves the research and alternatives, not a competing implementation specification. Keep the original development sample photographs for benchmark testing; production asset cleanup belongs to later release preparation. `@jsquash/webp` is not installed yet.
