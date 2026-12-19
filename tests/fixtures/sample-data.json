@@ -47,8 +47,23 @@
         },
         {
           "name": "solace-garden-data-70f7daea-609c-443b-bd77-4a9e5d68b171",
-          "version": 20,
+          "version": 30,
           "stores": [
+            {
+              "name": "collection",
+              "autoIncrement": false,
+              "keyPath": "id",
+              "records": [
+                {
+                  "value": {
+                    "id": "main",
+                    "collectionId": "d792f6a3-69b2-485a-af02-ab049d9ac02a",
+                    "collectionName": "My Garden"
+                  }
+                }
+              ],
+              "indexes": []
+            },
             {
               "name": "drafts",
               "autoIncrement": false,

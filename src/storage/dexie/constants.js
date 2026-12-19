@@ -5,7 +5,7 @@ export const MAIN_CONFIG_ID = 'main';
 export const CONFIG_VERSION = 1;
 
 export const GARDEN_DATABASE_PREFIX = 'solace-garden-data-';
-export const GARDEN_DATABASE_VERSION = 2;
+export const GARDEN_DATABASE_VERSION = 3;
 
 export const GARDEN_STORES_V1 = Object.freeze({
 	notes: 'id, gardenId, updatedAt',
@@ -18,10 +18,12 @@ export const GARDEN_STORES_V1 = Object.freeze({
 
 export const GARDEN_STORES = Object.freeze({
 	...GARDEN_STORES_V1,
+	collection: 'id',
 	drafts: 'id, kind, subjectId, updatedAt, [kind+subjectId]',
 });
 
 export const GARDEN_INDEXES = Object.freeze({
+	collection: {},
 	notes: {
 		gardenId: { keyPath: 'gardenId', multiEntry: false },
 		updatedAt: { keyPath: 'updatedAt', multiEntry: false },

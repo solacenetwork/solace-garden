@@ -1,5 +1,7 @@
 # Backup & Restore Prototype
 
+**8J1A implementation update.** The [current contract](TECH_SPEC.md#7-backup-and-restore-confirmed-v1-policy-implementation-in-progress) adds one collection row to Garden snapshots and restores. The canonical database now holds 240 rows across eight stores. SGA still counts 239 payload records because the collection identity travels in the manifest. The optional source device name is display-only. The acceptance results below describe 8H.
+
 **Status:** 8H1 is accepted. The developer accepted 8H2, including 8H2D, on December 12, 2026. All required manual, Vitest and Playwright tests passed. Automated coverage satisfied the competing-operation protection requirement. Detailed screen-reader testing was deferred to the final accessibility audit.
 
 8H3A regression passed with 1,160 Vitest and 59 Playwright tests. The developer accepted 8H3B on December 12, 2026. Manual, responsive layout, dialog, Vitest and Playwright checks passed. Production activation belongs to 8H4. This document consolidates the previously discussed four-area test bench concept, the 8H1A source audit and 8H1A.1 ZIP feasibility benchmark. Layout details are a proposed implementation design, not a previously accepted visual mockup.

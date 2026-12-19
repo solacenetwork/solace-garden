@@ -1,3 +1,4 @@
+import { validateCollectionRecord } from '../../storage/collection.js';
 import { validateDraftRecord } from '../../storage/draftValidation.js';
 import { validateGardenRecord } from '../../storage/gardenValidation.js';
 import { validateGardenTypeRecord } from '../../storage/gardenTypeValidation.js';
@@ -15,6 +16,7 @@ export const BACKUP_DEFINITION = Object.freeze({
 	application: 'solace-garden',
 	formatVersion: 1,
 	manifestPath: 'manifest.json',
+	manifestRecord: Object.freeze({ store: 'collection', path: 'manifest.json', validateRecord: validateCollectionRecord }),
 	payloads: Object.freeze([
 		Object.freeze({
 			path: 'solace.config.json',
@@ -30,3 +32,8 @@ export const BACKUP_DEFINITION = Object.freeze({
 		dataset('drafts', validateDraftRecord),
 	]),
 });
+
+export const recordDefinitions = Object.freeze([
+	...BACKUP_DEFINITION.payloads.filter(({ kind }) => kind === 'records'),
+	BACKUP_DEFINITION.manifestRecord,
+]);

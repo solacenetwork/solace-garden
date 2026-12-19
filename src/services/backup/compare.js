@@ -1,6 +1,6 @@
-import { BACKUP_DEFINITION } from './definition.js';
+import { recordDefinitions } from './definition.js';
 
-export const recordStores = Object.freeze(BACKUP_DEFINITION.payloads.filter(member => member.store).map(member => member.store));
+export const recordStores = Object.freeze(recordDefinitions.map(member => member.store));
 
 // Compare JSON values by property name and arrays by position. Report paths
 // without copying private record values into diagnostics.

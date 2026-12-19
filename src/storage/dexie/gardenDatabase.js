@@ -1,4 +1,5 @@
 import Dexie from 'dexie';
+import { openExisting } from './databaseLifecycle.js';
 import {
 	GARDEN_DATABASE_PREFIX,
 	GARDEN_DATABASE_VERSION,
@@ -101,17 +102,18 @@ export async function openGardenDatabase(
 	databaseName,
 	{ allowCreate = false, dependencies } = {},
 ) {
-	if (!allowCreate && !(await databaseExists(databaseName, dependencies))) {
+	// Inspect existing databases without upgrading obsolete or foreign schemas.
+	const database = allowCreate
+		? createGardenDatabase(databaseName, dependencies)
+		: await openExisting(databaseName, dependencies);
+	if (!database) {
 		const error = new Error('The configured Garden database does not exist.');
 		error.code = 'GARDEN_DATABASE_MISSING';
 		throw error;
 	}
 
-	const database = createGardenDatabase(databaseName, dependencies);
-	if (!allowCreate) database.on('populate', transaction => transaction.abort());
-
 	try {
-		await database.open();
+		if (allowCreate) await database.open();
 		if (!validateGardenSchema(database)) {
 			const error = new Error(
 				'The configured Garden database has an unexpected schema.',

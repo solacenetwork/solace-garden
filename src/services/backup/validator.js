@@ -1,12 +1,12 @@
 import { ValidationError } from '../../storage/errors.js';
 import { BackupArchiveError } from './archiveLimits.js';
 import { validateBackupDataset } from './datasetValidation.js';
-import { BACKUP_DEFINITION } from './definition.js';
+import { BACKUP_DEFINITION, recordDefinitions } from './definition.js';
 import { extractBackupArchive } from './extract.js';
 import { validateBackupManifest, verifyBackupPayloadMetadata } from './manifest.js';
 
 const { manifestPath, payloads } = BACKUP_DEFINITION;
-const paths = new Map(payloads.filter(member => member.store).map(member => [member.store, member.path]));
+const paths = new Map(recordDefinitions.map(member => [member.store, member.path]));
 
 function parseMember(bytes) {
 	let text;
@@ -51,7 +51,8 @@ async function scan(file, mode, { signal, limits } = {}) {
 		report.manifest = manifest;
 		if (mode === 'manifest') return { report };
 
-		const dataset = {};
+		const { collectionId, collectionName } = manifest;
+		const dataset = { collection: [{ id: 'main', collectionId, collectionName }] };
 		const actual = report.inventory.filter(member => member.path !== manifestPath);
 		for (const member of payloads) {
 			await checkpoint(signal);

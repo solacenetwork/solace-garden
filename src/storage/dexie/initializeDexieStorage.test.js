@@ -97,11 +97,15 @@ describe('Dexie storage initialization', () => {
 		try {
 			first = await initialize({ randomUUID: undefined });
 			expect(first.status).toBe('ready');
+			const { collection } = (await first.backupSnapshotSource.capture()).dataset;
+			expect(collection).toEqual([{ id: 'main', collectionId: expect.any(String), collectionName: 'My Garden' }]);
+			expect(first.databaseName).not.toContain(collection[0].collectionId);
 			const note = await first.repositories.notes.create({ text: 'Private regression note', gardenId: null, createdAt: '2026-11-15T12:00:00.000Z', updatedAt: '2026-11-15T12:00:00.000Z' });
 			first.close();
 			second = await initialize({ randomUUID: undefined });
 			expect(second.status).toBe('ready');
 			expect(second.databaseName).toBe(first.databaseName);
+			expect((await second.backupSnapshotSource.capture()).dataset.collection).toEqual(collection);
 			expect(await second.repositories.notes.getById(note.id)).toMatchObject({ text: 'Private regression note' });
 		} finally {
 			first?.close?.();
@@ -233,7 +237,7 @@ describe('Dexie storage initialization', () => {
 
 		const migrated = createGardenDatabase(databaseName, dependencies);
 		await migrated.open();
-		expect(migrated.verno).toBe(2);
+		expect(migrated.verno).toBe(3);
 		expect(await migrated.table('notes').get(UUID_ONE)).toMatchObject({ text: 'Preserve during migration' });
 		expect(await migrated.table('drafts').toArray()).toEqual([]);
 		migrated.close();
@@ -342,6 +346,19 @@ describe('Dexie storage initialization', () => {
 			error: { code: 'CONTROL_DATABASE_CHECK_FAILED' },
 		});
 		expect(randomUUID).not.toHaveBeenCalled();
+	});
+
+	it('requires recovery instead of regenerating a missing identity on ordinary startup', async () => {
+		const first = await initialize();
+		first.close();
+		const db = createGardenDatabase(first.databaseName, dependencies);
+		try {
+			await db.table('collection').clear();
+			expect((await initialize()).status).toBe('recovery-required');
+			expect(await db.table('collection').count()).toBe(0);
+		} finally {
+			db.close();
+		}
 	});
 
 	it('reuses the active pointer without generating another name', async () => {

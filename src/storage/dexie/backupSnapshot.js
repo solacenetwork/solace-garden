@@ -1,9 +1,7 @@
-import { BACKUP_DEFINITION } from '../../services/backup/definition.js';
+import { recordStores as stores } from '../../services/backup/compare.js';
 import { validateBackupDataset } from '../../services/backup/datasetValidation.js';
 import { StorageError } from '../errors.js';
 import { validateGardenSchema } from './gardenDatabase.js';
-
-const stores = BACKUP_DEFINITION.payloads.filter(({ kind }) => kind === 'records').map(({ store }) => store);
 
 // The ready storage session owns this handle. Never open, initialize or close it here.
 export function createBackupSnapshotSource(database) {

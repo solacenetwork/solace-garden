@@ -12,7 +12,7 @@ import { exportBackup } from './export.js';
 const stores = fixture.origins[0].indexedDB.find(db => db.stores.some(store => store.name === 'gardens')).stores;
 const canonical = Object.fromEntries(stores.map(({ name, records }) => [name, records.map(record => record.value)]));
 const minimal = { ...Object.fromEntries(recordStores.map(store => [store, []])),
-	gardenTypes: canonical.gardenTypes, locations: canonical.locations.filter(location => location.isSystemDefault) };
+	collection: canonical.collection, gardenTypes: canonical.gardenTypes, locations: canonical.locations.filter(location => location.isSystemDefault) };
 let dependencies, session, archive, small;
 const names = async () => (await dependencies.indexedDB.databases()).map(db => db.name);
 const create = options => createEmptySandbox({ dependencies, ...options });
@@ -31,7 +31,7 @@ afterEach(async () => {
 	await session.dispose();
 });
 
-it.each([['canonical', 239], ['minimal', 9]])('round trips the %s export into the real empty schema', async (kind, count) => {
+it.each([['canonical', 240], ['minimal', 10]])('round trips the %s export into the real empty schema', async (kind, count) => {
 	const dataset = kind === 'canonical' ? canonical : minimal;
 	const result = await session.restore(kind === 'canonical' ? archive.blob : small.blob, { snapshot: { dataset } });
 	const { handle, comparison, warnings } = result;

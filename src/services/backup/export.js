@@ -1,3 +1,4 @@
+import { readDeviceName } from '../devicePreference.js';
 import { archiveLimits, checkArchiveBytes, checkExtractedBytes } from './archiveLimits.js';
 import { getBuildInfo } from '../../buildInfo.js';
 import { ValidationError } from '../../storage/errors.js';
@@ -68,7 +69,11 @@ export async function exportBackup({ source, snapshot, storage, signal, limits, 
 		files.push(metadata);
 		return { path, bytes };
 	});
-	const manifest = createBackupManifest({ appVersion: getBuildInfo().version, instant, files });
+	const [{ collectionId, collectionName }] = dataset.collection;
+	const manifest = createBackupManifest({
+		appVersion: getBuildInfo().version, instant, files,
+		collectionId, collectionName, sourceDeviceName: readDeviceName(storage),
+	});
 	verifyBackupPayloadMetadata(manifest, files);
 	members.unshift({ path: BACKUP_DEFINITION.manifestPath, bytes: encoder.encode(JSON.stringify(manifest)) });
 	checkExtractedBytes(total + members[0].bytes.byteLength, bounds, BACKUP_DEFINITION.manifestPath);

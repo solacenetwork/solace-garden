@@ -1,5 +1,6 @@
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
+import { readDeviceName, writeDeviceName } from '../../services/devicePreference.js';
 import fixture from '../../../tests/fixtures/sample-data.json';
 import { exportBackup } from '../../services/backup/export.js';
 import { datasetFingerprint } from '../../services/backup/fingerprint.js';
@@ -43,6 +44,9 @@ afterEach(() => {
 });
 
 it('binds one confirmation to fresh validation, activates, then accepts and delivers preferences once', async () => {
+	const local = new Map();
+	vi.stubGlobal('localStorage', { getItem: key => local.get(key), setItem: (key, value) => local.set(key, value) });
+	expect(writeDeviceName('Destination')).toBe(true);
 	const progress = [];
 	const settle = vi.spyOn(drafts, 'settleDraftSaves');
 	ask.mockImplementation(async (kind, details) => {
@@ -72,6 +76,12 @@ it('binds one confirmation to fresh validation, activates, then accepts and deli
 	await session.acknowledgeRestore(apply);
 	await session.acknowledgeRestore(apply);
 	expect(apply).toHaveBeenCalledExactlyOnceWith(false);
+	expect(readDeviceName()).toBe('Destination');
+	const exported = await exportBackup({ source: session.backupSnapshotSource });
+	expect(exported.manifest).toMatchObject({
+		collectionId: dataset.collection[0].collectionId, collectionName: dataset.collection[0].collectionName,
+		sourceDeviceName: 'Destination',
+	});
 });
 
 it('rejects invalid archives before asking or mutating storage', async () => {

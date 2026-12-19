@@ -7,6 +7,7 @@ import {
 	verifyBackupPayloadMetadata,
 } from './manifest.js';
 
+const identity = { collectionId: 'd792f6a3-69b2-485a-af02-ab049d9ac02a', collectionName: 'My Garden' };
 const instant = new Date('2026-12-02T20:00:00.123Z');
 const appVersion = '0.0.3-alpha';
 const unicodeJson = JSON.stringify([{ name: 'Été 🌱' }]);
@@ -23,15 +24,15 @@ function inventory() {
 }
 
 function manifest() {
-	return createBackupManifest({ appVersion, instant, files: inventory() });
+	return createBackupManifest({ ...identity, appVersion, instant, files: inventory() });
 }
 
 describe('backup manifest', () => {
 	it('constructs a complete manifest with canonical UTC, UTF-8 byte totals and empty-array counts', () => {
 		const files = inventory();
-		const result = createBackupManifest({ appVersion, instant, files });
+		const result = createBackupManifest({ ...identity, appVersion, instant, files });
 		expect(result).toEqual({
-			application: 'solace-garden', formatVersion: 1, appVersion,
+			...identity, application: 'solace-garden', formatVersion: 1, appVersion,
 			exportedAt: '2026-12-02T20:00:00.123Z',
 			storage: { dataBytes: 80, mediaBytes: 0, totalBytes: 80 },
 			files,
@@ -45,6 +46,19 @@ describe('backup manifest', () => {
 		expect(() => validateBackupManifest(result)).not.toThrow();
 		files[0].bytes = 0;
 		expect(() => validateBackupManifest(result)).not.toThrow();
+	});
+
+	it.each([
+		{ collectionId: 'bad' }, { collectionName: '' }, { collectionName: ' padded' },
+		{ sourceDeviceName: null }, { sourceDeviceName: ' ' }, { deviceName: 'private' },
+	])('rejects invalid identity or device fields %j', fields => {
+		expect(() => validateBackupManifest({ ...manifest(), ...fields })).toThrow();
+	});
+
+	it.each(['collectionId', 'collectionName'])('requires %s', field => {
+		const value = manifest();
+		delete value[field];
+		expect(() => validateBackupManifest(value)).toThrow();
 	});
 
 	it.each([2, '1', 1.1, null])('rejects unsupported version %s', (formatVersion) => {
@@ -88,7 +102,7 @@ describe('backup manifest', () => {
 		const result = manifest();
 		change(result.files);
 		expect(() => validateBackupManifest(result)).toThrow(expect.objectContaining({ code }));
-		expect(() => createBackupManifest({ appVersion, instant, files: result.files }))
+		expect(() => createBackupManifest({ ...identity, appVersion, instant, files: result.files }))
 			.toThrow(expect.objectContaining({ code }));
 	});
 
@@ -112,7 +126,7 @@ describe('backup manifest', () => {
 		result.files[0].bytes = Number.MAX_SAFE_INTEGER;
 		expect(() => validateBackupManifest(result))
 			.toThrow(expect.objectContaining({ code: 'INVALID_BACKUP_SIZE', field: 'inventory total bytes' }));
-		expect(() => createBackupManifest({ appVersion, instant, files: result.files }))
+		expect(() => createBackupManifest({ ...identity, appVersion, instant, files: result.files }))
 			.toThrow(expect.objectContaining({ code: 'INVALID_BACKUP_SIZE' }));
 	});
 

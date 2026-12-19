@@ -32,10 +32,20 @@ function freezeJson(value) {
 }
 
 describe('backup dataset acceptance', () => {
-	it('accepts all 239 canonical records and pinpoints the intentionally stale Template Location', () => {
+	it.each(['missing', 'extra', 'invalid', 'device'])('rejects a %s collection record or field', kind => {
+		const dataset = fixture();
+		const [row] = dataset.collection;
+		if (kind === 'missing') dataset.collection = [];
+		if (kind === 'extra') dataset.collection.push({ ...row, id: 'other' });
+		if (kind === 'invalid') row.collectionId = 'bad';
+		if (kind === 'device') row.deviceName = 'Local';
+		expect(validateBackupDataset(dataset).errors).toContainEqual(expect.objectContaining({ store: 'collection' }));
+	});
+
+	it('accepts all 240 canonical records and pinpoints the intentionally stale Template Location', () => {
 		const dataset = fixture();
 		expect(Object.fromEntries(Object.entries(dataset).map(([store, rows]) => [store, rows.length])))
-			.toEqual({ gardens: 125, gardenTemplates: 9, locations: 3, gardenTypes: 8, notes: 29, listItems: 48, drafts: 17 });
+			.toEqual({ collection: 1, gardens: 125, gardenTemplates: 9, locations: 3, gardenTypes: 8, notes: 29, listItems: 48, drafts: 17 });
 		const result = validateBackupDataset(freezeJson(dataset));
 		expect(result).toEqual({
 			valid: true,
@@ -66,11 +76,11 @@ describe('backup dataset acceptance', () => {
 	});
 
 	it('accepts empty user stores, the renamed protected Location and the full system catalog', () => {
-		const { locations, gardenTypes } = fixture();
+		const { collection, locations, gardenTypes } = fixture();
 		const renamedDefault = { ...locations.find(({ id }) => id === DEFAULT_LOCATION_ID), name: 'Home' };
 		const dataset = {
 			gardens: [], gardenTemplates: [], notes: [], listItems: [], drafts: [],
-			locations: [renamedDefault], gardenTypes,
+			collection, locations: [renamedDefault], gardenTypes,
 		};
 		expect(validateBackupDataset(dataset)).toEqual({ valid: true, errors: [], warnings: [] });
 	});

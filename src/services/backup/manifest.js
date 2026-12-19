@@ -1,3 +1,4 @@
+import { validateCollectionIdentity, validateName } from '../../storage/collection.js';
 import { ValidationError } from '../../storage/errors.js';
 import { validateUtcTimestamp } from '../../storage/validation.js';
 import { BACKUP_DEFINITION } from './definition.js';
@@ -50,7 +51,8 @@ function validateInventory(files) {
 }
 
 function validateManifestHeader(manifest) {
-	requireFields(manifest, ['application', 'formatVersion', 'appVersion', 'exportedAt', 'storage', 'files'], 'manifest');
+	const optional = manifest && Object.hasOwn(manifest, 'sourceDeviceName') ? ['sourceDeviceName'] : [];
+	requireFields(manifest, [...optional, 'collectionId', 'collectionName', 'application', 'formatVersion', 'appVersion', 'exportedAt', 'storage', 'files'], 'manifest');
 	if (manifest.application !== application) {
 		throw new ValidationError('INVALID_BACKUP_APPLICATION',
 			'Manifest must identify SOLACE Garden.', { field: 'application' });
@@ -64,6 +66,8 @@ function validateManifestHeader(manifest) {
 		throw new ValidationError('INVALID_APP_VERSION',
 			'Manifest appVersion must identify the exporting application version.', { field: 'appVersion' });
 	}
+	validateCollectionIdentity(manifest);
+	if (optional.length) validateName(manifest.sourceDeviceName, 'sourceDeviceName');
 	validateUtcTimestamp(manifest.exportedAt, 'exportedAt');
 }
 
@@ -82,12 +86,15 @@ export function validateBackupManifest(manifest) {
 	}
 }
 
-export function createBackupManifest({ appVersion, instant, files }) {
+export function createBackupManifest({ appVersion, instant, files, collectionId, collectionName, sourceDeviceName }) {
 	const { bytes } = validateInventory(files);
 	const manifest = {
 		application,
 		formatVersion,
 		appVersion,
+		collectionId,
+		collectionName,
+		...(sourceDeviceName === undefined ? {} : { sourceDeviceName }),
 		exportedAt: instant.toISOString(),
 		storage: { dataBytes: bytes, mediaBytes: 0, totalBytes: bytes },
 		files: files.map((entry) => ({ ...entry })),

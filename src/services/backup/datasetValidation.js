@@ -2,9 +2,8 @@ import gardenWizardSteps from '../../pages/Gardens/gardenWizard.steps.json';
 import { ValidationError } from '../../storage/errors.js';
 import { GARDEN_TYPE_DEFINITIONS } from '../../storage/gardenTypeValidation.js';
 import { DEFAULT_LOCATION_ID } from '../../storage/locationValidation.js';
-import { BACKUP_DEFINITION } from './definition.js';
+import { recordDefinitions as datasets } from './definition.js';
 
-const datasets = BACKUP_DEFINITION.payloads.filter(({ kind }) => kind === 'records');
 const supportedStores = new Set(datasets.map(({ store }) => store));
 const wizardStepIds = new Set(gardenWizardSteps.map(({ id }) => id));
 
@@ -21,6 +20,10 @@ export function validateBackupDataset(dataset) {
 		if (!supportedStores.has(store)) {
 			errors.push({ code: 'UNSUPPORTED_BACKUP_STORE', message: 'Store is outside the backup definition.', store });
 		}
+	}
+
+	if (Array.isArray(dataset.collection) && dataset.collection.length !== 1) {
+		errors.push({ code: 'INVALID_COLLECTION_COUNT', store: 'collection', message: 'Expected exactly one collection.' });
 	}
 
 	const storeIds = new Map();

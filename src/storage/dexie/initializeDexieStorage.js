@@ -1,3 +1,4 @@
+import { createCollection, validateCollectionRecord } from '../collection.js';
 import { quotaExceeded } from '../../utils/quotaExceeded.js';
 import { createEmergencyRecovery } from './emergencyRecovery.js';
 import { openExisting } from './databaseLifecycle.js';
@@ -214,6 +215,17 @@ async function initialize(options, access, locks) {
 			dependencies,
 		});
 		access.requireAccess?.();
+		const collection = gardenDatabase.table('collection');
+		await gardenDatabase.transaction(initializationInProgress ? 'rw' : 'r', collection, async () => {
+			const records = await collection.toArray();
+			if (!records.length && initializationInProgress) {
+				await collection.add(createCollection());
+				return;
+			}
+			if (records.length !== 1) throw new Error('Expected exactly one Garden collection.');
+			validateCollectionRecord(records[0]);
+		});
+		access.requireAccess?.();
 		initializationStage = 'locations';
 		locationsRepository = createLocationsRepository(gardenDatabase, { randomUUID });
 		await createLocationsService(locationsRepository, { now }).ensureDefault();
@@ -244,6 +256,7 @@ async function initialize(options, access, locks) {
 		}
 
 		if (initializationStage === 'restore-cleanup') return recover('RESTORE_RECOVERY_FAILED', error);
+		if (initializationStage === 'garden-open' && gardenDatabase) return recover('GARDEN_OPEN_FAILED', error);
 		if (initializationStage === 'session-create') return recover('GARDEN_OPEN_FAILED', error);
 
 		return recover(error?.code === 'GARDEN_DATABASE_MISSING'

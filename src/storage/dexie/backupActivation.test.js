@@ -4,6 +4,7 @@ import * as snapshots from './backupSnapshot.js';
 import Dexie from 'dexie';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
+import { DEVICE_NAME_KEY, readDeviceName, writeDeviceName } from '../../services/devicePreference.js';
 import fixture from '../../../tests/fixtures/sample-data.json';
 import { restoreStartup } from '../../services/backup/restoreStartup.js';
 import { consumeFlashMessages } from '../../services/flashMessages.js';
@@ -26,7 +27,7 @@ const garden = name => createGardenDatabase(name, dependencies);
 beforeAll(async () => {
 	const stores = fixture.origins[0].indexedDB.find(db => db.stores.some(store => store.name === 'gardens')).stores;
 	const dataset = Object.fromEntries(stores.map(({ name, records }) => [name, records.map(record => record.value)]));
-	file = (await exportBackup({ snapshot: { dataset }, storage: { getItem: () => 'false' } })).blob;
+	file = (await exportBackup({ snapshot: { dataset }, storage: { getItem: key => key === DEVICE_NAME_KEY ? 'Source' : 'false' } })).blob;
 });
 
 beforeEach(async () => {
@@ -40,6 +41,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+	vi.unstubAllGlobals();
 	staging.release(marker);
 	control.close();
 	session.close?.();
@@ -76,6 +78,9 @@ it('requires explicit authorization and live ownership, and refuses competing in
 });
 
 it('drains a pending write, switches atomically and accepts before cleanup with portable preferences intact', async () => {
+	const local = new Map();
+	vi.stubGlobal('localStorage', { getItem: key => local.get(key), setItem: (key, value) => local.set(key, value) });
+	expect(writeDeviceName('Destination')).toBe(true);
 	const rows = (await session.backupSnapshotSource.capture()).dataset;
 	const db = garden(source);
 	await db.open();
@@ -92,9 +97,26 @@ it('drains a pending write, switches atomically and accepts before cleanup with 
 	await restart();
 	expect(session).toMatchObject({ status: 'ready', databaseName: marker.databaseName,
 		pendingPreferences: { showWelcomeAtStartup: false }, recovery: { status: 'accepted' } });
-	expect(datasetFingerprint((await session.backupSnapshotSource.capture()).dataset)).toBe(marker.fingerprint);
+	const restored = (await session.backupSnapshotSource.capture()).dataset;
+	expect(datasetFingerprint(restored)).toBe(marker.fingerprint);
+	expect(restored.collection).not.toEqual(rows.collection);
+	expect(readDeviceName()).toBe('Destination');
 	expect(await exists(source)).toBe(false);
 	expect(await read()).toMatchObject({ previousDatabase: null, recoveryState: null });
+});
+
+it('rolls back to the original identity if only the staged collection name changes', async () => {
+	const original = (await session.backupSnapshotSource.capture()).dataset.collection;
+	await activate();
+	const db = garden(marker.databaseName);
+	try {
+		await db.table('collection').update('main', { collectionName: 'Changed' });
+	} finally {
+		db.close();
+	}
+	await restart();
+	expect(session.recovery.status).toBe('rolled-back');
+	expect((await session.backupSnapshotSource.capture()).dataset.collection).toEqual(original);
 });
 
 it('rejects changed staging before switching', async () => {

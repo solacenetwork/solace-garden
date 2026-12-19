@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { beforeAll, expect, it } from 'vitest';
 import fixture from '../../../tests/fixtures/sample-data.json';
 import { exportBackup } from './export.js';
@@ -7,6 +8,14 @@ import { writeBackupZip } from './zip.js';
 
 const stores = fixture.origins[0].indexedDB.find(db => db.stores.some(store => store.name === 'gardens')).stores;
 const dataset = Object.fromEntries(stores.map(({ name, records }) => [name, records.map(record => record.value)]));
+it('validates the binary fixture against the canonical collection', async () => {
+	const archive = new Blob([await readFile('tests/fixtures/octet.sga')]);
+	const report = await BackupValidator.validate(archive);
+	expect(report.errors).toEqual([]);
+	expect(report.manifest.collectionId).toBe(dataset.collection[0].collectionId);
+	expect(report.manifest.collectionName).toBe(dataset.collection[0].collectionName);
+});
+
 const encode = value => new TextEncoder().encode(JSON.stringify(value));
 const decode = bytes => JSON.parse(new TextDecoder().decode(bytes));
 const generate = dataset => exportBackup({ snapshot: { dataset }, storage: { getItem: () => 'false' } });
@@ -55,7 +64,7 @@ it('validates a renamed canonical export with measured inventory and nonfatal wa
 
 it('accepts a minimal export with empty arrays and no warnings', async () => {
 	const empty = Object.fromEntries(Object.keys(dataset).map(store => [store, []]));
-	const { blob } = await generate({ ...empty, gardenTypes: dataset.gardenTypes,
+	const { blob } = await generate({ ...empty, collection: dataset.collection, gardenTypes: dataset.gardenTypes,
 		locations: dataset.locations.filter(location => location.isSystemDefault) });
 	expect(await BackupValidator.validate(blob)).toMatchObject({ valid: true, warnings: [], statistics: { totalRecords: 9 } });
 });

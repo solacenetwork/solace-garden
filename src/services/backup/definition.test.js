@@ -12,7 +12,7 @@ it('covers every store in the actual Garden schema exactly once with a canonical
 		await database.open();
 		const { payloads, manifestPath } = BACKUP_DEFINITION;
 		const datasetMembers = payloads.filter(({ kind }) => kind === 'records');
-		expect(datasetMembers.map(({ store }) => store).sort())
+		expect([...datasetMembers, BACKUP_DEFINITION.manifestRecord].map(({ store }) => store).sort())
 			.toEqual(Array.from(database.backendDB().objectStoreNames).sort());
 
 		for (const { store, path, validateRecord } of datasetMembers) {

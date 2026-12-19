@@ -1,3 +1,4 @@
+import { createCollection } from '../../storage/collection.js';
 import { createEmptySandbox } from '../../storage/backupSandbox.js';
 import { GARDEN_TYPE_DEFINITIONS } from '../../storage/gardenTypeValidation.js';
 import { createLocationsService } from '../../services/locations.js';
@@ -18,6 +19,7 @@ export const simulations = {
 async function syntheticArchive(scenario, signal) {
 	if (scenario === 'Malformed ZIP') return new Blob(['broken ZIP']);
 	const dataset = Object.fromEntries(recordStores.map(store => [store, []]));
+	dataset.collection.push(createCollection());
 	dataset.locations.push(createLocationsService({ ensureSystemDefault: record => record }).ensureDefault());
 	dataset.gardenTypes = GARDEN_TYPE_DEFINITIONS;
 	const { blob } = await exportBackup({

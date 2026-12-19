@@ -3,6 +3,7 @@ import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { expect, it, vi } from 'vitest';
 import { BlobReader, ZipReader, Uint8ArrayWriter } from '@zip.js/zip.js/lib/zip-core-native.js';
 import fixture from '../../../tests/fixtures/sample-data.json';
+import { DEVICE_NAME_KEY } from '../devicePreference.js';
 import { getBuildInfo } from '../../buildInfo.js';
 import { createGardenDatabase } from '../../storage/dexie/gardenDatabase.js';
 import { createBackupSnapshotSource } from '../../storage/dexie/backupSnapshot.js';
@@ -14,11 +15,12 @@ import { formatBackupFilename } from './filename.js';
 import { verifyBackupPayloadMetadata } from './manifest.js';
 import { writeBackupZip, BACKUP_ZIP_OPTIONS } from './zip.js';
 
-const stores = BACKUP_DEFINITION.payloads.filter(({ store }) => store).map(({ store }) => store);
+const payloadStores = BACKUP_DEFINITION.payloads.filter(({ store }) => store).map(({ store }) => store);
+const stores = [...payloadStores, 'collection'];
 const canonical = () => structuredClone(Object.fromEntries(fixture.origins[0].indexedDB.find(({ stores }) =>
 	stores.some(({ name }) => name === 'gardens')).stores.map(({ name, records }) => [name, records.map(({ value }) => value)])));
 const minimal = () => Object.fromEntries(Object.entries(canonical()).map(([store, records]) =>
-	[store, store === 'gardenTypes' ? records : store === 'locations' ? records.filter(({ isSystemDefault }) => isSystemDefault) : []]));
+	[store, ['collection', 'gardenTypes'].includes(store) ? records : store === 'locations' ? records.filter(({ isSystemDefault }) => isSystemDefault) : []]));
 const instant = new Date('2026-12-03T02:03:04.567Z');
 const options = { now: () => instant, storage: { getItem: () => null } };
 
@@ -40,7 +42,7 @@ it('captures the canonical dataset detached, read-only, without opening or closi
 		const captured = await source.capture();
 		expect(transaction).toHaveBeenCalledExactlyOnceWith('r', stores, expect.any(Function));
 		const result = await exportBackup({ source, ...options });
-		expect(result.statistics).toMatchObject({ totalRecords: 239, payloadBytes: 104363, zipBytes: 106052 });
+		expect(result.statistics).toMatchObject({ totalRecords: 239, payloadBytes: 104363, zipBytes: 106135 });
 		expect(result.warnings).toMatchObject([{ code: 'STALE_TEMPLATE_LOCATION' }]);
 		expect(open).not.toHaveBeenCalled();
 		expect(await indexedDB.databases()).toHaveLength(1);
@@ -118,7 +120,7 @@ it('extracts the complete minimal export including empty stores and accounts for
 	const expected = new Map([
 		['manifest.json', encode(manifest)],
 		['solace.config.json', encode({ preferences: { showWelcomeAtStartup: true } })],
-		...Object.entries(dataset).map(([store, records]) => [`data/${store}.json`, encode(records)]),
+		...payloadStores.map(store => [`data/${store}.json`, encode(dataset[store])]),
 	]);
 	expect(members).toEqual(expected);
 	expect(archiveBytes).toBe(blob.size);
@@ -129,9 +131,10 @@ it.each([true, false, null])('round-trips exact bytes, records and ZIP profile w
 	const dataset = canonical();
 	dataset.notes[0].text = '雪 🌱 café';
 	const original = structuredClone(dataset);
-	const result = await exportBackup({ snapshot: { dataset }, ...options, storage: { getItem: () => preference === null ? null : String(preference) } });
+	const result = await exportBackup({ snapshot: { dataset }, ...options, storage: { getItem: key => key === DEVICE_NAME_KEY || preference === null ? null : String(preference) } });
 	expect(dataset).toEqual(original);
 	expect(result.filename).toBe(formatBackupFilename(instant));
+	expect(result.manifest).not.toHaveProperty('sourceDeviceName');
 	expect(result.manifest.exportedAt).toBe(instant.toISOString());
 	expect(result.manifest.appVersion).toBe(getBuildInfo().version);
 	expect(result.blob.type).toBe('application/zip');
