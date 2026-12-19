@@ -15,7 +15,7 @@
 - Garden records represent distinct projects/growing cycles, **not permanent physical places**.
 - The user's browser holds the working data, including imported optimized media, Journal, lists, and calendar records. No required account, remote database, or synchronization.
 - Each garden has independent plant groups and harvest events. Shared tools can exist without a garden association.
-- Full backup/restore is a portable, versioned SOLACE Garden Archive (SGA) using a ZIP container for local data and media.
+- Portable backup uses versioned ZIP archives. The 8J design separates Garden records (`.sga`) from optimized photo pairs (`.sgma`). See §7.
 - PlantDB is a separate project. Garden consumes/selects reference plants, not the full PlantDB research workflow.
 
 ### Engineering principles (proposed)
@@ -240,13 +240,38 @@ flowchart TB
 
 ### 3.4 Shared media and reference protection
 
-| Store | Key fields (proposed) | Rules |
+| Store | Key fields (8J design) | Rules |
 | --- | --- | --- |
-| `media` | `id`, `kind`, `title?`, `description?`, `tags[]`, `originalFilename?`, `photoDate`, `year` (derived/indexed), `originalWidth?`, `originalHeight?`, `originalSize?`, `status`, `deletedAt?`, timestamps | Metadata and tombstones. **No single `gardenId`**; optional user fields. Preserve photo date/provenance after removal of binaries. |
+| `media` | `id`, `kind`, `title?`, `description?`, `tagIds[]`, `originalFilename?`, `photoDate`, `year` (derived/indexed), `originalWidth?`, `originalHeight?`, `originalSize?`, `status`, `deletedAt?`, timestamps | Metadata and tombstones. **No single `gardenId`**; optional user fields. Preserve photo date/provenance after removal of binaries. |
 | `gardenMedia` | `id` or composite `[gardenId+mediaId]`, `gardenId`, `mediaId` | **Many-to-many**: a single photograph can appear in multiple gardens without blob duplication. Unlinking removes only this association. |
-| `mediaData` | `id`, `displayBlob`, `thumbBlob`, optional MIME/size info | Optimized image + thumbnail only. Never store the full-resolution original. |
+| `tags` | `id`, `name`, `color`, `isSystem`, `createdAt`, `updatedAt` | Shared Garden database definitions. Stable UUIDs allow renaming and recoloring without rewriting assignments. |
+| `mediaData` | `id` (media UUID), `collectionId`, `originalFilename`, `photoDate`, `importedAt`, `displayBlob`, `thumbBlob` | Separate Media database. Keep the optimized pair and minimal recovery metadata together. Never persist the original. |
 
-**Import (8J feasibility findings, November 21, 2026):** FilePond remains the preferred local file selection/validation/preview/queue UI, **not** the assumed owner of both image variants. Its installed transform plugin documents JPEG/PNG outputs rather than WebP and runs variants concurrently, increasing memory pressure. Prefer a controlled, **sequential one-file-at-a-time** application pipeline: validate JPEG/PNG and decode; read EXIF orientation and capture date before transformation; downscale once to max 1920px longest edge; release original decode; derive max 256px thumbnail from the resized display image; encode with native Canvas WebP at quality 0.8 and verify the returned MIME type. Define fallback behavior in 8J. Commit metadata, actual optimized display+thumb blobs/sizes and associations in one Dexie transaction **after** processing. The EXIF orientation plugin does not extract capture timestamps: evaluate a narrowly scoped metadata parser. Preserve device originals untouched, remain completely offline, and release transient canvases/object URLs. See the accepted [8I3 encoder decision](#8i3-encoder-decision) for V1 defaults.
+#### 8J1 Collection and media identity
+
+**Accepted design, December 19, 2026.** This section describes planned behavior. The 8H implementation remains the baseline until 8J integration.
+
+- The Garden database owns a portable `collectionId` (UUID assigned once at creation) and `collectionName` (default supplied at creation, editable later). Restore preserves the ID. Renaming never changes identity.
+- `solace-config` associates `activeDatabase` and `activeMediaDatabase`. Physical names use independent UUIDs in `solace-garden-data-<uuid>` and `solace-media-data-<uuid>`. Replacing one database does not require replacing the other. Verify collection ownership before using a Media database.
+- Optional `deviceName` belongs to the local device. Restore retains it by default. Defer device and collection naming controls, filename customization and collection switching.
+- Garden owns `media`, `gardenMedia` and `tags`. Each media record starts with `tagIds: []`. Validate distinct references to existing definitions on write and restore. Preserve assignments even when photos are offline. Defer the predefined catalog, picker, management and filtering to 8M. Other record types can adopt tags separately.
+
+#### Media availability and recovery
+
+Derive availability from the current Garden records, verified collection identity and local image pairs. An older Garden backup may lack metadata for newer photographs.
+
+| Observation within the same collection | Presentation and handling |
+| --- | --- |
+| Active record and usable pair | Display the photo. |
+| Active record without usable binaries | Show a placeholder. Offer archive lookup later. Distinguish known archival from missing or corrupt data. |
+| Deleted record | Show a deleted-image placeholder even if binaries exist. Never reconnect automatically. Require explicit authorization to restore. |
+| Local pair without a record | Preserve as unassociated media. Show a recovery icon in Media Manager for later review, even without a Garden link. Never automatically delete it. |
+
+A photo with metadata and no Garden links is an ordinary Gallery item. A different collection's files are ineligible for association. Reserve interactive recovery for a later workflow.
+
+Dexie transactions cover one database at a time. Keep the binary pair together and commit related Garden records together. Report success only when both sides are consistent. Define and test interruption, quota failure and retry handling before import ships. Preserve recoverable pairs and prevent dangling references from appearing as successful imports.
+
+**Import (8J feasibility findings, November 21, 2026):** FilePond remains the preferred local file selection/validation/preview/queue UI, **not** the assumed owner of both image variants. Its installed transform plugin documents JPEG/PNG outputs rather than WebP and runs variants concurrently, increasing memory pressure. Prefer a controlled, **sequential one-file-at-a-time** application pipeline: validate JPEG/PNG and decode; read EXIF orientation and capture date before transformation; downscale once to max 1920px longest edge; release original decode; derive max 256px thumbnail from the resized display image; encode with native Canvas WebP at quality 0.8 and verify the returned MIME type. Define fallback behavior in 8J. After processing, use the separate database writes described above and account for actual stored bytes. The EXIF orientation plugin does not extract capture timestamps: evaluate a narrowly scoped metadata parser. Preserve device originals untouched, remain completely offline, and release transient canvases/object URLs. See the accepted [8I3 encoder decision](#8i3-encoder-decision) for V1 defaults.
 
 **Gallery organization:** Derive year from `photoDate`; prefer EXIF original capture timestamp, then source file's last-modified time, then import date. Allow manual correction. Title, description and tags optional. Group main Gallery by year; garden-specific queries use `gardenMedia`; Journal and garden layout/template can reference the same `media.id`. Avoid persisting temporary object URLs.
 
@@ -358,6 +383,26 @@ One search entry point with scopes: Garden (default), Lists/Notes, Calendar, Jou
 **Incremental scope:** 8M covers the applicable records implemented through 8L (Gardens including historical Gardens and embedded Garden Notes, Notes, Tasks, Wish List, Journal and Calendar). Extend indexing and regression tests as applicable plant records, growing phases and harvest history arrive in 8O–8Q. Do not invent unimplemented record contracts prematurely. Final field sets, normalization, weighting, fuzzy/prefix settings, result limits, debounce, filtering, result presentation and `/search?q=...` integration remain to be scoped in 8M. The existing safe Search placeholder remains until then. No dependency installation or implementation is authorized by this planning decision.
 
 ## 7. Backup and restore (confirmed V1 policy, implementation in progress)
+
+### 8J Backup and operation boundaries
+
+**Accepted design, December 19, 2026.** Extend validation, export and restore in 8J. The 8H payload list and null media fields below describe the earlier implementation.
+
+| Archive | Workflow | Portable contents |
+| --- | --- | --- |
+| `.sga` | Settings → Garden Backup & Restore | Garden records, collection identity, media metadata, relationships, tag definitions and assignments, tombstones. Exclude photo binaries. |
+| `.sgma` | Media Manager → Media Backup & Restore | Optimized display and thumbnail pairs with stable media IDs and recovery metadata. Exclude deleted photos. |
+
+Both manifests carry `collectionId`, `collectionName`, `exportedAt` and optional `sourceDeviceName` for display. Match by collection ID, then verify media IDs and contents independently. Matching IDs do not imply identical snapshots. Never rely on filenames, device names or physical database names. A Garden archive can be restored without a Media archive.
+
+Garden activation, rollback and cleanup must preserve local media. Detect a different collection before activation. Require explicit review on a dedicated Media Manager page and confirmation before proceeding. Never silently switch, merge, delete or attach unrelated media. Cancel safely without replacing active data. The route path, inactive collection registry, selection or creation of a Media database and detailed mismatch workflow remain open.
+
+Application-level services own long-running operations, cancellation and authorization. Expose observable status, progress and review needs through Preact Signals. SPA navigation must preserve the operation and let newly mounted components read current state. Keep live handles, archive contents and authorization private to the service. Coordinate competing operations and PWA updates. On reload use durable recovery and fresh validation where required. A signal cannot authorize activation or resume an abandoned session.
+
+Cross-link the two workflows and explain their coverage. The proposed Data Storage overview links to both and lists archive creation dates, filenames and contents without claiming downloaded files still exist. After Garden export, offer an optional media backup only for photos absent from completed archives, based on actual membership. See [Parking Lot](PARKING_LOT.md#backup-history-and-separate-backup-workflows-december-17-2026). Finalize archive limits, validation details and UI scope during 8J planning.
+
+### 8H Backup foundation
+
 
 **Library decision (December 2, 2026; 8H1A.1):** Select `@zip.js/zip.js` **2.25.1** (exact version, BSD-3-Clause), using `@zip.js/zip.js/lib/zip-core-native.js` with workers disabled initially. The dependency was added in [8f2fc7b](https://github.com/solacenetwork/solace-garden/commit/8f2fc7bf8d1cd5d834baaec0b1fb8fb68309fe3a). JSZip was removed after the benchmark. zip.js was selected over JSZip 3.10.2 for public entry metadata, strict structural checks, bounded writable output and cancellation, not superior STORE speed or bundle size. See [ZIP feasibility benchmark](TESTING_NOTES.md#8h1a1--zip-library-feasibility-benchmark) for measured evidence and limitations.
 
@@ -489,7 +534,7 @@ Export uses the ready session’s snapshot source. Restore and independent valid
 
 **8H2D failure simulations.** The [development runner](../src/dev/archivetest/failures.js) creates a separate session per attempt. It generates nine system records with a synthetic preference source. Invalid input must fail before sandbox creation. The injected write adapter triggers faults when Dexie requests Garden Types after adding Locations. It reads all seven stores after rejection and before deletion to verify rollback. The mismatch adapter changes only detached readback. Cleanup errors take precedence and retain the database name in the bench. See [manual acceptance](BACKUP_PROTOTYPE.md#8h2d--failure-simulations).
 
-**Validation layers:** (1) file/archive validation (supported version, manifest, required members, path safety, count and decompression bounds, declared/actual lengths and integrity); (2) entity-specific record validation (required/optional fields, IDs, values and enums, with shared domain validators used by ordinary CRUD); (3) dataset-wide validation (unique IDs, cross-store references, media existence/checksums and coherent tombstones). Provide actionable coded errors, including affected paths/record IDs when available, and distinguish fatal errors from non-fatal warnings. Apply resource limits during scanning; validation means a supported, internally consistent **archive**, not a guarantee of enough device storage or a successful restore. Device-specific quota/runtime/preflight and staged-database readback are separate restore-feasibility checks.
+**Validation layers:** (1) file/archive validation (supported version, manifest, required members, path safety, count and decompression bounds, declared/actual lengths and integrity); (2) entity-specific record validation (required/optional fields, IDs, values and enums, with shared domain validators used by ordinary CRUD); (3) dataset-wide validation (unique IDs, cross-store references, media reference integrity in SGA and binary integrity in SGMA and coherent tombstones). Provide actionable coded errors, including affected paths/record IDs when available, and distinguish fatal errors from non-fatal warnings. Apply resource limits during scanning; validation means a supported, internally consistent **archive**, not a guarantee of enough device storage or a successful restore. Device-specific quota/runtime/preflight and staged-database readback are separate restore-feasibility checks.
 
 **Validation delivery sequence:** Milestone 8A defines a minimal shared domain validation convention and implements only validators needed for its actual schema. Add entity validators alongside their owning features; build ZIP/dataset scanning and `validate`/`isValid` for the current dataset in 8H, extend with each persistent feature, and run integrated reliability acceptance at 8N. Avoid duplicating validation logic within import and export, but do not build speculative complete validators in 8A. **Ajv adoption deferred (December 2, 2026):** reuse and extract shared, pure JavaScript record/domain validators rather than introducing a separate executable JSON Schema system now. Keep structural and procedural rules authoritative and non-mutating; distinguish persisted records and recoverable drafts from operation-specific rules. Reconsider Ajv only when an actual need warrants it.
 
