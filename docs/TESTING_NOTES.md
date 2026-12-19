@@ -538,3 +538,25 @@ Cross-instance update activation remains unverified. The interrupted restore tes
 **PWA-ER-01 passed offline** in the installed Linux Chrome 159 PWA. The production repository recorded version `0.0.3-alpha`, build `20261216-212148-d2320d2d`, source `e86072d914bde58250b9bc10bea0808bf4805e3e`. With the active database removed, service-worker-controlled startup reported `GARDEN_DATABASE_MISSING`. The developer verified local SGA preview, Reset and Restore, automatic restart to Settings, both expected alerts, access to 125 Gardens and persistence without repeated alerts on another offline reload.
 
 Android emergency recovery remains untested. [8H4](#8h4-developer-acceptance) covered ordinary offline restoration on both Android devices.
+
+## 8I WebP benchmark acceptance
+
+**Accepted December 19, 2026.** Use native Canvas WebP for V1. See [8I3](TECH_SPEC.md#8i3-encoder-decision) for the 8J defaults. The development route was `/dev/webptest`. No production media stores changed.
+
+### Encoder comparison
+
+Display encodes at quality 80 with a 1920 px maximum edge. Each row compares the same resized input. Times exclude initialization, decoding, resizing and storage.
+
+| Device and input | Canvas ms | jSquash 1.5.0 ms | Canvas bytes | jSquash bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Linux desktop, exidor-large.jpg | 343.9 | 446.8 | 92,246 | 92,126 |
+| Galaxy S22, 914.jpg | 612.9 | 984.7 | 817,874 | 817,930 |
+| Galaxy S22, 648.jpg | 368.2 | 520.9 | 410,242 | 410,342 |
+
+Canvas encoded these photographs faster at similar sizes and avoids shipping a WASM codec. Results are sample observations. Peak memory was unavailable. The S22 runs used a non-secure origin and do not establish installed-PWA offline behavior or support across browsers.
+
+### IndexedDB stress testing
+
+- Desktop ST-01 through ST-08 and ST-09A/B passed per developer acceptance. ST-09C cleared 750 stored photo pairs from the disposable benchmark database.
+- Galaxy S22, Vivaldi (ST-10). The 10-photo batch of 12 MP JPEGs saved all 10 in 9.673 seconds with zero failures or skips. The 79,197,384 source bytes produced 10,586,076 bytes of display and thumbnail Blobs (86.63% reduction). All six earlier records remained, for 16 total.
+- **8J follow-up.** The earlier S22 picker stopped at 100 selections. The benchmark reported 6 saved and 94 failed. A page reload lost the per-file errors. The persisted six included one 50 MP and five 12 MP images. The cause is unknown. The smaller run establishes ordinary import feasibility only. Keep large-batch failure handling open for 8J and avoid inferring a universal selection limit.
