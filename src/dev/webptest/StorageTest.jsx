@@ -31,10 +31,11 @@ function download(report) {
 	setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
-export function StorageTest({ busy, setBusy, sessionRef }) {
+export function StorageTest() {
+	const [busy, setBusy] = useState(false);
 	const store = useRef();
 	const controller = useRef();
-	const session = sessionRef.current ??= newSession();
+	const [session] = useState(newSession);
 	const [photos, setPhotos] = useState([]);
 	const [items, setItems] = useState([]);
 	const [page, setPage] = useState(0);

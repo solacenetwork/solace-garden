@@ -1,7 +1,7 @@
 .webptest { overflow-wrap: anywhere; }
 .webptest fieldset { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; }
 .webptest label { display: grid; gap: .5rem; }
-.webptest article, .webptest section, .webptest [role="status"] { margin-block-start: 1.5rem; }
+.webptest section, .webptest [role="status"] { margin-block-start: 1.5rem; }
 .webptest-images { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
 .webptest-images img { display: block; width: 100%; height: 16rem; object-fit: contain; background: repeating-conic-gradient(#eee 0 25%, white 0 50%) 0 / 20px 20px; }
 .webptest-display img { display: block; max-width: 100%; max-height: 70vh; margin-block: 1rem; }

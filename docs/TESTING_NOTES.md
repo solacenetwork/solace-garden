@@ -541,7 +541,7 @@ Android emergency recovery remains untested. [8H4](#8h4-developer-acceptance) co
 
 ## 8I WebP benchmark acceptance
 
-**Accepted December 19, 2026.** Use native Canvas WebP for V1. See [8I3](TECH_SPEC.md#8i3-encoder-decision) for the 8J defaults. The development route was `/dev/webptest`. No production media stores changed.
+**Accepted December 19, 2026.** Use native Canvas WebP for V1. See [8I3](TECH_SPEC.md#8i3-encoder-decision) for the 8J defaults. The development route `/dev/webptest` now runs only the native Canvas and IndexedDB bench. The comparison below records the original 8I measurements. No production media stores changed.
 
 ### Encoder comparison
 

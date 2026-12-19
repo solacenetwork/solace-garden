@@ -260,11 +260,10 @@ Later, consider the same search experience for an authorized SOLACE OS home serv
 
 ## Media/Gallery encoder candidates and benchmark research (8I / 8J; November 21–23, 2026)
 
-**Status (approved November 23, 2026; renumbered November 24):** The isolated encoder benchmark has been **promoted to planned roadmap milestone GARDEN-V1-8I**, after 8H and before 8J; see [ROADMAP.md](ROADMAP.md) and [TECH_SPEC.md](TECH_SPEC.md) for its approved execution scope, acceptance and exact-version dependency prerequisite. This section preserves the research and alternatives, not a competing implementation specification. Keep the original development sample photographs for benchmark testing; production asset cleanup belongs to later release preparation. `@jsquash/webp` is not installed yet.
+**Accepted December 19, 2026.** [8I selected native Canvas WebP](TECH_SPEC.md#8i3-encoder-decision). The [comparison results](TESTING_NOTES.md#8i-webp-benchmark-acceptance) remain available after removal of the comparison tool and its codec. Keep the development sample photographs until release preparation.
 
-- **Primary comparison:** Native browser Canvas WebP encoding versus `@jsquash/webp` (libwebp compiled to WASM, browser/Web Worker target, Apache-2.0). Compare file size/visual quality, encoding time, memory, alpha support, WASM delivery in Vite/PWA precache, and offline operation using identical JPEG/PNG samples.
 - **Not preferred for browser runtime:** `imagemin-webp` is a Node/native-`cwebp` build-time option. `@stacksjs/ts-webp` (pure TypeScript, MIT, early 0.x) is an interesting portable fallback, but its simplified lossy encoder is explicitly not as compression-efficient as `cwebp`, and the source's preferred system-binary pathway is not available in an installed browser PWA.
-- **Research outcome:** Keep FilePond for selection/validation/preview rather than relying on its concurrent variants or undocumented WebP behavior. Process each image sequentially and generate the thumbnail from the display derivative; see `TECH_SPEC.md` for the proposed pipeline, storage/EXIF concerns, and real-device acceptance questions. No library installed and no mobile compatibility experimentally verified.
+- **Research outcome:** Keep FilePond for selection/validation/preview rather than relying on its concurrent variants or undocumented WebP behavior. Process each image sequentially and generate the thumbnail from the display derivative; see `TECH_SPEC.md` for the proposed pipeline, storage/EXIF concerns, and real-device acceptance questions.
 
 ## Future Wizard UX and diagnostics refinements (post-V1 candidates)
 
