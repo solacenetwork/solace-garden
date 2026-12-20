@@ -227,7 +227,8 @@ async function initialize(options, access, locks) {
 		const collectionId = await gardenDatabase.transaction(initializationInProgress ? 'rw' : 'r', collection, async () => {
 			const records = await collection.toArray();
 			if (!records.length && allowCreate) {
-				const record = configuration.recoveryState.collection ?? createCollection();
+				const record = configuration.recoveryState.automaticCollection ??
+					configuration.recoveryState.collection ?? createCollection();
 				validateCollectionRecord(record);
 				await collection.add(record);
 				return record.collectionId;
@@ -239,7 +240,7 @@ async function initialize(options, access, locks) {
 		access.requireAccess?.();
 		initializationStage = 'locations';
 		locationsRepository = createLocationsRepository(gardenDatabase, { randomUUID });
-		await createLocationsService(locationsRepository, { now }).ensureDefault();
+		const location = await createLocationsService(locationsRepository, { now }).ensureDefault();
 		access.requireAccess?.();
 		initializationStage = 'garden-types';
 		await seedGardenTypes(gardenDatabase);
@@ -247,7 +248,7 @@ async function initialize(options, access, locks) {
 
 		if (initializationInProgress) {
 			initializationStage = 'configuration-finalize';
-			configuration = await finishInitialization(controlDatabase, gardenDatabase, collectionId, dependencies, access);
+			configuration = await finishInitialization(controlDatabase, gardenDatabase, collectionId, dependencies, access, location.createdAt);
 		}
 		mediaDatabaseName = await activeMedia(controlDatabase, configuration, collectionId, dependencies);
 		initializationStage = 'session-create';
@@ -325,8 +326,13 @@ async function initialize(options, access, locks) {
 			async activateRestore(marker, options) {
 				try {
 					if (options?.authorized !== true) throw new Error('Explicit restore authorization required.');
-					return await access.activate(requireAccess =>
-						activate(gardenDatabase, marker, dependencies, close, requireAccess), close);
+					return await access.activate(async requireAccess => {
+						try {
+							return await activate(gardenDatabase, marker, dependencies, () => gardenDatabase.close(), requireAccess);
+						} finally {
+							if (!gardenDatabase.isOpen()) access.close();
+						}
+					}, close);
 				} catch (cause) {
 					throw Object.assign(new Error(cause?.message ?? 'Restore activation failed.', { cause }), {
 						code: cause?.code, restartRequired: !gardenDatabase.isOpen(),

@@ -24,6 +24,7 @@ const pendingDeletes = new Set();
 
 export function matchesRestoreMarker(current, expected) {
 	return current === expected || (current && expected &&
+		current.sourceCollectionId === expected.sourceCollectionId && current.incomingMediaDatabase === expected.incomingMediaDatabase &&
 		current.collectionId === expected.collectionId && current.previousMediaDatabase === expected.previousMediaDatabase &&
 		current.operationId === expected.operationId && current.databaseName === expected.databaseName &&
 		current.sourceDatabase === expected.sourceDatabase && current.phase === expected.phase &&

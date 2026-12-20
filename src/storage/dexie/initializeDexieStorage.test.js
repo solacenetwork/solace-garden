@@ -83,6 +83,9 @@ describe('Dexie storage initialization', () => {
 			configVersion: 1,
 			activeDatabase: result.databaseName,
 			activeMediaDatabase: expect.stringMatching(/^solace-media-data-/),
+			initialInstallation: expect.objectContaining({
+				gardenDatabase: result.databaseName, mediaDatabase: result.mediaDatabaseName,
+			}),
 			previousDatabase: null,
 			recoveryState: null,
 		});

@@ -9,12 +9,16 @@ import {
 	GARDEN_INDEXES,
 	GARDEN_STORES,
 	MAIN_CONFIG_ID,
+	MEDIA_DATABASE_PREFIX,
+	MEDIA_DATABASE_VERSION,
 } from '../../src/storage/dexie/constants.js';
+import { validateCollectionRecord } from '../../src/storage/collection.js';
+import { matchesMediaIdentity, uniqueOwner } from '../../src/storage/dexie/mediaDatabase.js';
 import { isGardenDatabaseName } from '../../src/storage/dexie/databaseNames.js';
 import { validateGardenTypeCatalog } from '../../src/storage/gardenTypeValidation.js';
 import {
 	DEFAULT_LOCATION_ID,
-	validateNewLocation,
+	validateLocationRecord,
 } from '../../src/storage/locationValidation.js';
 import { validateRecordId } from '../../src/storage/validation.js';
 
@@ -158,7 +162,8 @@ export function validateStorageState(state, { capture = false } = {}) {
 	validateDatabaseSchema(control, {
 		name: CONTROL_DATABASE_NAME,
 		version: CONTROL_DATABASE_VERSION,
-		stores: { [CONTROL_STORE_NAME]: {} },
+		stores: { [CONTROL_STORE_NAME]: {}, collectionRegistry: {} },
+		keys: { collectionRegistry: 'collectionId' },
 	}, errors);
 
 	const configurationStore = findStore(control, CONTROL_STORE_NAME);
@@ -173,18 +178,15 @@ export function validateStorageState(state, { capture = false } = {}) {
 		if (!isGardenDatabaseName(configuration.activeDatabase)) {
 			errors.push('The configured active Garden database name is invalid.');
 		}
-		if (
-			configuration.previousDatabase !== null &&
-			!isGardenDatabaseName(configuration.previousDatabase)
-		) {
-			errors.push('The configured previous Garden database name is invalid.');
+		if (configuration.previousDatabase !== null) {
+			errors.push('A fixture must not have pending Garden retirement.');
 		}
 		if (configuration.recoveryState !== null) {
 			errors.push('Application storage initialization is incomplete.');
 		}
 	}
 	if (configurations.length > 1) {
-		warnings.push(`Control database contains ${configurations.length} configuration records; only "${MAIN_CONFIG_ID}" is active.`);
+		errors.push(`Control database contains ${configurations.length} configuration records; only "${MAIN_CONFIG_ID}" is active.`);
 	}
 
 	const activeDatabaseName = configuration?.activeDatabase;
@@ -195,8 +197,10 @@ export function validateStorageState(state, { capture = false } = {}) {
 		stores: GARDEN_INDEXES,
 	}, errors);
 
+	const activeMediaDatabaseName = configuration?.activeMediaDatabase;
+	const registry = records(findStore(control, 'collectionRegistry'), errors, 'collectionRegistry', 'collectionId');
 	const extraDatabases = databases.filter(({ name }) => (
-		name !== CONTROL_DATABASE_NAME && name !== activeDatabaseName
+		name !== CONTROL_DATABASE_NAME && name !== activeDatabaseName && name !== activeMediaDatabaseName
 	));
 	if (extraDatabases.length > 0) {
 		warnings.push(`Snapshot also contains ${extraDatabases.length} inactive or unrelated IndexedDB database(s): ${extraDatabases.map(({ name }) => name).join(', ')}.`);
@@ -206,6 +210,41 @@ export function validateStorageState(state, { capture = false } = {}) {
 		storeName,
 		records(findStore(activeDatabase, storeName), errors, storeName),
 	]));
+	const { collectionId } = data.collection[0] ?? {};
+	try {
+		if (data.collection.length !== 1) throw new Error('Expected exactly one collection.');
+		validateCollectionRecord(data.collection[0]);
+	} catch (error) {
+		errors.push(`Invalid Garden collection: ${error.message}`);
+	}
+	if (!isGardenDatabaseName(activeDatabaseName) || !activeMediaDatabaseName ||
+		!uniqueOwner(registry, collectionId, activeDatabaseName, activeMediaDatabaseName)) {
+		errors.push('The active Garden and Media databases require a unique collectionRegistry owner.');
+	}
+	for (const entry of registry) {
+		try {
+			validateRecordId(entry.collectionId);
+		} catch {
+			errors.push('Invalid collectionRegistry collection ID.');
+		}
+		if (entry.collectionId !== collectionId && entry.gardenDatabase !== null) {
+			errors.push('Only the active collection may have a Garden database.');
+		}
+		const media = databases.find(db => db.name === entry.mediaDatabase);
+		validateDatabaseSchema(media, {
+			name: entry.mediaDatabase, version: MEDIA_DATABASE_VERSION, stores: { identity: {}, mediaData: {} },
+		}, errors);
+		const identities = records(findStore(media, 'identity'), errors, 'identity');
+		if (identities.length !== 1 || !matchesMediaIdentity(identities[0], entry.mediaDatabase, entry.collectionId)) {
+			errors.push('Media identity must match its physical UUID and registered collection.');
+		}
+		if (findStore(media, 'mediaData')?.records.length !== 0) errors.push('Fixture mediaData must be empty.');
+	}
+	for (const name of databaseNames.filter(name => name.startsWith(MEDIA_DATABASE_PREFIX))) {
+		if (registry.filter(entry => entry.mediaDatabase === name).length !== 1) {
+			errors.push('Each Media database must have exactly one registry owner.');
+		}
+	}
 	validateCatalogs(data, errors);
 	validateDraftStructures(data.drafts, errors);
 	validateRelationships(data, errors, warnings);
@@ -215,7 +254,7 @@ export function validateStorageState(state, { capture = false } = {}) {
 	}
 
 	return {
-		activeDatabaseName,
+		activeDatabaseName, activeMediaDatabaseName, collectionId,
 		fixture: {
 			cookies: [],
 			origins: [{
@@ -224,7 +263,7 @@ export function validateStorageState(state, { capture = false } = {}) {
 				indexedDB: databases,
 			}],
 		},
-		summary: buildSummary(origin, activeDatabase, data),
+		summary: { ...buildSummary(origin, activeDatabase, data), collectionId, activeMediaDatabaseName },
 		warnings,
 	};
 }
@@ -382,8 +421,9 @@ function validateDatabaseSchema(database, expected, errors) {
 
 	for (const storeName of expectedStoreNames) {
 		const store = findStore(database, storeName);
-		if (store?.keyPath !== 'id' || store.autoIncrement !== false) {
-			errors.push(`Store "${storeName}" must use the non-incrementing "id" key path.`);
+		const keyPath = expected.keys?.[storeName] ?? 'id';
+		if (store?.keyPath !== keyPath || store.keyPathArray !== undefined || store.autoIncrement !== false) {
+			errors.push(`Store "${storeName}" must use the non-incrementing "${keyPath}" key path.`);
 		}
 		const expectedIndexes = expected.stores[storeName];
 		const actualIndexes = Array.isArray(store?.indexes) ? store.indexes : [];
@@ -411,7 +451,7 @@ function findStore(database, storeName) {
 	return database?.stores?.find(({ name }) => name === storeName);
 }
 
-function records(store, errors, label) {
+function records(store, errors, label, key = 'id') {
 	if (!store) return [];
 	if (!Array.isArray(store.records)) {
 		errors.push(`Store "${label}" records must be an array.`);
@@ -426,9 +466,9 @@ function records(store, errors, label) {
 		}
 		values.push(value);
 	}
-	const ids = values.map(({ id }) => id);
+	const ids = values.map(value => value[key]);
 	if (ids.some((id) => typeof id !== 'string')) {
-		errors.push(`Store "${label}" contains a record without a string id.`);
+		errors.push(`Store "${label}" contains a record without a string ${key}.`);
 	}
 	if (new Set(ids).size !== ids.length) {
 		errors.push(`Store "${label}" contains duplicate record ids.`);
@@ -445,7 +485,7 @@ function validateCatalogs(data, errors) {
 
 	for (const location of data.locations) {
 		try {
-			validateNewLocation(location);
+			validateLocationRecord(location);
 		} catch (error) {
 			errors.push(`Location ${location.id ?? '(missing id)'} is invalid: ${error.message}`);
 		}
@@ -693,6 +733,7 @@ function associationCounts(values) {
 export function printSummary(summary, warnings = []) {
 	console.log(`Application origin: ${summary.origin}`);
 	console.log(`Active database: ${summary.activeDatabaseName} (Dexie version ${summary.activeDatabaseDexieVersion}; native version ${summary.activeDatabaseVersion})`);
+	console.log(`Collection: ${summary.collectionId}, Media database: ${summary.activeMediaDatabaseName}`);
 	console.log(`Records: ${Object.entries(summary.recordCounts).map(([name, count]) => `${name}=${count}`).join(', ')}`);
 	console.log(`Gardens by status: ${Object.entries(summary.gardenStatus).map(([status, count]) => `${status}=${count}`).join(', ')}; open=${summary.gardensOpen}, closed=${summary.gardensClosed}`);
 	console.log(`Garden drafts: ${Object.entries(summary.gardenDrafts).map(([editor, count]) => `${editor}=${count}`).join(', ')}; Note drafts=${summary.noteDrafts}`);

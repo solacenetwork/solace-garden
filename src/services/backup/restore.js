@@ -13,7 +13,7 @@ export async function restoreBackup(file, {
 	}
 	const outcome = await activatePrepared(prepared, staging, session, async () => {
 		signal.throwIfAborted();
-		await ask('confirm', prepared.storage);
+		if (await ask('confirm', prepared.storage) !== true) throw new DOMException('Restore cancelled.', 'AbortError');
 		signal.throwIfAborted();
 		onProgress('save');
 		try {

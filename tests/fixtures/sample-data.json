@@ -24,7 +24,7 @@
       "indexedDB": [
         {
           "name": "solace-config",
-          "version": 10,
+          "version": 20,
           "stores": [
             {
               "name": "configuration",
@@ -36,8 +36,24 @@
                     "id": "main",
                     "configVersion": 1,
                     "activeDatabase": "solace-garden-data-70f7daea-609c-443b-bd77-4a9e5d68b171",
+                    "activeMediaDatabase": "solace-media-data-d7b9754c-392b-495d-bd6e-e3ca06fe1223",
                     "previousDatabase": null,
                     "recoveryState": null
+                  }
+                }
+              ],
+              "indexes": []
+            },
+            {
+              "name": "collectionRegistry",
+              "autoIncrement": false,
+              "keyPath": "collectionId",
+              "records": [
+                {
+                  "value": {
+                    "collectionId": "d792f6a3-69b2-485a-af02-ab049d9ac02a",
+                    "gardenDatabase": "solace-garden-data-70f7daea-609c-443b-bd77-4a9e5d68b171",
+                    "mediaDatabase": "solace-media-data-d7b9754c-392b-495d-bd6e-e3ca06fe1223"
                   }
                 }
               ],
@@ -4826,6 +4842,35 @@
                   "unique": false
                 }
               ]
+            }
+          ]
+        },
+        {
+          "name": "solace-media-data-d7b9754c-392b-495d-bd6e-e3ca06fe1223",
+          "version": 10,
+          "stores": [
+            {
+              "name": "identity",
+              "autoIncrement": false,
+              "keyPath": "id",
+              "records": [
+                {
+                  "value": {
+                    "id": "main",
+                    "databaseId": "d7b9754c-392b-495d-bd6e-e3ca06fe1223",
+                    "collectionId": "d792f6a3-69b2-485a-af02-ab049d9ac02a",
+                    "createdAt": "2026-12-20T15:26:05.063Z"
+                  }
+                }
+              ],
+              "indexes": []
+            },
+            {
+              "name": "mediaData",
+              "autoIncrement": false,
+              "keyPath": "id",
+              "records": [],
+              "indexes": []
             }
           ]
         }

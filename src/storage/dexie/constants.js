@@ -4,6 +4,9 @@ export const CONTROL_STORE_NAME = 'configuration';
 export const MAIN_CONFIG_ID = 'main';
 export const CONFIG_VERSION = 1;
 
+export const MEDIA_DATABASE_PREFIX = 'solace-media-data-';
+export const MEDIA_DATABASE_VERSION = 1;
+
 export const GARDEN_DATABASE_PREFIX = 'solace-garden-data-';
 export const GARDEN_DATABASE_VERSION = 3;
 

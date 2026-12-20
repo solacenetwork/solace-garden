@@ -1,3 +1,4 @@
+import { createCollection } from '../collection.js';
 import Dexie from 'dexie';
 import {
 	CONFIG_VERSION,
@@ -6,7 +7,7 @@ import {
 	CONTROL_STORE_NAME,
 	MAIN_CONFIG_ID,
 } from './constants.js';
-import { createGardenDatabaseName, isGardenDatabaseName } from './databaseNames.js';
+import { createGardenDatabaseName, isGardenDatabaseName, UUID_PATTERN } from './databaseNames.js';
 import { probeDatabaseExists } from './databaseProbe.js';
 
 const INITIALIZING_STATE = 'initializing';
@@ -40,6 +41,8 @@ export function createControlDatabase({ dependencies, randomUUID, initialRecord,
 	database.on('populate', (transaction) => {
 		onStage('configuration-populate-uuid');
 		const configuration = initialRecord ?? createInitialConfig(randomUUID);
+		// Only automatic first-run creation can establish fresh restore eligibility.
+		if (!initialRecord) configuration.recoveryState.automaticCollection = createCollection();
 		onStage('configuration-populate-write');
 		return transaction.table(CONTROL_STORE_NAME).add(configuration);
 	});
@@ -76,6 +79,12 @@ export function validateConfiguration(record) {
 		return record.recoveryState === null || isInitialConfiguration(record) || isStagingConfiguration(record);
 	}
 	const state = record.recoveryState;
+	if (state?.sourceCollectionId !== undefined || state?.incomingMediaDatabase !== undefined) {
+		if (!UUID_PATTERN.test(state.sourceCollectionId) || !UUID_PATTERN.test(state.collectionId) ||
+			state.sourceCollectionId === state.collectionId || state.incomingMediaDatabase !== record.activeMediaDatabase ||
+			typeof state.incomingMediaDatabase !== 'string' || typeof state.previousMediaDatabase !== 'string' ||
+			state.incomingMediaDatabase === state.previousMediaDatabase) return false;
+	}
 	return ['activating', 'cleanup-pending'].includes(state?.type) &&
 		(state.deleting === undefined || (state.type === 'cleanup-pending' && state.deleting === true)) &&
 		state.phase === 'verified' && state.databaseName === record.activeDatabase &&

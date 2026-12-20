@@ -61,6 +61,10 @@ async function verify(context, { strict = false } = {}) {
 	if (restored.activeDatabaseName !== expected.activeDatabaseName) {
 		throw new Error(`Restored active database is ${restored.activeDatabaseName}; expected ${expected.activeDatabaseName}.`);
 	}
+	if (restored.collectionId !== expected.collectionId ||
+		restored.activeMediaDatabaseName !== expected.activeMediaDatabaseName) {
+		throw new Error('Restored collection or active Media database differs from the fixture.');
+	}
 	const discrepancies = Object.entries(expected.summary.recordCounts).filter(
 		([storeName, count]) => restored.summary.recordCounts[storeName] !== count,
 	);

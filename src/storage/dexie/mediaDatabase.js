@@ -4,19 +4,23 @@ import { isInitialConfiguration, validateConfiguration } from './controlDatabase
 import { openWithTimeout } from './databaseLifecycle.js';
 import { UUID_PATTERN } from './databaseNames.js';
 import { discoverDatabaseNames } from './gardenDatabase.js';
+import { MEDIA_DATABASE_PREFIX as prefix, MEDIA_DATABASE_VERSION } from './constants.js';
 
-const prefix = 'solace-media-data-';
-const version = 10; // Native IndexedDB version for Dexie 1.
-
-export function requireSameCollection(source, incoming) {
-	if (source !== incoming) {
-		throw Object.assign(new Error('A different collection requires Media Manager review.'), {
-			code: 'COLLECTION_MISMATCH',
-		});
-	}
+export function createMediaIdentity(collectionId) {
+	return { id: 'main', databaseId: createUUID(), collectionId, createdAt: new Date().toISOString() };
 }
 
-function matches(identity, name, collectionId) {
+export function collectionMismatch() {
+	return Object.assign(new Error('A different collection requires Media Manager review.'), {
+		code: 'COLLECTION_MISMATCH',
+	});
+}
+
+export function requireSameCollection(source, incoming) {
+	if (source !== incoming) throw collectionMismatch();
+}
+
+export function matchesMediaIdentity(identity, name, collectionId) {
 	return identity?.id === 'main' && Object.keys(identity).length === 4 && identity.collectionId === collectionId &&
 		typeof identity.databaseId === 'string' && UUID_PATTERN.test(identity.databaseId) &&
 		name === prefix + identity.databaseId && identity.databaseId !== collectionId &&
@@ -31,7 +35,7 @@ export async function openVerifiedMedia(name, collectionId, dependencies, reserv
 		db = await openWithTimeout(name, dependencies);
 		if (!db) return null;
 		const native = db.backendDB();
-		if (native.version !== version || native.objectStoreNames.length !== 2) return null;
+		if (native.version !== MEDIA_DATABASE_VERSION * 10 || native.objectStoreNames.length !== 2) return null;
 		const stores = ['identity', 'mediaData'];
 		const tx = native.transaction(stores);
 		for (const store of stores) {
@@ -40,7 +44,7 @@ export async function openVerifiedMedia(name, collectionId, dependencies, reserv
 		}
 		const rows = await db.table('identity').limit(2).toArray();
 		if (reservation && await db.table('mediaData').count()) return null;
-		if (rows.length !== 1 || !matches(rows[0], name, collectionId) ||
+		if (rows.length !== 1 || !matchesMediaIdentity(rows[0], name, collectionId) ||
 			(reservation && rows[0].createdAt !== reservation.createdAt)) return null;
 		const verified = db;
 		db = null;
@@ -53,10 +57,10 @@ export async function openVerifiedMedia(name, collectionId, dependencies, reserv
 }
 
 // Create schema and identity in one transaction. Never upgrade a collision.
-function provision(identity, dependencies, transaction) {
+export function provision(identity, dependencies, transaction) {
 	return new Promise((resolve, reject) => {
 		const factory = dependencies?.indexedDB ?? Dexie.dependencies.indexedDB;
-		const request = factory.open(prefix + identity.databaseId, version);
+		const request = factory.open(prefix + identity.databaseId, MEDIA_DATABASE_VERSION * 10);
 		request.onupgradeneeded = event => {
 			if (!transaction.active || event.oldVersion) return request.transaction.abort();
 			request.result.createObjectStore('mediaData', { keyPath: 'id' });
@@ -98,7 +102,7 @@ export async function activeMedia(control, config, collectionId, dependencies) {
 	}
 }
 
-export async function finishInitialization(control, garden, collectionId, dependencies, access) {
+export async function finishInitialization(control, garden, collectionId, dependencies, access, locationCreatedAt) {
 	const table = control.table('configuration');
 	const registry = control.table('collectionRegistry');
 	async function locked(action) {
@@ -121,7 +125,7 @@ export async function finishInitialization(control, garden, collectionId, depend
 	const initial = await locked(async (current, rows) => {
 		if (current.recoveryState.skipMedia || current.recoveryState.media || current.activeMediaDatabase !== null ||
 			rows.some(row => row.collectionId === collectionId || row.gardenDatabase === garden.name)) return current;
-		current.recoveryState.media = { id: 'main', databaseId: createUUID(), collectionId, createdAt: new Date().toISOString() };
+		current.recoveryState.media = createMediaIdentity(collectionId);
 		await table.put(current);
 		return current;
 	});
@@ -132,7 +136,7 @@ export async function finishInitialization(control, garden, collectionId, depend
 	let db;
 	try {
 		if (!prior && !initial.recoveryState.skipMedia && initial.activeMediaDatabase === null && reservation &&
-			matches(reservation, name, collectionId) && !garden.name.endsWith(reservation.databaseId)) {
+			matchesMediaIdentity(reservation, name, collectionId) && !garden.name.endsWith(reservation.databaseId)) {
 			const names = await discoverDatabaseNames(dependencies);
 			// Serialize the actual creation request with publication. An older
 			// starter must never recreate a name another tab already registered.
@@ -167,6 +171,12 @@ export async function finishInitialization(control, garden, collectionId, depend
 				if (reuse) await registry.update(collectionId, { gardenDatabase: garden.name });
 				else await registry.add({ collectionId, gardenDatabase: garden.name, mediaDatabase });
 				current.activeMediaDatabase = mediaDatabase;
+				if (mediaDatabase && reservation && current.recoveryState.automaticCollection?.collectionId === collectionId) {
+					current.initialInstallation = {
+						gardenDatabase: garden.name, mediaDatabase, collectionId,
+						locationCreatedAt, mediaCreatedAt: reservation.createdAt,
+					};
+				}
 			}
 			current.recoveryState = null;
 			access.requireAccess?.();
