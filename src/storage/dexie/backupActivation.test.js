@@ -384,3 +384,22 @@ it('accepts Garden alone when registered Media disappears before activation', as
 		{ gardenDatabase: marker.databaseName, mediaDatabase: media },
 	]);
 });
+
+it.each(['staging', 'activation', 'acceptance'])('blocks %s with ambiguous control ownership', async phase => {
+	if (phase === 'staging') await staging.discard(marker);
+	if (phase === 'acceptance') await activate();
+	const configuration = control.table('configuration');
+	const before = await read();
+	const claims = await control.table('collectionRegistry').toArray();
+	await configuration.add({ ...before, id: 'another' });
+	if (phase === 'staging') await expect(staging.prepare(file)).rejects.toThrow();
+	if (phase === 'activation') await expect(activate()).rejects.toThrow(/Ambiguous/);
+	if (phase === 'acceptance') {
+		await restart();
+		expect(session.status).toBe('recovery-required');
+	}
+	expect(await read()).toEqual(before);
+	expect(await control.table('collectionRegistry').toArray()).toEqual(claims);
+	expect(await exists(source)).toBe(true);
+	expect(await exists(before.activeMediaDatabase)).toBe(true);
+});

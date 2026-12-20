@@ -47,7 +47,7 @@ export function createStagingAdapter(dependencies, requireHeldAccess) {
 			const table = control.table(CONTROL_STORE_NAME);
 			async function read() {
 				const config = await table.get(MAIN_CONFIG_ID);
-				if (!validateConfiguration(config) || config.previousDatabase !== null ||
+				if (await table.count() !== 1 || !validateConfiguration(config) || config.previousDatabase !== null ||
 					(config.recoveryState !== null && !isStagingConfiguration(config))) {
 					throw new Error('Configuration unavailable for staging.');
 				}

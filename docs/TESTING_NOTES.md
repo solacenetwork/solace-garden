@@ -560,3 +560,19 @@ Canvas encoded these photographs faster at similar sizes and avoids shipping a W
 - Desktop ST-01 through ST-08 and ST-09A/B passed per developer acceptance. ST-09C cleared 750 stored photo pairs from the disposable benchmark database.
 - Galaxy S22, Vivaldi (ST-10). The 10-photo batch of 12 MP JPEGs saved all 10 in 9.673 seconds with zero failures or skips. The 79,197,384 source bytes produced 10,586,076 bytes of display and thumbnail Blobs (86.63% reduction). All six earlier records remained, for 16 total.
 - **8J follow-up.** The earlier S22 picker stopped at 100 selections. The benchmark reported 6 saved and 94 failed. A page reload lost the per-file errors. The persisted six included one 50 MP and five 12 MP images. The cause is unknown. The smaller run establishes ordinary import feasibility only. Keep large-batch failure handling open for 8J and avoid inferring a universal selection limit.
+
+## 8J1F — Integrated acceptance
+
+**Automated coverage.** [Media integration tests](../src/storage/dexie/mediaOperations.test.js) use service writes, real SGA export and staging, authorized activation and startup recovery against fake IndexedDB. The canonical browser fixture starts with empty Media, so the tests build populated states independently.
+
+- Restore an older same-collection archive or force rollback by changing a staged tag after the pointer switch. Verify the active registry binding, tag, association, thumbnail reference and both image variants. A later photo becomes unassociated on acceptance and stays available on rollback. A failed save remains unassociated until explicit retry. Its original failed operation stays terminal.
+- Preserve a backed-up tombstone and residual bytes until authorized deletion retry. A completed deletion followed by an older restore leaves the active record missing its binaries. Saving again cannot silently fill the gap.
+- Change ownership during restart, attempt fresh-install replacement after an interrupted first photo save, and exercise confirmed emergency restore with a newer local pair. Verify isolation and preservation. [Startup](../src/storage/dexie/mediaDatabase.test.js) and [restore](../src/storage/dexie/backupActivation.test.js) tests also cover ambiguous control rows.
+
+**Open acceptance issue requiring a restore policy.** Reproduced with a separate fault-injection check. Save a photo and export SGA while active. Fail the Media delete after the Garden tombstone commits, then restore the earlier SGA. The snapshot replaces the tombstone and the surviving pair passes verification, yielding `available`. The passing tombstone test above covers an archive exported *after* the failed deletion. Decide how deletion intent should survive replacement before relying on this case. Blocking conflicting restores and storing independent deletion evidence have different implications for emergency restore and exact archive fidelity.
+
+**Remaining developer browser checks** using disposable profiles and prepared photo data
+
+- On desktop and the target mobile browser, restore an older SGA with populated Media, reload offline and verify physical database identities, persisted WebP bytes, unassociated photos and retirement of only the previous Garden.
+- Exercise real Web Locks with two tabs or an installed PWA and a tab. Check contention during reconciliation and restore, then close or suspend the owner and verify lock release and recovery. Navigate during a scan and inspect current progress from a fresh subscriber.
+- Interrupt the browser between commits and after activation. Exercise genuine storage pressure, background suspension and blocked database deletion. Verify startup, rollback, retained pairs and explicit retries against actual browser transaction durability and quota behavior.

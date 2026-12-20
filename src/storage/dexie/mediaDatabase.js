@@ -91,9 +91,11 @@ export async function activeMedia(control, config, collectionId, dependencies) {
 		const identity = await db.table('identity').get('main');
 		if (!matchesMediaIdentity(identity, name, collectionId)) return null;
 		return await control.transaction('r', control.tables, async () => {
-			const current = await control.table('configuration').get('main');
+			const configs = await control.table('configuration').limit(2).toArray();
+			if (configs.length !== 1 || !validateConfiguration(configs[0])) return null;
+			const [current] = configs;
 			const rows = await control.table('collectionRegistry').toArray();
-			return db.isOpen() && current?.activeDatabase === config.activeDatabase &&
+			return db.isOpen() && current.activeDatabase === config.activeDatabase &&
 				current.activeMediaDatabase === name && uniqueOwner(rows, collectionId, config.activeDatabase, name)
 				? { name, createdAt: identity.createdAt } : null;
 		});
@@ -112,7 +114,7 @@ export async function finishInitialization(control, garden, collectionId, depend
 			const current = await table.get('main');
 			const rows = await registry.toArray();
 			access.requireAccess?.();
-			if (!garden.isOpen() || !validateConfiguration(current) || current.activeDatabase !== garden.name) {
+			if (!garden.isOpen() || await table.count() !== 1 || !validateConfiguration(current) || current.activeDatabase !== garden.name) {
 				throw new Error('Fresh installation changed.');
 			}
 			if (!isInitialConfiguration(current)) {

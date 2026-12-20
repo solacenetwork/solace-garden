@@ -423,3 +423,152 @@ it('cancels reconciliation between records and releases access without returning
 	expect((await report()).items).toHaveLength(2);
 	expect(operations.state.value.at(-1)).toMatchObject({ status: 'completed', completed: 2, total: 2 });
 });
+
+async function activateSnapshot(blob, beforeRestart) {
+	const staging = createBackupStaging({ dependencies });
+	const { marker } = await staging.prepare(blob);
+	garden.close();
+	try {
+		await session.activateRestore(marker, { authorized: true });
+		await beforeRestart?.(marker.databaseName);
+	} finally {
+		staging.release(marker);
+	}
+	session = await session.restart();
+	expect(session.status).toBe('ready');
+	garden = await openExisting(session.databaseName, dependencies);
+}
+
+const archive = async () => (await exportBackup({ source: session.backupSnapshotSource })).blob;
+
+it.each(['accepted', 'rolled-back'])('keeps populated Media through Garden recovery (%s)', async outcome => {
+	const original = session;
+	const association = await link();
+	const tag = { id: uuid(), name: 'Spring', color: '#112233', isSystem: false, createdAt: timestamp, updatedAt: timestamp };
+	await garden.table('tags').add(tag);
+	input.metadata.tagIds.push(tag.id);
+	await save();
+	await garden.table('gardens').update(association.gardenId, { thumbnailMediaId: id });
+	const older = await archive();
+	const newer = await prepared();
+	await session.media.savePrepared(newer);
+	const interrupted = await prepared();
+	const failure = failWrite('media', 'add');
+	await expect(session.media.savePrepared(interrupted)).rejects.toMatchObject({ code: 'MEDIA_SAVE_INCOMPLETE' });
+	failure.mockRestore();
+	const failed = operations.state.value.at(-1);
+
+	await activateSnapshot(older, async name => {
+		if (outcome === 'accepted') return;
+		const candidate = await openExisting(name, dependencies);
+		try {
+			await candidate.table('tags').update(tag.id, { name: 'Modified after activation' });
+		} finally {
+			candidate.close();
+		}
+	});
+	expect(session.recovery.status).toBe(outcome);
+	expect(session.databaseName === original.databaseName).toBe(outcome === 'rolled-back');
+	expect(session.collectionId).toBe(original.collectionId);
+	expect(session.mediaDatabaseName).toBe(original.mediaDatabaseName);
+	expect(await control.table('collectionRegistry').toArray()).toEqual([{
+		collectionId: original.collectionId, gardenDatabase: session.databaseName, mediaDatabase: images.name,
+	}]);
+	expect(await photo()).toEqual(input.metadata);
+	expect(await garden.table('tags').toArray()).toEqual([tag]);
+	expect(await links()).toEqual([association]);
+	expect((await garden.table('gardens').get(association.gardenId)).thumbnailMediaId).toBe(id);
+	await expect(original.media.deletePermanently(id, { authorized: true })).rejects.toMatchObject({ code: 'MEDIA_UNAVAILABLE' });
+	expect((await report()).items).toEqual(expect.arrayContaining([
+		{ id, status: 'available' },
+		{ id: newer.metadata.id, status: outcome === 'accepted' ? 'unassociated' : 'available' },
+		{ id: interrupted.metadata.id, status: 'unassociated' },
+	]));
+	expect(await images.table('mediaData').count()).toBe(3);
+	for (const record of [input, newer, interrupted]) {
+		const stored = await images.table('mediaData').get(record.metadata.id);
+		expect(await stored.displayBlob.text()).toBe('display');
+		expect(await stored.thumbBlob.text()).toBe('thumb');
+	}
+	expect(await session.media.savePrepared(interrupted)).toMatchObject({ status: 'resumed' });
+	expect(operations.state.value.find(item => item.id === failed.id)).toMatchObject({ status: 'failed', error: 'incomplete' });
+	expect(await garden.table('media').get(newer.metadata.id)).toEqual(outcome === 'accepted' ? undefined : newer.metadata);
+});
+
+it('preserves a backed-up tombstone and references across restore until authorized residual removal', async () => {
+	const association = await link();
+	await save();
+	const failure = failWrite('mediaData', 'delete');
+	await expect(remove()).rejects.toMatchObject({ code: 'MEDIA_DELETE_INCOMPLETE' });
+	failure.mockRestore();
+	const tombstone = await photo();
+	await activateSnapshot(await archive());
+	expect(await report()).toEqual({ status: 'ready', items: [{ id, status: 'deleted-residual' }] });
+	await expect(save()).rejects.toMatchObject({ code: 'MEDIA_DELETED' });
+	await remove();
+	expect(await photo()).toEqual(tombstone);
+	expect(await links()).toEqual([association]);
+	expect(await pair()).toBeUndefined();
+});
+
+it('keeps populated binaries isolated when Media ownership changes during the restart gap', async () => {
+	await save();
+	await activateSnapshot(await archive(), () => images.table('identity').update('main', { collectionId: uuid() }));
+	expect(session.mediaDatabaseName).toBeNull();
+	expect(await photo()).toEqual(input.metadata);
+	expect(await report()).toMatchObject({ status: 'unavailable' });
+	await expect(remove()).rejects.toMatchObject({ code: 'MEDIA_UNAVAILABLE' });
+	expect(await photo()).toEqual(input.metadata);
+	expect(await (await pair()).displayBlob.text()).toBe('display');
+});
+
+it('preserves unassociated images through confirmed emergency reset and restore', async () => {
+	await save();
+	const file = await archive();
+	const later = await prepared();
+	await session.media.savePrepared(later);
+	session.close();
+	garden.close();
+	await control.table('configuration').delete('main');
+	const recovery = await start();
+	const ask = vi.fn(async kind => kind === 'reset-and-restore');
+	expect(await recovery.resetAndRestore(file, { ask })).toMatchObject({ status: 'restart-required' });
+	session = await start();
+	expect(session.mediaDatabaseName).toBe(images.name);
+	expect(session.recovery.status).toBe('accepted');
+	expect((await report()).items).toEqual(expect.arrayContaining([
+		{ id, status: 'available' }, { id: later.metadata.id, status: 'unassociated' },
+	]));
+	expect(await images.table('mediaData').count()).toBe(2);
+});
+
+it('restoring metadata after completed deletion leaves missing bytes missing', async () => {
+	await save();
+	const earlier = await archive();
+	await remove();
+	await activateSnapshot(earlier);
+	expect(await report()).toEqual({ status: 'ready', items: [{ id, status: 'missing' }] });
+	await expect(save()).rejects.toMatchObject({ code: 'MEDIA_CONFLICT' });
+	expect(await pair()).toBeUndefined();
+});
+
+it('an interrupted first save alone prevents pristine cross-collection replacement', async () => {
+	const snapshot = await session.backupSnapshotSource.capture();
+	snapshot.dataset.collection[0].collectionId = uuid();
+	const { blob } = await exportBackup({ snapshot });
+	const failure = failWrite('media', 'add');
+	await expect(save()).rejects.toMatchObject({ code: 'MEDIA_SAVE_INCOMPLETE' });
+	failure.mockRestore();
+	expect(await photo()).toBeUndefined();
+	const staging = createBackupStaging({ dependencies });
+	const { marker } = await staging.prepare(blob);
+	try {
+		await expect(session.activateRestore(marker, { authorized: true })).rejects.toMatchObject({
+			code: 'COLLECTION_MISMATCH', restartRequired: false,
+		});
+	} finally {
+		await staging.discard(marker);
+	}
+	expect(await report()).toEqual({ status: 'ready', items: [{ id, status: 'unassociated' }] });
+	expect(await save()).toEqual({ id, status: 'resumed' });
+});

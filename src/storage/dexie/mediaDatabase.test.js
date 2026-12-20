@@ -51,7 +51,7 @@ it('serializes concurrent first runs without Web Locks and verifies independent 
 	}
 });
 
-it.each(['missing', 'wrong collection', 'wrong physical id', 'extra identity', 'invalid time', 'schema', 'duplicate claim', 'unregistered', 'wrong pointer'])(
+it.each(['missing', 'wrong collection', 'wrong physical id', 'extra identity', 'extra configuration', 'invalid time', 'schema', 'duplicate claim', 'unregistered', 'wrong pointer'])(
 	'keeps Garden usable without repairing or adopting Media for %s', async fault => {
 		session = await start();
 		const name = session.mediaDatabaseName;
@@ -69,6 +69,7 @@ it.each(['missing', 'wrong collection', 'wrong physical id', 'extra identity', '
 			if (fault === 'wrong collection') await db.table('identity').update('main', { collectionId: createUUID() });
 			if (fault === 'wrong physical id') await db.table('identity').update('main', { databaseId: createUUID() });
 			if (fault === 'invalid time') await db.table('identity').update('main', { createdAt: 'yesterday' });
+			if (fault === 'extra configuration') await control.table('configuration').add({ ...await main(), id: 'another' });
 			if (fault === 'extra identity') await db.table('identity').add({ id: 'another' });
 			if (fault === 'duplicate claim') await registry().add({ ...owner, collectionId: createUUID(), gardenDatabase: null });
 			if (fault === 'unregistered') await registry().clear();
@@ -149,4 +150,13 @@ it('bounds a queued Media open and closes the late connection', async () => {
 		blocker.close();
 		await done;
 	}
+});
+
+it('does not reserve or publish Media during ambiguous first-run initialization', async () => {
+	await control.table('configuration').add({ id: 'another' });
+	const result = await start();
+	expect(result.status).toBe('recovery-required');
+	expect(await registry().count()).toBe(0);
+	expect((await main()).activeMediaDatabase).toBeNull();
+	expect((await inventory()).some(name => name.startsWith('solace-media-data-'))).toBe(false);
 });

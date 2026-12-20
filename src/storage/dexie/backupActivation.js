@@ -53,7 +53,7 @@ function transition(control, expected, changes, connections, { requireAccess, me
 		if (current.recoveryState?.type === 'activating' && next.recoveryState?.type === 'cleanup-pending') {
 			delete next.initialInstallation;
 		}
-		if (fresh && await table.count() !== 1) throw new Error('Ambiguous restore configuration.');
+		if (await table.count() !== 1) throw new Error('Ambiguous restore configuration.');
 		if (fresh && next.activeDatabase !== current.activeDatabase) {
 			await switchFreshOwnership(registry, rows, current, next, media, installation);
 		} else if (fresh) {
