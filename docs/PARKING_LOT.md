@@ -213,6 +213,16 @@ Consider **Settings → Data Storage** to answer “How much space does my Garde
 - Link to **Garden Backup & Restore** in Settings (`.sga`) and **Media Backup & Restore** in the Media Archive (`.sgma`). Cross-link both screens and explain that garden backups exclude photos.
 - After a successful garden backup, offer **Back Up Media** or **Not Now** only when photos remain unarchived. Show their count and size based on which files were included in completed media archives. Open the media workflow only if requested.
 
+### Independent backup destinations and Bring Your Own Storage (BYOS) — V2/V3 candidate
+
+**Deferred December 20, 2026.** Let gardeners choose separate destinations for Garden data (`.sga`) and Media (`.sgma`). For example, a gardener could back up Garden records to a free SOLACE account and keep 2 GB of photos in their existing Google Drive account. Managed SOLACE photo storage could be an optional Premium service. Keep local downloads available for both archives.
+
+- Separate archive creation and validation from transfer. A common provider interface could handle upload and retrieval, with each provider managing authentication and transfer details. Consider Google Drive, Dropbox, Nextcloud/WebDAV and self-hosted SOLACE.
+- Allow independent schedules and network preferences where supported, such as daily Garden backups and weekly Media backups over Wi-Fi. Show the destination and last successful transfer for each in Backup History.
+- During restore, use the collection UUID to check that archives from different destinations belong to the same collection. Show backup dates and source device names when available so gardeners can distinguish snapshots taken at different times.
+
+Provider support, pricing and automatic scheduling remain open. This proposal covers archive backups separately from live synchronization.
+
 ### Media cleanup filters (December 17, 2026)
 
 Consider two filters inspired by Samsung’s **Manage storage** screen. Show a size summary for each and let gardeners review thumbnails and linked Gardens before confirming any cleanup.
