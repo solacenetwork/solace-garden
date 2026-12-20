@@ -647,6 +647,18 @@ A reusable physical-space definition is created initially and normally changes o
 - Mondrian-like rectangular CSS compositions: https://www.mondriangenerator.io/ and https://getmondrian.com/
 - **Scope boundary:** Garden V1 uses the gardener's uploaded JPG/PNG map as reference media and implements PlantDB lookup/selection and real plant-group creation in 8O/8P. It does not implement an interactive Maps editor. Avoid speculative diagram/geometry fields in V1 storage.
 
+## Info Box and mobile Info Bar (V2 candidate)
+
+**Proposed December 20, 2026.** Bring back the original Garden Info Box below the desktop sidebar navigation. On phones, collapse it into a single-line Info Bar that gardeners can tap for details. Keep navigation and form controls clear in both Standard and Simple modes.
+
+- **Content and controls.** Let gardeners choose informational categories such as gardening tips, PlantDB facts, weather and feature tips. Use the current page or plant to select relevant items locally. Share preferences and rotation across layouts, avoid recent repeats and pause rotation while reading. Keep bundled tips and plant information available offline.
+- **Details.** Consider a shared `/info/:id` page that looks up the selected item by stable ID. Hide the panel on its own detail page. Give gardeners a separate, deliberate link to visit a sponsor’s website.
+- **Free edition.** Start with occasional Premium promotions and voluntary donation prompts. Later, consider small, clearly labeled sponsor placements. Keep advertising separate from selectable informational categories and out of personal Journal entries. Avoid pop-ups and autoplay.
+- **Premium.** Remove advertising. Allow gardeners to dismiss or disable tips about features already included in their subscription.
+- **Privacy and delivery.** Serve all promotional copy and images from SOLACE infrastructure. A static JSON catalog and local images could suffice initially. No third-party advertising APIs, scripts, tracking cookies, fingerprinting or sharing of personal Garden data. Core use must remain independent of connectivity and sponsor availability.
+
+See the original PHP implementation for [sidebar placement](https://github.com/solacenetwork/garden-archive/blob/main/app/garden/assets/garden_templates.php), [Info Box selection and rendering](https://github.com/solacenetwork/garden-archive/blob/main/app/garden/assets/info_box.php) and [detail page](https://github.com/solacenetwork/garden-archive/blob/main/app/garden/info.php).
+
 ## Notification preferences and reminder delivery
 
 **Parked December 20, 2026.** Revisit delivery options as Calendar evolves and optional server infrastructure becomes available (V3 candidate). No additional V1 scope.
