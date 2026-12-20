@@ -220,6 +220,16 @@ Consider two filters inspired by Samsung’s **Manage storage** screen. Show a s
 - **Large Files** — Show the largest photos first. Count the space Garden uses for the display image and thumbnail together.
 - **Duplicates** — Group identical stored copies and estimate how much space keeping one copy would save. A single photo linked to several Gardens counts once. Preserve those links when consolidating copies.
 
+### Collection Switcher (V2 candidate)
+
+**Deferred December 20, 2026.** Let a gardener keep Community Garden and Ken’s Garden on the same device and choose the active collection from a dropdown. Show each installed collection’s name and storage use. Switching reopens its verified Garden and Media databases locally, without importing an archive or retiring either collection.
+
+- Allow creation, renaming and installation from a backup as a separate collection. Distinguish installation from replacing an existing collection.
+- Require explicit confirmation for deletion and explain which records and photos it affects.
+- Only offer installed collections for switching. A registry entry with preserved photos alone needs recovery before it can supply Garden records.
+
+V1 retains one active collection and the existing Garden replacement lifecycle. The [8J1B ownership contract](TECH_SPEC.md#8j1b-media-database-ownership) supports preservation and recovery. It does not implement switching.
+
 ### Named Garden collections and separate media archives
 
 **Proposal for 8J and 8N discussion.** A collection includes all of a gardener’s records across gardens and seasons. Keep one active collection per installation for V1. Collection switching is outside this proposal.
