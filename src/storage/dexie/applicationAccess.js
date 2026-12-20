@@ -2,6 +2,7 @@
 // between relinquishing our shared lock and acquiring exclusive access.
 const gate = 'solace-garden-admission';
 const sessions = 'solace-garden-sessions';
+const staging = 'solace-garden-staging';
 
 export function applicationAccess(locks) {
 	let release, held;
@@ -73,5 +74,33 @@ export function applicationAccess(locks) {
 }
 
 export function withStagingLock(locks, action) {
-	return locks ? locks.request('solace-garden-staging', action) : action();
+	return locks ? locks.request(staging, action) : action();
+}
+
+// Keep a separate session lease even if the caller closes its own connection.
+// Use the same lock order as activation. Never queue stale photo work behind a restore.
+export async function withMediaAccess(locks, readOnly, action) {
+	if (!locks) {
+		if (readOnly) return action(() => {});
+		throw Object.assign(new Error('Web Locks required for photo changes.'), { code: 'MEDIA_LOCKS_REQUIRED' });
+	}
+	let active = true;
+	function check() {
+		if (!active) throw new Error('Media access lost.');
+	}
+	function requireLock(lock) {
+		if (!lock) throw Object.assign(new Error('Another operation is in progress.'), { code: 'MEDIA_BUSY' });
+		check();
+	}
+	try {
+		return await locks.request(sessions, { mode: 'shared', ifAvailable: true }, session => {
+			requireLock(session);
+			return locks.request(staging, { ifAvailable: true }, lock => {
+				requireLock(lock);
+				return action(check);
+			});
+		});
+	} finally {
+		active = false;
+	}
 }

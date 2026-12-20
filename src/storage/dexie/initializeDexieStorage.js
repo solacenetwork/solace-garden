@@ -1,3 +1,5 @@
+import { createMediaService } from '../../services/media.js';
+import { mediaOperations } from './mediaOperations.js';
 import { activeMedia, finishInitialization } from './mediaDatabase.js';
 import { createCollection, validateCollectionRecord } from '../collection.js';
 import { quotaExceeded } from '../../utils/quotaExceeded.js';
@@ -114,7 +116,7 @@ async function initialize(options, access, locks) {
 	let locationsRepository;
 	let gardenTypesRepository;
 	let initializationStage = 'control-existence';
-	let configuration, mediaDatabaseName;
+	let configuration;
 	let orphanNames;
 	function recover(code, cause) {
 		const result = recoveryRequired(code, initializationStage, cause);
@@ -250,9 +252,9 @@ async function initialize(options, access, locks) {
 			initializationStage = 'configuration-finalize';
 			configuration = await finishInitialization(controlDatabase, gardenDatabase, collectionId, dependencies, access, location.createdAt);
 		}
-		mediaDatabaseName = await activeMedia(controlDatabase, configuration, collectionId, dependencies);
+		const media = await activeMedia(controlDatabase, configuration, collectionId, dependencies);
 		initializationStage = 'session-create';
-		const session = createSession();
+		const session = createSession(collectionId, media);
 		if (configuration.recoveryState?.type === 'cleanup-pending') {
 			// Exclusive recovery drained other sessions. The admission gate
 			// remains held through shared lock reacquisition and session setup.
@@ -283,7 +285,7 @@ async function initialize(options, access, locks) {
 		controlDatabase.close();
 	}
 
-	function createSession() {
+	function createSession(collectionId, media) {
 		const repositories = Object.freeze({
 			gardens: createGardensRepository(gardenDatabase, { randomUUID }),
 			notes: createNotesRepository(gardenDatabase, { randomUUID }),
@@ -344,7 +346,9 @@ async function initialize(options, access, locks) {
 				return initializeDexieStorage({ dependencies, randomUUID, now, openGarden });
 			},
 			databaseName: configuration.activeDatabase,
-			mediaDatabaseName,
+			collectionId,
+			mediaDatabaseName: media?.name ?? null,
+			media: createMediaService(mediaOperations({ gardenDatabase, collectionId, media, dependencies, locks }), collectionId, now),
 			backupSnapshotSource: createBackupSnapshotSource(gardenDatabase),
 			repositories,
 			close,

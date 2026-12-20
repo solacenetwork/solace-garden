@@ -1,0 +1,369 @@
+import { IDBFactory, IDBKeyRange, IDBObjectStore } from 'fake-indexeddb';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { createGardensService } from '../../services/gardens.js';
+import { exportBackup } from '../../services/backup/export.js';
+import { createBackupStaging } from '../backupStaging.js';
+import { createPhotoMetadata, hashDisplayBlob } from '../mediaValidation.js';
+import { DEFAULT_LOCATION_ID } from '../locationValidation.js';
+import { openExisting } from './databaseLifecycle.js';
+import { initializeDexieStorage } from './initializeDexieStorage.js';
+import { lockManager } from './testLockManager.js';
+
+const timestamp = '2026-12-01T00:00:00.000Z';
+const webp = text => new Blob([text], { type: 'image/webp' });
+const uuid = () => crypto.randomUUID();
+let dependencies, session, control, garden, images, input, id;
+const start = () => initializeDexieStorage({ dependencies });
+const save = () => session.media.savePrepared(input);
+const remove = () => session.media.deletePermanently(id, { authorized: true });
+const photo = () => garden.table('media').get(id);
+const pair = () => images.table('mediaData').get(id);
+const links = () => garden.table('gardenMedia').toArray();
+const report = () => session.media.reconcile();
+
+async function prepared() {
+	const displayBlob = webp('display');
+	const fields = { id: uuid(), importedAt: timestamp, originalFilename: 'flower.jpg', photoDate: '2026-11-15' };
+	return {
+		metadata: createPhotoMetadata({
+			...fields, createdAt: timestamp, updatedAt: timestamp, title: 'November',
+			photoDateSource: 'exif', photoTime: '23:45:00', contentHash: await hashDisplayBlob(displayBlob),
+		}),
+		pair: { ...fields, collectionId: session.collectionId, displayBlob, thumbBlob: webp('thumb') },
+		associations: [],
+	};
+}
+
+async function link() {
+	const row = await createGardensService(session.repositories.gardens).create({
+		name: 'Garden', locationId: DEFAULT_LOCATION_ID, typeIds: ['other'],
+	});
+	const association = { id: uuid(), gardenId: row.id, mediaId: id, createdAt: timestamp };
+	input.associations.push(association);
+	return association;
+}
+
+function failWrite(store, method) {
+	const original = IDBObjectStore.prototype[method];
+	return vi.spyOn(IDBObjectStore.prototype, method).mockImplementation(function (...args) {
+		if (this.name === store) throw new DOMException('Simulated full disk', 'QuotaExceededError');
+		return original.apply(this, args);
+	});
+}
+
+beforeEach(async () => {
+	dependencies = { indexedDB: new IDBFactory(), IDBKeyRange, locks: lockManager() };
+	session = await start();
+	control = await openExisting('solace-config', dependencies);
+	garden = await openExisting(session.databaseName, dependencies);
+	images = await openExisting(session.mediaDatabaseName, dependencies);
+	input = await prepared();
+	id = input.metadata.id;
+});
+
+afterEach(() => {
+	vi.restoreAllMocks();
+	session.close?.();
+	control.close();
+	garden.close();
+	images.close();
+});
+
+it('saves prepared data with stable links and tags and accepts an identical retry without writes', async () => {
+	const association = await link();
+	const tag = { id: uuid(), name: 'First', color: '#112233', isSystem: false, createdAt: timestamp, updatedAt: timestamp };
+	await garden.table('tags').add(tag);
+	input.metadata.tagIds.push(tag.id);
+	const pending = save();
+	input.metadata.title = 'Later caller edit';
+	await expect(pending).resolves.toEqual({ id, status: 'saved' });
+	input.metadata.title = 'November';
+	expect(await photo()).toEqual(input.metadata);
+	expect(await links()).toEqual([association]);
+	expect(await (await pair()).thumbBlob.text()).toBe('thumb');
+	const add = vi.spyOn(IDBObjectStore.prototype, 'add');
+	const put = vi.spyOn(IDBObjectStore.prototype, 'put');
+	expect(await save()).toEqual({ id, status: 'unchanged' });
+	expect(add).not.toHaveBeenCalled();
+	expect(put).not.toHaveBeenCalled();
+});
+
+it.each(['wrong hash', 'foreign pair', 'pair ID', 'date', 'missing tag', 'missing Garden', 'wrong link', 'duplicate link'])(
+	'rejects %s before committing a binary pair', async fault => {
+		if (fault === 'wrong hash') input.metadata.contentHash = '0'.repeat(64);
+		if (fault === 'foreign pair') input.pair.collectionId = uuid();
+		if (fault === 'pair ID') input.pair.id = uuid();
+		if (fault === 'date') input.pair.photoDate = '2026-11-16';
+		if (fault === 'missing tag') input.metadata.tagIds = [uuid()];
+		if (fault === 'missing Garden') (await link()).gardenId = uuid();
+		if (fault === 'wrong link') (await link()).mediaId = uuid();
+		if (fault === 'duplicate link') input.associations.push({ ...await link(), id: uuid() });
+		await expect(save()).rejects.toThrow();
+		expect(await pair()).toBeUndefined();
+		expect(await photo()).toBeUndefined();
+		expect(await links()).toEqual([]);
+	});
+
+it('never writes metadata after a failed binary commit', async () => {
+	failWrite('mediaData', 'add');
+	await expect(save()).rejects.toThrow();
+	expect(await pair()).toBeUndefined();
+	expect(await photo()).toBeUndefined();
+});
+
+it('rolls back metadata and all links on association failure, then resumes from the retained pair', async () => {
+	const association = await link();
+	const failure = failWrite('gardenMedia', 'add');
+	await expect(save()).rejects.toMatchObject({ code: 'MEDIA_SAVE_INCOMPLETE', id, cause: expect.any(Error) });
+	failure.mockRestore();
+	expect(await links()).toEqual([]);
+	expect(await photo()).toBeUndefined();
+	expect(await report()).toEqual({ status: 'ready', items: [{ id, status: 'unassociated' }] });
+	session = await session.restart();
+	expect(await save()).toEqual({ status: 'resumed', id });
+	expect(await links()).toEqual([association]);
+	expect(await images.table('mediaData').count()).toBe(1);
+});
+
+it.each(['displayBlob', 'thumbBlob', 'originalFilename', 'collectionId'])(
+	'preserves an existing pair with conflicting %s', async field => {
+		const value = field.endsWith('Blob') ? webp('other') : uuid();
+		await images.table('mediaData').add({ ...input.pair, [field]: value });
+		await expect(save()).rejects.toThrow();
+		expect(await photo()).toBeUndefined();
+		const stored = (await pair())[field];
+		if (value instanceof Blob) expect(await stored.text()).toBe('other');
+		else expect(stored).toBe(value);
+	});
+
+it('rejects metadata conflicts, missing binaries and changes to completed associations', async () => {
+	const association = await link();
+	await save();
+	input.metadata.title = 'Altered';
+	await expect(save()).rejects.toMatchObject({ code: 'MEDIA_CONFLICT' });
+	input.metadata.title = 'November';
+	await garden.table('gardenMedia').delete(association.id);
+	await expect(save()).rejects.toMatchObject({ code: 'MEDIA_CONFLICT' });
+	expect(await links()).toEqual([]);
+	input.associations = [];
+	await images.table('mediaData').delete(id);
+	await expect(save()).rejects.toMatchObject({ code: 'MEDIA_CONFLICT' });
+	expect(await pair()).toBeUndefined();
+});
+
+it('requires authorization and keeps associations, direct references and the original tombstone on retry', async () => {
+	const association = await link();
+	await save();
+	await garden.table('gardens').update(association.gardenId, { thumbnailMediaId: id });
+	await expect(session.media.deletePermanently(id)).rejects.toMatchObject({ code: 'MEDIA_AUTHORIZATION_REQUIRED' });
+	expect(await photo()).toEqual(input.metadata);
+	const result = await remove();
+	expect(result).toMatchObject({ id, status: 'deleted' });
+	expect(await photo()).toEqual({ ...input.metadata, status: 'deleted', deletedAt: result.deletedAt, updatedAt: result.deletedAt });
+	expect(await links()).toEqual([association]);
+	expect((await garden.table('gardens').get(association.gardenId)).thumbnailMediaId).toBe(id);
+	expect(await pair()).toBeUndefined();
+	expect(await remove()).toEqual(result);
+	await expect(save()).rejects.toMatchObject({ code: 'MEDIA_DELETED' });
+	expect(await pair()).toBeUndefined();
+});
+
+it('keeps the binary pair if the tombstone transaction fails', async () => {
+	await save();
+	failWrite('media', 'put');
+	await expect(remove()).rejects.toThrow();
+	expect(await photo()).toEqual(input.metadata);
+	expect(await pair()).toBeDefined();
+});
+
+it('reports residual data after failed removal and permits only an authorized deletion retry', async () => {
+	await save();
+	const failure = failWrite('mediaData', 'delete');
+	await expect(remove()).rejects.toMatchObject({ code: 'MEDIA_DELETE_INCOMPLETE', id });
+	failure.mockRestore();
+	const tombstone = await photo();
+	expect(tombstone.status).toBe('deleted');
+	session = await session.restart();
+	expect((await report()).items).toEqual([{ id, status: 'deleted-residual' }]);
+	await expect(save()).rejects.toMatchObject({ code: 'MEDIA_DELETED' });
+	expect(await pair()).toBeDefined();
+	await remove();
+	expect(await photo()).toEqual(tombstone);
+	expect((await report()).items).toEqual([{ id, status: 'deleted' }]);
+});
+
+it.each(['foreign', 'corrupt'])('does not remove a %s binary pair even with deletion authorization', async fault => {
+	await save();
+	await images.table('mediaData').update(id, fault === 'foreign' ? { collectionId: uuid() } : { displayBlob: webp('different') });
+	await expect(remove()).rejects.toMatchObject({ code: 'MEDIA_DELETE_INCOMPLETE' });
+	expect(await pair()).toBeDefined();
+	expect((await photo()).status).toBe('deleted');
+});
+
+it('never deletes an unassociated pair', async () => {
+	await images.table('mediaData').add(input.pair);
+	await expect(remove()).rejects.toMatchObject({ code: 'MEDIA_NOT_FOUND' });
+	expect(await pair()).toBeDefined();
+});
+
+it.each(['main Garden', 'main Media', 'collection', 'registry', 'duplicate claim', 'Media identity', 'replaced identity', 'missing Media', 'closed'])(
+	'fails closed on stale ownership (%s) for reads and both mutations', async fault => {
+		await save();
+		const another = await prepared();
+		const config = control.table('configuration');
+		const registry = control.table('collectionRegistry');
+		if (fault === 'main Garden') await config.update('main', { activeDatabase: 'solace-garden-data-' + uuid() });
+		if (fault === 'main Media') await config.update('main', { activeMediaDatabase: 'solace-media-data-' + uuid() });
+		if (fault === 'collection') await garden.table('collection').update('main', { collectionId: uuid() });
+		if (fault === 'registry') await registry.delete(session.collectionId);
+		if (fault === 'duplicate claim') await registry.add({ collectionId: uuid(), gardenDatabase: null, mediaDatabase: images.name });
+		if (fault === 'Media identity') await images.table('identity').update('main', { collectionId: uuid() });
+		if (fault === 'replaced identity') await images.table('identity').update('main', { createdAt: '2000-01-01T00:00:00.000Z' });
+		if (fault === 'missing Media') await images.delete();
+		if (fault === 'closed') session.close();
+		const inventory = await dependencies.indexedDB.databases();
+		await expect(session.media.savePrepared(another)).rejects.toThrow();
+		await expect(remove()).rejects.toThrow();
+		expect(await report()).toMatchObject({ status: 'unavailable' });
+		expect(await dependencies.indexedDB.databases()).toEqual(inventory);
+		expect(await photo()).toEqual(input.metadata);
+		expect(await garden.table('media').count()).toBe(1);
+		if (fault !== 'missing Media') expect(await images.table('mediaData').count()).toBe(1);
+	});
+
+it('reconciles on demand without writes, returning no binary data or foreign recovery candidates', async () => {
+	const expected = [];
+	for (const status of ['available', 'missing', 'invalid', 'deleted', 'deleted-residual', 'unassociated', 'foreign']) {
+		const { metadata, pair } = await prepared();
+		if (status.startsWith('deleted')) Object.assign(metadata, { status: 'deleted', deletedAt: timestamp });
+		if (status === 'invalid') pair.displayBlob = webp('wrong hash');
+		if (status === 'foreign') pair.collectionId = uuid();
+		if (!['unassociated', 'foreign'].includes(status)) await garden.table('media').add(metadata);
+		if (!['missing', 'deleted'].includes(status)) await images.table('mediaData').add(pair);
+		expected.push({ id: pair.id, status: status === 'foreign' ? 'invalid' : status });
+	}
+	const bytes = vi.spyOn(Blob.prototype, 'arrayBuffer');
+	const readKeys = vi.spyOn(IDBObjectStore.prototype, 'getAllKeys');
+	session = await session.restart();
+	expect(bytes).not.toHaveBeenCalled();
+	expect(readKeys.mock.instances.some(store => store.name === 'mediaData')).toBe(false);
+	const mutations = ['add', 'put', 'delete', 'clear'].map(method => vi.spyOn(IDBObjectStore.prototype, method));
+	const result = await report();
+	expect(result.status).toBe('ready');
+	expect(result.items).toHaveLength(expected.length);
+	expect(result.items).toEqual(expect.arrayContaining(expected));
+	expect(bytes).toHaveBeenCalledTimes(2);
+	for (const spy of mutations) expect(spy).not.toHaveBeenCalled();
+	expect((await report()).items).toEqual(result.items);
+});
+
+it('requires Web Locks for mutations but can inspect verified storage read-only without them', async () => {
+	session.close();
+	dependencies.locks = undefined;
+	session = await start();
+	await expect(save()).rejects.toMatchObject({ code: 'MEDIA_LOCKS_REQUIRED' });
+	await expect(remove()).rejects.toMatchObject({ code: 'MEDIA_LOCKS_REQUIRED' });
+	expect(await report()).toEqual({ status: 'ready', items: [] });
+});
+
+it('blocks photo changes throughout verified staging and rejects the old session after activation', async () => {
+	const { blob } = await exportBackup({ source: session.backupSnapshotSource });
+	const staging = createBackupStaging({ dependencies });
+	const { marker } = await staging.prepare(blob);
+	try {
+		await expect(save()).rejects.toMatchObject({ code: 'MEDIA_UNAVAILABLE' });
+		expect(await pair()).toBeUndefined();
+		await session.activateRestore(marker, { authorized: true });
+		await expect(save()).rejects.toMatchObject({ code: 'MEDIA_UNAVAILABLE' });
+	} finally {
+		staging.release(marker);
+	}
+	session = await session.restart();
+	expect(session.recovery.status).toBe('accepted');
+	expect(await save()).toMatchObject({ status: 'saved' });
+});
+
+it('excludes competing tabs, restore activation and staging while a deletion is verifying the stored display', async () => {
+	await save();
+	const other = await start();
+	const entered = Promise.withResolvers();
+	const release = Promise.withResolvers();
+	const { blob } = await exportBackup({ source: session.backupSnapshotSource });
+	const original = Blob.prototype.arrayBuffer;
+	vi.spyOn(Blob.prototype, 'arrayBuffer').mockImplementationOnce(async function () {
+		entered.resolve();
+		await release.promise;
+		return original.call(this);
+	});
+	const deletion = remove();
+	try {
+		await entered.promise;
+		expect((await photo()).status).toBe('deleted');
+		await expect(other.media.savePrepared(input)).rejects.toMatchObject({ code: 'MEDIA_BUSY' });
+		await expect(other.media.deletePermanently(id, { authorized: true })).rejects.toMatchObject({ code: 'MEDIA_BUSY' });
+		expect(await other.media.reconcile()).toEqual({ status: 'unavailable', reason: 'MEDIA_BUSY' });
+		await expect(createBackupStaging({ dependencies }).prepare(blob)).rejects.toThrow();
+		other.close();
+		await expect(session.activateRestore({}, { authorized: true })).rejects.toThrow(/other Garden/);
+	} finally {
+		release.resolve();
+		other.close();
+		await deletion;
+	}
+	expect(await pair()).toBeUndefined();
+});
+
+it.each(['save', 'delete'])('handles session closure after the first durable %s phase', async operation => {
+	if (operation === 'delete') await save();
+	const method = operation === 'save' ? 'add' : 'put';
+	const store = operation === 'save' ? 'mediaData' : 'media';
+	const original = IDBObjectStore.prototype[method];
+	const spy = vi.spyOn(IDBObjectStore.prototype, method).mockImplementation(function (...args) {
+		if (this.name === store) this.transaction.addEventListener('complete', () => session.close());
+		return original.apply(this, args);
+	});
+	await expect(operation === 'save' ? save() : remove()).rejects.toMatchObject({
+		code: operation === 'save' ? 'MEDIA_SAVE_INCOMPLETE' : 'MEDIA_DELETE_INCOMPLETE',
+	});
+	spy.mockRestore();
+	session = await start();
+	expect((await report()).items).toEqual([{ id, status: operation === 'save' ? 'unassociated' : 'deleted-residual' }]);
+	if (operation === 'save') expect(await save()).toMatchObject({ status: 'resumed' });
+	else expect(await remove()).toMatchObject({ status: 'deleted' });
+});
+
+it.each(['tombstone', 'pointer'])('does not delete a pair if its %s changes during verification', async fault => {
+	await save();
+	const original = Blob.prototype.arrayBuffer;
+	vi.spyOn(Blob.prototype, 'arrayBuffer').mockImplementationOnce(async function () {
+		if (fault === 'tombstone') await garden.table('media').delete(id);
+		else await control.table('configuration').update('main', { activeMediaDatabase: null });
+		return original.call(this);
+	});
+	await expect(remove()).rejects.toMatchObject({ code: 'MEDIA_DELETE_INCOMPLETE' });
+	expect(await pair()).toBeDefined();
+});
+
+it('checks the durable binary pair before writing Garden records', async () => {
+	const original = IDBObjectStore.prototype.add;
+	vi.spyOn(IDBObjectStore.prototype, 'add').mockImplementation(function (value, ...args) {
+		if (this.name === 'mediaData') value = { ...value, thumbBlob: webp('wrong thumbnail') };
+		return original.call(this, value, ...args);
+	});
+	await expect(save()).rejects.toMatchObject({ code: 'MEDIA_SAVE_INCOMPLETE' });
+	expect(await photo()).toBeUndefined();
+	expect(await (await pair()).thumbBlob.text()).toBe('wrong thumbnail');
+});
+
+it('rechecks ownership after the first commit and before metadata publication', async () => {
+	const original = Blob.prototype.arrayBuffer;
+	vi.spyOn(Blob.prototype, 'arrayBuffer')
+		.mockImplementationOnce(original)
+		.mockImplementationOnce(async function () {
+			await control.table('collectionRegistry').delete(session.collectionId);
+			return original.call(this);
+		});
+	await expect(save()).rejects.toMatchObject({ code: 'MEDIA_SAVE_INCOMPLETE' });
+	expect(await photo()).toBeUndefined();
+	expect(await pair()).toBeDefined();
+});

@@ -88,12 +88,14 @@ export async function activeMedia(control, config, collectionId, dependencies) {
 	const db = await openVerifiedMedia(name, collectionId, dependencies);
 	if (!db) return null;
 	try {
+		const identity = await db.table('identity').get('main');
+		if (!matchesMediaIdentity(identity, name, collectionId)) return null;
 		return await control.transaction('r', control.tables, async () => {
 			const current = await control.table('configuration').get('main');
 			const rows = await control.table('collectionRegistry').toArray();
 			return db.isOpen() && current?.activeDatabase === config.activeDatabase &&
 				current.activeMediaDatabase === name && uniqueOwner(rows, collectionId, config.activeDatabase, name)
-				? name : null;
+				? { name, createdAt: identity.createdAt } : null;
 		});
 	} catch {
 		return null;

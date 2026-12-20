@@ -144,15 +144,16 @@ This roadmap tracks SOLACE Garden V1 implementation in small, testable slices, f
 | Slice | Deliverable |
 | --- | --- |
 | 8J1 | Independent Garden and Media database identities, portable collection identity, local device label, shared tags and media references, recovery metadata, mismatch detection and observable operation state. |
+| 8J1D | Coordinated photo saves, authorized tombstone-first deletion, safe retries and read-only reconciliation. |
 | 8J2 | Sequential Canvas imports, photo dates and orientation, budget enforcement and recovery across separate writes. Address the [S22 large-batch failure](TESTING_NOTES.md#8i-webp-benchmark-acceptance). |
 | 8J3 | Gallery browsing and viewing, including placeholders for unavailable or deleted media. |
 | 8J4 | Garden associations, thumbnails and layouts without duplicating photos. |
 | 8J5 | Metadata editing, unlinking, confirmed deletion and tombstone protection. Tag UI belongs to 8M. |
-| 8J6 | Storage usage and budget controls. Scope Backup History and the Large Files and Duplicates filters. |
+| 8J6 | Storage usage and budget controls. Add **Unassociated Images** review for verified same-collection pairs without metadata. Require explicit recovery or removal decisions. Exclude tombstone residuals and Gallery photos without Garden links. Scope Backup History and the Large Files and Duplicates filters. |
 | 8J7 | Separate Garden and Media backup workflows, cross-links and dedicated collection mismatch review. Validate and restore both formats. |
 | 8J8 | Integrated acceptance covering navigation, interruption, collection isolation, older Garden snapshots, device-local settings and cross-device restore. |
 
-Extend backup coverage alongside new records. Complete it within 8J before Journal integration. Defer collection switching, naming controls and interactive photo recovery. Resolve cross-database failure handling and inactive media ownership before enabling dependent workflows.
+Extend backup coverage alongside new records. Complete it within 8J before Journal integration. Defer collection switching, naming controls and interactive photo recovery. Use 8J1D failure handling and resolve inactive media ownership before enabling dependent workflows.
 
 **8J pre-implementation research (November 21, 2026; read-only):** Feasibility audit confirmed existing FilePond, Dexie, lightGallery and browser Blob capabilities but identified concurrency, EXIF capture-date and mobile memory/quota risks. FilePond should handle selection/validation/preview while application-controlled sequential processing generates display and thumbnail variants. The completed 8I benchmark selected native Canvas WebP. Detailed tradeoffs, data-contract questions and mobile acceptance checks are in [TECH_SPEC.md](TECH_SPEC.md). 8J remains pending.
 
