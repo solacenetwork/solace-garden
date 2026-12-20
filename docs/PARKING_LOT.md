@@ -656,6 +656,7 @@ Default all reminder channels to **off**. In Settings → Notifications, let gar
 - **On this device:** Offer in-app popups, an app icon badge where supported and browser notifications. Request system permission only when the gardener enables a channel that needs it. Explain that local reminders work offline while Garden is open and may be delayed in the background. Consider a missed-reminder summary on startup or resume for opted-in gardeners.
 - **With an account:** Consider email and an inbox on garden.solace.network. Keep these choices separate from device preferences.
 - **Web Push:** Allow opt-in per device. Push can reach a closed PWA where supported and requires connectivity for delivery. Preserve local-only operation without an account.
+- **SMS (future option):** Consider opt-in text reminders only after identifying a sustainable way to cover recurring messaging costs and selecting a third-party SMS provider.
 
 Keep scheduling separate from delivery. Use a stable reminder occurrence ID to prevent duplicate local and push alerts while honoring deliberately selected channels. Later, consider preferences by activity, such as watering or harvesting.
 
