@@ -73,14 +73,13 @@ export function requireTombstone(current, expected) {
 async function classify(id, metadata, pair, collectionId) {
 	try {
 		if (metadata) validateMediaRecord(metadata);
-		if (metadata?.status === 'deleted') return pair ? 'deleted-residual' : 'deleted';
-		if (!pair) return 'missing';
+		if (!pair) return metadata?.status === 'deleted' ? 'deleted' : 'missing';
 		if (!metadata) {
 			validateMediaDataRecord(pair, { collectionId, mediaId: id });
 			return 'unassociated';
 		}
 		await verifyPair(metadata, pair, collectionId);
-		return 'available';
+		return metadata.status === 'deleted' ? 'deleted-residual' : 'available';
 	} catch {
 		return 'invalid';
 	}

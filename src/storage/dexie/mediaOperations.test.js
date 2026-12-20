@@ -231,6 +231,24 @@ it.each(['main Garden', 'main Media', 'collection', 'registry', 'duplicate claim
 		if (fault !== 'missing Media') expect(await images.table('mediaData').count()).toBe(1);
 	});
 
+it.each([
+	['valid', 'deleted-residual'],
+	['corrupt display', 'invalid'],
+	['foreign collection', 'invalid'],
+	['empty thumbnail', 'invalid'],
+])('verifies a %s residual pair without changing the tombstone or binaries', async (variant, status) => {
+	const tombstone = { ...input.metadata, status: 'deleted', deletedAt: timestamp };
+	if (variant === 'corrupt display') input.pair.displayBlob = webp('changed');
+	if (variant === 'foreign collection') input.pair.collectionId = uuid();
+	if (variant === 'empty thumbnail') input.pair.thumbBlob = webp('');
+	await garden.table('media').add(tombstone);
+	await images.table('mediaData').add(input.pair);
+
+	expect(await report()).toEqual({ status: 'ready', items: [{ id, status }] });
+	expect(await photo()).toEqual(tombstone);
+	expect(await pair()).toEqual(input.pair);
+});
+
 it('reconciles on demand without writes, returning no binary data or foreign recovery candidates', async () => {
 	const expected = [];
 	for (const status of ['available', 'missing', 'invalid', 'deleted', 'deleted-residual', 'unassociated', 'foreign']) {
@@ -252,7 +270,7 @@ it('reconciles on demand without writes, returning no binary data or foreign rec
 	expect(result.status).toBe('ready');
 	expect(result.items).toHaveLength(expected.length);
 	expect(result.items).toEqual(expect.arrayContaining(expected));
-	expect(bytes).toHaveBeenCalledTimes(2);
+	expect(bytes).toHaveBeenCalledTimes(3); // Active, hash mismatch and tombstoned residual.
 	for (const spy of mutations) expect(spy).not.toHaveBeenCalled();
 	expect((await report()).items).toEqual(result.items);
 });
