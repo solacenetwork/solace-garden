@@ -145,6 +145,7 @@ This roadmap tracks SOLACE Garden V1 implementation in small, testable slices, f
 | --- | --- |
 | 8J1 | Independent Garden and Media database identities, portable collection identity, local device label, shared tags and media references, recovery metadata, mismatch detection and observable operation state. |
 | 8J1D | Coordinated photo saves, authorized tombstone-first deletion, safe retries and read-only reconciliation. |
+| 8J1E | Shared observable operation state using Preact Signals. Media reports write phases and cancellable reconciliation progress. |
 | 8J2 | Sequential Canvas imports, photo dates and orientation, budget enforcement and recovery across separate writes. Address the [S22 large-batch failure](TESTING_NOTES.md#8i-webp-benchmark-acceptance). |
 | 8J3 | Gallery browsing and viewing, including placeholders for unavailable or deleted media. |
 | 8J4 | Garden associations, thumbnails and layouts without duplicating photos. |

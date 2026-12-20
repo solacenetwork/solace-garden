@@ -155,10 +155,11 @@ export function mediaOperations({ gardenDatabase: garden, collectionId, media, d
 						if (pair) await pairs.delete(tombstone.id);
 					});
 				},
-				async scan(visit) {
+				async scan(onTotal, visit) {
 					await checkOwnership();
 					const ids = new Set(await photos.toCollection().primaryKeys());
 					for (const id of await pairs.toCollection().primaryKeys()) ids.add(id);
+					onTotal(ids.size);
 					// Keep at most one photo pair in memory. Never materialize the blob store.
 					for (const id of ids) {
 						checkOpen();

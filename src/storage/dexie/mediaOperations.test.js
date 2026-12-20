@@ -1,3 +1,4 @@
+import { operations } from '../../services/operations.js';
 import { IDBFactory, IDBKeyRange, IDBObjectStore } from 'fake-indexeddb';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createGardensService } from '../../services/gardens.js';
@@ -115,6 +116,7 @@ it('rolls back metadata and all links on association failure, then resumes from 
 	const association = await link();
 	const failure = failWrite('gardenMedia', 'add');
 	await expect(save()).rejects.toMatchObject({ code: 'MEDIA_SAVE_INCOMPLETE', id, cause: expect.any(Error) });
+	expect(operations.state.value.at(-1)).toMatchObject({ status: 'failed', error: 'incomplete' });
 	failure.mockRestore();
 	expect(await links()).toEqual([]);
 	expect(await photo()).toBeUndefined();
@@ -180,6 +182,7 @@ it('reports residual data after failed removal and permits only an authorized de
 	await save();
 	const failure = failWrite('mediaData', 'delete');
 	await expect(remove()).rejects.toMatchObject({ code: 'MEDIA_DELETE_INCOMPLETE', id });
+	expect(operations.state.value.at(-1)).toMatchObject({ status: 'failed', error: 'incomplete' });
 	failure.mockRestore();
 	const tombstone = await photo();
 	expect(tombstone.status).toBe('deleted');
@@ -384,4 +387,39 @@ it('rechecks ownership after the first commit and before metadata publication', 
 	await expect(save()).rejects.toMatchObject({ code: 'MEDIA_SAVE_INCOMPLETE' });
 	expect(await photo()).toBeUndefined();
 	expect(await pair()).toBeDefined();
+});
+
+it('reports Media phases and safe failures without exposing photo details', async () => {
+	const saving = save();
+	const current = () => operations.state.value.at(-1);
+	expect(current()).toMatchObject({ type: 'media-save', status: 'running', cancellable: false });
+	expect(operations.requestCancellation(current().id)).toBe(false);
+	await saving;
+	expect(current()).toMatchObject({ status: 'completed', phase: 'saving-metadata' });
+	await expect(session.media.deletePermanently(id)).rejects.toMatchObject({ code: 'MEDIA_AUTHORIZATION_REQUIRED' });
+	expect(current()).toMatchObject({ type: 'media-delete', status: 'failed', error: 'operation-failed' });
+	await remove();
+	expect(current()).toMatchObject({ type: 'media-delete', status: 'completed', phase: 'removing-pair' });
+	expect(JSON.stringify(operations.state.value)).not.toContain(id);
+});
+
+it('cancels reconciliation between records and releases access without returning partial results', async () => {
+	await save();
+	await session.media.savePrepared(await prepared());
+	const observed = [];
+	const unsubscribe = operations.state.subscribe(items => {
+		const item = items.at(-1);
+		if (item?.type !== 'media-reconcile' || item.status !== 'running') return;
+		observed.push([item.completed, item.total]);
+		if (item.completed === 1) operations.requestCancellation(item.id);
+	});
+	try {
+		expect(await report()).toEqual({ status: 'cancelled' });
+		expect(observed).toEqual([[null, null], [0, 2], [1, 2]]);
+		expect(operations.state.value.at(-1).status).toBe('cancelled');
+	} finally {
+		unsubscribe();
+	}
+	expect((await report()).items).toHaveLength(2);
+	expect(operations.state.value.at(-1)).toMatchObject({ status: 'completed', completed: 2, total: 2 });
 });

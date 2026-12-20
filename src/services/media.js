@@ -1,3 +1,4 @@
+import { operations } from './operations.js';
 import { ValidationError } from '../storage/errors.js';
 import {
 	hashDisplayBlob, validateGardenMediaRecord, validateMediaDataRecord, validateMediaRecord,
@@ -85,56 +86,96 @@ async function classify(id, metadata, pair, collectionId) {
 	}
 }
 
+async function trackWrite(type, work) {
+	const operation = operations.start(type, { phase: 'validating' });
+	try {
+		const result = await work(operation);
+		operation.complete();
+		return result;
+	} catch (cause) {
+		const incomplete = cause?.code === 'MEDIA_SAVE_INCOMPLETE' || cause?.code === 'MEDIA_DELETE_INCOMPLETE';
+		operation.fail(incomplete ? 'incomplete' : undefined);
+		throw cause;
+	}
+}
+
 export function createMediaService(run, collectionId, now = () => new Date().toISOString()) {
 	return Object.freeze({
 		async savePrepared({ metadata, pair, associations = [] }) {
-			// Keep caller edits across asynchronous checks out of the committed records.
-			const input = structuredClone({ metadata, pair, associations });
-			validatePrepared(input, collectionId);
-			const id = input.metadata.id;
-			await verifyPair(input.metadata, input.pair, collectionId);
-			return run('write', async storage => {
-				const complete = await storage.checkSave(input);
-				const added = await storage.ensurePair(input.pair, complete);
-				if (complete) return { status: 'unchanged', id };
-				try {
-					await storage.commitPhoto(input);
-					return { status: added ? 'saved' : 'resumed', id };
-				} catch (cause) {
-					throw Object.assign(new Error('The binary pair was retained. Garden records could not be committed.', { cause }),
-						{ code: 'MEDIA_SAVE_INCOMPLETE', id });
-				}
+			return trackWrite('media-save', async operation => {
+				// Keep caller edits across asynchronous checks out of the committed records.
+				const input = structuredClone({ metadata, pair, associations });
+				validatePrepared(input, collectionId);
+				const id = input.metadata.id;
+				await verifyPair(input.metadata, input.pair, collectionId);
+				return run('write', async storage => {
+					const complete = await storage.checkSave(input);
+					operation.update({ phase: 'saving-pair' });
+					const added = await storage.ensurePair(input.pair, complete);
+					if (complete) return { status: 'unchanged', id };
+					try {
+						operation.update({ phase: 'saving-metadata' });
+						await storage.commitPhoto(input);
+						return { status: added ? 'saved' : 'resumed', id };
+					} catch (cause) {
+						throw Object.assign(new Error('The binary pair was retained. Garden records could not be committed.', { cause }),
+							{ code: 'MEDIA_SAVE_INCOMPLETE', id });
+					}
+				});
 			});
 		},
 
 		async deletePermanently(id, { authorized } = {}) {
-			if (authorized !== true) throw new ValidationError('MEDIA_AUTHORIZATION_REQUIRED', 'Explicit photo deletion authorization required.');
-			validateRecordId(id);
-			return run('write', async storage => {
-				const deletedAt = now();
-				validateUtcTimestamp(deletedAt, 'deletedAt');
-				const tombstone = await storage.markDeleted(id, deletedAt);
-				try {
-					await storage.removePair(tombstone);
-					return { status: 'deleted', id, deletedAt: tombstone.deletedAt };
-				} catch (cause) {
-					throw Object.assign(new Error('The tombstone was saved. Binary removal could not be confirmed.', { cause }),
-						{ code: 'MEDIA_DELETE_INCOMPLETE', id });
-				}
+			return trackWrite('media-delete', async operation => {
+				if (authorized !== true) throw new ValidationError('MEDIA_AUTHORIZATION_REQUIRED', 'Explicit photo deletion authorization required.');
+				validateRecordId(id);
+				return run('write', async storage => {
+					const deletedAt = now();
+					validateUtcTimestamp(deletedAt, 'deletedAt');
+					operation.update({ phase: 'marking-deleted' });
+					const tombstone = await storage.markDeleted(id, deletedAt);
+					try {
+						operation.update({ phase: 'removing-pair' });
+						await storage.removePair(tombstone);
+						return { status: 'deleted', id, deletedAt: tombstone.deletedAt };
+					} catch (cause) {
+						throw Object.assign(new Error('The tombstone was saved. Binary removal could not be confirmed.', { cause }),
+							{ code: 'MEDIA_DELETE_INCOMPLETE', id });
+					}
+				});
 			});
 		},
 
 		async reconcile() {
+			const operation = operations.start('media-reconcile', { phase: 'checking-storage', cancellable: true });
+			const cancelled = Symbol('cancelled');
+			function checkpoint() {
+				if (operation.cancellationRequested) throw cancelled;
+			}
 			try {
-				return await run('read', async storage => {
-					const items = [];
-					await storage.scan(async (id, metadata, pair) => {
+				const items = [];
+				await run('read', async storage => {
+					checkpoint();
+					await storage.scan(total => {
+						checkpoint();
+						operation.update({ phase: 'checking-photos', completed: 0, total });
+					}, async (id, metadata, pair) => {
+						checkpoint();
 						items.push({ id, status: await classify(id, metadata, pair, collectionId) });
+						operation.update({ completed: items.length });
+						checkpoint();
 					});
-					return { status: 'ready', items };
 				});
+				checkpoint();
+				operation.complete();
+				return { status: 'ready', items };
 			} catch (cause) {
-				return { status: 'unavailable', reason: cause.code ?? 'MEDIA_UNAVAILABLE' };
+				if (cause === cancelled) {
+					operation.cancelled();
+					return { status: 'cancelled' };
+				}
+				operation.fail(cause?.code === 'MEDIA_BUSY' ? 'busy' : 'unavailable');
+				return { status: 'unavailable', reason: cause?.code ?? 'MEDIA_UNAVAILABLE' };
 			}
 		},
 	});
