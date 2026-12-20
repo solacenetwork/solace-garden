@@ -45,7 +45,7 @@ describe('backup dataset acceptance', () => {
 	it('accepts all 240 canonical records and pinpoints the intentionally stale Template Location', () => {
 		const dataset = fixture();
 		expect(Object.fromEntries(Object.entries(dataset).map(([store, rows]) => [store, rows.length])))
-			.toEqual({ collection: 1, gardens: 125, gardenTemplates: 9, locations: 3, gardenTypes: 8, notes: 29, listItems: 48, drafts: 17 });
+			.toEqual({ collection: 1, gardens: 125, gardenTemplates: 9, locations: 3, gardenTypes: 8, notes: 29, listItems: 48, drafts: 17, media: 0, gardenMedia: 0, tags: 0 });
 		const result = validateBackupDataset(freezeJson(dataset));
 		expect(result).toEqual({
 			valid: true,
@@ -79,7 +79,7 @@ describe('backup dataset acceptance', () => {
 		const { collection, locations, gardenTypes } = fixture();
 		const renamedDefault = { ...locations.find(({ id }) => id === DEFAULT_LOCATION_ID), name: 'Home' };
 		const dataset = {
-			gardens: [], gardenTemplates: [], notes: [], listItems: [], drafts: [],
+			gardens: [], gardenTemplates: [], notes: [], listItems: [], drafts: [], media: [], gardenMedia: [], tags: [],
 			collection, locations: [renamedDefault], gardenTypes,
 		};
 		expect(validateBackupDataset(dataset)).toEqual({ valid: true, errors: [], warnings: [] });
@@ -178,8 +178,8 @@ describe('backup dataset acceptance', () => {
 		['color', 'red', 'INVALID_GARDEN_COLOR'],
 		['icon', 'bi-flower1', 'INVALID_GARDEN'],
 		['color', '#abcdef', 'INVALID_GARDEN'],
-		['layoutMediaId', MISSING_ID, 'UNSUPPORTED_GARDEN_FIELD'],
-		['thumbnailMediaId', MISSING_ID, 'UNSUPPORTED_GARDEN_FIELD'],
+		['layoutMediaId', MISSING_ID, 'MISSING_MEDIA_REFERENCE'],
+		['thumbnailMediaId', MISSING_ID, 'MISSING_MEDIA_REFERENCE'],
 		['startDate', '2025-02-29', 'INVALID_GARDEN_DATE'],
 		['status', 'inactive', 'INVALID_GARDEN_LIFECYCLE'],
 	])('rejects invalid Garden %s (%s)', (field, value, code) => {
@@ -208,8 +208,8 @@ describe('backup dataset acceptance', () => {
 		const draft = dataset.drafts.find(({ kind }) => kind === 'garden');
 		draft.fields.typeIds = [null];
 		expect(validateBackupDataset(dataset).errors).toEqual([
-			expect.objectContaining({ store: 'gardenTemplates', code: 'UNSUPPORTED_TEMPLATE_MEDIA', recordId: template.id }),
 			expect.objectContaining({ store: 'drafts', code: 'INVALID_GARDEN_DRAFT_FIELD', recordId: draft.id }),
+			expect.objectContaining({ store: 'gardenTemplates', code: 'MISSING_MEDIA_REFERENCE', recordId: template.id }),
 		]);
 	});
 });

@@ -24,6 +24,8 @@ export function createGardensRepository(database, {
 	const templates = database.table('gardenTemplates');
 	const notes = database.table('notes');
 	const listItems = database.table('listItems');
+	const media = database.table('media');
+	const gardenMedia = database.table('gardenMedia');
 	async function run(operation, action) {
 		try { return await action(); } catch (error) {
 			if (error instanceof ValidationError || error instanceof StorageError) throw error;
@@ -35,6 +37,11 @@ export function createGardensRepository(database, {
 			throw gardenError('LOCATION_NOT_FOUND', 'Garden must reference an existing Location.', 'locationId');
 		}
 		validateGardenTypeSelection(record.typeIds, await types.toArray());
+		for (const field of ['thumbnailMediaId', 'layoutMediaId']) {
+			if (record[field] !== null && !await media.get(record[field])) {
+				throw gardenError('MISSING_MEDIA_REFERENCE', 'Garden photo metadata is missing.', field);
+			}
+		}
 	}
 	function prepareCreate(record, creationPolicy = GARDEN_CREATION_POLICIES.ORDINARY) {
 		validateGardenFields(record, [...GARDEN_EDITABLE_FIELDS, 'status', 'isClosed',
@@ -95,7 +102,7 @@ export function createGardensRepository(database, {
 		},
 		async create(record, { creationPolicy } = {}) {
 			const garden = prepareCreate(record, creationPolicy);
-			return run('create Garden', () => database.transaction('rw', gardens, locations, types, async () => {
+			return run('create Garden', () => database.transaction('rw', gardens, locations, types, media, async () => {
 				return persistCreate(garden);
 			}));
 		},
@@ -103,7 +110,7 @@ export function createGardensRepository(database, {
 			validateRecordId(draftId, 'draftId');
 			const garden = prepareCreate(record, creationPolicy);
 			return run('create Garden from draft', () => database.transaction(
-				'rw', gardens, locations, types, drafts, templates, async () => {
+				'rw', gardens, locations, types, media, drafts, templates, async () => {
 					const draft = await drafts.get(draftId);
 					if (!draft) {
 						throw gardenError('GARDEN_DRAFT_NOT_FOUND', 'This Garden draft is no longer available.', 'draftId');
@@ -126,7 +133,7 @@ export function createGardensRepository(database, {
 			validateGardenFields(changes, [...GARDEN_EDITABLE_FIELDS, 'updatedAt'], { requireChanges: true });
 			const patch = { ...changes, ...(Object.hasOwn(changes, 'typeIds') && Array.isArray(changes.typeIds)
 				? { typeIds: [...changes.typeIds] } : {}) };
-			return run('update Garden', () => database.transaction('rw', gardens, locations, types, async () => {
+			return run('update Garden', () => database.transaction('rw', gardens, locations, types, media, async () => {
 				const existing = await gardens.get(id);
 				if (!existing) return false;
 				if (existing.isClosed || existing.status === 'archived') {
@@ -143,7 +150,7 @@ export function createGardensRepository(database, {
 			validateRecordId(id);
 			validateUtcTimestamp(updatedAt, 'updatedAt');
 			return run('permanently delete Garden', () => database.transaction(
-				'rw', gardens, notes, listItems, async () => {
+				'rw', gardens, notes, listItems, gardenMedia, async () => {
 					const existing = await gardens.get(id);
 					if (!existing) return false;
 					const [linkedNotes, linkedItems] = await Promise.all([
@@ -156,6 +163,7 @@ export function createGardensRepository(database, {
 					await listItems.bulkPut(linkedItems.map((record) => ({
 						...record, gardenId: null, updatedAt,
 					})));
+					await gardenMedia.where('gardenId').equals(id).delete();
 					await gardens.delete(id);
 					return true;
 				},

@@ -14,7 +14,8 @@ import './style.css';
 
 const stores = BACKUP_DEFINITION.payloads.filter(({ kind }) => kind === 'records');
 const labels = { gardens: 'Gardens', gardenTemplates: 'Garden Templates', locations: 'Locations',
-	gardenTypes: 'Garden Types', notes: 'Notes', listItems: 'List Items', drafts: 'Drafts' };
+	gardenTypes: 'Garden Types', notes: 'Notes', listItems: 'List Items', drafts: 'Drafts',
+	media: 'Photo metadata', gardenMedia: 'Garden photo links', tags: 'Tags' };
 
 function bytes(value) {
 	const units = ['B', 'KiB', 'MiB', 'GiB'];
@@ -305,7 +306,7 @@ export function ArchiveTest({ createSession = createBackupSandboxSession, genera
 					<p>Warnings preserve affected records unchanged and do not prevent download.</p>
 					{archive.warnings.length ? <pre>{JSON.stringify(archive.warnings.map((warning) => issues(warning)[0]), null, 2)}</pre> : <p>No validation warnings.</p>}
 					<h3>Archive member inventory</h3>
-					<p>Nine members; eight manifest payload entries. Configuration and manifest have no record count. Manifest bytes are derived from its compact UTF-8 representation.</p>
+					<p>This SGA has {archive.manifest.files.length + 1} members including {archive.manifest.files.length} payloads. Photo binaries are excluded. Configuration and manifest have no record count. Manifest bytes are derived from its compact UTF-8 representation.</p>
 					<ul>{[{ path: BACKUP_DEFINITION.manifestPath, bytes: getUtf8ByteLength(JSON.stringify(archive.manifest)) }, ...archive.manifest.files].map((file) =>
 						<li key={file.path}><code>{file.path}</code>: {bytes(file.bytes)}{file.recordCount !== undefined && `; ${file.recordCount} records`}</li>)}</ul>
 					<details><summary>Manifest preview (formatted JSON)</summary><pre>{JSON.stringify(archive.manifest, null, 2)}</pre></details>

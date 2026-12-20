@@ -83,12 +83,12 @@ it.each([false, true])('requires positive confirmation through the regular resto
 	expect((await session.backupSnapshotSource.capture()).dataset.gardens).toHaveLength(125);
 });
 
-it.each(['notes', 'listItems', 'drafts', 'gardens', 'gardenTemplates', 'location', 'timestamp', 'type',
+it.each(['notes', 'listItems', 'drafts', 'media', 'gardenMedia', 'tags', 'gardens', 'gardenTemplates', 'location', 'timestamp', 'type',
 	'collection', 'missing media', 'identity', 'binary', 'registry', 'provenance'])(
 	'rechecks persisted %s after preparation before allowing a different collection', async fault => {
 		await prepare();
 		await inspect(original.gardenDatabase, async db => {
-			if (['notes', 'listItems', 'drafts', 'gardens', 'gardenTemplates'].includes(fault)) {
+			if (['notes', 'listItems', 'drafts', 'media', 'gardenMedia', 'tags', 'gardens', 'gardenTemplates'].includes(fault)) {
 				await db.table(fault).add({ id: crypto.randomUUID() });
 			}
 			if (fault === 'location') await db.table('locations').toCollection().modify({ hardinessZone: '8a' });

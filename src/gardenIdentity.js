@@ -1,4 +1,4 @@
-import bootstrapIconCodepoints from 'bootstrap-icons/font/bootstrap-icons.json';
+import bootstrapIconCodepoints from 'bootstrap-icons/font/bootstrap-icons.json' with { type: 'json' };
 
 export const DEFAULT_GARDEN_ICON = 'leaf-fill';
 export const DEFAULT_GARDEN_COLOR = '#6B7280';

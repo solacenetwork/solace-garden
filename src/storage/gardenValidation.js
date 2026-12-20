@@ -128,9 +128,7 @@ export function validateGardenRecord(record) {
 	validateGardenDateOrder(record);
 	validateGardenLifecycle({ status: record.status, isClosed: record.isClosed });
 	for (const field of MEDIA_FIELDS) {
-		if (record[field] !== null) {
-			throw gardenError('UNSUPPORTED_GARDEN_FIELD', `${field} must be null until Gallery support is available.`, field);
-		}
+		if (record[field] !== null) validateRecordId(record[field], field);
 	}
 	validateUtcTimestamp(record.createdAt, 'createdAt');
 	validateUtcTimestamp(record.updatedAt, 'updatedAt');

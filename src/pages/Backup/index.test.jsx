@@ -92,7 +92,7 @@ it('downloads, independently validates, previews and activates only after verifi
 	await select('validate', file);
 	expect(button('Restore Backup')).toBeUndefined();
 	expect(text(render())).toContain('Valid backup with warnings');
-	expect(nodes(render()).filter(node => node.type === 'dd')).toHaveLength(7);
+	expect(nodes(render()).filter(node => node.type === 'dd')).toHaveLength(10);
 	expect(nodes(render()).find(node => node.type === 'time').props.dateTime).toBeTruthy();
 	await select('restore', file);
 	await select('validate', new Blob(['broken']));

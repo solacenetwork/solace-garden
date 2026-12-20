@@ -24,7 +24,7 @@ test('loads the populated Garden fixture in an isolated Chromium context', async
     });
 
     try {
-      const stores = ['gardens', 'listItems', 'notes', 'locations', 'gardenTemplates', 'drafts'];
+      const stores = ['gardens', 'listItems', 'notes', 'locations', 'gardenTemplates', 'drafts', 'media', 'gardenMedia', 'tags'];
       return await Promise.all(stores.map(store => new Promise((resolve, reject) => {
         const transaction = db.transaction(store, 'readonly');
         const request = transaction.objectStore(store).count();
@@ -43,5 +43,8 @@ test('loads the populated Garden fixture in an isolated Chromium context', async
     locations: 3,
     gardenTemplates: 9,
     drafts: 17,
+    media: 0,
+    gardenMedia: 0,
+    tags: 0,
   });
 });

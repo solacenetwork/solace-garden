@@ -1,3 +1,4 @@
+import { validateMediaRecord, validateGardenMediaRecord, validateTagRecord } from '../../storage/mediaValidation.js';
 import { validateCollectionRecord } from '../../storage/collection.js';
 import { validateDraftRecord } from '../../storage/draftValidation.js';
 import { validateGardenRecord } from '../../storage/gardenValidation.js';
@@ -30,6 +31,9 @@ export const BACKUP_DEFINITION = Object.freeze({
 		dataset('notes', validateNoteRecord),
 		dataset('listItems', validateListItemRecord),
 		dataset('drafts', validateDraftRecord),
+		dataset('media', validateMediaRecord),
+		dataset('gardenMedia', validateGardenMediaRecord),
+		dataset('tags', validateTagRecord),
 	]),
 });
 

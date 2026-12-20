@@ -33,14 +33,18 @@ for (const populated of [true, false]) {
       const before = await databaseContents(page);
       await page.getByRole('button', { name: 'Capture Snapshot', exact: true }).click();
       await expect(page.getByTestId('snapshot-total')).toHaveText(populated ? '239' : '9');
-      await expect(page.locator('tbody tr')).toHaveCount(7);
+      await expect(page.locator('tbody tr')).toHaveCount(10);
       await page.getByRole('button', { name: 'Generate SGA', exact: true }).click();
       await expect(page.getByRole('heading', { name: 'Generated archive', exact: true })).toBeVisible();
       if (populated) await expect(page.locator('pre').filter({ hasText: 'STALE_TEMPLATE_LOCATION' })).toHaveCount(1);
       else await expect(page.getByText('No validation warnings.')).toBeVisible();
       await page.getByText('Manifest preview (formatted JSON)', { exact: true }).click();
       const manifest = JSON.parse(await page.locator('details pre').textContent());
-      expect(manifest.files).toHaveLength(8);
+      expect(manifest.files).toHaveLength(11);
+      for (const store of ['media', 'gardenMedia', 'tags']) {
+        expect(manifest.files).toContainEqual({ path: `data/${store}.json`, bytes: 2, recordCount: 0 });
+      }
+      expect(manifest.storage.mediaBytes).toBe(0);
       expect(manifest.files.reduce((total, file) => total + (file.recordCount ?? 0), 0)).toBe(populated ? 239 : 9);
       let firstDownload;
       for (let index = 0; index < 2; index++) {

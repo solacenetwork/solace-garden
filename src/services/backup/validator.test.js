@@ -3,15 +3,18 @@ import { beforeAll, expect, it } from 'vitest';
 import fixture from '../../../tests/fixtures/sample-data.json';
 import { exportBackup } from './export.js';
 import { extractBackupArchive } from './extract.js';
-import { BackupValidator, inspectBackup } from './validator.js';
+import { BackupValidator, inspectBackup, validateForRestore } from './validator.js';
 import { writeBackupZip } from './zip.js';
 
 const stores = fixture.origins[0].indexedDB.find(db => db.stores.some(store => store.name === 'gardens')).stores;
 const dataset = Object.fromEntries(stores.map(({ name, records }) => [name, records.map(record => record.value)]));
 it('validates the binary fixture against the canonical collection', async () => {
 	const archive = new Blob([await readFile('tests/fixtures/octet.sga')]);
-	const report = await BackupValidator.validate(archive);
+	const { report, dataset: restored } = await validateForRestore(archive);
 	expect(report.errors).toEqual([]);
+	expect(report.warnings.map(issue => issue.code)).toEqual(['STALE_TEMPLATE_LOCATION']);
+	expect(report.statistics.totalRecords).toBe(239);
+	expect(restored).toEqual(dataset);
 	expect(report.manifest.collectionId).toBe(dataset.collection[0].collectionId);
 	expect(report.manifest.collectionName).toBe(dataset.collection[0].collectionName);
 });
@@ -55,7 +58,7 @@ it('validates a renamed canonical export with measured inventory and nonfatal wa
 		configuration: { preferences: { showWelcomeAtStartup: false } },
 		warnings: [{ category: 'dataset', code: 'STALE_TEMPLATE_LOCATION', path: 'data/gardenTemplates.json',
 			recordId: expect.any(String), referenceId: expect.any(String) }] });
-	expect(report.inventory).toHaveLength(9);
+	expect(report.inventory).toHaveLength(12);
 	expect(report.inventory).toEqual(expect.arrayContaining(canonical.manifest.files));
 	expect(report.statistics.extractedBytes).toBe(report.statistics.payloadBytes + original.get('manifest.json').length);
 	expect(JSON.stringify(report)).not.toContain(dataset.notes[0].text);

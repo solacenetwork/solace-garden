@@ -50,7 +50,7 @@ it('loads the canonical snapshot through ordinary startup with its original Gard
 	}
 });
 
-it.each(['control version', 'registry key', 'registry owner', 'duplicate claim', 'missing collection', 'collection ID',
+it.each(['Garden version', 'association uniqueness', 'unique hash', 'orphan photo link', 'control version', 'registry key', 'registry owner', 'duplicate claim', 'missing collection', 'collection ID',
 	'main pointer', 'missing Media', 'Media version', 'physical UUID', 'wrong identity', 'extra identity', 'nonempty data'])(
 	'rejects invalid fixture state during capture and restore for %s', fault => {
 		const state = structuredClone(fixture);
@@ -58,6 +58,13 @@ it.each(['control version', 'registry key', 'registry owner', 'duplicate claim',
 		const store = name => databases.flatMap(db => db.stores).find(item => item.name === name);
 		const registry = store('collectionRegistry');
 		const identity = store('identity');
+		if (fault === 'Garden version') databases.find(db => db.stores.includes(store('media'))).version = 30;
+		if (fault === 'association uniqueness') store('gardenMedia').indexes.find(index => index.name === '[gardenId+mediaId]').unique = false;
+		if (fault === 'unique hash') store('media').indexes.find(index => index.name === 'contentHash').unique = true;
+		if (fault === 'orphan photo link') store('gardenMedia').records.push({ value: {
+			id: crypto.randomUUID(), gardenId: store('gardens').records[0].value.id, mediaId: crypto.randomUUID(),
+			createdAt: '2026-12-20T01:00:00.000Z',
+		} });
 		if (fault === 'control version') databases.find(db => db.name === 'solace-config').version = 10;
 		if (fault === 'registry key') registry.keyPath = 'id';
 		if (fault === 'registry owner') registry.records[0].value.gardenDatabase = null;

@@ -1,3 +1,4 @@
+import { validateBackupDataset } from '../../src/services/backup/datasetValidation.js';
 import { basename, relative, resolve } from 'node:path';
 import { readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import {
@@ -245,6 +246,9 @@ export function validateStorageState(state, { capture = false } = {}) {
 			errors.push('Each Media database must have exactly one registry owner.');
 		}
 	}
+	for (const issue of validateBackupDataset(data).errors) {
+		errors.push(`${issue.store} ${issue.field ?? ''} (${issue.code}) ${issue.message}`);
+	}
 	validateCatalogs(data, errors);
 	validateDraftStructures(data.drafts, errors);
 	validateRelationships(data, errors, warnings);
@@ -439,7 +443,7 @@ function validateDatabaseSchema(database, expected, errors) {
 			if (
 				JSON.stringify(actualKeyPath) !== JSON.stringify(expectedIndex.keyPath) ||
 				actualIndex.multiEntry !== expectedIndex.multiEntry ||
-				actualIndex.unique !== false
+				actualIndex.unique !== (expectedIndex.unique ?? false)
 			) {
 				errors.push(`Index "${storeName}.${indexName}" does not match the current schema.`);
 			}

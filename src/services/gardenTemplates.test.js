@@ -266,10 +266,10 @@ describe('Garden Template foundation', () => {
 		expect(await gardens.getById(garden.id)).toEqual(garden);
 	});
 
-	it('retains the existing schema version and indexes', () => {
+	it('retains the Template indexes in the current Garden schema', () => {
 		expect(storage.repositories.gardenTemplates).toBeDefined();
 		expect(raw.verno).toBe(GARDEN_DATABASE_VERSION);
-		expect(GARDEN_DATABASE_VERSION).toBe(3);
+		expect(GARDEN_DATABASE_VERSION).toBe(4);
 		expect(raw.tables.map(({ name }) => name).sort()).toEqual(Object.keys(GARDEN_STORES).sort());
 		expect(raw.table('gardenTemplates').schema.primKey.name).toBe('id');
 		expect(raw.table('gardenTemplates').schema.indexes.map(({ name }) => name).sort())

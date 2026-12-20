@@ -1,4 +1,4 @@
-import gardenWizardSteps from '../../pages/Gardens/gardenWizard.steps.json';
+import gardenWizardSteps from '../../pages/Gardens/gardenWizard.steps.json' with { type: 'json' };
 import { ValidationError } from '../../storage/errors.js';
 import { GARDEN_TYPE_DEFINITIONS } from '../../storage/gardenTypeValidation.js';
 import { DEFAULT_LOCATION_ID } from '../../storage/locationValidation.js';
@@ -84,16 +84,48 @@ export function validateBackupDataset(dataset) {
 		}
 	}
 
+	const tagNames = new Set();
+	for (const { record, context } of checkedRecords.get('tags') ?? []) {
+		const key = record.name.normalize('NFC').toLowerCase();
+		if (tagNames.has(key)) errors.push({
+			...context, code: 'DUPLICATE_TAG_NAME', field: 'name', message: 'Tag names must be unique regardless of case.',
+		});
+		tagNames.add(key);
+	}
+	for (const { record, context } of checkedRecords.get('media') ?? []) {
+		for (const id of record.tagIds) checkReference(context, 'tags', id, 'tagIds', {
+			code: 'MISSING_TAG_REFERENCE', message: 'Photo tag must reference an existing definition.',
+		});
+	}
+	// Tombstones remain valid targets. Binary availability is not an SGA invariant.
+	const missingMedia = { code: 'MISSING_MEDIA_REFERENCE', message: 'Photo reference requires existing metadata.' };
+	const associations = new Set();
+	for (const { record, context } of checkedRecords.get('gardenMedia') ?? []) {
+		checkReference(context, 'gardens', record.gardenId, 'gardenId', {
+			code: 'MISSING_GARDEN_ASSOCIATION', message: 'Photo association must reference an existing Garden.',
+		});
+		checkReference(context, 'media', record.mediaId, 'mediaId', missingMedia);
+		const key = record.gardenId + '/' + record.mediaId;
+		if (associations.has(key)) errors.push({
+			...context, code: 'DUPLICATE_GARDEN_MEDIA', field: 'mediaId', message: 'Photo is already linked to this Garden.',
+		});
+		associations.add(key);
+	}
+
 	const missingType = {
 		code: 'MISSING_GARDEN_TYPE_REFERENCE', message: 'Selected Garden Type is missing from the catalog.',
 	};
 	for (const { record, context } of checkedRecords.get('gardens') ?? []) {
+		for (const field of ['thumbnailMediaId', 'layoutMediaId']) {
+			checkReference(context, 'media', record[field], field, missingMedia);
+		}
 		checkReference(context, 'locations', record.locationId, 'locationId', {
 			code: 'MISSING_GARDEN_LOCATION', message: 'Garden must reference an existing Location.',
 		});
 		for (const typeId of record.typeIds) checkReference(context, 'gardenTypes', typeId, 'typeIds', missingType);
 	}
 	for (const { record: { configuration }, context } of checkedRecords.get('gardenTemplates') ?? []) {
+		checkReference(context, 'media', configuration.layoutMediaId, 'configuration.layoutMediaId', missingMedia);
 		checkReference(context, 'locations', configuration.locationId, 'configuration.locationId', {
 			code: 'STALE_TEMPLATE_LOCATION', message: 'Template refers to a Location that is no longer available.',
 		}, warnings);

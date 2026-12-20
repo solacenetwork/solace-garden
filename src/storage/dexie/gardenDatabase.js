@@ -76,7 +76,7 @@ export function validateGardenSchema(database) {
 		const expectedIndexNames = Object.keys(expectedIndexes).sort();
 
 		return (
-			store.keyPath === 'id' &&
+			store.keyPath === 'id' && !store.autoIncrement &&
 			actualIndexNames.length === expectedIndexNames.length &&
 			actualIndexNames.every((indexName, index) =>
 				indexName === expectedIndexNames[index] &&
@@ -94,7 +94,7 @@ function indexMatches(index, expected) {
 	return (
 		JSON.stringify(actualKeyPath) === JSON.stringify(expected.keyPath) &&
 		index.multiEntry === expected.multiEntry &&
-		index.unique === false
+		index.unique === (expected.unique ?? false)
 	);
 }
 

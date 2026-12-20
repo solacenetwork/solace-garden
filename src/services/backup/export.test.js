@@ -42,7 +42,7 @@ it('captures the canonical dataset detached, read-only, without opening or closi
 		const captured = await source.capture();
 		expect(transaction).toHaveBeenCalledExactlyOnceWith('r', stores, expect.any(Function));
 		const result = await exportBackup({ source, ...options });
-		expect(result.statistics).toMatchObject({ totalRecords: 239, payloadBytes: 104363, zipBytes: 106135 });
+		expect(result.statistics).toMatchObject({ totalRecords: 239, payloadBytes: 104369, zipBytes: 106633 });
 		expect(result.warnings).toMatchObject([{ code: 'STALE_TEMPLATE_LOCATION' }]);
 		expect(open).not.toHaveBeenCalled();
 		expect(await indexedDB.databases()).toHaveLength(1);
@@ -144,7 +144,7 @@ it.each([true, false, null])('round-trips exact bytes, records and ZIP profile w
 		const entries = await reader.getEntries();
 		const paths = ['manifest.json', ...BACKUP_DEFINITION.payloads.map(({ path }) => path)];
 		expect(entries.map(({ filename }) => filename)).toEqual(paths);
-		expect(new Set(entries.map(({ filename }) => filename)).size).toBe(9);
+		expect(new Set(entries.map(({ filename }) => filename)).size).toBe(12);
 		const actualFiles = [];
 		let end = 0;
 		for (const entry of entries) {
@@ -182,7 +182,7 @@ it('exports empty user stores and includes all system records', async () => {
 		const result = await exportBackup({ snapshot, ...options });
 		expect(result.statistics.totalRecords).toBe(9);
 		expect(result.warnings).toEqual([]);
-		for (const store of ['gardens', 'notes', 'drafts', 'listItems', 'gardenTemplates']) {
+		for (const store of ['gardens', 'notes', 'drafts', 'listItems', 'gardenTemplates', 'media', 'gardenMedia', 'tags']) {
 			expect(result.manifest.files.find(({ path }) => path === `data/${store}.json`)).toMatchObject({ bytes: 2, recordCount: 0 });
 		}
 	}, minimal());

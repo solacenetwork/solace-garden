@@ -24,7 +24,7 @@ it('covers every store in the actual Garden schema exactly once with a canonical
 		]);
 		expect(manifestPath).toBe('manifest.json');
 		const allPaths = [manifestPath, ...payloads.map(({ path }) => path)];
-		expect(new Set(allPaths).size).toBe(9);
+		expect(new Set(allPaths).size).toBe(12);
 	} finally {
 		await database.delete();
 	}

@@ -241,7 +241,7 @@ describe('Dexie storage initialization', () => {
 
 		const migrated = createGardenDatabase(databaseName, dependencies);
 		await migrated.open();
-		expect(migrated.verno).toBe(3);
+		expect(migrated.verno).toBe(4);
 		expect(await migrated.table('notes').get(UUID_ONE)).toMatchObject({ text: 'Preserve during migration' });
 		expect(await migrated.table('drafts').toArray()).toEqual([]);
 		migrated.close();

@@ -106,18 +106,14 @@ export function normalizeTemplateConfiguration(configuration, gardenTypes) {
 	}
 	validateLocationId(configuration.locationId);
 	if (configuration.layoutMediaId !== null) {
-		throw templateError(
-			'UNSUPPORTED_TEMPLATE_MEDIA',
-			'Layout media must remain null until Gallery support is available.',
-			'configuration.layoutMediaId',
-		);
+		validateRecordId(configuration.layoutMediaId, 'configuration.layoutMediaId');
 	}
 	return {
 		name: normalizeSuggestedName(configuration.name),
 		description: normalizeDescription(configuration.description),
 		locationId: configuration.locationId,
 		typeIds: validateGardenTypeSelection(configuration.typeIds, gardenTypes),
-		layoutMediaId: null,
+		layoutMediaId: configuration.layoutMediaId,
 	};
 }
 

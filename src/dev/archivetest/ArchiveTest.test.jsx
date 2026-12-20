@@ -21,7 +21,7 @@ const snapshot = () => ({ source: { databaseName: 'owned-source', schemaVersion:
 const archive = () => ({ blob: new Blob(['zip']), filename: 'solace_garden_backup_2026-12-03_120000.sga',
 	manifest: { appVersion: 'test-version', formatVersion: 1, exportedAt: '2026-12-03T17:00:00.000Z', storage: { mediaBytes: 0 },
 		files: BACKUP_DEFINITION.payloads.map(({ path, store }) => ({ path, bytes: 2, ...(store ? { recordCount: 0 } : {}) })) },
-	statistics: { totalRecords: 0, payloadBytes: 16, zipBytes: 3 },
+	statistics: { totalRecords: 0, payloadBytes: 22, zipBytes: 3 },
 	warnings: [{ code: 'STALE_TEMPLATE_LOCATION', message: 'Missing Location', store: 'gardenTemplates', recordId: 'template', field: 'locationId', referenceId: 'deleted' }] });
 let validate, inspect, generate, initiate, dispose, downloadFactory, sandbox;
 function render() {
@@ -55,12 +55,12 @@ beforeEach(() => {
 });
 
 describe('SGA Test Bench', () => {
-	it('starts with only capture enabled for export and all seven unmeasured store rows', () => {
+	it('starts with only capture enabled for export and all ten unmeasured store rows', () => {
 		const tree = render();
 		expect(button('Capture Snapshot', tree).disabled).toBe(false);
 		expect(button('Generate SGA', tree).disabled).toBe(true);
 		expect(button('Download SGA', tree).disabled).toBe(true);
-		expect(nodes(tree).filter(({ type }) => type === 'tbody')[0].props.children).toHaveLength(7);
+		expect(nodes(tree).filter(({ type }) => type === 'tbody')[0].props.children).toHaveLength(10);
 	});
 	it.each(['initializing', 'recovery-required', 'ready'])('handles an unavailable source with status %s', (status) => {
 		harness.storage = { status };
@@ -77,13 +77,13 @@ describe('SGA Test Bench', () => {
 		expect(text(tree)).toContain('Capture elapsed time');
 		expect(button('Generate SGA').disabled).toBe(false);
 	});
-	it('exports the retained snapshot with manifest, exact bytes, nine members and warning details', async () => {
+	it('exports the retained snapshot with manifest, exact bytes, twelve members and warning details', async () => {
 		await exportArchive();
 		expect(generate).toHaveBeenCalledExactlyOnceWith({ snapshot: harness.states[0].snapshot.value, signal: expect.any(AbortSignal) });
 		expect(harness.storage.backupSnapshotSource.capture).toHaveBeenCalledOnce();
 		const output = text(render());
-		for (const value of ['test-version', '16 bytes', '3 bytes', 'STALE_TEMPLATE_LOCATION', 'deleted', 'Manifest preview', 'solace.config.json', 'manifest.json']) expect(output).toContain(value);
-		expect(nodes(render()).filter(({ type }) => type === 'li')).toHaveLength(9);
+		for (const value of ['test-version', '22 bytes', '3 bytes', 'STALE_TEMPLATE_LOCATION', 'deleted', 'Manifest preview', 'solace.config.json', 'manifest.json']) expect(output).toContain(value);
+		expect(nodes(render()).filter(({ type }) => type === 'li')).toHaveLength(12);
 	});
 	it('downloads the same Blob repeatedly without capture or regeneration', async () => {
 		await exportArchive();

@@ -63,7 +63,7 @@
         },
         {
           "name": "solace-garden-data-70f7daea-609c-443b-bd77-4a9e5d68b171",
-          "version": 30,
+          "version": 40,
           "stores": [
             {
               "name": "collection",
@@ -4838,6 +4838,87 @@
                 {
                   "name": "updatedAt",
                   "keyPath": "updatedAt",
+                  "multiEntry": false,
+                  "unique": false
+                }
+              ]
+            },
+            {
+              "name": "media",
+              "autoIncrement": false,
+              "keyPath": "id",
+              "records": [],
+              "indexes": [
+                {
+                  "name": "year",
+                  "keyPath": "year",
+                  "multiEntry": false,
+                  "unique": false
+                },
+                {
+                  "name": "contentHash",
+                  "keyPath": "contentHash",
+                  "multiEntry": false,
+                  "unique": false
+                },
+                {
+                  "name": "tagIds",
+                  "keyPath": "tagIds",
+                  "multiEntry": true,
+                  "unique": false
+                },
+                {
+                  "name": "status",
+                  "keyPath": "status",
+                  "multiEntry": false,
+                  "unique": false
+                },
+                {
+                  "name": "photoDate",
+                  "keyPath": "photoDate",
+                  "multiEntry": false,
+                  "unique": false
+                }
+              ]
+            },
+            {
+              "name": "gardenMedia",
+              "autoIncrement": false,
+              "keyPath": "id",
+              "records": [],
+              "indexes": [
+                {
+                  "name": "gardenId",
+                  "keyPath": "gardenId",
+                  "multiEntry": false,
+                  "unique": false
+                },
+                {
+                  "name": "mediaId",
+                  "keyPath": "mediaId",
+                  "multiEntry": false,
+                  "unique": false
+                },
+                {
+                  "name": "[gardenId+mediaId]",
+                  "keyPathArray": [
+                    "gardenId",
+                    "mediaId"
+                  ],
+                  "multiEntry": false,
+                  "unique": true
+                }
+              ]
+            },
+            {
+              "name": "tags",
+              "autoIncrement": false,
+              "keyPath": "id",
+              "records": [],
+              "indexes": [
+                {
+                  "name": "name",
+                  "keyPath": "name",
                   "multiEntry": false,
                   "unique": false
                 }

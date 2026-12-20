@@ -1,6 +1,6 @@
 # Backup & Restore Prototype
 
-**8J1A implementation update.** The [current contract](TECH_SPEC.md#7-backup-and-restore-confirmed-v1-policy-implementation-in-progress) adds one collection row to Garden snapshots and restores. The canonical database now holds 240 rows across eight stores. SGA still counts 239 payload records because the collection identity travels in the manifest. The optional source device name is display-only. The acceptance results below describe 8H.
+**8J1C implementation update.** The [current contract](TECH_SPEC.md#7-backup-and-restore-confirmed-v1-policy-implementation-in-progress) includes photo metadata, Garden links and shared tags in SGA. The canonical Garden database holds 240 rows across eleven stores. Image binaries stay in the separate Media database. SGA still counts 239 payload records because the collection identity travels in the manifest. The optional source device name is display-only. The acceptance results below describe 8H.
 
 **Status:** 8H1 is accepted. The developer accepted 8H2, including 8H2D, on December 12, 2026. All required manual, Vitest and Playwright tests passed. Automated coverage satisfied the competing-operation protection requirement. Detailed screen-reader testing was deferred to the final accessibility audit.
 
@@ -40,7 +40,7 @@ Use existing Preact/Bootstrap conventions, a readable responsive layout, explici
 
 ### Panel A — Source database (read-only)
 
-Display the resolved physical source name, schema version, read status, snapshot time and per-store inventory. Distinguish a live inventory from the captured export snapshot. Show counts for all seven stores, including zero counts, and total records.
+Display the resolved physical source name, schema version, read status, snapshot time and per-store inventory. Distinguish a live inventory from the captured export snapshot. Show counts for all ten payload stores, including zero counts, and total records.
 
 | Store | Canonical fixture example |
 |---|---:|
@@ -51,6 +51,9 @@ Display the resolved physical source name, schema version, read status, snapshot
 | notes | 29 |
 | listItems | 48 |
 | drafts | 17 |
+| media | 0 |
+| gardenMedia | 0 |
+| tags | 0 |
 | Total | 239 |
 
 Counts are illustrative; derive actual values from the selected source. The protected Default Location and complete Garden Type catalog belong to the dataset. The control record is not exported.
@@ -141,7 +144,7 @@ These lettered subdivisions are planning details, not additional Monday.com mile
 
 - [ ] Existing populated and fresh initialized sources can be read without creation, upgrades, seeds, pointer changes or record writes.
 - [ ] A coordinated multi-store mutation is observed entirely before or after commit, not partially.
-- [ ] Seven-store inventory and export coverage match actual schema; empty stores and system records included.
+- [ ] Ten-store payload inventory and export coverage match actual schema; empty stores and system records included.
 - [ ] Canonical 239-record fixture exports with exact membership, counts, UTF-8 bytes and approved filename.
 - [ ] Generated SGA can be downloaded and selected again; safe inspection displays actual metadata.
 - [ ] Source and control state remain unchanged.
@@ -172,7 +175,7 @@ The developer reported 1,160 Vitest and 59 Playwright tests passing. See [testin
 Open Settings → Manage Backups. Close returns to Settings and preserves the original workspace reference. Direct entry at `/settings/backup` returns to Settings. The page runs locally, including in a production build. The separate development bench retains its diagnostic controls.
 
 1. Download an SGA and confirm the file is present. A download request alone cannot establish that the browser saved it. Keep the readable archive private.
-2. Choose it under Restore. Check the local creation date, all seven record counts and any warnings. Try an invalid file and confirm the old restore action disappears. Validate independently in the third section and verify the restore selection stays intact.
+2. Choose it under Restore. Check the local creation date, all ten record counts and any warnings. Try an invalid file and confirm the old restore action disappears. Validate independently in the third section and verify the restore selection stays intact.
 3. Check the replacement warning and temporary notice. Verify Cancel receives focus, outside clicks leave the dialog open, and Escape, Close and Cancel return without writes. Only **Replace My Data** starts the test restore.
 4. Verify the successful test copy disappears and active data, control pointers and preferences are unchanged. Exercise cancellation and navigation during work. Never delete a database based on a name alone. If removal cannot be confirmed, record the reported name for support.
 
@@ -214,9 +217,9 @@ Developer acceptance for this slice:
 
 `/dev/archivetest` loads `ArchiveTest` from `src/dev/archivetest/ArchiveTest.jsx`. The SGA Test Bench has no legacy route aliases. `src/index.jsx` conditionally imports the page inside `import.meta.env.DEV` after the normal application storage initialization, supplying that exact session through `StorageProvider`. Recovery-required sessions render actionable unavailable-source feedback. The bench never initializes, seeds, upgrades or closes a source; normal application startup continues to own initialization and pagehide closure. No route is added to the production catalog or normal navigation. Vite eliminates the conditional import, page, styles and testing controls from production output and hence Workbox precache. Backup services remain reusable separately.
 
-Area A and export-related Area D are implemented. Capture Snapshot uses the session's `backupSnapshotSource.capture({ signal })` and retains one detached snapshot in page-local memory. All seven stores come from `BACKUP_DEFINITION`, including zero counts. Physical name is available from the session; schema version comes from the last capture. Counts/timestamp explicitly describe historical captured state. Committed saved drafts are included; pending autosaves and uncommitted editor state are excluded. Welcome is read separately at generation time.
+Area A and export-related Area D are implemented. Capture Snapshot uses the session's `backupSnapshotSource.capture({ signal })` and retains one detached snapshot in page-local memory. All ten payload stores come from `BACKUP_DEFINITION`, including zero counts. Physical name is available from the session; schema version comes from the last capture. Counts/timestamp explicitly describe historical captured state. Committed saved drafts are included; pending autosaves and uncommitted editor state are excluded. Welcome is read separately at generation time.
 
-Generate SGA passes the exact retained snapshot to `exportBackup`, with no silent recapture. It displays filename, application/format versions, UTC export time, counts, exact and human-readable payload/media/SGA bytes, elapsed times, warnings, nine-member inventory and safe formatted manifest text. This describes the generated archive; independent ZIP admission is not claimed. No record bodies are dumped or rendered as HTML. The expected `STALE_TEMPLATE_LOCATION` warning preserves the Temporary Garden Setup Template unchanged.
+Generate SGA passes the exact retained snapshot to `exportBackup`, with no silent recapture. It displays filename, application/format versions, UTC export time, counts, exact and human-readable payload/media/SGA bytes, elapsed times, warnings, twelve-member inventory and safe formatted manifest text. This describes the generated archive; independent ZIP admission is not claimed. No record bodies are dumped or rendered as HTML. The expected `STALE_TEMPLATE_LOCATION` warning preserves the Temporary Garden Setup Template unchanged.
 
 Only one capture/generation can run at a time; an immediate ref guard prevents double activation. Cancel aborts the owned controller; late cancelled/unmounted results are discarded. Reads, synchronous serialization and zip.js finalization may finish before cancellation is observed. Source unavailable, capture failure, invalid dataset, serialization rejection, writer failure, cancellation and download initiation failure are distinct. Failed recapture retains the earlier successful snapshot/archive with their original labels and timestamps; successful recapture invalidates the previous SGA. A generation retry discards previous output before starting. No persistent copy or global task state is created.
 
@@ -226,7 +229,7 @@ Developer manual acceptance (all tests reported passed December 9, 2026; 8H1D an
 
 - Open `/dev/archivetest` directly during Vite development on desktop and phone, including HTTP LAN access; confirm no normal navigation entry and no `/dev/backup` alias.
 - With the canonical fixture, capture 239 records, generate an SGA, inspect the single expected stale Template Location warning and formatted manifest. With initialized minimal storage, capture nine system records, including zero-count user stores, and generate without warnings.
-- Confirm eight payload entries/nine archive members, exact displayed byte totals, approved filename and repeated native downloads. Confirm ordinary Garden navigation and unchanged source records/pointers/preferences afterward.
+- Confirm eleven payload entries and twelve archive members, exact displayed byte totals, approved filename and repeated native downloads. Confirm ordinary Garden navigation and unchanged source records/pointers/preferences afterward.
 - Exercise Cancel while capture/generation is active; retry, rapidly activate controls, recapture after generation, and navigate away. Confirm no overlapping work, misleading new success, obsolete SGA or database closure.
 - Check unavailable storage feedback, narrow phone wrapping, keyboard access and target browser download behavior. Production build must contain no route, page/style or fixture/control assets and must not precache them. Do not deploy for this check.
 

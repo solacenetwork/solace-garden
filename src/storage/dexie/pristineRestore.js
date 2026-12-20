@@ -23,7 +23,7 @@ export function requirePristineGarden(dataset, config) {
 			createdAt: initial.locationCreatedAt, updatedAt: initial.locationCreatedAt,
 		}],
 		gardenTypes: GARDEN_TYPE_DEFINITIONS,
-		notes: [], listItems: [], gardens: [], gardenTemplates: [], drafts: [],
+		notes: [], listItems: [], gardens: [], gardenTemplates: [], drafts: [], media: [], gardenMedia: [], tags: [],
 	};
 	if (!compareDatasets(expected, dataset).equal) throw collectionMismatch();
 }

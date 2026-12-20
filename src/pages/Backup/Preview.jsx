@@ -4,6 +4,7 @@ const stores = BACKUP_DEFINITION.payloads.filter(member => member.kind === 'reco
 const labels = {
 	gardens: 'Gardens', gardenTemplates: 'Garden Templates', locations: 'Locations',
 	gardenTypes: 'Garden Types', notes: 'Notes', listItems: 'List Items', drafts: 'Drafts',
+	media: 'Photo metadata', gardenMedia: 'Garden photo links', tags: 'Tags',
 };
 
 export function invalidReason(issue) {

@@ -6,6 +6,7 @@ import { writeBackupZip } from './zip.js';
 
 const paths = [BACKUP_DEFINITION.manifestPath, ...BACKUP_DEFINITION.payloads.map(file => file.path)];
 const members = paths.map((path, index) => ({ path, bytes: Uint8Array.of(index, 255) }));
+const extractedBytes = members.reduce((total, member) => total + member.bytes.length, 0);
 let blob, original, central, footer;
 beforeAll(async () => {
 	blob = await writeBackupZip(members);
@@ -24,7 +25,7 @@ function mutate(edit) {
 it('accepts opaque bytes regardless of filename or MIME and closes on success', async () => {
 	const close = vi.spyOn(ZipReader.prototype, 'close');
 	const file = new File([blob], 'renamed.txt', { type: 'text/plain' });
-	const limits = { archiveBytes: blob.size, extractedBytes: 18 };
+	const limits = { archiveBytes: blob.size, extractedBytes };
 	const result = await extractBackupArchive(file, { limits });
 	expect(result).toEqual({ ...limits, members: new Map(members.map(({ path, bytes }) => [path, bytes])) });
 	expect(close).toHaveBeenCalledOnce();
@@ -35,7 +36,7 @@ it('caps input before reads and aggregate declarations before extraction', async
 	await expect(extractBackupArchive(blob, { limits: { archiveBytes: blob.size - 1 } }))
 		.rejects.toMatchObject({ code: 'ARCHIVE_TOO_LARGE' });
 	expect(slice).not.toHaveBeenCalled();
-	await expect(extractBackupArchive(blob, { limits: { extractedBytes: 17 } }))
+	await expect(extractBackupArchive(blob, { limits: { extractedBytes: extractedBytes - 1 } }))
 		.rejects.toMatchObject({ code: 'EXTRACTED_TOO_LARGE', path: paths.at(-1) });
 	const huge = mutate((_, view) => {
 		for (const field of [20, 24]) view.setUint32(central + field, 200_000_000, true);
@@ -117,7 +118,7 @@ function substituteLastRead(read) {
 	});
 }
 
-it.each([[1, 18, 'INVALID_ARCHIVE'], [3, 19, 'INVALID_ARCHIVE'], [3, 18, 'EXTRACTED_TOO_LARGE']])(
+it.each([[1, extractedBytes, 'INVALID_ARCHIVE'], [3, extractedBytes + 1, 'INVALID_ARCHIVE'], [3, extractedBytes, 'EXTRACTED_TOO_LARGE']])(
 	'checks actual output of %i bytes against member and aggregate limit %i', async (length, extractedBytes, code) => {
 		substituteLastRead(writer => writer.write(new Uint8Array(length)));
 		await expect(extractBackupArchive(blob, { limits: { extractedBytes } }))

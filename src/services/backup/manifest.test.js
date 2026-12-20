@@ -34,12 +34,12 @@ describe('backup manifest', () => {
 		expect(result).toEqual({
 			...identity, application: 'solace-garden', formatVersion: 1, appVersion,
 			exportedAt: '2026-12-02T20:00:00.123Z',
-			storage: { dataBytes: 80, mediaBytes: 0, totalBytes: 80 },
+			storage: { dataBytes: 86, mediaBytes: 0, totalBytes: 86 },
 			files,
 		});
 		expect(getUtf8ByteLength(unicodeJson)).toBe(23);
 		expect(unicodeJson.length).toBe(19);
-		expect(result.files).toHaveLength(8);
+		expect(result.files).toHaveLength(11);
 		expect(result.files.find(({ path }) => path === 'data/notes.json')).toEqual({
 			path: 'data/notes.json', bytes: 2, recordCount: 0,
 		});

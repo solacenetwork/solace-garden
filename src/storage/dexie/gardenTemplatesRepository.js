@@ -52,7 +52,7 @@ export function createGardenTemplatesRepository(database, {
 		async createFromGarden(request) {
 			validateTemplateCreationRequest(request);
 			return run('create Garden Template', () => database.transaction(
-				'rw', templates, gardens, locations, gardenTypes, async () => {
+				'rw', templates, gardens, locations, gardenTypes, database.table('media'), async () => {
 					const garden = await gardens.get(request.gardenId);
 					if (!garden) {
 						throw templateError(
@@ -62,6 +62,9 @@ export function createGardenTemplatesRepository(database, {
 						);
 					}
 					validateGardenRecord(garden);
+					if (garden.layoutMediaId !== null && !await database.table('media').get(garden.layoutMediaId)) {
+						throw templateError('MISSING_MEDIA_REFERENCE', 'Layout photo metadata is missing.', 'configuration.layoutMediaId');
+					}
 					if (!await locations.get(garden.locationId)) {
 						throw templateError(
 							'LOCATION_NOT_FOUND',
