@@ -278,6 +278,10 @@ When a gardener opens an archived photograph, offer **Search for Archives** and 
 
 Later, consider the same search experience for an authorized SOLACE OS home server or Nextcloud folder.
 
+## Photograph deletion history and synchronization (V2/V3 considerations)
+
+If future versions synchronize collections across devices, evaluate how to distinguish intentional restoration from stale updates, reconcile concurrent edits and deletions, and handle offline devices returning after a deletion. Consider retention, privacy and user review before adopting any history beyond the active snapshot. These questions are deferred. [V1 historical restoration](TECH_SPEC.md#media-availability-and-recovery) uses the active Garden snapshot and independently verifies local binary availability.
+
 ## Media/Gallery encoder candidates and benchmark research (8I / 8J; November 21–23, 2026)
 
 **Accepted December 19, 2026.** [8I selected native Canvas WebP](TECH_SPEC.md#8i3-encoder-decision). The [comparison results](TESTING_NOTES.md#8i-webp-benchmark-acceptance) remain available after removal of the comparison tool and its codec. Keep the development sample photographs until release preparation.

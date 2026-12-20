@@ -542,6 +542,33 @@ it('preserves unassociated images through confirmed emergency reset and restore'
 	expect(await images.table('mediaData').count()).toBe(2);
 });
 
+it.each([
+	['verified', 'available'],
+	['corrupt', 'invalid'],
+	['foreign', 'invalid'],
+])('restores pre-deletion metadata after incomplete removal with a %s residual pair', async (variant, status) => {
+	await save();
+	const earlier = await archive();
+	const failure = failWrite('mediaData', 'delete');
+	await expect(remove()).rejects.toMatchObject({ code: 'MEDIA_DELETE_INCOMPLETE', id });
+	failure.mockRestore();
+	const deletion = operations.state.value.at(-1);
+	expect(deletion).toMatchObject({ type: 'media-delete', status: 'failed', error: 'incomplete' });
+	expect((await photo()).status).toBe('deleted');
+	expect(await report()).toEqual({ status: 'ready', items: [{ id, status: 'deleted-residual' }] });
+
+	if (variant === 'corrupt') await images.table('mediaData').update(id, { displayBlob: webp('changed') });
+	if (variant === 'foreign') await images.table('mediaData').update(id, { collectionId: uuid() });
+	const residual = await pair();
+	await activateSnapshot(earlier);
+	expect(session.recovery.status).toBe('accepted');
+	expect(session.mediaDatabaseName).toBe(images.name);
+	expect(await photo()).toEqual(input.metadata);
+	expect(await report()).toEqual({ status: 'ready', items: [{ id, status }] });
+	expect(await pair()).toEqual(residual);
+	expect(operations.state.value.find(item => item.id === deletion.id)).toEqual(deletion);
+});
+
 it('restoring metadata after completed deletion leaves missing bytes missing', async () => {
 	await save();
 	const earlier = await archive();
