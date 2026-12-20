@@ -8,7 +8,7 @@ export async function resetAndRestore(file, { signal, ask, onProgress } = {}, re
 	try {
 		signal?.throwIfAborted();
 		onProgress?.('validate');
-		const { report, storage, warnings, stage } = await planRestore(file, { signal, onProgress });
+		const { report, storage, warnings, stage, collection } = await planRestore(file, { signal, onProgress });
 		async function confirm(kind, details) {
 			signal?.throwIfAborted();
 			const accepted = await ask?.(kind, details);
@@ -19,6 +19,7 @@ export async function resetAndRestore(file, { signal, ask, onProgress } = {}, re
 		if (!await confirm('reset-and-restore', { report, storage, warnings })) return { status: 'cancelled' };
 		onProgress?.('storage-check');
 		const result = await reset({
+			collection,
 			signal,
 			beginReset() {
 				phase = 'during-reset';

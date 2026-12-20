@@ -1,3 +1,4 @@
+import * as collections from '../collection.js';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { readDeviceName, writeDeviceName } from '../../services/devicePreference.js';
@@ -25,6 +26,9 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
+	vi.spyOn(collections, 'createCollection').mockReturnValueOnce({
+		...dataset.collection[0], collectionName: 'Local Garden',
+	});
 	dependencies = { indexedDB: new IDBFactory(), IDBKeyRange, locks: lockManager() };
 	session = await start();
 	source = session.databaseName;
@@ -59,6 +63,7 @@ it('binds one confirmation to fresh validation, activates, then accepts and deli
 		vi.spyOn(file, 'slice').mockImplementation(() => { throw new Error('Archive changed'); });
 		return true;
 	});
+	const media = session.mediaDatabaseName;
 	const result = await restore({ onProgress: phase => progress.push(phase) });
 	expect(result.status).toBe('restart-required');
 	expect(ask).toHaveBeenCalledTimes(1);
@@ -70,6 +75,10 @@ it('binds one confirmation to fresh validation, activates, then accepts and deli
 	expect(await exists(previousDatabase)).toBe(true);
 	session = await start();
 	expect(session.recovery.status).toBe('accepted');
+	expect(session.mediaDatabaseName).toBe(media);
+	expect(await control.table('collectionRegistry').toArray()).toEqual([{
+		collectionId: dataset.collection[0].collectionId, gardenDatabase: session.databaseName, mediaDatabase: media,
+	}]);
 	expect(datasetFingerprint((await session.backupSnapshotSource.capture()).dataset)).toBe(datasetFingerprint(dataset));
 	expect(await exists(previousDatabase)).toBe(false);
 	const apply = vi.fn(() => true);
@@ -226,4 +235,17 @@ it('never clears a replacement control marker during fresh session initializatio
 	} });
 	await expect(restore()).rejects.toMatchObject({ phase: 'during-reset', restartRequired: true });
 	expect(await main()).toEqual({ id: 'main', changed: true });
+});
+
+it('detects a different collection before destructive reset even without a main record', async () => {
+	const snapshot = { dataset: structuredClone(dataset) };
+	snapshot.dataset.collection[0] = collections.createCollection();
+	const other = await exportBackup({ snapshot });
+	const claims = await control.table('collectionRegistry').toArray();
+	await expect(failure.resetAndRestore(other.blob, { ask })).rejects.toMatchObject({
+		code: 'COLLECTION_MISMATCH', phase: 'before-reset', restartRequired: false,
+	});
+	expect(await exists(source)).toBe(true);
+	expect(await main()).toBeUndefined();
+	expect(await control.table('collectionRegistry').toArray()).toEqual(claims);
 });

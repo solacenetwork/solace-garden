@@ -18,6 +18,7 @@ export function createInitialConfig(randomUUID) {
 		id: MAIN_CONFIG_ID,
 		configVersion: CONFIG_VERSION,
 		activeDatabase,
+		activeMediaDatabase: null,
 		previousDatabase: null,
 		recoveryState: {
 			type: INITIALIZING_STATE,
@@ -30,6 +31,7 @@ export function createControlDatabase({ dependencies, randomUUID, initialRecord,
 	const database = new Dexie(CONTROL_DATABASE_NAME, dependencies);
 	database.version(CONTROL_DATABASE_VERSION).stores({
 		[CONTROL_STORE_NAME]: 'id',
+		collectionRegistry: 'collectionId',
 	});
 
 	// Dexie's populate event runs in the database-creation transaction. Writing
@@ -85,28 +87,14 @@ export function validateConfiguration(record) {
 }
 
 export function validateControlSchema(database) {
-	const stores = Array.from(database.backendDB().objectStoreNames);
-	return (
-		database.verno === CONTROL_DATABASE_VERSION &&
-		stores.length === 1 &&
-		stores[0] === CONTROL_STORE_NAME
-	);
-}
-
-export async function markInitializationComplete(database, freshName, requireAccess) {
-	const table = database.table(CONTROL_STORE_NAME);
-	async function finalize() {
-		const updated = await table.update(MAIN_CONFIG_ID, { recoveryState: null });
-		if (updated !== 1) throw new Error('The active database pointer could not be finalized.');
-	}
-
-	if (!freshName) return finalize();
-	return database.transaction('rw', table, async () => {
-		const current = await table.get(MAIN_CONFIG_ID);
-		if (!validateConfiguration(current) || !isInitialConfiguration(current) ||
-			current.activeDatabase !== freshName) throw new Error('Fresh installation changed.');
-		requireAccess();
-		await finalize();
+	const db = database.backendDB();
+	const keys = { configuration: 'id', collectionRegistry: 'collectionId' };
+	if (database.verno !== CONTROL_DATABASE_VERSION || db.objectStoreNames.length !== 2 ||
+		!Object.keys(keys).every(name => db.objectStoreNames.contains(name))) return false;
+	const transaction = db.transaction(Object.keys(keys));
+	return Object.entries(keys).every(([name, key]) => {
+		const store = transaction.objectStore(name);
+		return store.keyPath === key && !store.autoIncrement && !store.indexNames.length;
 	});
 }
 

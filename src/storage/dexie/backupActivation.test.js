@@ -1,3 +1,4 @@
+import * as collections from '../collection.js';
 import * as locations from '../../services/locations.js';
 import * as gardenTypes from './gardenTypesRepository.js';
 import * as snapshots from './backupSnapshot.js';
@@ -16,7 +17,7 @@ import { createGardenDatabase, databaseExists } from './gardenDatabase.js';
 import { initializeDexieStorage } from './initializeDexieStorage.js';
 import { lockManager } from './testLockManager.js';
 
-let file, dependencies, session, control, staging, marker, source;
+let file, dataset, dependencies, session, control, staging, marker, source;
 const read = () => control.table('configuration').get('main');
 const update = changes => control.table('configuration').update('main', changes);
 const activate = () => session.activateRestore(marker, { authorized: true });
@@ -26,11 +27,14 @@ const garden = name => createGardenDatabase(name, dependencies);
 
 beforeAll(async () => {
 	const stores = fixture.origins[0].indexedDB.find(db => db.stores.some(store => store.name === 'gardens')).stores;
-	const dataset = Object.fromEntries(stores.map(({ name, records }) => [name, records.map(record => record.value)]));
+	dataset = Object.fromEntries(stores.map(({ name, records }) => [name, records.map(record => record.value)]));
 	file = (await exportBackup({ snapshot: { dataset }, storage: { getItem: key => key === DEVICE_NAME_KEY ? 'Source' : 'false' } })).blob;
 });
 
 beforeEach(async () => {
+	vi.spyOn(collections, 'createCollection').mockReturnValueOnce({
+		...dataset.collection[0], collectionName: 'Local Garden',
+	});
 	dependencies = { indexedDB: new IDBFactory(), IDBKeyRange, locks: lockManager() };
 	session = await initializeDexieStorage({ dependencies });
 	source = session.databaseName;
@@ -41,6 +45,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+	vi.restoreAllMocks();
 	vi.unstubAllGlobals();
 	staging.release(marker);
 	control.close();
@@ -340,4 +345,42 @@ it('delivers verified record warnings once through the startup destination', asy
 	await restart();
 	expect(await restoreStartup(session, history)).toBe(false);
 	expect(consumeFlashMessages('/settings')).toEqual([]);
+});
+
+it('blocks a different collection before session closure even with generic restore authorization', async () => {
+	staging.release(marker);
+	await staging.discard(marker);
+	const snapshot = await session.backupSnapshotSource.capture();
+	snapshot.dataset.collection[0] = collections.createCollection();
+	({ marker } = await staging.prepare((await exportBackup({ snapshot })).blob));
+	const before = await read();
+	await expect(activate()).rejects.toMatchObject({ code: 'COLLECTION_MISMATCH', restartRequired: false });
+	expect(await read()).toEqual(before);
+	expect((await session.backupSnapshotSource.capture()).dataset.collection).not.toEqual(snapshot.dataset.collection);
+});
+
+it('moves the registry atomically with the Garden pointer and restores it on rollback', async () => {
+	const registry = control.table('collectionRegistry');
+	const before = await registry.toArray();
+	const media = session.mediaDatabaseName;
+	await activate();
+	expect((await read()).activeMediaDatabase).toBe(media);
+	expect(await registry.toArray()).toEqual([{ ...before[0], gardenDatabase: marker.databaseName }]);
+	await change(marker.databaseName);
+	await restart();
+	expect(session.mediaDatabaseName).toBe(media);
+	expect(await registry.toArray()).toEqual(before);
+});
+
+it('accepts Garden alone when registered Media disappears before activation', async () => {
+	const media = session.mediaDatabaseName;
+	await new Dexie(media, dependencies).delete();
+	await activate();
+	expect((await read()).activeMediaDatabase).toBeNull();
+	await restart();
+	expect(session).toMatchObject({ status: 'ready', mediaDatabaseName: null, recovery: { status: 'accepted' } });
+	expect(await exists(media)).toBe(false);
+	expect(await control.table('collectionRegistry').toArray()).toMatchObject([
+		{ gardenDatabase: marker.databaseName, mediaDatabase: media },
+	]);
 });

@@ -9,7 +9,7 @@ import { createGardenDatabase, discoverDatabaseNames } from './gardenDatabase.js
 import { initializeDexieStorage } from './initializeDexieStorage.js';
 import { lockManager } from './testLockManager.js';
 
-let dependencies, source, session;
+let dependencies, source, session, media;
 const start = () => initializeDexieStorage({ dependencies });
 const names = () => discoverDatabaseNames(dependencies);
 const reset = async failure => {
@@ -30,6 +30,7 @@ beforeEach(async () => {
 	dependencies = { indexedDB: new IDBFactory(), IDBKeyRange, locks: lockManager() };
 	session = await start();
 	source = session.databaseName;
+	media = session.mediaDatabaseName;
 	session.close();
 });
 
@@ -52,7 +53,17 @@ it.each(['missing control', 'missing row', 'invalid pointer', 'missing productio
 		await reset(failure);
 		expect(session.status).toBe('ready');
 		expect(session.databaseName).not.toBe(source);
-		expect((await names()).sort()).toEqual(['solace-config', session.databaseName]);
+		expect((await names()).sort()).toEqual(['solace-config', session.databaseName, media, session.mediaDatabaseName].filter(Boolean).sort());
+		const control = await openExisting('solace-config', dependencies);
+		const claims = await control.table('collectionRegistry').toArray();
+		control.close();
+		if (fault === 'missing control') {
+			expect(session.mediaDatabaseName).toBeNull();
+			expect(claims.some(row => row.mediaDatabase === media)).toBe(false);
+		} else {
+			expect(session.mediaDatabaseName).toMatch(/^solace-media-data-/);
+			expect(claims).toContainEqual({ collectionId: expect.any(String), gardenDatabase: null, mediaDatabase: media });
+		}
 		const fresh = createGardenDatabase(session.databaseName, dependencies);
 		expect(await fresh.table('locations').count()).toBe(1);
 		expect(await fresh.table('gardenTypes').count()).toBeGreaterThan(0);
@@ -96,7 +107,7 @@ it.each([['QuotaExceededError', 'INSUFFICIENT_STORAGE'], ['SecurityError', 'STOR
 		await expect(reset(failure)).rejects.toMatchObject({
 			code, diagnostics: { stage: 'storage-verification', exceptions: expect.arrayContaining([expect.objectContaining({ name })]) },
 		});
-		expect((await names()).sort()).toEqual(['solace-config', source]);
+		expect((await names()).sort()).toEqual(['solace-config', source, media]);
 	});
 
 it('preserves unrelated, malformed and schema-mismatched names including a damaged active store', async () => {
@@ -156,7 +167,7 @@ it('rejects a changed orphan inventory before creating control', async () => {
 	await db.open();
 	db.close();
 	await expect(reset(failure)).rejects.toMatchObject({ code: 'RECOVERY_CHANGED' });
-	expect((await names()).sort()).toEqual([source, db.name].sort());
+	expect((await names()).sort()).toEqual([source, db.name, media].sort());
 });
 
 it('fails closed on a foreign control schema', async () => {
@@ -206,7 +217,7 @@ it.each(['activating', 'cleanup-pending'])('resets after unrecoverable %s', asyn
 	expect(failure.error.code).toBe('RESTORE_RECOVERY_FAILED');
 	await reset(failure);
 	expect(session.status).toBe('ready');
-	expect((await names()).sort()).toEqual(['solace-config', session.databaseName]);
+	expect((await names()).sort()).toEqual(['solace-config', session.databaseName, media, session.mediaDatabaseName].filter(Boolean).sort());
 });
 
 it('aborts before reset and removes the disposable database on readback mismatch', async () => {
@@ -220,7 +231,7 @@ it('aborts before reset and removes the disposable database on readback mismatch
 	await expect(reset(failure)).rejects.toMatchObject({
 		code: 'STORAGE_ACCESS_FAILED', diagnostics: { stage: 'storage-verification' },
 	});
-	expect((await names()).sort()).toEqual(['solace-config', source]);
+	expect((await names()).sort()).toEqual(['solace-config', source, media]);
 	expect(await change(table => table.get('main'))).toBeUndefined();
 });
 
@@ -253,7 +264,7 @@ it('preserves an unreadable active database, reports redacted diagnostics and re
 	expect(JSON.stringify(session.unreadable)).not.toContain('private contents');
 	expect(deletion).not.toHaveBeenCalledWith(source);
 	expect(deletion).toHaveBeenCalledWith(peer.name);
-	expect((await names()).sort()).toEqual(['solace-config', source, session.databaseName].sort());
+	expect((await names()).sort()).toEqual(['solace-config', source, session.databaseName, media, session.mediaDatabaseName].sort());
 	session = await session.restart();
 	expect(session.status).toBe('ready');
 });

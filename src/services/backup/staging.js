@@ -46,7 +46,7 @@ export async function planRestore(file, {
 	}
 	const welcome = report.configuration.preferences.showWelcomeAtStartup;
 	const fingerprint = datasetFingerprint(dataset);
-	return { report, storage, warnings, stage };
+	return { report, storage, warnings, stage, collection: { ...dataset.collection[0] } };
 
 	async function stage(adapter, signal) {
 		try {

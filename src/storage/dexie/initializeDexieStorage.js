@@ -1,3 +1,4 @@
+import { activeMedia, finishInitialization } from './mediaDatabase.js';
 import { createCollection, validateCollectionRecord } from '../collection.js';
 import { quotaExceeded } from '../../utils/quotaExceeded.js';
 import { createEmergencyRecovery } from './emergencyRecovery.js';
@@ -15,7 +16,6 @@ import {
 	controlDatabaseExists,
 	createControlDatabase,
 	isInitialConfiguration,
-	markInitializationComplete,
 	validateConfiguration,
 	validateControlSchema,
 } from './controlDatabase.js';
@@ -114,7 +114,7 @@ async function initialize(options, access, locks) {
 	let locationsRepository;
 	let gardenTypesRepository;
 	let initializationStage = 'control-existence';
-	let configuration;
+	let configuration, mediaDatabaseName;
 	let orphanNames;
 	function recover(code, cause) {
 		const result = recoveryRequired(code, initializationStage, cause);
@@ -150,15 +150,20 @@ async function initialize(options, access, locks) {
 	}
 
 	try {
-		initializationStage = 'control-create';
-		controlDatabase = createControlDatabase({
-			dependencies,
-			randomUUID,
-			onStage: (stage) => { initializationStage = stage; },
-		});
-		if (hasControlDatabase) controlDatabase.on('populate', transaction => transaction.abort());
-		initializationStage = 'control-open';
-		await controlDatabase.open();
+		if (hasControlDatabase) {
+			initializationStage = 'control-open';
+			controlDatabase = await openExisting(CONTROL_DATABASE_NAME, dependencies);
+			if (!controlDatabase) return recover('CONTROL_DATABASE_MISSING');
+		} else {
+			initializationStage = 'control-create';
+			controlDatabase = createControlDatabase({
+				dependencies,
+				randomUUID,
+				onStage: (stage) => { initializationStage = stage; },
+			});
+			initializationStage = 'control-open';
+			await controlDatabase.open();
+		}
 		initializationStage = 'control-schema';
 		if (!validateControlSchema(controlDatabase)) {
 			controlDatabase.close();
@@ -210,20 +215,26 @@ async function initialize(options, access, locks) {
 	try {
 		access.requireAccess?.();
 		initializationStage = 'garden-open';
+		const allowCreate = initializationInProgress && configuration.activeMediaDatabase === null &&
+			!(await controlDatabase.table('collectionRegistry').toArray()).some(row =>
+				row.gardenDatabase === configuration.activeDatabase);
 		gardenDatabase ??= await openGarden(configuration.activeDatabase, {
-			allowCreate: initializationInProgress,
+			allowCreate,
 			dependencies,
 		});
 		access.requireAccess?.();
 		const collection = gardenDatabase.table('collection');
-		await gardenDatabase.transaction(initializationInProgress ? 'rw' : 'r', collection, async () => {
+		const collectionId = await gardenDatabase.transaction(initializationInProgress ? 'rw' : 'r', collection, async () => {
 			const records = await collection.toArray();
-			if (!records.length && initializationInProgress) {
-				await collection.add(createCollection());
-				return;
+			if (!records.length && allowCreate) {
+				const record = configuration.recoveryState.collection ?? createCollection();
+				validateCollectionRecord(record);
+				await collection.add(record);
+				return record.collectionId;
 			}
 			if (records.length !== 1) throw new Error('Expected exactly one Garden collection.');
 			validateCollectionRecord(records[0]);
+			return records[0].collectionId;
 		});
 		access.requireAccess?.();
 		initializationStage = 'locations';
@@ -236,8 +247,9 @@ async function initialize(options, access, locks) {
 
 		if (initializationInProgress) {
 			initializationStage = 'configuration-finalize';
-			await markInitializationComplete(controlDatabase, access.freshName, access.requireAccess);
+			configuration = await finishInitialization(controlDatabase, gardenDatabase, collectionId, dependencies, access);
 		}
+		mediaDatabaseName = await activeMedia(controlDatabase, configuration, collectionId, dependencies);
 		initializationStage = 'session-create';
 		const session = createSession();
 		if (configuration.recoveryState?.type === 'cleanup-pending') {
@@ -317,7 +329,7 @@ async function initialize(options, access, locks) {
 						activate(gardenDatabase, marker, dependencies, close, requireAccess), close);
 				} catch (cause) {
 					throw Object.assign(new Error(cause?.message ?? 'Restore activation failed.', { cause }), {
-						restartRequired: !gardenDatabase.isOpen(),
+						code: cause?.code, restartRequired: !gardenDatabase.isOpen(),
 					});
 				}
 			},
@@ -326,6 +338,7 @@ async function initialize(options, access, locks) {
 				return initializeDexieStorage({ dependencies, randomUUID, now, openGarden });
 			},
 			databaseName: configuration.activeDatabase,
+			mediaDatabaseName,
 			backupSnapshotSource: createBackupSnapshotSource(gardenDatabase),
 			repositories,
 			close,

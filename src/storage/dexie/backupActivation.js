@@ -1,7 +1,8 @@
+import { openVerifiedMedia, requireSameCollection, uniqueOwner } from './mediaDatabase.js';
 import { validateBackupDataset } from '../../services/backup/datasetValidation.js';
 import { datasetFingerprint } from '../../services/backup/fingerprint.js';
 import { createStagingAdapter, livePreparation, matchesRestoreMarker } from './backupStaging.js';
-import { openExisting } from './databaseLifecycle.js';
+import { openExisting, openWithTimeout } from './databaseLifecycle.js';
 import { CONTROL_DATABASE_NAME, CONTROL_STORE_NAME, MAIN_CONFIG_ID } from './constants.js';
 import { validateConfiguration, validateControlSchema } from './controlDatabase.js';
 import { validateGardenSchema } from './gardenDatabase.js';
@@ -11,12 +12,13 @@ async function fingerprint(db) {
 	return datasetFingerprint(await restoreDatabase(db).read());
 }
 
-async function verified(name, expected, dependencies) {
+async function verified(name, expected, dependencies, collectionId) {
 	const db = await openExisting(name, dependencies);
 	try {
 		const rows = db && await restoreDatabase(db).read();
 		const validation = rows && validateBackupDataset(rows);
-		if (!validation?.valid || datasetFingerprint(rows) !== expected || !db.isOpen()) {
+		if (!validation?.valid || rows.collection[0].collectionId !== collectionId ||
+			datasetFingerprint(rows) !== expected || !db.isOpen()) {
 			throw new Error('Restore fingerprint verification failed.');
 		}
 		return { database: db, warnings: validation.warnings };
@@ -27,18 +29,38 @@ async function verified(name, expected, dependencies) {
 }
 
 // Recheck both pointers and the complete operation inside every control write.
-function transition(control, expected, changes, connections, requireAccess) {
+function transition(control, expected, changes, connections, requireAccess, media) {
 	const table = control.table(CONTROL_STORE_NAME);
-	return control.transaction('rw', table, async () => {
+	const registry = control.table('collectionRegistry');
+	return control.transaction('rw', table, registry, async () => {
 		const current = await table.get(MAIN_CONFIG_ID);
 		const next = { ...current, ...changes };
 		if (!validateConfiguration(current) || !validateConfiguration(next) ||
 			current.activeDatabase !== expected.activeDatabase ||
+			current.activeMediaDatabase !== expected.activeMediaDatabase ||
 			current.previousDatabase !== expected.previousDatabase ||
 			!matchesRestoreMarker(current.recoveryState, expected.recoveryState) ||
 			connections.some(db => !db.isOpen())) {
 			throw new Error('Restore ownership changed.');
 		}
+		const collectionId = next.recoveryState?.collectionId ?? current.recoveryState?.collectionId;
+		const rows = await registry.toArray();
+		if (next.activeDatabase !== current.activeDatabase) {
+			next.activeMediaDatabase = media?.isOpen() &&
+				uniqueOwner(rows, collectionId, current.activeDatabase, media.name) &&
+				!next.activeDatabase.endsWith(media.name.slice(-36)) ? media.name : null;
+			const owner = rows.find(row => row.collectionId === collectionId);
+			if (rows.some(row => row.gardenDatabase === next.activeDatabase ||
+				(row !== owner && row.gardenDatabase === current.activeDatabase)) ||
+				(current.activeMediaDatabase && owner && owner.gardenDatabase !== current.activeDatabase)) throw new Error('Garden registry conflict.');
+			if (owner?.gardenDatabase === current.activeDatabase) {
+				await registry.update(collectionId, { gardenDatabase: next.activeDatabase });
+			}
+		} else if (next.recoveryState?.deleting && rows.some(row => row.gardenDatabase === current.previousDatabase)) {
+			throw new Error('Previous Garden still claimed.');
+		}
+		if (connections.some(db => !db.isOpen()) ||
+			(media && next.activeMediaDatabase && !media.isOpen())) throw new Error('Restore connection lost.');
 		requireAccess?.();
 		await table.put(next);
 		return next;
@@ -52,25 +74,36 @@ export async function activate(database, marker, dependencies, close, requireAcc
 		throw new Error('Ineligible staging database.');
 	}
 	const control = await openExisting(CONTROL_DATABASE_NAME, dependencies);
-	let source;
+	let source, media;
 	try {
 		if (!control || !validateControlSchema(control)) throw new Error('Invalid control database.');
 		source = await openExisting(database.name, dependencies);
 		if (!source || !database.isOpen()) throw new Error('Original database unavailable.');
+		const { collectionId } = await source.table('collection').get('main');
+		requireSameCollection(collectionId, (await prepared.db.table('collection').get('main')).collectionId);
 		// Stop new repository work. The all-store read queues behind outstanding
 		// IndexedDB writes, including transactions on the closing connection.
 		close();
-		const sourceFingerprint = await fingerprint(source);
-		if (await fingerprint(prepared.db) !== state.fingerprint) throw new Error('Ineligible staging database.');
+		const rows = await restoreDatabase(source).read();
+		requireSameCollection(collectionId, rows.collection[0]?.collectionId);
+		const sourceFingerprint = datasetFingerprint(rows);
+		const incoming = await restoreDatabase(prepared.db).read();
+		if (datasetFingerprint(incoming) !== state.fingerprint) throw new Error('Ineligible staging database.');
+		requireSameCollection(collectionId, incoming.collection[0]?.collectionId);
+		const config = await control.table(CONTROL_STORE_NAME).get(MAIN_CONFIG_ID);
+		const previousMediaDatabase = config.activeMediaDatabase;
+		media = await openVerifiedMedia(previousMediaDatabase, collectionId, dependencies);
 		await transition(control, {
+			activeMediaDatabase: previousMediaDatabase,
 			activeDatabase: database.name, previousDatabase: null, recoveryState: state,
 		}, {
 			activeDatabase: state.databaseName, previousDatabase: database.name,
-			recoveryState: { ...state, type: 'activating', sourceFingerprint },
-		}, [source, prepared.db], requireAccess);
+			recoveryState: { ...state, type: 'activating', collectionId, previousMediaDatabase, sourceFingerprint },
+		}, [source, prepared.db], requireAccess, media);
 		prepared.db.close();
 		return { status: 'restart-required' };
 	} finally {
+		media?.close();
 		source?.close();
 		control?.close();
 	}
@@ -78,19 +111,10 @@ export async function activate(database, marker, dependencies, close, requireAcc
 
 async function retire(control, config, active, dependencies) {
 	const state = config.recoveryState;
-	// A previous blocked deletion may still be queued. Bound the wait and
-	// close a late connection without ever issuing a late delete.
-	let timer;
-	const opening = openExisting(config.previousDatabase, dependencies);
 	let previous;
 	try {
-		previous = await Promise.race([opening, new Promise(resolve => {
-			timer = setTimeout(resolve, 1000);
-		})]);
-		if (previous === undefined) {
-			opening.then(db => db?.close(), () => {});
-			return config;
-		}
+		previous = await openWithTimeout(config.previousDatabase, dependencies);
+		if (previous === undefined) return config;
 		if (previous) {
 			// Once a deletion may have run, a surviving name could be a
 			// replacement even if every record matches. Only reconcile absence.
@@ -112,7 +136,6 @@ async function retire(control, config, active, dependencies) {
 		// Deletion and marker clearance are independently retryable.
 		return config;
 	} finally {
-		clearTimeout(timer);
 		previous?.close();
 	}
 }
@@ -129,13 +152,18 @@ export async function recoverRestore(control, config, dependencies) {
 		}
 		if (state.type === 'activating') {
 			try {
-				({ database, warnings } = await verified(config.activeDatabase, state.fingerprint, dependencies));
+				({ database, warnings } = await verified(config.activeDatabase, state.fingerprint, dependencies, state.collectionId));
 			} catch {
-				({ database } = await verified(config.previousDatabase, state.sourceFingerprint, dependencies));
-				const configuration = await transition(control, config, {
-					activeDatabase: config.previousDatabase, previousDatabase: null, recoveryState: null,
-				}, [database]);
-				return { configuration, database, recovery: { status: 'rolled-back' } };
+				({ database } = await verified(config.previousDatabase, state.sourceFingerprint, dependencies, state.collectionId));
+				const media = await openVerifiedMedia(state.previousMediaDatabase, state.collectionId, dependencies);
+				try {
+					const configuration = await transition(control, config, {
+						activeDatabase: config.previousDatabase, previousDatabase: null, recoveryState: null,
+					}, [database], undefined, media);
+					return { configuration, database, recovery: { status: 'rolled-back' } };
+				} finally {
+					media?.close();
+				}
 			}
 			config = await transition(control, config, {
 				recoveryState: { ...state, type: 'cleanup-pending' },
@@ -144,8 +172,9 @@ export async function recoverRestore(control, config, dependencies) {
 		} else {
 			// Accepted data may already contain new user writes.
 			database = await openExisting(config.activeDatabase, dependencies);
-			const validation = database && validateBackupDataset(await restoreDatabase(database).read());
-			if (!validation?.valid) {
+			const rows = database && await restoreDatabase(database).read();
+			const validation = rows && validateBackupDataset(rows);
+			if (!validation?.valid || rows.collection[0].collectionId !== state.collectionId) {
 				throw new Error('Accepted database unavailable.');
 			}
 			warnings = validation.warnings;
@@ -166,6 +195,7 @@ export async function finishRestoreCleanup(control, config, database, dependenci
 	const current = await control.table(CONTROL_STORE_NAME).get(MAIN_CONFIG_ID);
 	if (!validateConfiguration(current) || current.activeDatabase !== configuration.activeDatabase ||
 		current.previousDatabase !== configuration.previousDatabase ||
+		current.activeMediaDatabase !== configuration.activeMediaDatabase ||
 		!matchesRestoreMarker(current.recoveryState, configuration.recoveryState) ||
 		!database.isOpen()) throw new Error('Cleanup ownership changed.');
 	return { status: configuration.previousDatabase ? 'cleanup-pending' : 'accepted' };

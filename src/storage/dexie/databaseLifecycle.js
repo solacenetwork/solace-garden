@@ -19,6 +19,22 @@ export async function openExisting(name, dependencies) {
 	}
 }
 
+// A pending deletion or upgrade can indefinitely queue a later open.
+// Distinguish a timeout (undefined) from confirmed absence (null).
+export async function openWithTimeout(name, dependencies) {
+	let timer;
+	const opening = openExisting(name, dependencies);
+	try {
+		const db = await Promise.race([opening, new Promise(resolve => {
+			timer = setTimeout(resolve, 1000);
+		})]);
+		if (db === undefined) opening.then(late => late?.close(), () => {});
+		return db;
+	} finally {
+		clearTimeout(timer);
+	}
+}
+
 // A delete may still complete after a blocked notification. Never retry
 // against the name alone.
 export async function removeOpenDatabase(db) {

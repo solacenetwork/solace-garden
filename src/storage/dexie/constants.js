@@ -1,5 +1,5 @@
 export const CONTROL_DATABASE_NAME = 'solace-config';
-export const CONTROL_DATABASE_VERSION = 1;
+export const CONTROL_DATABASE_VERSION = 2;
 export const CONTROL_STORE_NAME = 'configuration';
 export const MAIN_CONFIG_ID = 'main';
 export const CONFIG_VERSION = 1;

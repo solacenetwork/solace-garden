@@ -1,3 +1,4 @@
+import { requireSameCollection } from './mediaDatabase.js';
 import { resetAndRestore as restoreEmergencyBackup } from '../../services/backup/emergencyRestore.js';
 import { createStagingAdapter } from './backupStaging.js';
 import { quotaExceeded } from '../../utils/quotaExceeded.js';
@@ -45,8 +46,6 @@ function sameRecord(left, right) {
 
 function checkControlSchema(control) {
 	if (!validateControlSchema(control)) throw new Error('Unrecognized control database.');
-	const store = control.backendDB().transaction(CONTROL_STORE_NAME).objectStore(CONTROL_STORE_NAME);
-	if (store.keyPath !== 'id' || store.autoIncrement || store.indexNames.length) throw changed();
 }
 
 async function checkControl(dependencies, expected) {
@@ -77,11 +76,15 @@ function potentiallyUnreadable(error, seen = new Set()) {
 		(!error.inner || potentiallyUnreadable(error.inner, seen));
 }
 
-async function replaceStorage({ dependencies, randomUUID }, expected, requireAccess, beginReset) {
+async function replaceStorage({ dependencies, randomUUID }, expected, requireAccess, beginReset, collection) {
 	const names = await discoverDatabaseNames(dependencies);
 	if (expected.orphanNames && !sameRecord(findGardenDatabaseNames(names).sort(), expected.orphanNames)) throw changed();
 	if (expected.code === 'GARDEN_DATABASE_MISSING' && names.includes(expected.configuration.activeDatabase)) throw changed();
 	const fresh = createInitialConfig(randomUUID);
+	if (collection) {
+		fresh.recoveryState.collection = collection;
+		if (expected.configuration?.activeMediaDatabase) fresh.recoveryState.skipMedia = true;
+	}
 	if (!isGardenDatabaseName(fresh.activeDatabase) || names.includes(fresh.activeDatabase)) throw changed();
 	let current = expected.configuration;
 	const state = current?.recoveryState;
@@ -96,6 +99,28 @@ async function replaceStorage({ dependencies, randomUUID }, expected, requireAcc
 	try {
 		if (Boolean(control) !== expected.hasControlDatabase) throw changed();
 		requireAccess();
+		if (collection) {
+			// With a damaged or absent control record, a surviving Garden may
+			// be the only remaining evidence of the outgoing collection.
+			for (const name of findGardenDatabaseNames(names)) {
+				if (!isGardenDatabaseName(name) || excluded.has(name)) continue;
+				let candidate;
+				try {
+					candidate = await openExisting(name, dependencies);
+					if (!candidate || !validateGardenSchema(candidate)) continue;
+					const record = await candidate.table('collection').get('main');
+					if (record?.collectionId) {
+						requireSameCollection(record.collectionId, collection.collectionId);
+						fresh.recoveryState.skipMedia = true;
+					}
+				} catch (error) {
+					if (!potentiallyUnreadable(error)) throw error;
+				} finally {
+					candidate?.close();
+				}
+			}
+			requireAccess();
+		}
 		if (!control) {
 			beginReset();
 			let created = false;
@@ -107,16 +132,23 @@ async function replaceStorage({ dependencies, randomUUID }, expected, requireAcc
 		}
 		checkControlSchema(control);
 		const table = control.table(CONTROL_STORE_NAME);
+		const registry = control.table('collectionRegistry');
 
 		// A reset marker is deliberately invalid for ordinary startup. A crash
 		// cannot cause startup to adopt a partially retired restore pair.
 		async function replaceMain(next) {
 			requireAccess();
 			if (!control.isOpen()) throw changed();
-			await control.transaction('rw', table, async () => {
+			await control.transaction('rw', table, registry, async () => {
 				const row = await table.get(MAIN_CONFIG_ID);
 				if (!sameRecord(row, current) ||
 					await table.count() !== (row === undefined ? 0 : 1)) throw changed();
+				for (const entry of await registry.toArray()) {
+					if (collection && entry.gardenDatabase !== null) requireSameCollection(entry.collectionId, collection.collectionId);
+					if (isGardenDatabaseName(entry.gardenDatabase) && !names.includes(entry.gardenDatabase)) {
+						await registry.update(entry.collectionId, { gardenDatabase: null });
+					}
+				}
 				requireAccess();
 				beginReset();
 				await table.put(next);
@@ -166,6 +198,7 @@ async function replaceStorage({ dependencies, randomUUID }, expected, requireAcc
 				excluded.add(name);
 				requireAccess();
 				await removeOpenDatabase(db);
+				names.splice(names.indexOf(name), 1);
 			} finally {
 				db.close();
 			}
@@ -231,7 +264,7 @@ async function emergencyReset(options, expected, access, locks, initialize, work
 				stage = 'factory-reset';
 				requireAccess();
 				return withStagingLock(locks, async () => {
-					const { freshName, ...report } = await replaceStorage(options, expected, requireAccess, beginReset);
+					const { freshName, ...report } = await replaceStorage(options, expected, requireAccess, beginReset, workflow?.collection);
 					if (!workflow) return report;
 					requireAccess();
 					stage = 'first-run';
@@ -265,7 +298,7 @@ async function emergencyReset(options, expected, access, locks, initialize, work
 	} catch (cause) {
 		if (stage === 'restore') throw cause;
 		const code = quotaExceeded(cause) || cause.storageCode === 'INSUFFICIENT_STORAGE' ? 'INSUFFICIENT_STORAGE' :
-			cause.code === 'RECOVERY_CHANGED' ? cause.code :
+			['RECOVERY_CHANGED', 'COLLECTION_MISMATCH'].includes(cause.code) ? cause.code :
 				stage === 'application-access' ? 'EXCLUSIVE_ACCESS_REQUIRED' : 'STORAGE_ACCESS_FAILED';
 		throw Object.assign(new Error('Garden reset could not finish.', { cause }), {
 			code, restartRequired: started, diagnostics: startupDiagnostics(code, stage, cause),

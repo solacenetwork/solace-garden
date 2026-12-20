@@ -65,7 +65,7 @@ it('verifies the selected archive in a separate production database and keeps th
 	await expect(recovery.discard({ ...marker, databaseName: active.databaseName })).rejects.toThrow(/ownership/);
 	await recovery.discard(marker);
 	expect(await config()).toEqual(initial);
-	expect(await names()).toEqual(['solace-config', active.databaseName]);
+	expect(await names()).toEqual(['solace-config', active.databaseName, active.mediaDatabaseName]);
 });
 
 it('requires explicit continuation and validates the newly supplied bytes before estimating again', async () => {
@@ -73,7 +73,7 @@ it('requires explicit continuation and validates the newly supplied bytes before
 	expect(await service.prepare(file)).toMatchObject({ status: 'confirmation-required',
 		storage: { status: 'insufficient', requiredBytes: payloadBytes * 3 } });
 	expect(await config()).toEqual(initial);
-	expect(await names()).toHaveLength(2);
+	expect(await names()).toHaveLength(3);
 	await expect(service.prepare(new Blob(['bad']), { continueIfInsufficient: true })).rejects.toMatchObject({ code: 'INVALID_BACKUP' });
 	expect(estimate).toHaveBeenCalledTimes(1);
 	const result = await service.prepare(file, { continueIfInsufficient: true });
@@ -112,7 +112,7 @@ it.each(['quota', 'cancel', 'mismatch'])('discards owned staging on %s', async f
 	await expect(service.prepare(file, { signal: controller.signal })).rejects.toMatchObject(
 		fault === 'cancel' ? { name: 'AbortError' } : { code: fault === 'quota' ? 'STAGING_QUOTA' : 'STAGING_MISMATCH' });
 	expect(await config()).toEqual(initial);
-	expect(await names()).toHaveLength(2);
+	expect(await names()).toHaveLength(3);
 });
 
 it('rejects uncertain ownership, recovers interrupted writes and clears missing targets without sweeping', async () => {
@@ -169,7 +169,7 @@ it('cancels during estimation before touching staging storage', async () => {
 	estimate.mockImplementation(() => controller.abort());
 	await expect(staging.prepare(file, { signal: controller.signal })).rejects.toMatchObject({ name: 'AbortError' });
 	expect(await config()).toEqual(initial);
-	expect(await names()).toHaveLength(2);
+	expect(await names()).toHaveLength(3);
 });
 
 it('fingerprints by ID and property name while preserving array order, fields, nulls and signed zero', () => {

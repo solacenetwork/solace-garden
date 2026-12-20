@@ -82,6 +82,7 @@ describe('Dexie storage initialization', () => {
 			id: 'main',
 			configVersion: 1,
 			activeDatabase: result.databaseName,
+			activeMediaDatabase: expect.stringMatching(/^solace-media-data-/),
 			previousDatabase: null,
 			recoveryState: null,
 		});
@@ -421,7 +422,7 @@ describe('Dexie storage initialization', () => {
 			status: 'recovery-required',
 			error: { code: 'CONFIGURATION_INVALID' },
 		});
-		expect(await indexedDB.databases()).toHaveLength(2);
+		expect(await indexedDB.databases()).toHaveLength(3);
 	});
 
 	it('does not replace a missing database referenced by valid configuration', async () => {
@@ -439,6 +440,7 @@ describe('Dexie storage initialization', () => {
 		expect((await readConfiguration()).activeDatabase).toBe(databaseName);
 		expect(await indexedDB.databases()).toEqual([
 			expect.objectContaining({ name: CONTROL_DATABASE_NAME }),
+			expect.objectContaining({ name: initial.mediaDatabaseName }),
 		]);
 	});
 
@@ -458,7 +460,7 @@ describe('Dexie storage initialization', () => {
 			error: { code: 'GARDEN_OPEN_FAILED' },
 		});
 		expect((await readConfiguration()).activeDatabase).toBe(databaseName);
-		expect(await indexedDB.databases()).toHaveLength(2);
+		expect(await indexedDB.databases()).toHaveLength(3);
 	});
 
 	it('retries an interrupted first initialization using the same pointer', async () => {
@@ -534,7 +536,7 @@ describe('Dexie storage initialization', () => {
 		expect(result.error).toMatchObject({ code: 'CONTROL_OPEN_FAILED', diagnostics: { stage: 'control-open' } });
 		expect(deletion).not.toHaveBeenCalled();
 		expect((await readConfiguration()).activeDatabase).toBe(first.databaseName);
-		expect(await indexedDB.databases()).toHaveLength(2);
+		expect(await indexedDB.databases()).toHaveLength(3);
 		deletion.mockRestore();
 	});
 
