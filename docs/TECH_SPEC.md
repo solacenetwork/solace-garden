@@ -256,6 +256,21 @@ flowchart TB
 - Optional `deviceName` belongs to the local device. Restore retains it by default. Defer device and collection naming controls, filename customization and collection switching.
 - Garden owns `media`, `gardenMedia` and `tags`. Each media record starts with `tagIds: []`. Validate distinct references to existing definitions on write and restore. Preserve assignments even when photos are offline. Defer the predefined catalog, picker, management and filtering to 8M. Other record types can adopt tags separately.
 
+#### 8J1B Media database ownership
+
+**Accepted design, December 20, 2026.** Provision Media storage during new collection initialization, before the first photo import. Generate an independent physical UUID. Store a singleton identity record containing the Media database UUID, collection UUID and creation time. Verify the new database before publishing its association.
+
+Maintain a local `collectionRegistry` store in `solace-config`, keyed by `collectionId`. Each entry associates physical `gardenDatabase` and `mediaDatabase` names. Allow a null Garden reference when only preserved media remains. Derive the active association from the main record’s pointers. Keep registry data and physical names out of portable archives.
+
+| Situation | Required behavior |
+| --- | --- |
+| Existing registered Media database | Open without creating or upgrading. Verify schema, singleton identity, physical UUID and registry ownership against the intended collection before use. Names and device labels cannot establish ownership. |
+| Same collection restored | Reuse verified media. Update the Garden association and retain the previous mapping for rollback. |
+| Different collection restored | Preserve outgoing media. Reuse only a verified incoming association or provision storage for a genuinely new collection. Detect the mismatch for later review. |
+| Missing registered database, unregistered candidate, conflicting claims or failed verification | Preserve evidence. Never silently adopt, recreate, merge or delete. Keep media unavailable and allow safe Garden-only use where possible. |
+
+Commit registry and active pointer changes together in the control database. Rollback must restore the prior association. Preserve 8H Garden retirement safeguards and clear obsolete Garden references when retired. Never retire media during Garden replacement or emergency recovery. Handle interrupted provisioning without exposing unverified media. Keep only one collection active in V1. See [Collection Switcher](PARKING_LOT.md#collection-switcher-v2-candidate) for the deferred V2 proposal.
+
 #### Media availability and recovery
 
 Derive availability from the current Garden records, verified collection identity and local image pairs. An older Garden backup may lack metadata for newer photographs.
@@ -395,7 +410,7 @@ One search entry point with scopes: Garden (default), Lists/Notes, Calendar, Jou
 
 Both manifests carry `collectionId`, `collectionName`, `exportedAt` and optional `sourceDeviceName` for display. Match by collection ID, then verify media IDs and contents independently. Matching IDs do not imply identical snapshots. Never rely on filenames, device names or physical database names. A Garden archive can be restored without a Media archive.
 
-Garden activation, rollback and cleanup must preserve local media. Detect a different collection before activation. Require explicit review on a dedicated Media Manager page and confirmation before proceeding. Never silently switch, merge, delete or attach unrelated media. Cancel safely without replacing active data. The route path, inactive collection registry, selection or creation of a Media database and detailed mismatch workflow remain open.
+Garden activation, rollback and cleanup must preserve local media. Detect a different collection before activation. Require explicit review on a dedicated Media Manager page and confirmation before proceeding. Never silently switch, merge, delete or attach unrelated media. Cancel safely without replacing active data. Follow the [8J1B ownership contract](#8j1b-media-database-ownership). The route path and detailed mismatch workflow remain open for 8J7.
 
 Application-level services own long-running operations, cancellation and authorization. Expose observable status, progress and review needs through Preact Signals. SPA navigation must preserve the operation and let newly mounted components read current state. Keep live handles, archive contents and authorization private to the service. Coordinate competing operations and PWA updates. On reload use durable recovery and fresh validation where required. A signal cannot authorize activation or resume an abandoned session.
 
