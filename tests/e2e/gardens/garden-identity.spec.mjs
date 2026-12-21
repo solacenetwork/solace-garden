@@ -254,14 +254,46 @@ test('mobile palettes fit two colors per row and keep chevrons aligned and savin
   for (const title of ['Icon', 'Ring Color']) {
     const summary = panel(page, title).locator('summary');
     await expect(summary.locator('.accordion-icon')).toBeVisible();
-    const aligned = await summary.evaluate(element => {
-      const arrow = element.querySelector('.accordion-icon').getBoundingClientRect();
+    const alignment = await summary.evaluate(element => {
+      const arrow = element.querySelector('.accordion-icon');
+      const label = element.querySelector('.garden-create__accordion-title');
       const rect = element.getBoundingClientRect();
-      const right = rect.right - parseFloat(getComputedStyle(element).paddingRight);
-      return Math.abs(arrow.right - right) < 2
-        && Math.abs(arrow.y + arrow.height / 2 - rect.y - rect.height / 2) < 2;
+      const arrowRect = arrow.getBoundingClientRect();
+      const labelRect = label.getBoundingClientRect();
+      const arrowCenterY = arrowRect.y + arrowRect.height / 2;
+      const paddingRight = parseFloat(getComputedStyle(element).paddingRight);
+      const sharedOffsetParent = arrow.offsetParent === element.offsetParent;
+      const expectedRight = element.offsetLeft + element.offsetWidth - paddingRight;
+      const layoutRight = arrow.offsetLeft + arrow.offsetWidth;
+      const rightDelta = layoutRight - expectedRight;
+      const verticalDelta = arrowCenterY - rect.y - rect.height / 2;
+      const labelRowDelta = arrowCenterY - labelRect.y - labelRect.height / 2;
+      const details = value => Math.round(value * 100) / 100;
+      return {
+        aligned: sharedOffsetParent
+          && Math.abs(rightDelta) < 2
+          && Math.abs(verticalDelta) < 2
+          && Math.abs(labelRowDelta) < 2,
+        header: { x: details(rect.x), y: details(rect.y), width: details(rect.width), height: details(rect.height) },
+        label: { x: details(labelRect.x), y: details(labelRect.y), width: details(labelRect.width), height: details(labelRect.height) },
+        chevron: {
+          x: details(arrowRect.x),
+          y: details(arrowRect.y),
+          width: details(arrowRect.width),
+          height: details(arrowRect.height),
+          layoutRight: details(layoutRight),
+          sharedOffsetParent,
+          transform: getComputedStyle(arrow).transform,
+        },
+        deltas: {
+          layoutRight: details(rightDelta),
+          transformedBoundingRight: details(arrowRect.right - rect.right + paddingRight),
+          verticalCenter: details(verticalDelta),
+          labelRowCenter: details(labelRowDelta),
+        },
+      };
     });
-    expect(aligned).toBe(true);
+    expect(alignment.aligned, `${title} accordion chevron alignment at 390x844: ${JSON.stringify(alignment)}`).toBe(true);
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   const save = page.getByRole('button', { name: 'Save Changes', exact: true });
