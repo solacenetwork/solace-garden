@@ -382,6 +382,8 @@ The isolated backup prototype and production current-data foundation are now pla
 
 ## Future candidate: External support and knowledge base
 
+Collect draft questions and answers in [SUPPORT_FAQs.md](SUPPORT_FAQs.md) until the support site is ready.
+
 **Status:** Parked idea (November 2026), not a V1 launch requirement or committed platform choice.
 
 - Keep the Garden PWA focused on gardening and offline use. Retain brief, essential in-app help (especially backup/restore and other tasks users may need while offline), while putting longer tutorials, FAQs, troubleshooting, and support contact/tickets on a separately maintained support website.
