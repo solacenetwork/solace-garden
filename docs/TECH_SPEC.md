@@ -38,7 +38,7 @@
 | dexie-react-hooks | Installed | Reactive queries through Preact compatibility |
 | preact-iso | Implemented | Routing |
 | vite-plugin-pwa 2 / Workbox generateSW | Implemented; prior offline/PWA acceptance | Prompt-based updates; see Section 8 |
-| FilePond + image plugins | 8J pending | Local file import, resized display+thumbnail variants without server upload; verify Preact integration |
+| Native browser file input | Approved for 8J2D | Select local photographs for the existing offline import service |
 | lightGallery | Installed; 8J integration pending | Gallery/lightbox viewing; GPLv3 compatible with this project's license |
 | @zip.js/zip.js | 2.25.1 exact; selected December 2, 2026; integrated in the backup services | Browser-native ZIP packing and unpacking for SGA backup/import, strict inspection and bounded extraction; media memory testing remains pending |
 | Tiptap 3 open-source core | **Selected for Journal v1**; integration testing pending | Vanilla JavaScript editor engine within custom Preact/Bootstrap UI; structured JSON and custom media node; no React wrapper required |
@@ -330,7 +330,7 @@ Media saves and permanent deletions expose phases and disable cancellation throu
 
 #### 8J2 photograph import
 
-Approved V1 design, offline throughout. FilePond remains a candidate for selection and queue presentation. The application owns sequential processing, one file at a time.
+Approved V1 design, offline throughout. 8J2D will use a native browser file input and pass the selection to `session.media.importPhotos()`. The application validates and processes one file at a time and reports progress through the shared operation service.
 
 - **8J2A — Input and orientation.** Accept JPEG (.jpg, .jpeg), static PNG and static WebP. Check file content and actual decodability. Treat filenames and MIME types as hints. Skip unsupported formats, including APNG and animated WebP, with a reason. Report undecodable files individually so other files can proceed. Apply orientation exactly once, accounting for native decoder behavior, including mirrored orientations.
 - **Dates.** Prefer ExifReader for local EXIF extraction before transformation. Preserve valid DateTimeOriginal calendar and clock fields as written, without timezone conversion. If absent or invalid, use the local calendar date of a usable file lastModified value, then the local import date. Set photoTime to null for fallbacks. Record photoDateSource as `exif`, `file` or `import` and derive year from photoDate. Keep importedAt in UTC. Missing or malformed metadata alone must not reject a decodable image. Retain no raw EXIF or GPS data. Later manual correction uses `manual`.
@@ -754,7 +754,7 @@ Production procedure: complete automated verification and review; commit and pus
 
 1. **Garden creation:** Implemented and accepted through UI Redesign Step 9. Retain regression coverage; do not reopen completed creation workflows absent a new defect or scoped requirement.
 2. **PlantDB:** Bundle archived JSON and optimized reference thumbnails; update asset paths, verify Preact Context/provider and single-fetch behavior, precache offline assets, handle missing plant IDs and broken images, and test image bundle size. Server publishing/version manifests belong to a separate future PlantDB specification.
-3. **Gallery implementation:** Confirm FilePond no-network variant handling, lightGallery integration, image format/quality/target dimensions, thumbnail performance and metadata extraction.
+3. **Gallery implementation:** Verify native file selection and offline import on target devices, lightGallery integration, display and thumbnail output, thumbnail performance and metadata extraction.
 4. **Storage budget.** Validate the [approved device-local limits](#8j2c-import-safeguards), warnings and actual quota handling on target browsers.
 5. **Journal:** Tiptap vanilla integration and custom node proof of concept; precise JSON schema/document migration, sanitization, dirty-state detection and accessible image/caption rendering.
 6. **Calendar:** FullCalendar/RRule Preact proof of concept; date/time/recurrence boundaries, permission UX, notification fallbacks, occurrence-level deduplication and running-app reliability.

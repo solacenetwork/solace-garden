@@ -21,7 +21,7 @@ Keep Gallery as the navigation destination. Reuse its grid, filters and selectio
 
 ## Reusable Media Picker
 
-Design for one photo or a handful (typically 5–10) while supporting larger batches. The Media Manager manages the whole collection. Editors use a shared picker with **Add Photos** and **Media Library**. Offer camera capture where supported. Reuse the same grid and import service. No title, tags, configuration or duplicate decisions are required to import.
+Design for one photo or a handful (typically 5–10) while supporting larger batches. The Media Manager manages the whole collection. Editors use a shared picker with **Add Photos** and **Media Library**. For 8J2D, **Add Photos** will use native browser file selection and pass the selected files to [the shared import service](TECH_SPEC.md#8j2c-import-safeguards) for validation, processing and storage. Offer camera capture where supported. Reuse the same grid. No title, tags, configuration or duplicate decisions are required to import.
 
 - Let the caller supply single or multiple selection, current IDs and a contextual action label. Return media IDs. The caller owns references and when they are saved.
 - In Garden creation and Details editing, choose or replace a single cover. Removing it restores the placeholder. For Garden photos, support multiple selection, a thumbnail strip and **View All** filtered to that Garden. Unlinking leaves the library photo intact.

@@ -291,7 +291,7 @@ If future versions synchronize collections across devices, evaluate how to disti
 **Accepted December 19, 2026.** [8I selected native Canvas WebP](TECH_SPEC.md#8i3-encoder-decision). The [comparison results](TESTING_NOTES.md#8i-webp-benchmark-acceptance) remain available after removal of the comparison tool and its codec. Keep the development sample photographs until release preparation.
 
 - **Not preferred for browser runtime:** `imagemin-webp` is a Node/native-`cwebp` build-time option. `@stacksjs/ts-webp` (pure TypeScript, MIT, early 0.x) is an interesting portable fallback, but its simplified lossy encoder is explicitly not as compression-efficient as `cwebp`, and the source's preferred system-binary pathway is not available in an installed browser PWA.
-- **Research outcome:** Keep FilePond for selection/validation/preview rather than relying on its concurrent variants or undocumented WebP behavior. Process each image sequentially and generate the thumbnail from the display derivative; see `TECH_SPEC.md` for the proposed pipeline, storage/EXIF concerns, and real-device acceptance questions.
+- **Research outcome:** The [application pipeline](TECH_SPEC.md#8j2-photograph-import) processes images sequentially and generates each thumbnail from the display derivative. The original picker recommendation was superseded by the 8J2D decision to use native browser file selection.
 
 ## Future Wizard UX and diagnostics refinements (post-V1 candidates)
 

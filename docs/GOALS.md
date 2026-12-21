@@ -188,7 +188,7 @@ Garden v1 will use **one local media collection** with context-specific views:
 - Allow Journal entries to reuse photographs from the shared collection without unnecessary duplicate image storage.
 - Include associated photos in complete SGA backup and restore.
 
-The initial Gallery does not require separate free-form albums or a full media-management suite. **FilePond** is the preferred file-selection/preview/validation interface, **lightGallery** the viewing candidate, and **Dexie** the selected local database. [8I selected native Canvas WebP](TECH_SPEC.md#8i3-encoder-decision) for sequential offline encoding. Future versions may provide missing-image identification and re-upload-based restoration, potentially assisted by image fingerprints, with user confirmation. Network uploads and server archival are **not v1 requirements**.
+The initial Gallery does not require separate free-form albums or a full media-management suite. The Gallery will use native browser file selection and the application’s photograph import service. **lightGallery** remains the viewing candidate and **Dexie** provides local storage. [8I selected native Canvas WebP](TECH_SPEC.md#8i3-encoder-decision) for sequential offline encoding. Future versions may provide missing-image identification and re-upload-based restoration, potentially assisted by image fingerprints, with user confirmation. Network uploads and server archival are **not v1 requirements**.
 
 ### 2.9 Current and Previous Gardens
 

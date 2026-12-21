@@ -152,7 +152,7 @@ See the [Gallery, Media Manager and Data Storage workflow and visual references]
 | 8J2A | [Input validation, decoding, orientation and photograph dates](TECH_SPEC.md#8j2-photograph-import). |
 | 8J2B | Native Canvas WebP display and thumbnail processing. |
 | 8J2C | [Sequential imports and safeguards](TECH_SPEC.md#8j2c-import-safeguards), verified duplicate skipping, cancellation and recovery. |
-| 8J2D | Import controls, progress, cancellation and summaries for the [shared picker](MEDIA_UI.md#reusable-media-picker). |
+| 8J2D | Native browser file selection, progress, cancellation and summaries for the [shared picker](MEDIA_UI.md#reusable-media-picker). |
 | 8J2E | Desktop and mobile acceptance including S22 batches, persistence, offline reopening, interruption, storage pressure, navigation and lock contention. |
 | 8J3 | Gallery browsing and viewing, including placeholders for unavailable or deleted media. |
 | 8J4 | Garden associations, thumbnails and layouts without duplicating photos. |
@@ -163,7 +163,7 @@ See the [Gallery, Media Manager and Data Storage workflow and visual references]
 
 Extend backup coverage alongside new records. Complete it within 8J before Journal integration. Defer collection switching, naming controls and interactive photo recovery. Use 8J1D failure handling and resolve inactive media ownership before enabling dependent workflows.
 
-**8J pre-implementation research (November 21, 2026; read-only):** Feasibility audit confirmed existing FilePond, Dexie, lightGallery and browser Blob capabilities but identified concurrency, EXIF capture-date and mobile memory/quota risks. FilePond should handle selection/validation/preview while application-controlled sequential processing generates display and thumbnail variants. The completed 8I benchmark selected native Canvas WebP. Detailed tradeoffs, data-contract questions and mobile acceptance checks are in [TECH_SPEC.md](TECH_SPEC.md). 8J remains pending.
+**8J pre-implementation research (November 21, 2026; read-only):** Feasibility audit confirmed existing FilePond, Dexie, lightGallery and browser Blob capabilities but identified concurrency, EXIF capture-date and mobile memory/quota risks. The completed 8I benchmark selected native Canvas WebP. The 8J2D decision supersedes the original picker proposal with native browser file selection. The [application import service](TECH_SPEC.md#8j2c-import-safeguards) handles validation and sequential display and thumbnail generation.
 
 **Implementation guardrails:** Keep every sub-milestone independently reviewable, test UI → service → Dexie and persistence across reloads, and apply slice-appropriate basic functional acceptance; reserve exhaustive cross-feature/device end-to-end browser/PWA acceptance for each feature milestone's final integration gate (8E8 for Gardens). Calendar recurrence merits early isolated testing even though complete Calendar is later. Backup manifest/versioning principles begin in 8A; SGA foundation arrives in 8H before media, expands in 8J–8L and 8O–8Q, and receives integrated reliability acceptance at 8N. Garden creation must precede plant groups, media services must precede Journal image integration, and photo-selector/camera behavior belongs to its later media milestone.
 
