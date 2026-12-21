@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { useLocation } from 'preact-iso';
 import { GardenCreationBreadcrumb } from '../../components/GardenCreationBreadcrumb.jsx';
-import { GardenCreationIdentitySections } from '../../components/GardenIdentityChoices.jsx';
+import { GardenVisualIdentity } from '../../components/GardenVisualIdentity.jsx';
 import { PageHeader } from '../../components/PageHeader.jsx';
 import { useStorage } from '../../context/StorageContext.jsx';
 import { createGardenTemplatesService } from '../../services/gardenTemplates.js';
@@ -382,19 +382,13 @@ export function QuickStartGardenView({
 					{errors.subtitle && <div id="garden-subtitle-error" class="invalid-feedback">{errors.subtitle}</div>}
 				</div>
 
-				<GardenCreationIdentitySections
+				<GardenVisualIdentity
 					fields={values}
 					errors={errors}
 					onChange={onChange}
 					disabled={saving}
 					idPrefix="garden"
 				/>
-
-				<div class="form-field">
-					<label class="form-label" for="garden-thumbnail">Garden Image <span class="garden-create__optional">(optional)</span></label>
-					<input id="garden-thumbnail" class="form-control" type="file" accept="image/*" disabled aria-describedby="garden-thumbnail-help" />
-					<p id="garden-thumbnail-help" class="form-text">Garden image selection will be available after Gallery and media support is implemented.</p>
-				</div>
 
 				<fieldset class="garden-create__status">
 					<legend>Status</legend>

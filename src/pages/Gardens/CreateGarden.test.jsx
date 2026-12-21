@@ -201,13 +201,12 @@ describe('Quick Start Garden creation', () => {
 			(child) => child && typeof child === 'object'
 		);
 
-		expect(sections.slice(0, 5).map((child) =>
+		expect(sections.slice(0, 4).map((child) =>
 			visibleText(child).trim().split(/\s+/).slice(0, 2).join(' ')
 		)).toEqual([
 			'Garden Name',
 			'Subtitle (optional)',
-			'Icon (optional)',
-			'Garden Image',
+			'Visual Identity',
 			'Status Planned',
 		]);
 
@@ -225,15 +224,15 @@ describe('Quick Start Garden creation', () => {
 			);
 			return visibleText(summary).trim().replace(/\s+/g, ' ');
 		})).toEqual([
-			'Icon (optional) Choose icon',
-			'Ring Color (optional) Choose color',
+			'Icon Choose icon',
+			'Ring Color Choose color',
 		]);
 		expect(identitySections.every((section) => nodes(section).some(
 			({ props }) => props.class === 'accordion-icon bi bi-chevron-down' && props['aria-hidden'] === 'true'
 		))).toBe(true);
 
 		const thumbnail = nodes(form).find(
-			({ props }) => props.id === 'garden-thumbnail'
+			({ props }) => props.id === 'garden-image'
 		);
 		expect(thumbnail.props).toMatchObject({
 			type: 'file',

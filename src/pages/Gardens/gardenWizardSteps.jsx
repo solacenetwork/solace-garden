@@ -1,4 +1,4 @@
-import { GardenCreationIdentitySections } from '../../components/GardenIdentityChoices.jsx';
+import { GardenVisualIdentity } from '../../components/GardenVisualIdentity.jsx';
 import { GardenTypeSelector } from '../../components/GardenTypeSelector.jsx';
 import { validateBootstrapIconName, validateGardenColor } from '../../gardenIdentity.js';
 import { DEFAULT_LOCATION_ID } from '../../services/locations.js';
@@ -22,20 +22,13 @@ export function GardenWizardIdentityStep({ fields, errors, onChange, disabled, i
 				<label class="form-label" for={id('subtitle')}>Subtitle <span>(optional)</span></label>
 				<input id={id('subtitle')} class={`form-control${errors.subtitle ? ' is-invalid' : ''}`} type="text" value={fields.subtitle} disabled={disabled} onInput={(event) => onChange('subtitle', event.currentTarget.value)} />
 			</div>
-			<div class="garden-fields__wide">
-				<GardenCreationIdentitySections
-					fields={fields}
-					errors={errors}
-					onChange={onChange}
-					disabled={disabled}
-					idPrefix={idPrefix}
-				/>
-			</div>
-			<div class="form-field garden-fields__wide">
-				<label class="form-label" for={id('image')}>Garden Image <span>(optional)</span></label>
-				<input id={id('image')} class="form-control" type="file" accept="image/*" disabled aria-describedby={id('image-help')} />
-				<p id={id('image-help')} class="form-text">Garden image selection will be available after Gallery and media support is implemented.</p>
-			</div>
+			<GardenVisualIdentity
+				fields={fields}
+				errors={errors}
+				onChange={onChange}
+				disabled={disabled}
+				idPrefix={idPrefix}
+			/>
 		</div>
 	);
 }

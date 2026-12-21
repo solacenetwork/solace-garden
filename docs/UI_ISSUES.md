@@ -194,8 +194,8 @@ Optional UI-specific improvements to otherwise functional UI. Non-UI stuff belon
 ### UI-017 — Custom icon selection consistency
 
 **Target milestone:** 8T  
-**Location:** Garden creation identity disclosures and saved Garden identity modal  
-**Observed:** Saved Garden modal accepts custom Bootstrap icon names; Quick Start, Guided Wizard and Advanced Form offer curated icons only.  
+**Location:** Shared Visual Identity section in Garden creation and Edit Garden<br>
+**Observed:** Edit Garden accepts custom Bootstrap icon names. Quick Start, Guided Wizard and Advanced Form offer curated icons only.<br>
 **Expected:** Evaluate consistent custom icon selection across identity surfaces, preserving validation and draft persistence; implementation not yet approved.  
 **Related:** [TESTING_NOTES.md](TESTING_NOTES.md), 10C.  
 **Priority:** Nonblocking enhancement

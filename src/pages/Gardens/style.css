@@ -525,7 +525,6 @@
 	font-weight: 400;
 }
 
-.garden-create__identity-field,
 .garden-create__status {
 	display: grid;
 	padding: 0;
@@ -533,7 +532,6 @@
 	gap: 0.75rem;
 }
 
-.garden-create__identity-field legend,
 .garden-create__status legend {
 	font-size: 1rem;
 	font-weight: 650;
@@ -549,7 +547,7 @@
 	gap: 0.75rem;
 }
 
-.garden-create__identity > .accordion-item {
+.garden-create__identity .accordion-item {
 	min-width: 0;
 }
 
@@ -901,106 +899,23 @@
 	line-height: 1;
 }
 
-.garden-identity-editor {
-	display: flex;
-	padding: clamp(1rem, 4vw, 1.5rem);
-	margin-block-end: 1rem;
-	background: var(--sg-color-surface);
-	border: 1px solid var(--sg-color-border);
-	border-radius: var(--sg-radius-card);
-	box-shadow: var(--sg-shadow-soft);
-	align-items: center;
-	justify-content: space-between;
-	gap: 1rem;
-}
-
-.garden-identity-editor__preview,
+.garden-identity-preview,
 .garden-identity-editor__actions {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.75rem;
 }
 
-.garden-identity-editor h2,
-.garden-identity-editor p {
+.garden-identity-preview h2 {
 	margin: 0;
+	font-size: 1.1rem;
 }
 
-.garden-identity-editor h2 {
-	font-size: 1.2rem;
-}
-
-.garden-identity-editor p {
-	margin-block-start: 0.2rem;
-	color: var(--sg-color-text-muted);
-}
-
-/* Bootstrap 6 alpha reserves a 15px root scrollbar gutter while dialogs are open.
-   Release it only for this fullscreen dialog so 100% spans the whole viewport. */
-@media (max-width: 47.999rem) {
-	:root.dialog-open:has(.garden-identity-dialog[open]) {
-		scrollbar-gutter: auto;
-	}
-}
-
-.garden-identity-dialog {
-	--dialog-width: min(52rem, calc(100vw - 2rem));
-}
-
-@media (max-width: 47.999rem) {
-	.garden-identity-dialog {
-		--dialog-width: 100vw;
-	}
-}
-
-.garden-identity-dialog__form {
-	display: flex;
-	min-height: 0;
-	flex: 1;
-	flex-direction: column;
-}
-
-.garden-identity-dialog .dialog-body {
-	flex: 1;
-}
-
-.garden-identity-dialog__close {
-	min-width: 3rem;
-	min-height: 3rem;
-}
-
-.garden-identity-preview {
-	display: flex;
-	margin-block-end: 1rem;
-	align-items: center;
-	gap: 0.75rem;
-}
-
-.garden-identity-preview > span:last-child {
-	color: var(--sg-color-text-muted);
-	font-weight: 650;
-}
-
-.garden-identity-tabs {
-	margin-block-end: 1rem;
-}
-
-.garden-identity-tab-content {
-	min-height: 18rem;
-}
-
-.garden-identity-fieldset {
-	display: grid;
-	padding: 0;
-	border: 0;
-	gap: 1rem;
-}
-
-.garden-identity-fieldset legend,
-.garden-identity-fieldset h3 {
-	margin: 0;
-	font-size: 1rem;
-	font-weight: 700;
+.garden-identity-preview .garden-identity-badge {
+	width: 3.25rem;
+	height: 3.25rem;
+	font-size: 0.8rem;
 }
 
 .garden-identity-options {
@@ -1089,19 +1004,6 @@
 	max-width: 24rem;
 }
 
-.garden-identity-dialog__error {
-	margin-block: 1rem 0;
-	color: var(--sg-color-danger);
-}
-
-.garden-identity-dialog__footer {
-	flex-wrap: wrap;
-}
-
-.garden-identity-dialog__footer .btn-text {
-	margin-inline-end: auto;
-}
-
 .garden-edit__notice {
 	display: flex;
 	padding: 0.9rem 1rem;
@@ -1183,23 +1085,6 @@
 		flex: 1;
 	}
 
-	.garden-identity-editor {
-		align-items: stretch;
-		flex-direction: column;
-	}
-
-	.garden-identity-editor__actions {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-	}
-
-	.garden-identity-dialog__footer > * {
-		flex: 1;
-	}
-
-	.garden-identity-dialog__footer .btn-text {
-		flex-basis: 100%;
-	}
 }
 .garden-associations,
 .garden-delete {

@@ -19,6 +19,7 @@ export function GardenFields({
 	onChange,
 	disabled = false,
 	includeNotes = false,
+	identity,
 	idPrefix = 'garden',
 }) {
 	const availableTypeIds = new Set(types.map(({ id }) => id));
@@ -38,6 +39,7 @@ export function GardenFields({
 				<input id={id('subtitle')} class={`form-control${errors.subtitle ? ' is-invalid' : ''}`} type="text" value={fields.subtitle} disabled={disabled} aria-invalid={errors.subtitle ? 'true' : undefined} aria-describedby={errors.subtitle ? id('subtitle-error') : undefined} onInput={(event) => onChange('subtitle', event.currentTarget.value)} />
 				<FieldError id={id('subtitle-error')} message={errors.subtitle} />
 			</div>
+			{identity}
 			<div class="form-field garden-fields__wide">
 				<label class="form-label" for={id('description')}>Description <span>(optional)</span></label>
 				<textarea id={id('description')} class={`form-control${errors.description ? ' is-invalid' : ''}`} rows="4" value={fields.description} disabled={disabled} aria-invalid={errors.description ? 'true' : undefined} aria-describedby={errors.description ? id('description-error') : undefined} onInput={(event) => onChange('description', event.currentTarget.value)}></textarea>

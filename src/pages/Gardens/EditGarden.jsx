@@ -1,7 +1,8 @@
 import { useLocation } from 'preact-iso';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { GardenFields } from '../../components/GardenFields.jsx';
-import { GardenIdentityEditor } from '../../components/GardenIdentity.jsx';
+import { GardenVisualIdentity } from '../../components/GardenVisualIdentity.jsx';
+import { validateBootstrapIconName, validateGardenColor } from '../../gardenIdentity.js';
 import { PageHeader } from '../../components/PageHeader.jsx';
 import { useStorage } from '../../context/StorageContext.jsx';
 import { createGardensService } from '../../services/gardens.js';
@@ -96,6 +97,7 @@ export function GardenEditView({
 	onRetry = () => {},
 	forceReadOnly = false,
 	identity = null,
+	identityPending = false,
 }) {
 	if (state.status === 'loading') {
 		return <section class="container gardens-page"><p class="gardens-state" role="status">Loading Garden editor…</p></section>;
@@ -117,14 +119,14 @@ export function GardenEditView({
 				eyebrow="Garden details"
 				title={`Edit ${state.garden.name}`}
 				titleId="garden-edit-title"
-				description={readOnly ? 'Garden details are shown here for reference.' : 'Changes are saved only when you choose Save Changes.'}
+				description={readOnly ? 'Garden details are shown here for reference.' : 'Save Identity updates the icon and ring color. Save Changes updates the other details.'}
 			/>
 			<div class="page-content">
 			{readOnly && <div class="garden-edit__notice" role="status"><i class="bi bi-lock" aria-hidden="true"></i><span>This Garden is read-only because it {readOnlyReason}. It must be unlocked in a later lifecycle workflow before it can be edited.</span></div>}
 			{message && <div class="garden-create__error" role="alert"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span>{message}</span></div>}
-			{identity}
 			<form class="garden-full-create__form" noValidate onSubmit={readOnly ? (event) => event.preventDefault() : onSubmit}>
 				<GardenFields
+					identity={identity}
 					fields={fields}
 					errors={errors}
 					locations={state.references.locations}
@@ -134,9 +136,10 @@ export function GardenEditView({
 					includeNotes
 					idPrefix="edit-garden"
 				/>
+				{identityPending && !readOnly && <p role="status">Save or cancel your Visual Identity changes before saving other details.</p>}
 				<div class="garden-full-create__actions garden-edit__actions">
 					<button class="btn-outline" type="button" disabled={saving} onClick={onCancel}>Cancel</button>
-					{!readOnly && <button class="btn-solid theme-primary" type="submit" disabled={saving}><i class="bi bi-check2" aria-hidden="true"></i>{saving ? 'Saving…' : 'Save Changes'}</button>}
+					{!readOnly && <button class="btn-solid theme-primary" type="submit" disabled={saving || identityPending}><i class="bi bi-check2" aria-hidden="true"></i>{saving ? 'Saving…' : 'Save Changes'}</button>}
 				</div>
 			</form>
 			</div>
@@ -158,6 +161,8 @@ function GardenEditRecord({ id }) {
 	const [errors, setErrors] = useState({});
 	const [message, setMessage] = useState('');
 	const [saving, setSaving] = useState(false);
+	const [identityDraft, setIdentityDraft] = useState(null);
+	const [identityMessage, setIdentityMessage] = useState('');
 	const [forceReadOnly, setForceReadOnly] = useState(false);
 	const submitting = useRef(false);
 
@@ -181,7 +186,7 @@ function GardenEditRecord({ id }) {
 
 	async function save(event) {
 		event?.preventDefault();
-		if (submitting.current || state.status !== 'ready') return;
+		if (submitting.current || identityDraft || state.status !== 'ready' || readOnly) return;
 		let input;
 		try {
 			input = validateGardenEdit(fields, state.references, workspace.gardens);
@@ -216,23 +221,44 @@ function GardenEditRecord({ id }) {
 		}
 	}
 
-	async function saveIdentity(identity) {
-		try {
-			const savedIdentity = await persistGardenIdentity(workspace.gardens, id, identity);
-			setState((current) => current.status === 'ready'
-				? { ...current, garden: { ...current.garden, ...savedIdentity } }
-				: current);
-			return true;
-		} catch (error) {
-			if (error?.code === 'GARDEN_READ_ONLY') setForceReadOnly(true);
-			throw error;
-		}
-	}
-
 	if (state.status !== 'ready' || !fields) {
 		return <GardenEditView state={state} onRetry={() => setAttempt((value) => value + 1)} />;
 	}
-	const identityReadOnly = forceReadOnly || state.garden.isClosed || state.garden.status === 'archived';
+
+	const readOnly = forceReadOnly || state.garden.isClosed || state.garden.status === 'archived';
+	const identity = identityDraft ?? state.garden;
+	const icon = validateBootstrapIconName(identity.icon);
+	const color = validateGardenColor(identity.color);
+
+	function changeIdentity(field, value) {
+		setIdentityDraft((current) => ({
+			icon: state.garden.icon,
+			color: state.garden.color,
+			...current,
+			[field]: value,
+		}));
+		setIdentityMessage('');
+	}
+
+	async function saveIdentity() {
+		if (submitting.current || readOnly || !identityDraft || !icon.isValid || !color.isValid) return;
+		submitting.current = true;
+		setSaving(true);
+		setIdentityMessage('');
+		try {
+			const saved = await persistGardenIdentity(workspace.gardens, id, { icon: icon.name, color: color.color });
+			setState((current) => ({ ...current, garden: { ...current.garden, ...saved } }));
+			setIdentityDraft(null);
+			setIdentityMessage('Identity saved.');
+		} catch (error) {
+			if (error?.code === 'GARDEN_READ_ONLY') setForceReadOnly(true);
+			setIdentityMessage('Could not save identity. Your selection is still here.');
+		} finally {
+			submitting.current = false;
+			setSaving(false);
+		}
+	}
+
 	return <GardenEditView
 		state={state}
 		fields={fields}
@@ -240,7 +266,27 @@ function GardenEditRecord({ id }) {
 		message={message}
 		saving={saving}
 		forceReadOnly={forceReadOnly}
-		identity={<GardenIdentityEditor garden={state.garden} disabled={saving || identityReadOnly} onSave={saveIdentity} />}
+		identityPending={Boolean(identityDraft)}
+		identity={
+			<GardenVisualIdentity
+				fields={identity}
+				onChange={changeIdentity}
+				disabled={saving || readOnly}
+				idPrefix="edit-garden"
+				allowCustomIcon
+			>
+				{identityMessage && <p role={identityDraft ? 'alert' : 'status'}>{identityMessage}</p>}
+				{identityDraft && !readOnly && (
+					<div class="garden-identity-editor__actions">
+						<button class="btn-solid theme-primary" type="button" disabled={saving || !icon.isValid || !color.isValid} onClick={saveIdentity}>Save Identity</button>
+						<button class="btn-outline" type="button" disabled={saving} onClick={() => {
+							setIdentityDraft(null);
+							setIdentityMessage('');
+						}}>Cancel Identity Changes</button>
+					</div>
+				)}
+			</GardenVisualIdentity>
+		}
 		onChange={changeField}
 		onSubmit={save}
 		onCancel={() => route(`/gardens/${id}`)}
