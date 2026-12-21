@@ -1,0 +1,61 @@
+import { hashDisplayBlob } from '../storage/mediaValidation.js';
+import { withPhotoInput } from './photoInput.js';
+import { dimensions, draw, isWebp, nativeEncode, prepareCanvas } from './photoCanvas.js';
+
+async function encode(canvas) {
+	const blob = await nativeEncode(canvas, 0.8);
+	if (!(blob instanceof Blob) || !blob.size || !await isWebp(blob)) {
+		throw new Error('Canvas returned invalid WebP output.');
+	}
+	return blob;
+}
+
+function release(canvas) {
+	if (canvas) canvas.width = canvas.height = 0;
+}
+
+// Ownership stays with this call until both variants are ready. IDs and
+// collection membership are assigned only after duplicate handling.
+export async function preparePhoto(file, now = new Date()) {
+	let display, thumbnail;
+	let reason = 'display-draw-failed';
+	try {
+		const input = await withPhotoInput(file, (image, metadata) => {
+			display = document.createElement('canvas');
+			const size = dimensions(image, 1920);
+			image.draw(prepareCanvas(display, size), size.width, size.height);
+			return metadata;
+		}, now);
+		if (input.status !== 'accepted') return input;
+
+		// withPhotoInput has closed the full-resolution bitmap.
+		reason = 'display-encode-failed';
+		const displayBlob = await encode(display);
+
+		reason = 'thumbnail-draw-failed';
+		thumbnail = document.createElement('canvas');
+		const { width, height } = dimensions(display, 256);
+		draw(thumbnail, display, width, height);
+		release(display);
+		display = null;
+
+		reason = 'thumbnail-encode-failed';
+		const thumbBlob = await encode(thumbnail);
+		release(thumbnail);
+		thumbnail = null;
+
+		reason = 'hash-failed';
+		const contentHash = await hashDisplayBlob(displayBlob);
+		const { originalFilename, photoDate, importedAt } = input.value;
+		return {
+			status: 'prepared',
+			metadata: { ...input.value, contentHash },
+			pair: { originalFilename, photoDate, importedAt, displayBlob, thumbBlob },
+		};
+	} catch {
+		return { status: 'failed', reason };
+	} finally {
+		release(display);
+		release(thumbnail);
+	}
+}
