@@ -42,9 +42,17 @@ Use a responsive grid of square thumbnails grouped by photo date, with progressi
 
 Use a collapsible desktop panel and mobile `AppDrawer`. Preserve placeholders for unavailable or deleted photos where referenced. Read shared operation progress when returning to the page.
 
+## Import feedback
+
+Confirm a successful single import inline. For a batch, show progress and cancellation, then explain whether it finished, stopped or was cancelled. Show selected, imported, duplicates skipped, unsupported, failed and unprocessed counts plus storage added. **View Details** lists skipped or failed filenames and reasons. Completed imports remain saved. Reselecting the batch skips verified duplicates.
+
+Distinguish a configured limit from low estimated space or a failed storage write. Offer **Manage Storage** when relevant. Keep device-specific cleanup instructions in a future support FAQ linked from **Get Help**. Warn there against clearing site data without verified Garden and Media backups.
+
 ## Data Storage · 8J6
 
-Lead with local usage and a labelled usage bar. Distinguish the Media budget, estimated browser quota and storage used by Garden records, display photos and thumbnails. Browser quota does not measure total device capacity.
+Use a multicolored bar with a text legend for **Garden Data**, **Protected Space**, **Photos** and **Available Space**. Distinguish used photo bytes from unused allowance with two shades. Only **Photo Storage Limit** is adjustable. Follow the [device-local limits and Garden protection rules](TECH_SPEC.md#8j2c-import-safeguards).
+
+Show measured photo usage and remaining allowance separately from estimated browser capacity. Account for other origin usage and avoid double-counting unused allowances. Never present estimates as physical device free space. If estimates are unavailable, show measured usage and the configured limit. Keep the terminology gardener-friendly.
 
 Stack cards on phones and use columns where space permits. For each applicable category show a count or size, representative thumbnails when safe and available, and a specific review action. Hide empty review categories. Age alone is no reason to recommend removal.
 

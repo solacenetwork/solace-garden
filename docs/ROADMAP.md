@@ -141,7 +141,7 @@ This roadmap tracks SOLACE Garden V1 implementation in small, testable slices, f
 
 See the [Gallery, Media Manager and Data Storage workflow and visual references](MEDIA_UI.md).
 
-**December 20, 2026 — 8J1 accepted, 8J2 in progress.** The [storage contract](TECH_SPEC.md#8j1-collection-and-media-identity) and [backup boundaries](TECH_SPEC.md#8j-backup-and-operation-boundaries) are agreed. Carry forward [real-browser checks](TESTING_NOTES.md#8j1f--integrated-acceptance) for import, restoration and integrated acceptance.
+**December 20, 2026 — 8J1 accepted, 8J2A–B implemented, 8J2C in progress.** The [storage contract](TECH_SPEC.md#8j1-collection-and-media-identity) and [backup boundaries](TECH_SPEC.md#8j-backup-and-operation-boundaries) are agreed. Carry forward [real-browser checks](TESTING_NOTES.md#8j1f--integrated-acceptance) for import, restoration and integrated acceptance.
 
 | Slice | Deliverable |
 | --- | --- |
@@ -151,7 +151,7 @@ See the [Gallery, Media Manager and Data Storage workflow and visual references]
 | 8J2 | Sequential Canvas imports, photo dates and orientation, budget enforcement and recovery across separate writes. Expose one observable import operation per batch with overall progress. Suppress individual photo operations or remove each as it finishes. Address the [S22 large-batch failure](TESTING_NOTES.md#8i-webp-benchmark-acceptance). |
 | 8J2A | [Input validation, decoding, orientation and photograph dates](TECH_SPEC.md#8j2-photograph-import). |
 | 8J2B | Native Canvas WebP display and thumbnail processing. |
-| 8J2C | Sequential batches, verified duplicate skipping, budgets and failure recovery. |
+| 8J2C | [Sequential imports and safeguards](TECH_SPEC.md#8j2c-import-safeguards), verified duplicate skipping, cancellation and recovery. |
 | 8J2D | Import controls, progress, cancellation and summaries for the [shared picker](MEDIA_UI.md#reusable-media-picker). |
 | 8J2E | Desktop and mobile acceptance including S22 batches, persistence, offline reopening, interruption, storage pressure, navigation and lock contention. |
 | 8J3 | Gallery browsing and viewing, including placeholders for unavailable or deleted media. |
