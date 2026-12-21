@@ -104,16 +104,24 @@ async function trackWrite(type, work) {
 
 async function savePhoto(storage, input, operation, batch) {
 	const id = input.metadata.id;
+	function checkpoint() {
+		if (batch && operation.cancellationRequested) throw Object.assign(new Error('Cancelled'), { code: 'IMPORT_CANCELLED' });
+	}
+	checkpoint();
 	const complete = await storage.checkSave(input);
 	if (!batch) operation.update({ phase: 'saving-pair' });
+	const bytes = pairBytes(input.pair);
+	let projected;
 	async function beforeAdd() {
-		const usage = await checkCapacity(storage, pairBytes(input.pair), batch ?? {});
-		if (batch) {
-			if (operation.cancellationRequested) throw Object.assign(new Error('Cancelled'), { code: 'IMPORT_CANCELLED' });
-			batch.usage = usage;
-		}
+		projected = await checkCapacity(storage, bytes, batch ?? {});
+		checkpoint();
 	}
 	const added = await storage.ensurePair(input.pair, { complete, fresh: Boolean(batch), beforeAdd });
+	// The binary transaction is durable even if the Garden commit fails.
+	if (added && batch) {
+		batch.usage = projected;
+		if (batch.free != null) batch.free -= bytes;
+	}
 	if (complete) return { status: 'unchanged', id };
 	try {
 		if (!batch) operation.update({ phase: 'saving-metadata' });
@@ -121,7 +129,7 @@ async function savePhoto(storage, input, operation, batch) {
 		return { status: added ? 'saved' : 'resumed', id };
 	} catch (cause) {
 		throw Object.assign(new Error('The binary pair was retained. Garden records could not be committed.', { cause }),
-			{ code: 'MEDIA_SAVE_INCOMPLETE', id, bytesAdded: added ? pairBytes(input.pair) : 0 });
+			{ code: 'MEDIA_SAVE_INCOMPLETE', id, bytesAdded: added ? bytes : 0 });
 	}
 }
 
@@ -178,7 +186,7 @@ export function createMediaService(run, collectionId, now = () => new Date().toI
 			}
 			try {
 				const items = [];
-				await run('read', async storage => {
+				await run('scan', async storage => {
 					checkpoint();
 					await storage.scan(total => {
 						checkpoint();

@@ -33,3 +33,17 @@ it.each([1, 30_000_000])('protects the greater of 50 MB or twice %i without char
 	estimate.quota = NaN;
 	await checkCapacity(storage, 1, {});
 });
+
+it('recalculates Garden protection during estimate outages and honors lower readings after recovery', async () => {
+	const estimate = vi.fn()
+		.mockResolvedValueOnce({ quota: 60_000_100, usage: 0 })
+		.mockResolvedValueOnce({ quota: NaN, usage: 0 })
+		.mockResolvedValueOnce({ quota: 50_000_000, usage: 0 });
+	vi.stubGlobal('navigator', { storage: { estimate } });
+	const storage = { gardenBytes: vi.fn().mockResolvedValueOnce(1).mockResolvedValueOnce(31_000_000).mockResolvedValueOnce(1) };
+	const batch = { usage: photoUsage(100), free: null };
+	await checkCapacity(storage, 10, batch);
+	await expect(checkCapacity(storage, 10, batch)).rejects.toMatchObject({ code: 'GARDEN_SPACE' });
+	await expect(checkCapacity(storage, 10, batch)).rejects.toMatchObject({ code: 'GARDEN_SPACE' });
+	expect(storage.gardenBytes).toHaveBeenCalledTimes(3);
+});

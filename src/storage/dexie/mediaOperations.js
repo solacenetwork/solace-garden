@@ -5,7 +5,7 @@ import { validateCollectionRecord } from '../collection.js';
 import { ValidationError } from '../errors.js';
 import { validateGardenRecord } from '../gardenValidation.js';
 import { validateMediaRecord, validateTagRecord } from '../mediaValidation.js';
-import { withMediaAccess } from './applicationAccess.js';
+import { withMediaAccess, withMediaPublication } from './applicationAccess.js';
 import { CONTROL_DATABASE_NAME } from './constants.js';
 import { validateConfiguration, validateControlSchema } from './controlDatabase.js';
 import { openWithTimeout } from './databaseLifecycle.js';
@@ -17,7 +17,7 @@ function unavailable() {
 }
 
 export function mediaOperations({ gardenDatabase: garden, collectionId, media, dependencies, locks }) {
-	return (mode, work) => withMediaAccess(locks, mode === 'read', async requireAccess => {
+	return (mode, work) => withMediaAccess(locks, mode, async requireAccess => {
 		if (!garden.isOpen() || !media) throw unavailable();
 		const control = await openWithTimeout(CONTROL_DATABASE_NAME, dependencies);
 		let images;
@@ -106,6 +106,7 @@ export function mediaOperations({ gardenDatabase: garden, collectionId, media, d
 			}
 
 			return await work({
+				publish: action => withMediaPublication(locks, action),
 				async findDuplicate(hash, matches) {
 					await checkOwnership();
 					const ids = await photos.where('contentHash').equals(hash).primaryKeys();

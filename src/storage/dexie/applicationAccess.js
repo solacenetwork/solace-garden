@@ -3,6 +3,8 @@
 const gate = 'solace-garden-admission';
 const sessions = 'solace-garden-sessions';
 const staging = 'solace-garden-staging';
+const imports = 'solace-garden-media-import';
+const publication = 'solace-garden-media-publication';
 
 export function applicationAccess(locks) {
 	let release, held;
@@ -79,9 +81,9 @@ export function withStagingLock(locks, action) {
 
 // Keep a separate session lease even if the caller closes its own connection.
 // Use the same lock order as activation. Never queue stale photo work behind a restore.
-export async function withMediaAccess(locks, readOnly, action) {
+export async function withMediaAccess(locks, mode, action) {
 	if (!locks) {
-		if (readOnly) return action(() => {});
+		if (mode === 'read' || mode === 'scan') return action(() => {});
 		throw Object.assign(new Error('Web Locks required for photo changes.'), { code: 'MEDIA_LOCKS_REQUIRED' });
 	}
 	let active = true;
@@ -92,15 +94,29 @@ export async function withMediaAccess(locks, readOnly, action) {
 		if (!lock) throw Object.assign(new Error('Another operation is in progress.'), { code: 'MEDIA_BUSY' });
 		check();
 	}
-	try {
-		return await locks.request(sessions, { mode: 'shared', ifAvailable: true }, session => {
-			requireLock(session);
-			return locks.request(staging, { ifAvailable: true }, lock => {
-				requireLock(lock);
-				return action(check);
-			});
+	function acquire(name, mode, work) {
+		return locks.request(name, { mode, ifAvailable: true }, lock => {
+			requireLock(lock);
+			return work();
 		});
+	}
+	function access() {
+		if (mode === 'batch') return acquire(imports, 'exclusive', () => action(check));
+		if (mode === 'scan') return acquire(publication, 'shared', () => action(check));
+		return action(check);
+	}
+	try {
+		// Standalone writes and restore staging require exclusive staging access.
+		// A batch shares staging with readers but excludes all other batches.
+		return await acquire(sessions, 'shared', () =>
+			acquire(staging, mode === 'write' ? 'exclusive' : 'shared', access));
 	} finally {
 		active = false;
 	}
+}
+
+// Let an existing reconciliation finish before publishing a pair and metadata.
+// No transaction is open while waiting. New scans fail fast during publication.
+export function withMediaPublication(locks, action) {
+	return locks.request(publication, action);
 }

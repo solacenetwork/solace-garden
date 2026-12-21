@@ -43,17 +43,15 @@ async function browserFree() {
 }
 
 export async function checkCapacity(storage, bytes, batch) {
-	const used = await storage.photoBytes();
-	const usage = photoUsage(used);
+	const usage = batch.usage ?? photoUsage(await storage.photoBytes());
 	if (bytes > usage.remainingBytes) throw new ValidationError('PHOTO_LIMIT', 'Photo storage limit reached.');
-	let free = await browserFree();
-	if (free !== null) {
-		// Estimates can lag writes. Charge growth since the previous observation
-		// only when it isn't already reflected in the new free space.
-		if (batch.previous) free = Math.min(free, batch.previous.free - (used - batch.previous.used));
-		batch.previous = { free, used };
+	const estimate = await browserFree();
+	// Previously observed headroom already reflects every committed pair since
+	// that observation. A missing or lagging reading cannot restore spent bytes.
+	if (estimate !== null) batch.free = Math.min(batch.free ?? Infinity, estimate);
+	if (batch.free != null) {
 		const reserve = Math.max(50 * MB, 2 * await storage.gardenBytes());
-		if (bytes > free - reserve) throw new ValidationError('GARDEN_SPACE', 'Insufficient space after Garden protection.');
+		if (bytes > batch.free - reserve) throw new ValidationError('GARDEN_SPACE', 'Insufficient space after Garden protection.');
 	}
-	return photoUsage(used + bytes, usage.limitMB);
+	return photoUsage(usage.usedBytes + bytes, usage.limitMB);
 }

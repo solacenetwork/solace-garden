@@ -770,3 +770,91 @@ it('processes large selections one file at a time and continues after read error
 	expect(result).toMatchObject({ selected: 1025, failed: 1025, unprocessed: 0, stopReason: null });
 	expect(active).toBe(0);
 });
+
+it('scans Media once per batch and deducts only committed pairs across missing and stale estimates', async () => {
+	await save();
+	const cursor = vi.spyOn(IDBObjectStore.prototype, 'openCursor');
+	const scans = () => cursor.mock.contexts.filter(store => store.name === 'mediaData').length;
+	const estimate = vi.fn()
+		.mockResolvedValueOnce({ quota: 50_000_152, usage: 100 })
+		.mockRejectedValueOnce(Error('temporarily unavailable'))
+		.mockResolvedValueOnce({ quota: 50_000_152, usage: 100 });
+	const file = importer(estimate, index => 'aabbaaccdd'[index]);
+	const result = await session.media.importPhotos([file, file, file, file, file]);
+	expect(result).toMatchObject({
+		imported: 2, duplicate: 1, failed: 1, unprocessed: 1, stopReason: 'protected-space', bytesAdded: 52,
+	});
+	expect(estimate).toHaveBeenCalledTimes(3);
+	expect(scans()).toBe(1);
+	expect((await session.media.importPhotos(file)).imported).toBe(1);
+	expect(scans()).toBe(2);
+	expect((await session.media.photoUsage()).usedBytes).toBe(90);
+});
+
+it('preserves exhausted headroom when the next estimate disappears', async () => {
+	const estimate = vi.fn().mockResolvedValueOnce({ quota: 50_000_026, usage: 0 });
+	const file = importer(estimate, index => String(index));
+	expect(await session.media.importPhotos([file, file])).toMatchObject({
+		imported: 1, failed: 1, stopReason: 'protected-space', bytesAdded: 26,
+	});
+	expect(await images.table('mediaData').count()).toBe(1);
+});
+
+it.each(['complete', 'cancel', 'quota', 'partial'])('holds the batch across decoding and releases it after %s', async outcome => {
+	await save();
+	const other = await start();
+	const file = importer(undefined, index => String(index));
+	const entered = Promise.withResolvers();
+	const resume = Promise.withResolvers();
+	const decode = createImageBitmap.getMockImplementation();
+	createImageBitmap.mockImplementationOnce(decode).mockImplementationOnce(async () => {
+		entered.resolve();
+		await resume.promise;
+		return decode();
+	});
+	const pending = session.media.importPhotos([file, file]);
+	const operation = operations.state.value.at(-1);
+	let failure;
+	try {
+		await entered.promise;
+		expect((await other.media.importPhotos(file)).stopReason).toBe('busy');
+		await expect(other.media.deletePermanently(id, { authorized: true })).rejects.toMatchObject({ code: 'MEDIA_BUSY' });
+		await expect(other.media.savePrepared(input)).rejects.toMatchObject({ code: 'MEDIA_BUSY' });
+		await expect(other.media.setPhotoLimit(100)).rejects.toMatchObject({ code: 'MEDIA_BUSY' });
+		expect((await other.media.photoUsage()).usedBytes).toBe(38);
+		expect((await other.media.reconcile()).items).toHaveLength(2);
+		// An ordinary Garden write can complete while the decoder is suspended.
+		await createGardensService(other.repositories.gardens).create({
+			name: 'During import', locationId: DEFAULT_LOCATION_ID, typeIds: ['other'],
+		});
+		if (outcome === 'cancel') operations.requestCancellation(operation.id);
+		if (outcome === 'quota' || outcome === 'partial') failure = failWrite(outcome === 'quota' ? 'mediaData' : 'media', 'add');
+	} finally {
+		resume.resolve();
+		await pending;
+		failure?.mockRestore();
+		other.close();
+	}
+	const result = await pending;
+	const bytes = outcome === 'complete' || outcome === 'partial' ? 52 : 26;
+	expect(result.bytesAdded).toBe(bytes);
+	expect(result.stopReason).toBe({ complete: null, cancel: 'cancelled', quota: 'quota', partial: 'partial-write' }[outcome]);
+	expect((await session.media.photoUsage()).usedBytes).toBe(12 + bytes);
+	expect((await remove()).status).toBe('deleted');
+	expect((await session.media.importPhotos(file)).imported).toBe(1);
+});
+
+it('uses measured retained bytes and committed growth at the exact configured limit', async () => {
+	// Simulate a large retained display without allocating hundreds of MB.
+	await images.table('mediaData').add(input.pair);
+	const size = Object.getOwnPropertyDescriptor(Blob.prototype, 'size').get;
+	vi.spyOn(Blob.prototype, 'size', 'get').mockImplementation(function () {
+		const bytes = size.call(this);
+		return bytes === 7 ? 300_000_000 - 5 - 26 : bytes;
+	});
+	const file = importer(undefined, index => 'aaaabb'[index]);
+	expect(await session.media.importPhotos([file, file, file])).toMatchObject({
+		imported: 1, duplicate: 1, failed: 1, bytesAdded: 26, warning: true, stopReason: 'photo-limit',
+	});
+	expect((await session.media.photoUsage()).remainingBytes).toBe(0);
+});
