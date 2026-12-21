@@ -1,0 +1,64 @@
+# Gallery, Media Manager and Data Storage
+
+Approved V1 design direction • December 20, 2026
+
+Use the existing [SOLACE shell and UI conventions](UI_CONVENTIONS.md#selection-and-contextual-details). The [8J roadmap](ROADMAP.md#8j-media-and-gallery) sets delivery order. These screens are planned work.
+
+## Where gardeners start
+
+| Starting point | Action | Destination |
+| --- | --- | --- |
+| Gallery | Browse or open a photograph | Photo viewer |
+| Gallery | Manage | Media Manager controls on the shared grid |
+| Media Manager | Manage Storage | Data Storage |
+| Settings | Data Storage | The same storage overview |
+| Data Storage | Review a category | Media Manager with that filter applied |
+| Settings or Data Storage | Garden Backup & Restore | Garden archive workflow (`.sga`) |
+| Media Manager or Data Storage | Media Backup & Restore | Media archive workflow (`.sgma`) |
+| Data Storage | View Backup History | Archive creation history for both types |
+
+Keep Gallery as the navigation destination. Reuse its grid, filters and selection in management mode. For example, **Review Duplicates** opens that grid with the duplicate filter visible. The gardener can inspect linked Gardens before deciding what to keep. Exact route paths remain open.
+
+## Gallery and management · 8J2–8J5
+
+Use a responsive grid of square thumbnails grouped by photo date, with progressive loading and year filtering. Prioritize title, date and Garden context on cards. Keep technical details in the panel. Offer **Import Photos**, sorting, filtering and Details. Show one batch progress indicator across navigation. Garden links organize photos without folders or duplicate copies. Search and tag controls follow 8M.
+
+| Selection | Details |
+| --- | --- |
+| None | Photo count, storage used, years covered, backup status and links to storage and Media backup |
+| One | Larger preview, title, description, photo date and time, Garden links, original filename, dimensions, stored size and import date. Offer viewing, editing and linking. Distinguish unlinking from confirmed permanent deletion. |
+| Several | Selection count, combined size, date range, applicable bulk actions and Clear selection |
+
+Use a collapsible desktop panel and mobile `AppDrawer`. Preserve placeholders for unavailable or deleted photos where referenced. Read shared operation progress when returning to the page.
+
+## Data Storage · 8J6
+
+Lead with local usage and a labelled usage bar. Distinguish the Media budget, estimated browser quota and storage used by Garden records, display photos and thumbnails. Browser quota does not measure total device capacity.
+
+Stack cards on phones and use columns where space permits. For each applicable category show a count or size, representative thumbnails when safe and available, and a specific review action. Hide empty review categories. Age alone is no reason to recommend removal.
+
+- **Large Photos and Duplicates** open filtered results. Count a shared photo once regardless of Garden links.
+- **Unassociated Images** covers verified same-collection pairs without metadata. A Gallery photo without Garden links is valid. Recovery or removal requires an explicit choice.
+- **Missing Photos** show placeholders. **Incomplete Deletions** covers verified residual pairs behind active tombstones. Keep invalid or foreign data out of cleanup and recovery candidates. Follow the [reconciliation rules](TECH_SPEC.md#media-availability-and-recovery).
+
+## Backup and history · 8J6–8J7
+
+Show separate Garden and Media status cards with last archive dates and independent actions. Cross-link both workflows. Explain that Garden backups contain metadata and exclude photo binaries. After a Garden backup, offer **Back Up Media** or **Not Now** when photos remain unarchived. Show their count and size when known.
+
+Backup History lists creation date, filename, archive type, size and a brief contents summary. A history entry cannot confirm that an exported file still exists. Keep collection mismatch review in its dedicated Media Manager workflow.
+
+## Visual references
+
+These cropped examples illustrate layout and interaction. Use SOLACE terminology and the V1 light theme. The demo's public URLs, folders and pagination and the phone's device-wide storage figures are outside this design.
+
+### Media Manager demo · collection overview
+
+![Thumbnail grid and collection summary beside the grid](references/8j/overview.webp)
+
+### Media Manager demo · selected photograph
+
+![Selected card with checkmark and updated preview and actions](references/8j/selection.webp)
+
+### Samsung Manage storage · mobile cards
+
+<img src="references/8j/storage.webp" width="340" alt="Usage bar, category sizes and a thumbnail strip with a review action">

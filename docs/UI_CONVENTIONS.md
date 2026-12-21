@@ -184,6 +184,8 @@ Close receives initial focus by default. To target a different control, give it 
 
 Use `@preact/signals` for the shared [Backup & Restore and PWA update guard](../src/services/operationGuard.js). Keep the writable signal private to its owning module. Expose reactive read-only state for rendering and named actions that enforce exclusion synchronously. Keep component-specific progress, dialogs and errors in Preact hooks. Standalone recovery shares this guard through confirmation, cancellation cleanup and controlled restart.
 
+For work that continues across SPA navigation, use the [shared operation service](../src/services/operations.js). Newly mounted views read current progress. Feature services own execution and cancellation. Show one progress indicator per batch and keep individual item activity from accumulating in the registry. Component-local feedback stays in hooks.
+
 ## Feedback states
 
 - Empty states explain what is absent and offer the next meaningful action when one exists.
@@ -247,6 +249,16 @@ The queue uses tab-scoped `sessionStorage`. A `false` return means the message i
   {({ close }) => <button type="button" onClick={close}>Done</button>}
 </AppDrawer>
 ```
+
+## Selection and contextual details
+
+**Approved direction for 8J and similar workspaces.** Keep the grid visible beside a collapsible Details panel when space permits. On narrow screens, expose the same information through the [contextual drawer](#contextual-drawer). Keep full editing workflows separate.
+
+- With nothing selected, summarize the collection. With one item selected, show its preview, details and actions. With several selected, show the count, combined details and applicable bulk actions.
+- Make selection distinct from opening an item. Pair the selection border with a checkmark and an accessible selected state. Provide a clearly labelled **Clear selection** action distinct from deletion.
+- Let overview cards open the existing management view with the relevant filter applied. For horizontal card previews, follow the [carousel conventions](#card-carousels).
+
+See the [Media and Data Storage workflow](MEDIA_UI.md) for the 8J application of these patterns.
 
 ## Standard Mode navigation
 
