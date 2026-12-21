@@ -278,6 +278,10 @@ When a gardener opens an archived photograph, offer **Search for Archives** and 
 
 Later, consider the same search experience for an authorized SOLACE OS home server or Nextcloud folder.
 
+## Photo import options (V2/V3 candidates)
+
+Evaluate additional formats such as HEIC with device coverage, optional duplicate preferences, visual similarity detection and reviewed consolidation. [V1 import](TECH_SPEC.md#8j2-photograph-import) automatically skips verified exact duplicates.
+
 ## Photograph deletion history and synchronization (V2/V3 considerations)
 
 If future versions synchronize collections across devices, evaluate how to distinguish intentional restoration from stale updates, reconcile concurrent edits and deletions, and handle offline devices returning after a deletion. Consider retention, privacy and user review before adopting any history beyond the active snapshot. These questions are deferred. [V1 historical restoration](TECH_SPEC.md#media-availability-and-recovery) uses the active Garden snapshot and independently verifies local binary availability.

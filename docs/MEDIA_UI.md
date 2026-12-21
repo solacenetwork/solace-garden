@@ -19,6 +19,17 @@ Use the existing [SOLACE shell and UI conventions](UI_CONVENTIONS.md#selection-a
 
 Keep Gallery as the navigation destination. Reuse its grid, filters and selection in management mode. For example, **Review Duplicates** opens that grid with the duplicate filter visible. The gardener can inspect linked Gardens before deciding what to keep. Exact route paths remain open.
 
+## Reusable Media Picker
+
+Design for one photo or a handful (typically 5–10) while supporting larger batches. The Media Manager manages the whole collection. Editors use a shared picker with **Add Photos** and **Media Library**. Offer camera capture where supported. Reuse the same grid and import service. No title, tags, configuration or duplicate decisions are required to import.
+
+- Let the caller supply single or multiple selection, current IDs and a contextual action label. Return media IDs. The caller owns references and when they are saved.
+- In Garden creation and Details editing, choose or replace a single cover. Removing it restores the placeholder. For Garden photos, support multiple selection, a thumbnail strip and **View All** filtered to that Garden. Unlinking leaves the library photo intact.
+- A verified duplicate can be selected using its existing ID. Cancelling an editor discards pending link changes. Completed imports remain in the library. Keep permanent deletion in Media Manager.
+- Use inline feedback for one photo, compact progress for small batches and more detail for larger imports. Support cancellation at safe boundaries. Summarize skipped duplicates without interrupting selection.
+
+Plan picker reuse for Templates, Plant Groups and Journal as their features are implemented. The picker UI is separate from 8J2A decoding.
+
 ## Gallery and management · 8J2–8J5
 
 Use a responsive grid of square thumbnails grouped by photo date, with progressive loading and year filtering. Prioritize title, date and Garden context on cards. Keep technical details in the panel. Offer **Import Photos**, sorting, filtering and Details. Show one batch progress indicator across navigation. Garden links organize photos without folders or duplicate copies. Search and tag controls follow 8M.

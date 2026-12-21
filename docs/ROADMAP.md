@@ -4,7 +4,7 @@
 **Updated:** 2026-12-01  
 **References:** [GOALS.md](GOALS.md), [TECH_SPEC.md](TECH_SPEC.md)
 
-**Current working position (December 19, 2026)** — The developer accepted [8H Backup & Restore Foundation](TESTING_NOTES.md#8h5-developer-acceptance). [8I WebP benchmarking](TESTING_NOTES.md#8i-webp-benchmark-acceptance) is accepted. **[8J Media/Gallery](#8j-media-and-gallery) planning is in progress.** See [8G acceptance history](MILESTONE_HISTORY.md#garden-v1-8g--build-id-and-pwa-freshness), [testing notes](TESTING_NOTES.md) and [UI issues](UI_ISSUES.md). Later release gates unchanged.
+**Current working position (December 20, 2026)** — The developer accepted [8H Backup & Restore Foundation](TESTING_NOTES.md#8h5-developer-acceptance). [8I WebP benchmarking](TESTING_NOTES.md#8i-webp-benchmark-acceptance) is accepted. **[8J Media/Gallery](#8j-media-and-gallery) is in progress at 8J2.** See [8G acceptance history](MILESTONE_HISTORY.md#garden-v1-8g--build-id-and-pwa-freshness), [testing notes](TESTING_NOTES.md) and [UI issues](UI_ISSUES.md). Later release gates unchanged.
 
 This roadmap tracks SOLACE Garden V1 implementation in small, testable slices, followed by the proposed longer-term version direction. **Build a navigable UI skeleton first; evolve it as we learn.** Later features should not require polishing every mockup up front. Previous Garden implementations are references, not designs we must reproduce.
 
@@ -141,7 +141,7 @@ This roadmap tracks SOLACE Garden V1 implementation in small, testable slices, f
 
 See the [Gallery, Media Manager and Data Storage workflow and visual references](MEDIA_UI.md).
 
-**Planning in progress, December 19, 2026.** The [storage contract](TECH_SPEC.md#8j1-collection-and-media-identity) and [backup boundaries](TECH_SPEC.md#8j-backup-and-operation-boundaries) are agreed. The following work breakdown is proposed. Implementation and acceptance are pending.
+**December 20, 2026 — 8J1 accepted, 8J2 in progress.** The [storage contract](TECH_SPEC.md#8j1-collection-and-media-identity) and [backup boundaries](TECH_SPEC.md#8j-backup-and-operation-boundaries) are agreed. Carry forward [real-browser checks](TESTING_NOTES.md#8j1f--integrated-acceptance) for import, restoration and integrated acceptance.
 
 | Slice | Deliverable |
 | --- | --- |
@@ -149,6 +149,11 @@ See the [Gallery, Media Manager and Data Storage workflow and visual references]
 | 8J1D | Coordinated photo saves, authorized tombstone-first deletion, safe retries and read-only reconciliation. |
 | 8J1E | Shared observable operation state using Preact Signals. Media reports write phases and cancellable reconciliation progress. |
 | 8J2 | Sequential Canvas imports, photo dates and orientation, budget enforcement and recovery across separate writes. Expose one observable import operation per batch with overall progress. Suppress individual photo operations or remove each as it finishes. Address the [S22 large-batch failure](TESTING_NOTES.md#8i-webp-benchmark-acceptance). |
+| 8J2A | [Input validation, decoding, orientation and photograph dates](TECH_SPEC.md#8j2-photograph-import). |
+| 8J2B | Native Canvas WebP display and thumbnail processing. |
+| 8J2C | Sequential batches, verified duplicate skipping, budgets and failure recovery. |
+| 8J2D | Import controls, progress, cancellation and summaries for the [shared picker](MEDIA_UI.md#reusable-media-picker). |
+| 8J2E | Desktop and mobile acceptance including S22 batches, persistence, offline reopening, interruption, storage pressure, navigation and lock contention. |
 | 8J3 | Gallery browsing and viewing, including placeholders for unavailable or deleted media. |
 | 8J4 | Garden associations, thumbnails and layouts without duplicating photos. |
 | 8J5 | Metadata editing, unlinking, confirmed deletion and tombstone protection. Tag UI belongs to 8M. |
