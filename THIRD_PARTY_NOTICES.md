@@ -17,6 +17,10 @@ SOLACE Garden is also distributed under GPLv3-compatible terms.
 
 The applicable copyright notices and license text are preserved as required by the upstream license.
 
+## ExifReader
+
+[ExifReader 4.58.0](https://github.com/mattiasw/ExifReader) by Mattias Wallander and contributors is used for offline photograph orientation and capture date extraction. It is used unmodified under the [Mozilla Public License 2.0](https://www.mozilla.org/MPL/2.0/). The corresponding [source package and license](https://registry.npmjs.org/exifreader/-/exifreader-4.58.0.tgz) are available from npm.
+
 ## Photography Credits
 
 Some illustrative photographs used in SOLACE Garden were obtained from [Pexels](https://www.pexels.com/) and are used under the [Pexels License](https://www.pexels.com/license/).
