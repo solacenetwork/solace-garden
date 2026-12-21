@@ -5,7 +5,7 @@ import { GardenFields } from '../../components/GardenFields.jsx';
 import { createGardensService } from '../../services/gardens.js';
 import { ValidationError } from '../../storage/index.js';
 import {
-	GardenEditView, gardenEditFields, gardenEditInput, loadGardenEdit, persistGardenIdentity,
+	GardenEditView, gardenEditFields, gardenEditInput, loadGardenEdit,
 	validateGardenEdit,
 } from './EditGarden.jsx';
 
@@ -34,7 +34,7 @@ const references = {
 	types: [{ id: 'outdoor', name: 'Outdoor' }, { id: 'raised-bed', name: 'Raised Bed' }],
 };
 const garden = {
-	id: ID, name: 'Spring Garden', subtitle: null, description: null,
+	id: ID, name: 'Spring Garden', icon: 'tree-fill', color: '#397CAD', subtitle: null, description: null,
 	locationId: LOCATION, typeIds: ['outdoor'], startDate: null, endDate: null,
 	notes: null, status: 'completed', isClosed: false,
 };
@@ -43,7 +43,7 @@ const fields = gardenEditFields(garden);
 describe('Garden editing UI', () => {
 	it('maps every editable field without changing nullable domain values prematurely', () => {
 		expect(fields).toEqual({
-			name: 'Spring Garden', subtitle: '', description: '', locationId: LOCATION,
+			name: 'Spring Garden', icon: 'tree-fill', color: '#397CAD', subtitle: '', description: '', locationId: LOCATION,
 			typeIds: ['outdoor'], startDate: '', endDate: '', notes: '',
 		});
 		expect(gardenEditInput(fields)).toEqual({
@@ -55,6 +55,8 @@ describe('Garden editing UI', () => {
 		const gardens = createGardensService({});
 		expect(validateGardenEdit({ ...fields, notes: 'x'.repeat(1000) }, references, gardens).notes).toHaveLength(1000);
 		for (const [changes, message] of [
+			[{ icon: 'invalid icon' }, 'Invalid Bootstrap icon'],
+			[{ color: 'bad' }, 'six-digit hexadecimal'],
 			[{ name: ' ' }, 'Garden name'],
 			[{ notes: 'x'.repeat(1001) }, '1,000'],
 			[{ startDate: '2026-05-02', endDate: '2026-05-01' }, 'End date'],
@@ -140,15 +142,5 @@ describe('Garden editing UI', () => {
 		expect(invalid).toEqual({ status: 'not-found' });
 		const missing = await loadGardenEdit({ gardens: { getById: async () => null } }, ID);
 		expect(missing).toEqual({ status: 'not-found' });
-	});
-
-	it('persists only both identity fields and rejects a missing Garden', async () => {
-		const gardens = { update: vi.fn(async () => true) };
-		expect(await persistGardenIdentity(gardens, ID, { icon: 'tree-fill', color: '#397CAD', name: 'Unsaved name' })).toEqual({
-			icon: 'tree-fill', color: '#397CAD',
-		});
-		expect(gardens.update).toHaveBeenCalledWith(ID, { icon: 'tree-fill', color: '#397CAD' });
-		gardens.update.mockResolvedValueOnce(false);
-		await expect(persistGardenIdentity(gardens, ID, { icon: null, color: null })).rejects.toThrow('Garden not found');
 	});
 });

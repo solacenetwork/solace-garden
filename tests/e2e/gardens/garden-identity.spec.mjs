@@ -58,56 +58,36 @@ const [garden, defaultGarden, customGarden] = gardens;
 async function openGardenEditor(page, targetGarden = garden, viewport = null) {
   if (viewport) await page.setViewportSize(viewport);
   await page.goto(`/gardens/${targetGarden.id}/edit`, { waitUntil: 'domcontentloaded' });
-  await expect(page.getByRole('heading', { name: `Edit ${targetGarden.name}` })).toBeVisible();
+  await expect(page.getByRole('heading', { name: `Edit ${targetGarden.name}`, level: 1, exact: true })).toBeVisible();
 }
 
-async function openIdentityDialog(page, control = 'Choose Ring Color') {
-  const dialog = page.locator('dialog.garden-identity-dialog');
-  await dialog.evaluate(element => {
-    element.__gardenIdentityShownForTest = false;
-    element.addEventListener('shown.bs.dialog', () => {
-      element.__gardenIdentityShownForTest = true;
-    }, { once: true });
-  });
-  await page.getByRole('button', { name: control }).click();
-  await expect.poll(() => dialog.evaluate(
-    element => element.__gardenIdentityShownForTest,
-  )).toBe(true);
-  await expect(dialog).toBeVisible();
-  const tab = control === 'Choose Icon' ? 'icon' : 'color';
-  await expect(dialog.locator(`#garden-identity-${tab}-tab`)).toHaveClass(/\bactive\b/);
-  await expect(dialog.locator(`#garden-identity-${tab}-panel`)).toHaveClass(/\bactive\b/);
-  return dialog;
+function identity(page) {
+  return page.getByRole('region', { name: 'Visual Identity (optional)', exact: true });
 }
 
-async function selectTab(dialog, name) {
-  const tab = dialog.locator(`#garden-identity-${name}-tab`);
-  const shown = tab.evaluate(element => new Promise(resolve => {
-    element.addEventListener('shown.bs.tab', resolve, { once: true });
-  }));
-  await tab.click();
-  await shown;
-  await expect(tab).toHaveClass(/\bactive\b/);
-  await expect(dialog.locator(`#garden-identity-${name}-panel`)).toHaveClass(/\bactive\b/);
+function panel(page, title) {
+  return identity(page).locator('details').filter({ has: page.getByText(title, { exact: true }) });
+}
+
+function choice(page, name) {
+  return identity(page).getByRole('button', { name, exact: true });
+}
+
+async function expand(page, title) {
+  const details = panel(page, title);
+  await details.locator('summary').click();
+  await expect(details).toHaveJSProperty('open', true);
 }
 
 async function expectIdentity(page, { color, icon }) {
-  const badge = page.locator('.garden-identity-editor__preview .garden-identity-badge');
+  const badge = identity(page).locator('.garden-identity-badge');
   await expect.poll(() => badge.evaluate(element => (
     getComputedStyle(element).getPropertyValue('--garden-identity-color').trim()
   ))).toBe(color);
   await expect(badge.locator('i')).toHaveClass(new RegExp(`\\bbi-${icon}\\b`));
 }
 
-async function expectDialogPreview(dialog, { color, icon }) {
-  const badge = dialog.locator('.garden-identity-preview .garden-identity-badge');
-  await expect.poll(() => badge.evaluate(element => (
-    getComputedStyle(element).getPropertyValue('--garden-identity-color').trim()
-  ))).toBe(color);
-  await expect(badge.locator('i')).toHaveClass(new RegExp(`\\bbi-${icon}\\b`));
-}
-
-async function storedIdentity(page, targetGarden) {
+async function storedGarden(page, targetGarden) {
   return page.evaluate(({ databaseName, id }) => new Promise((resolve, reject) => {
     const request = indexedDB.open(databaseName);
     request.onerror = () => reject(request.error);
@@ -117,6 +97,8 @@ async function storedIdentity(page, targetGarden) {
       const recordRequest = transaction.objectStore('gardens').get(id);
       recordRequest.onerror = () => reject(recordRequest.error);
       recordRequest.onsuccess = () => resolve({
+        name: recordRequest.result?.name,
+        description: recordRequest.result?.description,
         icon: recordRequest.result?.icon,
         color: recordRequest.result?.color,
       });
@@ -126,297 +108,164 @@ async function storedIdentity(page, targetGarden) {
   }), { databaseName: gardenDatabase.name, id: targetGarden.id });
 }
 
-async function saveIdentity(dialog) {
-  const hidden = dialog.evaluate(element => new Promise(resolve => {
-    element.addEventListener('hidden.bs.dialog', resolve, { once: true });
-  }));
-  await dialog.getByRole('button', { name: 'Save Identity' }).click();
-  await hidden;
-  await expect(dialog).toBeHidden();
+const flower = 'Use flower1 icon';
+const gold = 'Gold, #C99A27';
+const defaults = { color: '#6B7280', icon: 'leaf-fill' };
+
+async function finish(page, action, expected) {
+  await page.getByRole('button', { name: action, exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/gardens/${expected.id}$`));
+  const { name, description, icon, color } = expected;
+  expect(await storedGarden(page, expected)).toEqual({ name, description, icon, color });
+  await openGardenEditor(page, expected);
+  await expect(page.locator('#edit-garden-name')).toHaveValue(name);
+  await expect(page.locator('#edit-garden-description')).toHaveValue(description ?? '');
+  await expectIdentity(page, { icon: icon ?? defaults.icon, color: color ?? defaults.color });
 }
 
-async function dismissIdentityDialog(dialog, action) {
-  await action();
-  await expect(dialog).toBeHidden();
-}
-
-test('Color and Icon controls open the identity dialog on their matching tab', async ({ page }) => {
+test('Icon and Ring Color expand independently and remember only disclosure state', async ({ page }) => {
   await openGardenEditor(page);
-
-  let dialog = await openIdentityDialog(page, 'Choose Ring Color');
-  await expect(dialog.locator('#garden-identity-color-tab')).toHaveClass(/\bactive\b/);
-  await expect(dialog.locator('#garden-identity-color-panel')).toHaveClass(/\bactive\b/);
-  await dismissIdentityDialog(dialog, () => dialog.getByRole('button', { name: 'Cancel', exact: true }).click());
-
-  dialog = await openIdentityDialog(page, 'Choose Icon');
-  await expect(dialog.locator('#garden-identity-icon-tab')).toHaveClass(/\bactive\b/);
-  await expect(dialog.locator('#garden-identity-icon-panel')).toHaveClass(/\bactive\b/);
+  const icon = panel(page, 'Icon');
+  const color = panel(page, 'Ring Color');
+  await expect(icon).toHaveJSProperty('open', false);
+  await expect(color).toHaveJSProperty('open', false);
+  await expand(page, 'Icon');
+  await expand(page, 'Ring Color');
+  await choice(page, flower).click();
+  await choice(page, gold).click();
+  await icon.locator('summary').click();
+  await expect(icon.locator('summary')).toContainText('Flower 1');
+  await expect(color).toHaveJSProperty('open', true);
+  await expectIdentity(page, { icon: 'flower1', color: '#C99A27' });
+  await finish(page, 'Cancel', garden);
+  await expect(icon).toHaveJSProperty('open', false);
+  await expect(color).toHaveJSProperty('open', true);
+  await expect(color.locator('summary')).toContainText('Forest');
 });
 
-test('Save Identity commits changed color and icon together', async ({ page }) => {
+test('Save Changes commits details and both selections together', async ({ page }) => {
   await openGardenEditor(page);
-  const dialog = await openIdentityDialog(page);
-  await dialog.getByRole('button', { name: 'Gold, #C99A27' }).click();
-  await selectTab(dialog, 'icon');
-  await dialog.getByRole('button', { name: 'Use flower1 icon' }).click();
-  await saveIdentity(dialog);
-  await expectIdentity(page, { color: '#C99A27', icon: 'flower1' });
-
-  await page.reload();
-  await expectIdentity(page, { color: '#C99A27', icon: 'flower1' });
-});
-
-test('Save Identity preserves color when only the icon changes', async ({ page }) => {
-  await openGardenEditor(page);
-  const dialog = await openIdentityDialog(page);
-  await selectTab(dialog, 'icon');
-  await dialog.getByRole('button', { name: 'Use flower1 icon' }).click();
-  await saveIdentity(dialog);
-
-  await page.reload();
-  await expectIdentity(page, { color: '#287D46', icon: 'flower1' });
-});
-
-test('Save Identity preserves icon when only the color changes', async ({ page }) => {
-  await openGardenEditor(page);
-  const dialog = await openIdentityDialog(page);
-  await dialog.getByRole('button', { name: 'Gold, #C99A27' }).click();
-  await saveIdentity(dialog);
-
-  await page.reload();
-  await expectIdentity(page, { color: '#C99A27', icon: 'tree-fill' });
-});
-
-test('Save Identity without changes leaves both existing values unchanged', async ({ page }) => {
-  await openGardenEditor(page);
-  const dialog = await openIdentityDialog(page);
-  await dialog.getByRole('button', { name: 'Save Identity' }).click();
-  await page.reload();
-  await expectIdentity(page, { color: '#287D46', icon: 'tree-fill' });
-});
-
-test('Cancel from default values discards both selections and preserves null storage', async ({ page }) => {
-  await openGardenEditor(page, defaultGarden);
-  let dialog = await openIdentityDialog(page);
-  await dialog.getByRole('button', { name: 'Gold, #C99A27' }).click();
-  await selectTab(dialog, 'icon');
-  await dialog.getByRole('button', { name: 'Use flower1 icon' }).click();
-  await dismissIdentityDialog(dialog, () => dialog.getByRole('button', { name: 'Cancel', exact: true }).click());
-  await expectIdentity(page, { color: '#6B7280', icon: 'leaf-fill' });
-
-  dialog = await openIdentityDialog(page, 'Choose Ring Color');
-  await expectDialogPreview(dialog, { color: '#6B7280', icon: 'leaf-fill' });
-  await expect(dialog.getByRole('button', { name: 'Gold, #C99A27' })).toHaveAttribute('aria-pressed', 'false');
-  await selectTab(dialog, 'icon');
-  await expect(dialog.getByRole('button', { name: 'Use flower1 icon' })).toHaveAttribute('aria-pressed', 'false');
-  await dismissIdentityDialog(dialog, () => dialog.getByRole('button', { name: 'Cancel', exact: true }).click());
-
-  await page.reload();
-  await expectIdentity(page, { color: '#6B7280', icon: 'leaf-fill' });
-  await expect(await storedIdentity(page, defaultGarden)).toEqual({ color: null, icon: null });
-});
-
-test('Cancel and X dismissal preserve existing customization', async ({ page }) => {
-  await openGardenEditor(page, customGarden);
-  let dialog = await openIdentityDialog(page);
-  await dialog.getByRole('button', { name: 'Gold, #C99A27' }).click();
-  await selectTab(dialog, 'icon');
-  await dialog.getByRole('button', { name: 'Use flower1 icon' }).click();
-  await dismissIdentityDialog(dialog, () => dialog.getByRole('button', { name: 'Cancel', exact: true }).click());
-  await expectIdentity(page, { color: '#12AB34', icon: 'alarm' });
-
-  dialog = await openIdentityDialog(page, 'Choose Ring Color');
-  await dialog.getByRole('button', { name: 'Teal, #308F91' }).click();
-  await dismissIdentityDialog(dialog, () => dialog.getByRole('button', { name: 'Cancel Garden identity changes' }).click());
-
-  await page.reload();
-  await expect(page.getByRole('heading', { name: `Edit ${customGarden.name}` })).toBeVisible();
-  await expectIdentity(page, { color: '#12AB34', icon: 'alarm' });
-  await expect(await storedIdentity(page, customGarden)).toEqual({ color: '#12AB34', icon: 'alarm' });
-});
-
-test('Escape dismisses pending identity changes without saving', async ({ page }) => {
-  await openGardenEditor(page, customGarden);
-  const dialog = await openIdentityDialog(page, 'Choose Icon');
-  await dialog.getByRole('button', { name: 'Use flower1 icon' }).click();
-  await expect(dialog.getByRole('button', { name: 'Use flower1 icon' })).toHaveAttribute('aria-pressed', 'true');
-  await dismissIdentityDialog(dialog, () => page.keyboard.press('Escape'));
-
-  await page.reload();
-  await expectIdentity(page, { color: '#12AB34', icon: 'alarm' });
-});
-
-test('Backdrop dismissal preserves the saved Garden Identity', async ({ page }, testInfo) => {
-  await openGardenEditor(page, customGarden);
-  const dialog = await openIdentityDialog(page);
-  await dialog.getByRole('button', { name: 'Gold, #C99A27' }).click();
-  const box = await dialog.boundingBox();
-  expect(box).not.toBeNull();
-  await dialog.evaluate(element => {
-    window.__gardenIdentityBackdropClick = null;
-    element.addEventListener('click', event => {
-      window.__gardenIdentityBackdropClick = {
-        targetIsDialog: event.target === element,
-        clientX: event.clientX,
-        clientY: event.clientY,
-      };
-    }, true);
+  const updated = { ...garden, name: 'Updated Garden', description: 'New beds', icon: 'flower1', color: '#C99A27' };
+  await page.locator('#edit-garden-name').fill(updated.name);
+  await page.locator('#edit-garden-description').fill(updated.description);
+  await expand(page, 'Ring Color');
+  await choice(page, gold).click();
+  await expand(page, 'Icon');
+  await choice(page, flower).click();
+  await expectIdentity(page, updated);
+  expect(await storedGarden(page, garden)).toMatchObject({
+    name: garden.name, description: null, icon: garden.icon, color: garden.color,
   });
-  const outside = await page.evaluate(rect => {
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-    if (rect.x > 8) return { x: 4, y: Math.max(4, rect.y + 20) };
-    if (rect.x + rect.width + 8 < width) return { x: rect.x + rect.width + 4, y: Math.max(4, rect.y + 20) };
-    if (rect.y > 8) return { x: Math.max(4, rect.x + 20), y: 4 };
-    return {
-      x: Math.max(4, rect.x + 20),
-      y: rect.y + rect.height + 4 < height ? rect.y + rect.height + 4 : height - 4,
-    };
-  }, box);
-  try {
-    await dismissIdentityDialog(dialog, () => page.mouse.click(outside.x, outside.y));
-  } catch (error) {
-    const click = await page.evaluate(() => window.__gardenIdentityBackdropClick);
-    await testInfo.attach('backdrop-click-diagnostics.json', {
-      body: JSON.stringify({ box, outside, click }, null, 2),
-      contentType: 'application/json',
-    });
-    throw error;
-  }
-  await page.reload();
-  await expectIdentity(page, { color: '#12AB34', icon: 'alarm' });
-  await expect(await storedIdentity(page, customGarden)).toEqual({ color: '#12AB34', icon: 'alarm' });
+  await finish(page, 'Save Changes', updated);
 });
 
-test('Independent Reset Color and Reset Icon actions and Cancel discard pending selections', async ({ page }) => {
-  await openGardenEditor(page);
-  const dialog = await openIdentityDialog(page);
-  await dialog.getByRole('button', { name: 'Gold, #C99A27' }).click();
-  await selectTab(dialog, 'icon');
-  await dialog.getByRole('button', { name: 'Use flower1 icon' }).click();
-  await selectTab(dialog, 'color');
-  await dialog.getByRole('button', { name: 'Reset Color', exact: true }).click();
-  await expect(dialog.getByRole('button', { name: 'Reset Color', exact: true })).toBeEnabled();
-  await expect(dialog.getByRole('button', { name: 'Gold, #C99A27' })).toHaveAttribute('aria-pressed', 'false');
-  await expectDialogPreview(dialog, { color: '#6B7280', icon: 'flower1' });
+for (const [title, selection, patch] of [
+  ['Icon', flower, { icon: 'flower1' }],
+  ['Ring Color', gold, { color: '#C99A27' }],
+  ['Icon', 'Reset Icon', { icon: null }],
+  ['Ring Color', 'Reset Color', { color: null }],
+]) {
+  test(`${selection} preserves the other identity value`, async ({ page }) => {
+    await openGardenEditor(page);
+    await expand(page, title);
+    await choice(page, selection).click();
+    await finish(page, 'Save Changes', { ...garden, ...patch });
+  });
+}
 
-  await selectTab(dialog, 'icon');
-  await dialog.getByRole('button', { name: 'Reset Icon', exact: true }).click();
-  await expect(dialog.getByRole('button', { name: 'Reset Icon', exact: true })).toBeEnabled();
-  await expectDialogPreview(dialog, { color: '#6B7280', icon: 'leaf-fill' });
-  await dismissIdentityDialog(dialog, () => dialog.getByRole('button', { name: 'Cancel', exact: true }).click());
-
-  await page.reload();
-  await expectIdentity(page, { color: '#287D46', icon: 'tree-fill' });
-  await expect(await storedIdentity(page, garden)).toEqual({ color: '#287D46', icon: 'tree-fill' });
+test('saving without changes preserves custom values', async ({ page }) => {
+  await openGardenEditor(page, customGarden);
+  await finish(page, 'Save Changes', customGarden);
 });
 
-test('Invalid custom icon validation and successful native custom color persistence', async ({ page }) => {
-  await openGardenEditor(page);
-  const dialog = await openIdentityDialog(page, 'Choose Icon');
-  await dialog.locator('#garden-identity-icon-panel .garden-identity-custom').click();
-  const iconInput = dialog.locator('#garden-identity-custom-icon');
-  await iconInput.fill('not-a-bootstrap-icon');
-  await expect(iconInput).toHaveClass(/is-invalid/);
-  await expect(dialog.getByText('Invalid Bootstrap icon')).toBeVisible();
-  const save = dialog.getByRole('button', { name: 'Save Identity' });
-  await expect(save).toBeDisabled();
+for (const original of [defaultGarden, customGarden]) {
+  test(`Cancel discards all edits to ${original.name}`, async ({ page }) => {
+    await openGardenEditor(page, original);
+    await page.locator('#edit-garden-name').fill('Uncommitted');
+    await page.locator('#edit-garden-description').fill('Discard this');
+    await expand(page, 'Ring Color');
+    await choice(page, gold).click();
+    await expand(page, 'Icon');
+    await choice(page, flower).click();
+    await expectIdentity(page, { icon: 'flower1', color: '#C99A27' });
+    await finish(page, 'Cancel', original);
+    await expect(choice(page, gold)).toHaveAttribute('aria-pressed', 'false');
+    await expect(choice(page, flower)).toHaveAttribute('aria-pressed', 'false');
+  });
+}
 
-  await selectTab(dialog, 'color');
-  await dialog.locator('#garden-identity-color-panel .garden-identity-custom').click();
-  const colorInput = dialog.locator('#garden-custom-ring-color');
-  await expect(colorInput).toBeVisible();
-  await expect(colorInput).toHaveAttribute('type', 'color');
-  await expect(colorInput).toHaveValue('#287d46');
-  await colorInput.fill('#12ab34');
-  const previewBadge = dialog.locator('.garden-identity-preview .garden-identity-badge');
-  await expect.poll(() => previewBadge.evaluate(element => (
-    getComputedStyle(element).getPropertyValue('--garden-identity-color').trim()
-  ))).toBe('#12AB34');
+test('independent resets update the preview and can be cancelled together', async ({ page }) => {
+  await openGardenEditor(page);
+  await expand(page, 'Icon');
+  await expand(page, 'Ring Color');
+  await choice(page, flower).click();
+  await choice(page, gold).click();
+  await choice(page, 'Reset Color').click();
+  await expect(choice(page, 'Reset Color')).toBeDisabled();
+  await expect(choice(page, gold)).toHaveAttribute('aria-pressed', 'false');
+  await expectIdentity(page, { color: defaults.color, icon: 'flower1' });
+  await choice(page, 'Reset Icon').click();
+  await expect(choice(page, 'Reset Icon')).toBeDisabled();
+  await expect(choice(page, flower)).toHaveAttribute('aria-pressed', 'false');
+  await expectIdentity(page, defaults);
+  await finish(page, 'Cancel', garden);
+});
+
+test('invalid custom icon blocks saving until corrected, including custom color edits', async ({ page }) => {
+  await openGardenEditor(page);
+  await expand(page, 'Icon');
+  const input = identity(page).getByLabel('Bootstrap Icon name', { exact: true });
+  await expect(input).toBeHidden();
+  await choice(page, 'Custom Icon').click();
+  await input.fill('not-a-bootstrap-icon');
+  await expect(input).toHaveAttribute('aria-invalid', 'true');
+  await expect(input).toHaveAccessibleDescription('Invalid Bootstrap icon');
+  const save = page.getByRole('button', { name: 'Save Changes', exact: true });
   await expect(save).toBeDisabled();
-  await selectTab(dialog, 'icon');
-  await iconInput.fill('flower1');
-  await expect(iconInput).not.toHaveClass(/is-invalid/);
+  await expand(page, 'Ring Color');
+  await choice(page, 'Custom').click();
+  const picker = identity(page).getByLabel('Custom Ring Color', { exact: true });
+  await expect(picker).toHaveAttribute('type', 'color');
+  await expect(picker).toHaveValue('#287d46');
+  await picker.fill('#12ab34');
+  await expectIdentity(page, { icon: defaults.icon, color: '#12AB34' });
+  await expect(save).toBeDisabled();
+  await input.fill('bi-alarm');
+  await expect(input).not.toHaveClass(/is-invalid/);
   await expect(save).toBeEnabled();
-  await saveIdentity(dialog);
-  await expectIdentity(page, { color: '#12AB34', icon: 'flower1' });
-  await page.reload();
-  await expectIdentity(page, { color: '#12AB34', icon: 'flower1' });
-  await expect(await storedIdentity(page, garden)).toEqual({ color: '#12AB34', icon: 'flower1' });
+  await finish(page, 'Save Changes', { ...garden, icon: 'alarm', color: '#12AB34' });
+  await choice(page, 'Custom Icon').click();
+  await expect(input).toHaveValue('alarm');
 });
 
-test('Saving identity does not save unsaved Garden name or description edits', async ({ page }) => {
-  await openGardenEditor(page);
-  await page.locator('#edit-garden-name').fill('Uncommitted Garden name');
-  await page.locator('#edit-garden-description').fill('Uncommitted Garden description');
-  const dialog = await openIdentityDialog(page);
-  await selectTab(dialog, 'icon');
-  await dialog.getByRole('button', { name: 'Use flower1 icon' }).click();
-  await saveIdentity(dialog);
-  await expectIdentity(page, { color: '#287D46', icon: 'flower1' });
-
-  await page.reload();
-  await expect(page.locator('#edit-garden-name')).toHaveValue(garden.name);
-  await expect(page.locator('#edit-garden-description')).toHaveValue('');
-  await expectIdentity(page, { color: '#287D46', icon: 'flower1' });
-});
-
-test('Mobile identity dialog fills the viewport, scrolls, and keeps Save Identity reachable', async ({ page }, testInfo) => {
-  const viewport = { width: 390, height: 844 };
-  await openGardenEditor(page, garden, viewport);
-  const dialog = await openIdentityDialog(page, 'Choose Icon');
-  const measurements = await dialog.evaluate(element => {
-    const rect = element.getBoundingClientRect();
-    const style = getComputedStyle(element);
-    return {
-      innerWidth: window.innerWidth,
-      clientWidth: document.documentElement.clientWidth,
-      scrollbarGutter: getComputedStyle(document.documentElement).scrollbarGutter,
-      dialog: {
-        x: rect.x,
-        y: rect.y,
-        width: rect.width,
-        height: rect.height,
-        computedWidth: style.width,
-        maxWidth: style.maxWidth,
-        boxSizing: style.boxSizing,
-        dialogWidthToken: style.getPropertyValue('--dialog-width').trim(),
-        bootstrapDialogWidthToken: style.getPropertyValue('--bs-dialog-width').trim(),
-      },
-    };
-  });
-  if (
-    measurements.innerWidth !== viewport.width
-    || measurements.dialog.x !== 0
-    || measurements.dialog.y !== 0
-    || measurements.dialog.width !== viewport.width
-    || measurements.dialog.height !== viewport.height
-  ) {
-    await testInfo.attach('mobile-dialog-measurements.json', {
-      body: JSON.stringify(measurements, null, 2),
-      contentType: 'application/json',
+test('mobile palettes fit two colors per row and keep chevrons aligned and saving reachable', async ({ page }) => {
+  await openGardenEditor(page, garden, { width: 390, height: 844 });
+  await expand(page, 'Icon');
+  await expand(page, 'Ring Color');
+  await choice(page, 'Use 9-circle-fill icon').click();
+  await choice(page, gold).click();
+  const colors = identity(page).locator('.garden-identity-option--color');
+  const [first, second, third] = await colors.evaluateAll(buttons =>
+    buttons.slice(0, 3).map(button => button.getBoundingClientRect().toJSON()));
+  expect(first.y).toBe(second.y);
+  expect(second.x).toBeGreaterThan(first.x);
+  expect(third.y).toBeGreaterThan(first.y);
+  expect(third.x).toBe(first.x);
+  for (const title of ['Icon', 'Ring Color']) {
+    const summary = panel(page, title).locator('summary');
+    await expect(summary.locator('.accordion-icon')).toBeVisible();
+    const aligned = await summary.evaluate(element => {
+      const arrow = element.querySelector('.accordion-icon').getBoundingClientRect();
+      const rect = element.getBoundingClientRect();
+      const right = rect.right - parseFloat(getComputedStyle(element).paddingRight);
+      return Math.abs(arrow.right - right) < 2
+        && Math.abs(arrow.y + arrow.height / 2 - rect.y - rect.height / 2) < 2;
     });
+    expect(aligned).toBe(true);
   }
-
-  expect(measurements.innerWidth).toBe(viewport.width);
-  expect(measurements.dialog.x).toBe(0);
-  expect(measurements.dialog.y).toBe(0);
-  expect(measurements.dialog.height).toBe(viewport.height);
-
-  const body = dialog.locator('.dialog-body');
-  await expect.poll(() => body.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true);
-  await page.mouse.move(viewport.width / 2, viewport.height / 2);
-  await page.mouse.wheel(0, 1000);
-  await expect.poll(() => body.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
-
-  await dialog.getByRole('button', { name: 'Use 9-circle-fill icon' }).click();
-  const save = dialog.getByRole('button', { name: 'Save Identity' });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  const save = page.getByRole('button', { name: 'Save Changes', exact: true });
+  await save.scrollIntoViewIfNeeded();
   await expect(save).toBeInViewport();
-  await save.click();
-  await expect(dialog).toBeHidden();
-  await expectIdentity(page, { color: '#287D46', icon: '9-circle-fill' });
-  expect(
-    measurements.dialog.width,
-    `Mobile dialog measurements: ${JSON.stringify(measurements)}`,
-  ).toBe(viewport.width);
+  await finish(page, 'Save Changes', { ...garden, icon: '9-circle-fill', color: '#C99A27' });
 });

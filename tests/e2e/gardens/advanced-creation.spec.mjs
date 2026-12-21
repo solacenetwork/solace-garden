@@ -78,6 +78,7 @@ test('Advanced creation sections are visible in the expected order', async ({ pa
   const headings = page.getByRole('heading', { level: 2 });
   await expect(headings).toHaveText([
     'Identity',
+    'Visual Identity (optional)',
     'Details',
     'Garden Type',
     'Dates',

@@ -30,11 +30,10 @@ import { EditGarden } from '../pages/Gardens/EditGarden.jsx';
 
 const repositories = vi.hoisted(() => ({
 	gardens: { getById: vi.fn(), update: vi.fn() },
-	locations: { list: () => [] },
+	locations: { list: () => [{ id: 'system-default-location', name: 'Default' }] },
 	gardenTypes: { list: () => [] },
 }));
 vi.mock('../context/StorageContext.jsx', () => ({ useStorage: () => ({ repositories }) }));
-vi.mock('../services/gardens.js', () => ({ createGardensService: (repository) => repository }));
 vi.mock('../services/locations.js', () => ({ createLocationsService: (repository) => repository }));
 vi.mock('../services/gardenTypes.js', () => ({ createGardenTypesService: (repository) => repository }));
 vi.mock('preact-iso', () => ({ useLocation: () => ({ route: vi.fn() }) }));
@@ -89,13 +88,13 @@ describe('Garden identity UI', () => {
 			disabled: true, allowCustomIcon: true, idPrefix: 'locked',
 		});
 		const controls = nodes(tree).filter(node => ['button', 'input'].includes(node.type));
-		expect(controls.some(node => node.props.id === 'locked-custom-icon')).toBe(true);
+		expect(controls.some(node => node.props.children === 'Custom Icon')).toBe(true);
 		expect(controls.every(node => node.props.disabled)).toBe(true);
 	});
 
-	it('keeps pending details across identity cancel, failure and retry', async () => {
+	it('validates and retries details and identity together after failed or missing updates', async () => {
 		repositories.gardens.getById.mockResolvedValue({
-			name: 'Garden', typeIds: [], icon: 'flower1', color: '#BD4851',
+			name: 'Garden', locationId: 'system-default-location', typeIds: [], icon: 'flower1', color: '#BD4851',
 		});
 		const record = EditGarden({ id: 'garden' });
 		function render() {
@@ -111,20 +110,30 @@ describe('Garden identity UI', () => {
 		render();
 		await vi.waitFor(() => expect(byId('edit-garden-name').value).toBe('Garden'));
 		byId('edit-garden-name').onInput({ currentTarget: { value: 'Unsaved' } });
+		const submit = () => render().find(node => node.type === 'form').props.onSubmit();
+		const save = () => render().find(node => node.props?.type === 'submit').props;
+		expect(render().some(node => node.props?.id === 'edit-garden-custom-icon')).toBe(false);
+		button('Custom Icon').onClick();
 		byId('edit-garden-custom-icon').onInput({ currentTarget: { value: 'invalid icon' } });
-		expect(button('Save Identity').disabled).toBe(true);
-		button('Cancel Identity Changes').onClick();
-		expect(byId('edit-garden-custom-icon').value).toBe('flower1');
+		expect(save().disabled).toBe(true);
+		await submit();
 		expect(repositories.gardens.update).not.toHaveBeenCalled();
 		byId('edit-garden-icon').onClick();
 		render().find(node => node.props?.['aria-label'] === 'Blue, #397CAD').props.onClick();
+		expect(save().disabled).toBe(false);
 		expect(badge().style['--garden-identity-color']).toBe('#397CAD');
-		repositories.gardens.update.mockRejectedValueOnce(new Error('failed')).mockResolvedValueOnce(true);
-		await button('Save Identity').onClick();
-		expect(render()).toContain('Could not save identity. Your selection is still here.');
-		await button('Save Identity').onClick();
-		expect(repositories.gardens.update).toHaveBeenLastCalledWith('garden', { icon: null, color: '#397CAD' });
-		expect(render()).toContain('Identity saved.');
+		repositories.gardens.update.mockRejectedValueOnce(new Error('failed')).mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+		await submit();
+		expect(render()).toContain('Something unexpected prevented these changes from being saved. Please try again.');
 		expect(byId('edit-garden-name').value).toBe('Unsaved');
+		expect(badge().style['--garden-identity-color']).toBe('#397CAD');
+		await submit();
+		expect(render()).toContain('This Garden is no longer available. Your entries have not been saved.');
+		await submit();
+		expect(repositories.gardens.update).toHaveBeenCalledTimes(3);
+		for (const [id, changes] of repositories.gardens.update.mock.calls) {
+			expect(id).toBe('garden');
+			expect(changes).toMatchObject({ name: 'Unsaved', icon: null, color: '#397CAD' });
+		}
 	});
 });

@@ -10,7 +10,7 @@ workflow is required.
 |---|---|
 | `npx playwright test tests/e2e/navigation/shell-navigation.spec.mjs` | Simple/Standard navigation, More and Drawer keyboard behavior, deep links, and mode persistence |
 | `npx playwright test tests/e2e/gardens/gardens-hub.spec.mjs` | Garden lifecycle classification, section ordering, and navigation |
-| `npx playwright test tests/e2e/gardens/garden-identity.spec.mjs` | Step 6.5 Garden Identity interactions and persistence |
+| `npx playwright test tests/e2e/gardens/garden-identity.spec.mjs` | Inline Garden Visual Identity and Edit Garden persistence |
 | `npx playwright test tests/e2e/gardens/quick-start.spec.mjs` | Create from chooser through Quick Start; verify persistence across reload |
 | `npx playwright test tests/e2e/gardens/templates.spec.mjs` | Template save/reload/delete, Advanced application, and deleted-Location fallback |
 | `npx playwright test tests/e2e/gardens/lifecycle-deletion.spec.mjs` | Garden lifecycle transitions, unlocks, confirmed deletion, and association cleanup |
@@ -186,15 +186,13 @@ case that retains wheel scrolling and Tab reachability in both modes at
 1366x600.
 
 The Playwright config uses `viewport: null`; tests that exercise responsive
-behavior set their CSS viewport explicitly. Seven Garden Identity cases use an
-isolated synthetic Garden appended to the committed fixture snapshot. They cover
-initial Color/Icon tabs, color and icon persistence, custom icon validation,
-independent resets, cancel/close dismissal, and mobile dialog scrolling and
-footer reachability.
-
-The suite changed from 59 tests to 21: 40 viewport tests became 2, eight Note
-editor tests became 1, and 7 Garden Identity tests were added. Other suites were
-left unchanged.
+behavior set their CSS viewport explicitly. The Garden Identity spec adds three
+synthetic Gardens to an isolated fixture snapshot for default, curated and
+custom values. It checks independent inline accordions, remembered expansion,
+live previews, custom icon validation, native color selection and independent
+resets. Save Changes and Cancel checks compare IndexedDB with the reopened
+editor, including name and description. At 390×844 the spec checks two color
+columns, right-aligned chevrons, horizontal fit and access to Save Changes.
 
 The focused `tests/e2e/navigation/shell-navigation.spec.mjs` covers Simple and
 Standard destinations, More-menu Help/About/Settings links, browser history and

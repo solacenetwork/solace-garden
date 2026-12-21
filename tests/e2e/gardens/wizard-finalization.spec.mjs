@@ -5,7 +5,7 @@ test.use({ storageState: { cookies: [], origins: [] } });
 async function openWizard(page) {
   await page.goto('/gardens/new/wizard');
   await expect(page.getByRole('heading', { name: 'Create Garden Wizard', level: 1 })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Identity', level: 2 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Identity', level: 2, exact: true })).toBeVisible();
   await expect(page).toHaveURL(/\/gardens\/new\/wizard\?step=identity$/);
   const { drafts } = await readDraftData(page, { gardenId: null, draftId: null });
   expect(drafts).toEqual([]);
@@ -73,13 +73,14 @@ test('renders five organized steps, validates Continue, and supports Back and br
 
   await expect(page.getByRole('textbox', { name: 'Garden name' })).toHaveAttribute('required', '');
   await expect(page.getByRole('textbox', { name: 'Subtitle (optional)' })).toBeVisible();
-  const iconDetails = page.locator('.garden-create__identity details').filter({ hasText: 'Icon (optional)' });
-  const colorDetails = page.locator('.garden-create__identity details').filter({ hasText: 'Ring Color (optional)' });
+  const identity = page.getByRole('region', { name: 'Visual Identity (optional)', exact: true });
+  const iconDetails = identity.locator('details').filter({ has: page.getByText('Icon', { exact: true }) });
+  const colorDetails = identity.locator('details').filter({ has: page.getByText('Ring Color', { exact: true }) });
   await expect(iconDetails.locator('summary')).toBeVisible();
   await expect(colorDetails.locator('summary')).toBeVisible();
   await expect(iconDetails).not.toHaveAttribute('open', '');
   await expect(colorDetails).not.toHaveAttribute('open', '');
-  await expect(page.getByLabel('Garden Image (optional)')).toBeDisabled();
+  await expect(identity.getByLabel('Garden Image', { exact: true })).toBeDisabled();
 
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByRole('alert')).toContainText('Enter a Garden name.');
@@ -130,8 +131,9 @@ test('autosaves and restores Wizard fields, selections, and the current step aft
   await page.getByRole('textbox', { name: 'Garden name' }).fill('Recovered Wizard Garden');
   await waitForDraftEstablished(page);
   const draftId = new URL(page.url()).pathname.split('/').at(-1);
-  const iconDetails = page.locator('.garden-create__identity details').filter({ hasText: 'Icon (optional)' });
-  const colorDetails = page.locator('.garden-create__identity details').filter({ hasText: 'Ring Color (optional)' });
+  const identity = page.getByRole('region', { name: 'Visual Identity (optional)', exact: true });
+  const iconDetails = identity.locator('details').filter({ has: page.getByText('Icon', { exact: true }) });
+  const colorDetails = identity.locator('details').filter({ has: page.getByText('Ring Color', { exact: true }) });
   await iconDetails.locator('summary').click();
   await colorDetails.locator('summary').click();
   await expect(iconDetails).toHaveAttribute('open', '');
@@ -193,7 +195,7 @@ test('whole-Garden validation does not create a draft for an untouched form', as
   await expect(page.getByRole('heading', { name: 'Additional Options', level: 2 })).toBeVisible();
   await page.getByRole('button', { name: 'Finish & Create Garden' }).click();
 
-  await expect(page.getByRole('heading', { name: 'Identity', level: 2 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Identity', level: 2, exact: true })).toBeVisible();
   await expect(page.getByRole('alert')).toContainText('Review Identity: Garden name must contain text.');
   await expect(page.getByRole('textbox', { name: 'Garden name' })).toBeFocused();
   await expect(page.getByRole('textbox', { name: 'Garden name' })).toHaveValue('');

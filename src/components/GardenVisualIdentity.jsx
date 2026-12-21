@@ -132,8 +132,8 @@ export function GardenVisualIdentity({
 	disabled = false,
 	idPrefix,
 	allowCustomIcon = false,
-	children,
 }) {
+	const [showCustomIcon, setShowCustomIcon] = useState(false);
 	const [preference, setPreference] = useState(readGardenIdentityAccordionPreference);
 
 	function toggle(section, open) {
@@ -180,9 +180,21 @@ export function GardenVisualIdentity({
 						<GardenIconChoices
 							selected={name}
 							disabled={disabled}
-							onSelect={(value) => onChange('icon', value)}
+							onSelect={(value) => {
+								setShowCustomIcon(false);
+								onChange('icon', value);
+							}}
 						/>
 						{allowCustomIcon && (
+							<button
+								class="garden-identity-custom"
+								type="button"
+								aria-expanded={showCustomIcon}
+								disabled={disabled}
+								onClick={() => setShowCustomIcon(!showCustomIcon)}
+							>Custom Icon</button>
+						)}
+						{allowCustomIcon && showCustomIcon && (
 							<div class="form-field garden-identity-custom-field">
 								<label class="form-label" for={`${idPrefix}-custom-icon`}>Bootstrap Icon name</label>
 								<input
@@ -206,7 +218,10 @@ export function GardenVisualIdentity({
 							type="button"
 							disabled={disabled || fields.icon === null}
 							aria-describedby={errors.icon ? `${idPrefix}-icon-error` : undefined}
-							onClick={() => onChange('icon', null)}
+							onClick={() => {
+								setShowCustomIcon(false);
+								onChange('icon', null);
+							}}
 						>Reset Icon</button>
 						{errors.icon && <p id={`${idPrefix}-icon-error`} class="garden-create__field-error" role="alert">{errors.icon}</p>}
 					</div>
@@ -241,7 +256,6 @@ export function GardenVisualIdentity({
 				<input id={`${idPrefix}-image`} class="form-control" type="file" accept="image/*" disabled aria-describedby={`${idPrefix}-image-help`} />
 				<p id={`${idPrefix}-image-help`} class="form-text">Garden image selection will be available in a future update.</p>
 			</div>
-			{children}
 		</section>
 	);
 }
