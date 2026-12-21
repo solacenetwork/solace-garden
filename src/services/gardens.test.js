@@ -174,7 +174,7 @@ describe('Garden data foundation', () => {
 		await gardens.update(created.id, { endDate: null });
 	});
 
-	it.each(['id', 'createdAt', 'updatedAt', 'thumbnailMediaId', 'layoutMediaId', 'unknown'])(
+	it.each(['id', 'createdAt', 'updatedAt', 'layoutMediaId', 'unknown'])(
 		'rejects caller-managed field %s', async (field) => {
 			const created = await gardens.create(input);
 			await expect(gardens.create({ ...input, [field]: 'override' })).rejects.toBeInstanceOf(ValidationError);

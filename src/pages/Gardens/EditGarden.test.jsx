@@ -34,7 +34,7 @@ const references = {
 	types: [{ id: 'outdoor', name: 'Outdoor' }, { id: 'raised-bed', name: 'Raised Bed' }],
 };
 const garden = {
-	id: ID, name: 'Spring Garden', icon: 'tree-fill', color: '#397CAD', subtitle: null, description: null,
+	id: ID, name: 'Spring Garden', icon: 'tree-fill', color: '#397CAD', thumbnailMediaId: null, subtitle: null, description: null,
 	locationId: LOCATION, typeIds: ['outdoor'], startDate: null, endDate: null,
 	notes: null, status: 'completed', isClosed: false,
 };
@@ -43,7 +43,7 @@ const fields = gardenEditFields(garden);
 describe('Garden editing UI', () => {
 	it('maps every editable field without changing nullable domain values prematurely', () => {
 		expect(fields).toEqual({
-			name: 'Spring Garden', icon: 'tree-fill', color: '#397CAD', subtitle: '', description: '', locationId: LOCATION,
+			name: 'Spring Garden', icon: 'tree-fill', color: '#397CAD', thumbnailMediaId: null, subtitle: '', description: '', locationId: LOCATION,
 			typeIds: ['outdoor'], startDate: '', endDate: '', notes: '',
 		});
 		expect(gardenEditInput(fields)).toEqual({

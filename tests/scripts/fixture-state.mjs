@@ -41,6 +41,7 @@ const GARDEN_DRAFT_FIELD_TYPES = Object.freeze({
 	subtitle: 'string',
 	icon: 'nullable-string',
 	color: 'nullable-string',
+	thumbnailMediaId: 'nullable-string',
 	description: 'string',
 	locationId: 'string',
 	typeIds: 'string-array',

@@ -6,10 +6,9 @@ import { validateBootstrapIconName, validateGardenColor } from '../gardenIdentit
 
 export const GARDEN_EDITABLE_FIELDS = Object.freeze([
 	'name', 'subtitle', 'description', 'locationId', 'typeIds', 'startDate', 'endDate', 'notes',
-	'icon', 'color',
+	'icon', 'color', 'thumbnailMediaId',
 ]);
-const MEDIA_FIELDS = ['thumbnailMediaId', 'layoutMediaId'];
-const RECORD_FIELDS = [...GARDEN_EDITABLE_FIELDS, ...MEDIA_FIELDS,
+const RECORD_FIELDS = [...GARDEN_EDITABLE_FIELDS, 'layoutMediaId',
 	'id', 'status', 'isClosed', 'createdAt', 'updatedAt'];
 export const GARDEN_STATUSES = Object.freeze(['planned', 'active', 'completed', 'archived']);
 export const GARDEN_CREATION_POLICIES = Object.freeze({
@@ -77,6 +76,9 @@ export function normalizeGardenFields(input) {
 		} else if (field === 'locationId') {
 			validateLocationId(value);
 			result.locationId = value;
+		} else if (field === 'thumbnailMediaId') {
+			if (value !== null) validateRecordId(value, field);
+			result[field] = value;
 		} else if (field === 'icon') {
 			const validation = validateBootstrapIconName(value);
 			if (!validation.isValid) {
@@ -127,9 +129,7 @@ export function validateGardenRecord(record) {
 	}
 	validateGardenDateOrder(record);
 	validateGardenLifecycle({ status: record.status, isClosed: record.isClosed });
-	for (const field of MEDIA_FIELDS) {
-		if (record[field] !== null) validateRecordId(record[field], field);
-	}
+	if (record.layoutMediaId !== null) validateRecordId(record.layoutMediaId, 'layoutMediaId');
 	validateUtcTimestamp(record.createdAt, 'createdAt');
 	validateUtcTimestamp(record.updatedAt, 'updatedAt');
 }

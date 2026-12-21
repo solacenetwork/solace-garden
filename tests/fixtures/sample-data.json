@@ -105,6 +105,7 @@
                       "endDate": "",
                       "status": "planned",
                       "isClosed": false,
+                      "thumbnailMediaId": null,
                       "saveAsTemplate": false
                     },
                     "sourceTemplateId": null,
@@ -146,6 +147,7 @@
                       "endDate": "",
                       "status": "planned",
                       "isClosed": false,
+                      "thumbnailMediaId": null,
                       "saveAsTemplate": false
                     },
                     "sourceTemplateId": null,
@@ -173,6 +175,7 @@
                       "endDate": "",
                       "status": "planned",
                       "isClosed": false,
+                      "thumbnailMediaId": null,
                       "saveAsTemplate": false
                     },
                     "sourceTemplateId": null,
@@ -203,6 +206,7 @@
                       "endDate": "",
                       "status": "planned",
                       "isClosed": false,
+                      "thumbnailMediaId": null,
                       "saveAsTemplate": false
                     },
                     "sourceTemplateId": null,
@@ -233,6 +237,7 @@
                       "endDate": "2027-03-15",
                       "status": "planned",
                       "isClosed": false,
+                      "thumbnailMediaId": null,
                       "saveAsTemplate": false
                     },
                     "sourceTemplateId": null,
@@ -262,6 +267,7 @@
                       "endDate": "",
                       "status": "planned",
                       "isClosed": false,
+                      "thumbnailMediaId": null,
                       "saveAsTemplate": false
                     },
                     "sourceTemplateId": null,
@@ -304,6 +310,7 @@
                       "endDate": "",
                       "status": "planned",
                       "isClosed": false,
+                      "thumbnailMediaId": null,
                       "saveAsTemplate": false
                     },
                     "sourceTemplateId": "107c832b-490f-4766-9945-5655e00a5742",
@@ -333,6 +340,7 @@
                       "endDate": "",
                       "status": "planned",
                       "isClosed": false,
+                      "thumbnailMediaId": null,
                       "saveAsTemplate": false
                     },
                     "sourceTemplateId": null,
@@ -372,6 +380,7 @@
                       "endDate": "",
                       "status": "planned",
                       "isClosed": false,
+                      "thumbnailMediaId": null,
                       "saveAsTemplate": false
                     },
                     "sourceTemplateId": null,
@@ -414,6 +423,7 @@
                       "endDate": "",
                       "status": "planned",
                       "isClosed": false,
+                      "thumbnailMediaId": null,
                       "saveAsTemplate": false
                     },
                     "sourceTemplateId": null,
@@ -444,6 +454,7 @@
                       "endDate": "",
                       "status": "planned",
                       "isClosed": false,
+                      "thumbnailMediaId": null,
                       "saveAsTemplate": false
                     },
                     "sourceTemplateId": null,
@@ -474,6 +485,7 @@
                       "endDate": "",
                       "status": "planned",
                       "isClosed": false,
+                      "thumbnailMediaId": null,
                       "saveAsTemplate": false
                     },
                     "sourceTemplateId": null,
@@ -504,6 +516,7 @@
                       "endDate": "",
                       "status": "planned",
                       "isClosed": false,
+                      "thumbnailMediaId": null,
                       "saveAsTemplate": false
                     },
                     "sourceTemplateId": null,

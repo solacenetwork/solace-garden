@@ -9,7 +9,7 @@ function FieldError({ id, message }) {
 	return message ? <div id={id} class="invalid-feedback">{message}</div> : null;
 }
 
-export function GardenWizardIdentityStep({ fields, errors, onChange, disabled, idPrefix }) {
+export function GardenWizardIdentityStep({ onProcessing, fields, errors, onChange, disabled, idPrefix }) {
 	const id = (field) => `${idPrefix}-${field}`;
 	return (
 		<div class="garden-fields">
@@ -23,6 +23,7 @@ export function GardenWizardIdentityStep({ fields, errors, onChange, disabled, i
 				<input id={id('subtitle')} class={`form-control${errors.subtitle ? ' is-invalid' : ''}`} type="text" value={fields.subtitle} disabled={disabled} onInput={(event) => onChange('subtitle', event.currentTarget.value)} />
 			</div>
 			<GardenVisualIdentity
+				onProcessing={onProcessing}
 				fields={fields}
 				errors={errors}
 				onChange={onChange}
@@ -206,7 +207,7 @@ export const GARDEN_WIZARD_STEP_FORMS = Object.freeze({
 });
 
 export const GARDEN_FIELD_STEP_IDS = Object.freeze({
-	name: 'identity', subtitle: 'identity', icon: 'identity', color: 'identity',
+	name: 'identity', subtitle: 'identity', icon: 'identity', color: 'identity', thumbnailMediaId: 'identity',
 	description: 'details', locationId: 'details', typeIds: 'types',
 	startDate: 'dates', endDate: 'dates', status: 'options', isClosed: 'options',
 });

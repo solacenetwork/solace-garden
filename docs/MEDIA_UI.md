@@ -21,7 +21,7 @@ Keep Gallery as the navigation destination. Reuse its grid, filters and selectio
 
 ## Reusable Media Picker
 
-Design for one photo or a handful (typically 5–10) while supporting larger batches. The Media Manager manages the whole collection. Editors use a shared picker with **Add Photos** and **Media Library**. For 8J2D, **Add Photos** will use native browser file selection and pass the selected files to [the shared import service](TECH_SPEC.md#8j2c-import-safeguards) for validation, processing and storage. Offer camera capture where supported. Reuse the same grid. No title, tags, configuration or duplicate decisions are required to import.
+Design for one photo or a handful (typically 5–10) while supporting larger batches. The Media Manager manages the whole collection. The planned shared picker provides **Add Photos** and **Media Library**. **Add Photos** will use native browser file selection and pass the selected files to [the shared import service](TECH_SPEC.md#8j2c-import-safeguards) for validation, processing and storage. Offer camera capture where supported. Reuse the same grid. No title, tags, configuration or duplicate decisions are required to import.
 
 - Let the caller supply single or multiple selection, current IDs and a contextual action label. Return media IDs. The caller owns references and when they are saved.
 - In Garden creation and Details editing, choose or replace a single cover. Removing it restores the placeholder. For Garden photos, support multiple selection, a thumbnail strip and **View All** filtered to that Garden. Unlinking leaves the library photo intact.
@@ -81,3 +81,10 @@ These cropped examples illustrate layout and interaction. Use SOLACE terminology
 ### Samsung Manage storage · mobile cards
 
 <img src="references/8j/storage.webp" width="340" alt="Usage bar, category sizes and a thumbnail strip with a review action">
+
+
+## Garden Image (8J2D.2)
+
+Use **Choose photo** or **Take photo** where capture is supported. The browser controls camera availability. The selection imports immediately, reusing a verified duplicate when available. Processing disables submission. An unsuccessful replacement keeps the previous selection. The Garden Image summary previews the thumbnail or identifies a deleted or unavailable photo. Hub cards fall back to the section illustration.
+
+Only the nullable `thumbnailMediaId` belongs to the creation draft or pending Edit Garden form. **Save Changes** applies all edits together. **Cancel** drops pending edits. Removing or replacing an image never deletes a photo. No Gallery association is created. Library browsing, batch selection and Garden Layout remain separate work.

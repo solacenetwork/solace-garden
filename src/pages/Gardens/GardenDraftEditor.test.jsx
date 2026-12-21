@@ -75,7 +75,7 @@ const template = {
 	configuration: { name: 'Original template name', locationId: 'home', typeIds: [] },
 };
 const fields = {
-	name: 'Edited after application', subtitle: 'Keep subtitle', icon: null, color: null,
+	name: 'Edited after application', subtitle: 'Keep subtitle', icon: null, color: null, thumbnailMediaId: null,
 	description: 'Keep description', locationId: 'home', typeIds: [], startDate: '2026-04-01',
 	endDate: '', status: 'planned', isClosed: false, saveAsTemplate: false,
 };

@@ -229,7 +229,9 @@ export function GardenDraftEditor({ draft, references, mode, workspace, wizardSt
 	const [errors, setErrors] = useState({});
 	const [message, setMessage] = useState('');
 	const [autosaveError, setAutosaveError] = useState('');
-	const [busy, setBusy] = useState(false);
+	const [saving, setSaving] = useState(false);
+	const [processing, setProcessing] = useState(false);
+	const busy = saving || processing;
 	const [templateNotice, setTemplateNotice] = useState('');
 	const [templateDialogOpen, setTemplateDialogOpen] = useState(false);
 	const [templateDialogError, setTemplateDialogError] = useState('');
@@ -413,7 +415,7 @@ export function GardenDraftEditor({ draft, references, mode, workspace, wizardSt
 
 	async function navigatePreservingDraft(path, preferredEditor = preferredEditorRef.current) {
 		if (busy) return;
-		setBusy(true);
+		setSaving(true);
 		setMessage('');
 		try {
 			const nextStepId = preferredEditor === 'wizard'
@@ -431,13 +433,13 @@ export function GardenDraftEditor({ draft, references, mode, workspace, wizardSt
 		} catch (error) {
 			setStatus('error');
 			setMessage(creationError(error, 'saved'));
-			setBusy(false);
+			setSaving(false);
 		}
 	}
 
 	async function navigateToWizardStep(stepId, { replace = false, allowBusy = false } = {}) {
 		if ((!allowBusy && busy) || !findWizardStep(resolvedWizardSteps, stepId)) return;
-		setBusy(true);
+		setSaving(true);
 		setMessage('');
 		try {
 			await persistCurrent({ currentStepId: stepId });
@@ -453,7 +455,7 @@ export function GardenDraftEditor({ draft, references, mode, workspace, wizardSt
 			setStatus('error');
 			setMessage(creationError(error, 'saved'));
 		} finally {
-			setBusy(false);
+			setSaving(false);
 		}
 	}
 
@@ -489,7 +491,7 @@ export function GardenDraftEditor({ draft, references, mode, workspace, wizardSt
 
 	async function discard() {
 		if (!globalThis.confirm('Permanently discard this unfinished Garden draft?')) return;
-		setBusy(true);
+		setSaving(true);
 		setMessage('');
 		await autosave.stop();
 		try {
@@ -498,7 +500,7 @@ export function GardenDraftEditor({ draft, references, mode, workspace, wizardSt
 		} catch (error) {
 			setMessage(creationError(error, 'discarded'));
 			setStatus('error');
-			setBusy(false);
+			setSaving(false);
 		}
 	}
 
@@ -546,7 +548,7 @@ export function GardenDraftEditor({ draft, references, mode, workspace, wizardSt
 	async function finalizeGarden(templateName = null) {
 		if (submitting.current) return null;
 		submitting.current = true;
-		setBusy(true);
+		setSaving(true);
 		setMessage('');
 		setTemplateDialogError('');
 		try {
@@ -590,17 +592,17 @@ export function GardenDraftEditor({ draft, references, mode, workspace, wizardSt
 			}
 			return null;
 		} finally {
-			setBusy(false);
+			setSaving(false);
 			submitting.current = false;
 		}
 	}
 
 	async function createGarden(event) {
 		event?.preventDefault();
-		if (submitting.current) return;
+		if (processing || submitting.current) return;
 		if (fieldsRef.current.saveAsTemplate) {
 			submitting.current = true;
-			setBusy(true);
+			setSaving(true);
 			try {
 				await completeInputValidation();
 				setErrors({});
@@ -609,7 +611,7 @@ export function GardenDraftEditor({ draft, references, mode, workspace, wizardSt
 			} catch (error) {
 				await showFinalValidationError(error);
 			} finally {
-				setBusy(false);
+				setSaving(false);
 				submitting.current = false;
 			}
 			return;
@@ -680,21 +682,21 @@ export function GardenDraftEditor({ draft, references, mode, workspace, wizardSt
 					<WizardStepper steps={resolvedWizardSteps} activeStepId={activeStepId} label="Garden creation progress" />
 					<section class="garden-wizard__stage" aria-labelledby="wizard-stage-title">
 						<h2 id="wizard-stage-title">{activeStep.title}</h2>
-						<ActiveStepForm fields={fields} errors={errors} locations={currentReferences.locations} types={currentReferences.types} onChange={changeField} disabled={busy} idPrefix="create-garden" />
+						<ActiveStepForm onProcessing={setProcessing} fields={fields} errors={errors} locations={currentReferences.locations} types={currentReferences.types} onChange={changeField} disabled={busy} idPrefix="create-garden" />
 					</section>
 					<div class="garden-full-create__actions">
 						<button class="btn-outline" type="button" disabled={busy} onClick={() => previousStepId ? navigateToWizardStep(previousStepId) : navigatePreservingDraft('/gardens')}>{previousStepId ? 'Back' : 'Back to Gardens'}</button>
 						{nextStepId
 							? <button class="btn-solid theme-primary" type="button" disabled={busy} onClick={continueWizard}>Continue</button>
-							: <button class="btn-solid theme-primary" type="submit" disabled={busy}><i class="bi bi-check2" aria-hidden="true"></i>{busy ? 'Creating…' : 'Finish & Create Garden'}</button>}
+							: <button class="btn-solid theme-primary" type="submit" disabled={busy}><i class="bi bi-check2" aria-hidden="true"></i>{saving ? 'Creating…' : 'Finish & Create Garden'}</button>}
 					</div>
 				</> : <>
-					<section class="garden-advanced__section" aria-labelledby="advanced-identity-title"><h2 id="advanced-identity-title">Identity</h2><GardenWizardIdentityStep fields={fields} errors={errors} onChange={changeField} disabled={busy} idPrefix="create-garden" /></section>
+					<section class="garden-advanced__section" aria-labelledby="advanced-identity-title"><h2 id="advanced-identity-title">Identity</h2><GardenWizardIdentityStep onProcessing={setProcessing} fields={fields} errors={errors} onChange={changeField} disabled={busy} idPrefix="create-garden" /></section>
 					<section class="garden-advanced__section" aria-labelledby="advanced-details-title"><h2 id="advanced-details-title">Details</h2><GardenWizardDetailsStep fields={fields} errors={errors} locations={currentReferences.locations} onChange={changeField} disabled={busy} idPrefix="create-garden" /></section>
 					<section class="garden-advanced__section" aria-labelledby="advanced-types-title"><h2 id="advanced-types-title">Garden Type</h2><GardenWizardTypesStep fields={fields} errors={errors} types={currentReferences.types} onChange={changeField} disabled={busy} idPrefix="create-garden" /></section>
 					<section class="garden-advanced__section" aria-labelledby="advanced-dates-title"><h2 id="advanced-dates-title">Dates</h2><GardenWizardDatesStep fields={fields} errors={errors} onChange={changeField} disabled={busy} idPrefix="create-garden" /></section>
 					<section class="garden-advanced__section" aria-labelledby="advanced-options-title"><h2 id="advanced-options-title">Additional Options</h2><GardenAdvancedOptionsStep fields={fields} errors={errors} onChange={changeField} disabled={busy} idPrefix="create-garden" /></section>
-					<div class="garden-full-create__actions"><button class="btn-outline" type="button" disabled={busy} onClick={() => navigatePreservingDraft('/gardens')}>Back to Gardens</button><button class="btn-solid theme-primary" type="submit" disabled={busy}><i class="bi bi-check2" aria-hidden="true"></i>{busy ? 'Creating…' : 'Create Garden'}</button></div>
+					<div class="garden-full-create__actions"><button class="btn-outline" type="button" disabled={busy} onClick={() => navigatePreservingDraft('/gardens')}>Back to Gardens</button><button class="btn-solid theme-primary" type="submit" disabled={busy}><i class="bi bi-check2" aria-hidden="true"></i>{saving ? 'Creating…' : 'Create Garden'}</button></div>
 				</>}
 			</form>
 			<GardenFinalizationTemplateDialog

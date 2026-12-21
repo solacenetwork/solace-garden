@@ -43,7 +43,7 @@ const draft = {
 	subjectId: null,
 	isNew: true,
 	fields: {
-		name: 'Recovered Quick Start', subtitle: 'Saved', icon: null, color: null,
+		name: 'Recovered Quick Start', subtitle: 'Saved', icon: null, color: null, thumbnailMediaId: null,
 		description: '', locationId: 'default-location', typeIds: ['in-ground'],
 		startDate: '', endDate: '', status: 'planned', isClosed: false, saveAsTemplate: false,
 	},

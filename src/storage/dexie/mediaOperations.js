@@ -121,6 +121,13 @@ export function mediaOperations({ gardenDatabase: garden, collectionId, media, d
 						}
 					}
 				},
+				async readPhoto(id) {
+					await checkOwnership();
+					const metadata = await photos.get(id);
+					const pair = metadata?.status === 'active' ? await pairs.get(id) : null;
+					await checkOwnership();
+					return { metadata, pair };
+				},
 				async photoBytes() {
 					await checkOwnership();
 					let bytes = 0;

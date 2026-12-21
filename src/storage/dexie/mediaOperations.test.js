@@ -1,3 +1,4 @@
+import { createGardenDraftsService, gardenInputFromDraftFields } from '../../services/gardenDrafts.js';
 import { operations } from '../../services/operations.js';
 import { IDBFactory, IDBKeyRange, IDBObjectStore } from 'fake-indexeddb';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -153,6 +154,31 @@ it('rejects metadata conflicts, missing binaries and changes to completed associ
 	expect(await pair()).toBeUndefined();
 });
 
+it('resumes a photo draft and changes only the reference when replacing or removing the image', async () => {
+	await save();
+	const gardens = createGardensService(session.repositories.gardens);
+	const drafts = createGardenDraftsService(session.repositories.drafts);
+	const draft = await drafts.create();
+	await drafts.save({ ...draft, fields: { ...draft.fields, name: 'New', thumbnailMediaId: id } });
+	const resumed = await drafts.getById(draft.id);
+	const row = await gardens.createFromDraft(gardenInputFromDraftFields(resumed.fields), draft.id);
+	expect(row.thumbnailMediaId).toBe(id);
+	const preview = await session.media.getThumbnail(id);
+	expect(preview.status).toBe('available');
+	expect(await preview.blob.text()).toBe('thumb');
+	const replacement = await prepared();
+	await session.media.savePrepared(replacement);
+	await gardens.update(row.id, { name: 'Edited', thumbnailMediaId: replacement.metadata.id });
+	expect(await gardens.getById(row.id)).toMatchObject({ name: 'Edited', thumbnailMediaId: replacement.metadata.id });
+	await gardens.update(row.id, { thumbnailMediaId: null });
+	expect((await gardens.getById(row.id)).thumbnailMediaId).toBeNull();
+	expect((await session.media.getThumbnail(id)).status).toBe('available');
+	expect((await session.media.getThumbnail(replacement.metadata.id)).status).toBe('available');
+	expect(await links()).toEqual([]);
+	await images.table('mediaData').delete(id);
+	expect(await session.media.getThumbnail(id)).toEqual({ status: 'missing' });
+});
+
 it('requires authorization and keeps associations, direct references and the original tombstone on retry', async () => {
 	const association = await link();
 	await save();
@@ -161,6 +187,7 @@ it('requires authorization and keeps associations, direct references and the ori
 	expect(await photo()).toEqual(input.metadata);
 	const result = await remove();
 	expect(result).toMatchObject({ id, status: 'deleted' });
+	expect(await session.media.getThumbnail(id)).toEqual({ status: 'deleted' });
 	expect(await photo()).toEqual({ ...input.metadata, status: 'deleted', deletedAt: result.deletedAt, updatedAt: result.deletedAt });
 	expect(await links()).toEqual([association]);
 	expect((await garden.table('gardens').get(association.gardenId)).thumbnailMediaId).toBe(id);

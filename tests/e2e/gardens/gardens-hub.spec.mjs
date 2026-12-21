@@ -98,6 +98,7 @@ draftsStore.records = [{
       subtitle: '',
       icon: null,
       color: null,
+      thumbnailMediaId: null,
       description: '',
       locationId: 'system-default-location',
       typeIds: [],

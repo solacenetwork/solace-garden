@@ -13,7 +13,7 @@ const references = {
 	types: [{ id: 'indoor', name: 'Indoor' }, { id: 'container', name: 'Container' }],
 };
 const fields = {
-	name: 'Garden', subtitle: '', icon: null, color: null, description: '', locationId: DEFAULT_LOCATION_ID,
+	name: 'Garden', subtitle: '', icon: null, color: null, thumbnailMediaId: null, description: '', locationId: DEFAULT_LOCATION_ID,
 	typeIds: [], startDate: '', endDate: '', status: 'planned', isClosed: false, saveAsTemplate: false,
 };
 

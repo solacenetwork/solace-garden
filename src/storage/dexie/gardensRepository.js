@@ -45,7 +45,7 @@ export function createGardensRepository(database, {
 	}
 	function prepareCreate(record, creationPolicy = GARDEN_CREATION_POLICIES.ORDINARY) {
 		validateGardenFields(record, [...GARDEN_EDITABLE_FIELDS, 'status', 'isClosed',
-			'icon', 'color', 'thumbnailMediaId', 'layoutMediaId', 'createdAt', 'updatedAt']);
+			'layoutMediaId', 'createdAt', 'updatedAt']);
 		const garden = { ...record, typeIds: Array.isArray(record.typeIds) ? [...record.typeIds] : record.typeIds, id: randomUUID() };
 		validateGardenRecord(garden);
 		validateGardenCreationPolicy(garden, creationPolicy);

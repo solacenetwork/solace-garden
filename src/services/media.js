@@ -137,6 +137,14 @@ export function createMediaService(run, collectionId, now = () => new Date().toI
 	return Object.freeze({
 		photoUsage: () => run('read', async storage => photoUsage(await storage.photoBytes())),
 		setPhotoLimit: limitMB => run('write', storage => setPhotoLimit(storage, limitMB)),
+		getThumbnail(id) {
+			validateRecordId(id);
+			return run('read', async storage => {
+				const { metadata, pair } = await storage.readPhoto(id);
+				const status = await classify(id, metadata, pair, collectionId);
+				return status === 'available' ? { status, blob: pair.thumbBlob } : { status };
+			});
+		},
 		importPhotos(files) {
 			return importPhotos(files, {
 				run, collectionId, now, randomUUID,

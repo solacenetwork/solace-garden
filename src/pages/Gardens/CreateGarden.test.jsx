@@ -13,6 +13,7 @@ import {
 	revealInvalidField,
 	TemplateMethodContents,
 } from './CreateGarden.jsx';
+vi.mock('../../context/StorageContext.jsx', () => ({ useStorage: () => ({}) }));
 
 vi.mock('preact/hooks', async (importOriginal) => {
 	const actual = await importOriginal();
@@ -186,7 +187,7 @@ describe('Quick Start Garden creation', () => {
 	}
 
 	function input(overrides = {}) {
-		return { name: 'Garden', subtitle: '', icon: null, color: null, status: 'planned', ...overrides };
+		return { name: 'Garden', subtitle: '', icon: null, color: null, thumbnailMediaId: null, status: 'planned', ...overrides };
 	}
 
 	it('renders fields in order with collapsed identity sections, safe defaults and chooser cancellation', () => {
@@ -214,9 +215,9 @@ describe('Quick Start Garden creation', () => {
 			({ type }) => type === 'details'
 		);
 
-		expect(identitySections).toHaveLength(2);
+		expect(identitySections).toHaveLength(3);
 		expect(identitySections.map(({ props }) => props.open))
-			.toEqual([false, false]);
+			.toEqual([false, false, false]);
 
 		expect(identitySections.map((section) => {
 			const summary = nodes(section).find(
@@ -226,6 +227,7 @@ describe('Quick Start Garden creation', () => {
 		})).toEqual([
 			'Icon Choose icon',
 			'Ring Color Choose color',
+			'Garden Image Choose image',
 		]);
 		expect(identitySections.every((section) => nodes(section).some(
 			({ props }) => props.class === 'accordion-icon bi bi-chevron-down' && props['aria-hidden'] === 'true'
@@ -235,13 +237,9 @@ describe('Quick Start Garden creation', () => {
 			({ props }) => props.id === 'garden-image'
 		);
 		expect(thumbnail.props).toMatchObject({
-			type: 'file',
-			disabled: true,
+			type: 'file', disabled: false, accept: 'image/*',
 		});
-
-		expect(visibleText(form)).toContain(
-			'Garden image selection will be available'
-		);
+		expect(thumbnail.props.multiple).toBeFalsy();
 
 		const radios = nodes(form).filter(
 			({ props }) => props.name === 'garden-status'

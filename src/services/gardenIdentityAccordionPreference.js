@@ -3,6 +3,7 @@ export const GARDEN_IDENTITY_ACCORDION_STORAGE_KEY = 'solace-garden.garden-ident
 export const DEFAULT_GARDEN_IDENTITY_ACCORDION_STATE = Object.freeze({
 	icon: false,
 	color: false,
+	image: false,
 });
 
 function normalizePreference(value) {
@@ -11,6 +12,7 @@ function normalizePreference(value) {
 	}
 	return {
 		icon: typeof value.icon === 'boolean' ? value.icon : false,
+		image: value.image === true,
 		color: typeof value.color === 'boolean' ? value.color : false,
 	};
 }

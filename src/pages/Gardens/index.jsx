@@ -2,6 +2,7 @@ import { useLocation } from 'preact-iso';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { CardCarousel } from '../../components/CardCarousel.jsx';
 import { GardenIdentityBadge } from '../../components/GardenIdentity.jsx';
+import { PhotoThumbnail } from '../../components/PhotoSelection.jsx';
 import { PageHeader } from '../../components/PageHeader.jsx';
 import { useStorage } from '../../context/StorageContext.jsx';
 import { formatDateOnly } from '../Home/dashboardData.js';
@@ -58,11 +59,14 @@ function ReadState({ state, onRetry }) {
 }
 
 function GardenCardVisual({ src, garden = null }) {
+	const placeholder = <img key={src} src={src} alt="" loading="lazy" decoding="async"
+		onError={({ currentTarget }) => { currentTarget.hidden = true; }} />;
 	return (
 		<>
 			<span class="garden-card__visual">
-				<img key={src} src={src} alt="" loading="lazy" decoding="async"
-					onError={({ currentTarget }) => { currentTarget.hidden = true; }} />
+				{garden?.thumbnailMediaId
+					? <PhotoThumbnail mediaId={garden.thumbnailMediaId} alt="" fallback={placeholder} />
+					: placeholder}
 				<i class="garden-card__fallback bi bi-flower1" aria-hidden="true"></i>
 				{garden?.isClosed && (
 					<span class="garden-card__lock" role="img" aria-label="Locked">
@@ -111,7 +115,7 @@ export function GardenDraftCard({ draft, onDiscard, discardingId = null }) {
 			>
 				<GardenCardVisual
 					src={GARDEN_CARD_PLACEHOLDERS.draft}
-					garden={{ icon: draft.icon, color: draft.color, isClosed: false }}
+					garden={{ icon: draft.icon, color: draft.color, thumbnailMediaId: draft.thumbnailMediaId, isClosed: false }}
 				/>
 				<GardenCardContent title={draft.label} subtitle={draft.subtitle} />
 			</a>

@@ -27,7 +27,7 @@ function text(node) {
 }
 
 const fields = {
-	name: '', subtitle: '', icon: null, color: null, description: '',
+	name: '', subtitle: '', icon: null, color: null, thumbnailMediaId: null, description: '',
 	locationId: DEFAULT_LOCATION_ID, typeIds: [], startDate: '', endDate: '',
 	status: 'planned', isClosed: false, saveAsTemplate: false,
 };

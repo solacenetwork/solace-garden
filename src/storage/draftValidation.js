@@ -3,7 +3,7 @@ import { GARDEN_STATUSES } from './gardenValidation.js';
 import { validateRecordId, validateUtcTimestamp } from './validation.js';
 
 const GARDEN_DRAFT_FIELDS = Object.freeze([
-	'name', 'subtitle', 'icon', 'color', 'description', 'locationId', 'typeIds', 'startDate', 'endDate',
+	'name', 'subtitle', 'icon', 'color', 'thumbnailMediaId', 'description', 'locationId', 'typeIds', 'startDate', 'endDate',
 	'status', 'isClosed', 'saveAsTemplate',
 ]);
 export const GARDEN_DRAFT_CONTEXT_FIELDS = Object.freeze([
@@ -23,6 +23,7 @@ function validateGardenDraftFields(fields) {
 			throw new ValidationError('INVALID_GARDEN_DRAFT_FIELD', `${field} must be text.`, { field });
 		}
 	}
+	if (fields.thumbnailMediaId !== null) validateRecordId(fields.thumbnailMediaId, 'thumbnailMediaId');
 	if (!GARDEN_STATUSES.includes(fields.status)) {
 		throw new ValidationError('INVALID_GARDEN_DRAFT_FIELD', 'Garden draft status must be a supported Garden status.', { field: 'status' });
 	}

@@ -123,12 +123,13 @@ async function finish(page, action, expected) {
   await expectIdentity(page, { icon: icon ?? defaults.icon, color: color ?? defaults.color });
 }
 
-test('Icon and Ring Color expand independently and remember only disclosure state', async ({ page }) => {
+test('Visual Identity panels expand independently and remember only disclosure state', async ({ page }) => {
   await openGardenEditor(page);
   const icon = panel(page, 'Icon');
   const color = panel(page, 'Ring Color');
   await expect(icon).toHaveJSProperty('open', false);
   await expect(color).toHaveJSProperty('open', false);
+  await expand(page, 'Garden Image');
   await expand(page, 'Icon');
   await expand(page, 'Ring Color');
   await choice(page, flower).click();
@@ -141,6 +142,7 @@ test('Icon and Ring Color expand independently and remember only disclosure stat
   await expect(icon).toHaveJSProperty('open', false);
   await expect(color).toHaveJSProperty('open', true);
   await expect(color.locator('summary')).toContainText('Forest');
+  await expect(panel(page, 'Garden Image')).toHaveJSProperty('open', true);
 });
 
 test('Save Changes commits details and both selections together', async ({ page }) => {
@@ -251,7 +253,7 @@ test('mobile palettes fit two colors per row and keep chevrons aligned and savin
   expect(second.x).toBeGreaterThan(first.x);
   expect(third.y).toBeGreaterThan(first.y);
   expect(third.x).toBe(first.x);
-  for (const title of ['Icon', 'Ring Color']) {
+  for (const title of ['Icon', 'Ring Color', 'Garden Image']) {
     const summary = panel(page, title).locator('summary');
     await expect(summary.locator('.accordion-icon')).toBeVisible();
     const alignment = await summary.evaluate(element => {
@@ -300,4 +302,34 @@ test('mobile palettes fit two colors per row and keep chevrons aligned and savin
   await save.scrollIntoViewIfNeeded();
   await expect(save).toBeInViewport();
   await finish(page, 'Save Changes', { ...garden, icon: '9-circle-fill', color: '#C99A27' });
+});
+
+test('Garden Image imports immediately and stages the reference until Save Changes', async ({ page }) => {
+  await openGardenEditor(page);
+  await expand(page, 'Garden Image');
+  const image = panel(page, 'Garden Image');
+  const file = image.locator('#edit-garden-image');
+  const preview = image.getByAltText('Selected photo');
+  const photo = 'public/assets/icons/android-chrome-192x192.png';
+  await file.setInputFiles(photo);
+  await expect(preview).toBeVisible();
+  await finish(page, 'Cancel', garden);
+  await expect(preview).toHaveCount(0);
+  await file.setInputFiles(photo);
+  await expect(preview).toBeVisible();
+  await file.setInputFiles({ name: 'broken.png', mimeType: 'image/png', buffer: Buffer.from('invalid') });
+  await expect(image.getByRole('alert')).toBeVisible();
+  await expect(preview).toBeVisible();
+  await finish(page, 'Save Changes', garden);
+  await expect(preview).toBeVisible();
+  await page.goto('/gardens');
+  const card = page.locator(`a.garden-card[href="/gardens/${garden.id}"]`);
+  await expect(card.locator('img')).toHaveAttribute('src', /^blob:/);
+  await expect(card.locator('.garden-identity-badge .bi-tree-fill')).toBeAttached();
+  await openGardenEditor(page);
+  await choice(page, 'Remove photo').click();
+  await finish(page, 'Save Changes', garden);
+  await expect(preview).toHaveCount(0);
+  await page.goto('/gardens');
+  await expect(card.locator('img')).toHaveAttribute('src', /placeholders\/tools\.svg$/);
 });

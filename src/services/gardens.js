@@ -23,10 +23,10 @@ function newGardenRecord(input, timestamp, creationPolicy = GARDEN_CREATION_POLI
 	}
 	const record = {
 		subtitle: null, description: null, typeIds: [], startDate: null, endDate: null, notes: null,
-		icon: null, color: null,
+		icon: null, color: null, thumbnailMediaId: null,
 		...normalizeGardenFields({ name: input.name, locationId: input.locationId, ...input }),
 		status, isClosed,
-		thumbnailMediaId: null, layoutMediaId: null,
+		layoutMediaId: null,
 		createdAt: timestamp, updatedAt: timestamp,
 	};
 	validateGardenDateOrder(record);

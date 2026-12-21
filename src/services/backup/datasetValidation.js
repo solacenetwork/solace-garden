@@ -144,6 +144,9 @@ export function validateBackupDataset(dataset) {
 	const noteEdits = new Map();
 	for (const { record, context } of checkedRecords.get('drafts') ?? []) {
 		if (record.kind === 'garden') {
+			checkReference(context, 'media', record.fields.thumbnailMediaId, 'fields.thumbnailMediaId', {
+				code: 'UNAVAILABLE_DRAFT_IMAGE', message: 'Garden draft image is unavailable.',
+			}, warnings);
 			checkReference(context, 'gardenTemplates', record.sourceTemplateId, 'sourceTemplateId', {
 				code: 'STALE_DRAFT_TEMPLATE', message: 'Garden draft source Template is no longer available.',
 			}, warnings);

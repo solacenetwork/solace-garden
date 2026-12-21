@@ -24,6 +24,7 @@ vi.mock('preact/hooks', () => ({
 	},
 }));
 
+import { PhotoThumbnail } from './PhotoSelection.jsx';
 import { GardenIdentityBadge } from './GardenIdentity.jsx';
 import { GardenVisualIdentity } from './GardenVisualIdentity.jsx';
 import { EditGarden } from '../pages/Gardens/EditGarden.jsx';
@@ -33,7 +34,8 @@ const repositories = vi.hoisted(() => ({
 	locations: { list: () => [{ id: 'system-default-location', name: 'Default' }] },
 	gardenTypes: { list: () => [] },
 }));
-vi.mock('../context/StorageContext.jsx', () => ({ useStorage: () => ({ repositories }) }));
+const media = vi.hoisted(() => ({ importPhotos: vi.fn(), getThumbnail: vi.fn() }));
+vi.mock('../context/StorageContext.jsx', () => ({ useStorage: () => ({ repositories, media }) }));
 vi.mock('../services/locations.js', () => ({ createLocationsService: (repository) => repository }));
 vi.mock('../services/gardenTypes.js', () => ({ createGardenTypesService: (repository) => repository }));
 vi.mock('preact-iso', () => ({ useLocation: () => ({ route: vi.fn() }) }));
@@ -73,7 +75,7 @@ describe('Garden identity UI', () => {
 			const all = nodes(tree);
 			const panels = all.filter(node => node.type === 'details');
 			for (const panel of panels) panel.props.onToggle({ currentTarget: { open: true } });
-			expect(JSON.parse(storage.setItem.mock.lastCall[1])).toEqual({ icon: true, color: true });
+			expect(JSON.parse(storage.setItem.mock.lastCall[1])).toEqual({ icon: true, color: true, image: true });
 			expect(onChange).not.toHaveBeenCalled();
 			all.find(node => node.props?.id === 'test-color').props.onClick();
 			expect(onChange).toHaveBeenCalledWith('color', null);
@@ -92,9 +94,34 @@ describe('Garden identity UI', () => {
 		expect(controls.every(node => node.props.disabled)).toBe(true);
 	});
 
+	it('releases replaced thumbnails and ignores a read that finishes after unmount', async () => {
+		const create = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:preview');
+		const revoke = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+		try {
+			function render(mediaId) {
+				harness.index = 0;
+				const preview = PhotoThumbnail({ mediaId, fallback: 'placeholder' });
+				harness.pending.splice(0).forEach(run => run());
+				return preview;
+			}
+			media.getThumbnail.mockResolvedValue({ status: 'available', blob: new Blob(['photo']) });
+			expect(render('first')).toBe('placeholder');
+			await Promise.resolve();
+			expect(render('first').props.src).toBe('blob:preview');
+			expect(render('second')).toBe('placeholder');
+			expect(revoke).toHaveBeenCalledWith('blob:preview');
+			harness.slots.forEach(slot => slot?.cleanup?.());
+			await Promise.resolve();
+			expect(create).toHaveBeenCalledTimes(1);
+		} finally {
+			create.mockRestore();
+			revoke.mockRestore();
+		}
+	});
+
 	it('validates and retries details and identity together after failed or missing updates', async () => {
 		repositories.gardens.getById.mockResolvedValue({
-			name: 'Garden', locationId: 'system-default-location', typeIds: [], icon: 'flower1', color: '#BD4851',
+			name: 'Garden', thumbnailMediaId: '550e8400-e29b-41d4-a716-446655440011', locationId: 'system-default-location', typeIds: [], icon: 'flower1', color: '#BD4851',
 		});
 		const record = EditGarden({ id: 'garden' });
 		function render() {
@@ -110,6 +137,18 @@ describe('Garden identity UI', () => {
 		render();
 		await vi.waitFor(() => expect(byId('edit-garden-name').value).toBe('Garden'));
 		byId('edit-garden-name').onInput({ currentTarget: { value: 'Unsaved' } });
+		const photoId = '550e8400-e29b-41d4-a716-446655440010';
+		const file = new File(['jpg'], 'flower.jpg');
+		media.importPhotos.mockResolvedValueOnce({ items: [{ status: 'duplicate', id: photoId }] });
+		const selection = byId('edit-garden-image').onChange({ currentTarget: { files: [file] } });
+		expect(render().find(node => node.props?.type === 'submit').props.disabled).toBe(true);
+		expect(render()).toContain('Processing photo…');
+		await selection;
+		expect(media.importPhotos).toHaveBeenCalledWith([file]);
+		expect(repositories.gardens.update).not.toHaveBeenCalled();
+		media.importPhotos.mockResolvedValueOnce({ items: [{ status: 'failed', reason: 'partial-write', id: 'bad' }] });
+		await byId('edit-garden-image').onChange({ currentTarget: { files: [file] } });
+		expect(render()).toContain('Could not import this photo. Try another photo.');
 		const submit = () => render().find(node => node.type === 'form').props.onSubmit();
 		const save = () => render().find(node => node.props?.type === 'submit').props;
 		expect(render().some(node => node.props?.id === 'edit-garden-custom-icon')).toBe(false);
@@ -133,7 +172,7 @@ describe('Garden identity UI', () => {
 		expect(repositories.gardens.update).toHaveBeenCalledTimes(3);
 		for (const [id, changes] of repositories.gardens.update.mock.calls) {
 			expect(id).toBe('garden');
-			expect(changes).toMatchObject({ name: 'Unsaved', icon: null, color: '#397CAD' });
+			expect(changes).toMatchObject({ name: 'Unsaved', thumbnailMediaId: photoId, icon: null, color: '#397CAD' });
 		}
 	});
 });

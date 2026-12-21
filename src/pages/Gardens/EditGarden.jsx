@@ -15,6 +15,7 @@ export function gardenEditFields(garden) {
 		name: garden.name,
 		icon: garden.icon,
 		color: garden.color,
+		thumbnailMediaId: garden.thumbnailMediaId,
 		subtitle: garden.subtitle ?? '',
 		description: garden.description ?? '',
 		locationId: garden.locationId,
@@ -30,6 +31,7 @@ export function gardenEditInput(fields) {
 		name: fields.name,
 		icon: fields.icon,
 		color: fields.color,
+		thumbnailMediaId: fields.thumbnailMediaId,
 		subtitle: fields.subtitle,
 		description: fields.description,
 		locationId: fields.locationId,
@@ -88,6 +90,7 @@ export function GardenEditView({
 	errors = {},
 	message = '',
 	saving = false,
+	processing = false,
 	onChange = () => {},
 	onSubmit = () => {},
 	onCancel = () => {},
@@ -135,7 +138,7 @@ export function GardenEditView({
 				/>
 				<div class="garden-full-create__actions garden-edit__actions">
 					<button class="btn-outline" type="button" disabled={saving} onClick={onCancel}>Cancel</button>
-					{!readOnly && <button class="btn-solid theme-primary" type="submit" disabled={saving || !validIdentity}><i class="bi bi-check2" aria-hidden="true"></i>{saving ? 'Saving…' : 'Save Changes'}</button>}
+					{!readOnly && <button class="btn-solid theme-primary" type="submit" disabled={saving || processing || !validIdentity}><i class="bi bi-check2" aria-hidden="true"></i>{saving ? 'Saving…' : 'Save Changes'}</button>}
 				</div>
 			</form>
 			</div>
@@ -156,6 +159,7 @@ function GardenEditRecord({ id }) {
 	const [fields, setFields] = useState(null);
 	const [errors, setErrors] = useState({});
 	const [message, setMessage] = useState('');
+	const [processing, setProcessing] = useState(false);
 	const [saving, setSaving] = useState(false);
 	const [forceReadOnly, setForceReadOnly] = useState(false);
 	const submitting = useRef(false);
@@ -180,7 +184,7 @@ function GardenEditRecord({ id }) {
 
 	async function save(event) {
 		event?.preventDefault();
-		if (submitting.current || state.status !== 'ready' || readOnly) return;
+		if (processing || submitting.current || state.status !== 'ready' || readOnly) return;
 		let input;
 		try {
 			input = validateGardenEdit(fields, state.references, workspace.gardens);
@@ -226,9 +230,11 @@ function GardenEditRecord({ id }) {
 		errors={errors}
 		message={message}
 		saving={saving}
+		processing={processing}
 		forceReadOnly={forceReadOnly}
 		identity={
 			<GardenVisualIdentity
+				onProcessing={setProcessing}
 				fields={fields}
 				onChange={changeField}
 				disabled={saving || readOnly}

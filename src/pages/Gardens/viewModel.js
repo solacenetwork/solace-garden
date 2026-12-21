@@ -44,6 +44,7 @@ function gardenDraftView(draft) {
 		subtitle: draft.fields.subtitle,
 		icon: draft.fields.icon,
 		color: draft.fields.color,
+		thumbnailMediaId: draft.fields.thumbnailMediaId,
 		creationMethodLabel: DRAFT_EDITOR_LABELS[draft.preferredEditor],
 		href: `/gardens/new/${draft.preferredEditor}/${draft.id}`,
 	};

@@ -1,3 +1,4 @@
+import { PhotoSelection, PhotoThumbnail } from './PhotoSelection.jsx';
 import { GardenIdentityBadge } from './GardenIdentity.jsx';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
@@ -131,6 +132,7 @@ export function GardenVisualIdentity({
 	onChange,
 	disabled = false,
 	idPrefix,
+	onProcessing,
 	allowCustomIcon = false,
 }) {
 	const [showCustomIcon, setShowCustomIcon] = useState(false);
@@ -250,11 +252,21 @@ export function GardenVisualIdentity({
 						{errors.color && <p id={`${idPrefix}-color-error`} class="garden-create__field-error" role="alert">{errors.color}</p>}
 					</div>
 				</details>
-			</div>
-			<div class="form-field">
-				<label class="form-label" for={`${idPrefix}-image`}>Garden Image</label>
-				<input id={`${idPrefix}-image`} class="form-control" type="file" accept="image/*" disabled aria-describedby={`${idPrefix}-image-help`} />
-				<p id={`${idPrefix}-image-help`} class="form-text">Garden image selection will be available in a future update.</p>
+				<details class="accordion-item" open={preference.image} onToggle={(event) => toggle('image', event.currentTarget.open)}>
+					<summary class="accordion-header">
+						<span class="garden-create__accordion-title">Garden Image</span>
+						<span class="garden-create__accordion-preview">
+							{fields.thumbnailMediaId
+								? <PhotoThumbnail mediaId={fields.thumbnailMediaId} alt="Selected photo" className="garden-image-preview" />
+								: 'Choose image'}
+						</span>
+						<i class="accordion-icon bi bi-chevron-down" aria-hidden="true"></i>
+					</summary>
+					<div class="accordion-body">
+						<PhotoSelection id={`${idPrefix}-image`} mediaId={fields.thumbnailMediaId} disabled={disabled}
+							onProcessing={onProcessing} onSelect={(id) => onChange('thumbnailMediaId', id)} />
+					</div>
+				</details>
 			</div>
 		</section>
 	);

@@ -48,7 +48,9 @@ export function createQuickStartSubmitter({
 				typeIds: [...QUICK_START_TYPE_IDS],
 			});
 		} catch (error) {
-			if (['name', 'subtitle', 'icon', 'color', 'status'].includes(error?.field)) {
+			if (error?.field === 'thumbnailMediaId') {
+				onSaveError('The Garden Image is unavailable. Replace or remove it before creating the Garden.');
+			} else if (['name', 'subtitle', 'icon', 'color', 'status'].includes(error?.field)) {
 				const messages = {
 					name: 'Enter a Garden name.',
 					subtitle: 'Enter a valid subtitle.',
@@ -72,7 +74,7 @@ export function createQuickStartSubmitter({
 }
 
 const QUICK_START_INITIAL_VALUES = Object.freeze({
-	name: '', subtitle: '', icon: null, color: null, status: 'planned',
+	name: '', subtitle: '', icon: null, color: null, thumbnailMediaId: null, status: 'planned',
 });
 
 const QUICK_START_DRAFT_FIELDS = Object.freeze({
@@ -94,6 +96,7 @@ function quickStartValuesFromFields(fields) {
 		subtitle: fields.subtitle,
 		icon: fields.icon,
 		color: fields.color,
+		thumbnailMediaId: fields.thumbnailMediaId,
 		status: fields.status,
 	};
 }
@@ -324,6 +327,8 @@ export function QuickStartGardenView({
 	errors = {},
 	saveError = '',
 	saving = false,
+	processing = false,
+	onProcessing,
 	draftStatus = null,
 	onChange,
 	onSubmit,
@@ -383,6 +388,7 @@ export function QuickStartGardenView({
 				</div>
 
 				<GardenVisualIdentity
+					onProcessing={onProcessing}
 					fields={values}
 					errors={errors}
 					onChange={onChange}
@@ -421,7 +427,7 @@ export function QuickStartGardenView({
 					>
 						Cancel
 					</a>
-					<button class="btn-solid theme-primary" type="submit" disabled={saving}>
+					<button class="btn-solid theme-primary" type="submit" disabled={saving || processing}>
 						<i class="bi bi-plus-lg" aria-hidden="true"></i>
 						{saving ? 'Creating…' : 'Create Garden'}
 					</button>
@@ -497,6 +503,7 @@ export function QuickStartGardenEditor({ draft, drafts, repositories, route }) {
 	const [errors, setErrors] = useState({});
 	const [saveError, setSaveError] = useState('');
 	const [autosaveError, setAutosaveError] = useState('');
+	const [processing, setProcessing] = useState(false);
 	const [saving, setSaving] = useState(false);
 	const [draftStatus, setDraftStatus] = useState(draft ? 'draft-saved' : 'pristine');
 	const [establishedId, setEstablishedId] = useState(draft?.id ?? null);
@@ -601,6 +608,7 @@ export function QuickStartGardenEditor({ draft, drafts, repositories, route }) {
 
 	function handleSubmit(event) {
 		event.preventDefault();
+		if (processing) return;
 		const nameField = event.currentTarget.elements.namedItem('name');
 		nameField.setCustomValidity(values.name.trim() ? '' : 'Enter a Garden name.');
 		if (!event.currentTarget.checkValidity()) {
@@ -610,5 +618,5 @@ export function QuickStartGardenEditor({ draft, drafts, repositories, route }) {
 		void submit(values);
 	}
 
-	return <QuickStartGardenView values={values} errors={errors} saveError={saveError || autosaveError} saving={saving} draftStatus={draftStatus} onChange={updateField} onSubmit={handleSubmit} onCancel={leave} onDiscard={establishedId ? discard : null} />;
+	return <QuickStartGardenView processing={processing} onProcessing={setProcessing} values={values} errors={errors} saveError={saveError || autosaveError} saving={saving} draftStatus={draftStatus} onChange={updateField} onSubmit={handleSubmit} onCancel={leave} onDiscard={establishedId ? discard : null} />;
 }

@@ -49,7 +49,7 @@ describe('Garden draft fixture contract', () => {
 
 function fields(overrides = {}) {
 	return {
-		name: 'Tomatoes', subtitle: '', icon: null, color: null, description: '', locationId: DEFAULT_LOCATION_ID,
+		name: 'Tomatoes', subtitle: '', icon: null, color: null, thumbnailMediaId: null, description: '', locationId: DEFAULT_LOCATION_ID,
 		typeIds: [], startDate: '', endDate: '', status: 'planned', isClosed: false,
 		saveAsTemplate: false, ...overrides,
 	};
