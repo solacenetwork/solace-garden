@@ -278,6 +278,12 @@ When a gardener opens an archived photograph, offer **Search for Archives** and 
 
 Later, consider the same search experience for an authorized SOLACE OS home server or Nextcloud folder.
 
+## Garden dataset size calculation during photo imports (8J2C.1 follow-up)
+
+8J2C.1 measures Media usage once per batch. When browser capacity information is available, it still recalculates Garden dataset size before each new photo write so edits made during import are reflected in the protected space allowance.
+
+During 8J2E, check whether this repeated scan noticeably slows imports on a populated device, especially the Galaxy S22. Compare everyday batches of 1–10 photos with larger imports. Revisit the calculation only if measurements justify it. Any optimization must account for concurrent Garden edits and preserve storage safeguards.
+
 ## Photo import options (V2/V3 candidates)
 
 Evaluate additional formats such as HEIC with device coverage, optional duplicate preferences, visual similarity detection and reviewed consolidation. [V1 import](TECH_SPEC.md#8j2-photograph-import) automatically skips verified exact duplicates.
