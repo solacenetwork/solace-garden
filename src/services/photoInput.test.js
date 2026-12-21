@@ -125,3 +125,51 @@ it('restores the context and closes the bitmap on downstream errors', async () =
 	expect(restore).toHaveBeenCalledOnce();
 	expect(bitmap.close).toHaveBeenCalledOnce();
 });
+
+it.each(['jpeg', 'png', 'VP8X', 'VP8 ', 'VP8L'])('checks %s dimensions before native decode', async format => {
+	function source(width) {
+		const height = 8000;
+		if (format === 'jpeg') {
+			const jpeg = bytes('jpeg');
+			const frame = jpeg.indexOf(Buffer.from([255, 192]));
+			jpeg.writeUInt16BE(height, frame + 5);
+			jpeg.writeUInt16BE(width, frame + 7);
+			return jpeg;
+		}
+		if (format === 'png') {
+			const png = bytes('png');
+			png.writeUInt32BE(width, 16);
+			png.writeUInt32BE(height, 20);
+			return png;
+		}
+		const webp = Buffer.alloc(30);
+		webp.write('RIFF');
+		webp.writeUInt32LE(22, 4);
+		webp.write('WEBP' + format, 8);
+		webp.writeUInt32LE(10, 16);
+		if (format === 'VP8L') {
+			webp[20] = 47;
+			webp.writeUInt32LE(width - 1 + (height - 1) * 16384, 21);
+		} else if (format === 'VP8X') {
+			webp.writeUIntLE(width - 1, 24, 3);
+			webp.writeUIntLE(height - 1, 27, 3);
+		} else {
+			webp.writeUInt16LE(width, 26);
+			webp.writeUInt16LE(height, 28);
+		}
+		return webp;
+	}
+	expect(await withPhotoInput(file(source(8001)), metadata)).toEqual({ status: 'skipped', reason: 'source-too-large' });
+	expect(createImageBitmap).not.toHaveBeenCalled();
+	bitmap.width = bitmap.height = 8000;
+	expect((await withPhotoInput(file(source(8000)), metadata)).status).toBe('accepted');
+});
+
+it('closes unexpectedly oversized decoded rasters before drawing', async () => {
+	bitmap.width = 8001;
+	bitmap.height = 8000;
+	const draw = vi.fn();
+	expect((await withPhotoInput(file(bytes('png')), draw)).reason).toBe('source-too-large');
+	expect(draw).not.toHaveBeenCalled();
+	expect(bitmap.close).toHaveBeenCalledOnce();
+});

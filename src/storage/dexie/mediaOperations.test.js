@@ -599,3 +599,174 @@ it('an interrupted first save alone prevents pristine cross-collection replaceme
 	expect(await report()).toEqual({ status: 'ready', items: [{ id, status: 'unassociated' }] });
 	expect(await save()).toEqual({ id, status: 'resumed' });
 });
+
+// Exercise the real preparation and two-database path with only browser codecs stubbed.
+function importer(estimate, onEncode) {
+	const file = new File([Uint8Array.of(255, 216, 255)], 'private.jpg');
+	let index = 0;
+	vi.stubGlobal('navigator', { storage: { estimate } });
+	vi.stubGlobal('createImageBitmap', vi.fn(async () => ({ width: 2, height: 2, close() {} })));
+	vi.stubGlobal('document', { createElement: () => ({
+		getContext: () => ({ save() {}, restore() {}, transform() {}, drawImage() {} }),
+		toBlob(callback) {
+			const output = onEncode?.(index++) ?? 'a';
+			callback(output === false ? null : webp('RIFF1234WEBP' + output));
+		},
+	}) });
+	return file;
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
+it('runs one private, sequential batch and skips verified duplicates even at zero headroom', async () => {
+	const estimate = vi.fn(async () => ({ quota: 50_000_026, usage: 0 }));
+	const file = importer(estimate, index => index === 0 ? false : 'a');
+	const start = operations.state.value.length;
+	const result = await session.media.importPhotos([new File(['x'], 'bad'), file, file, file]);
+	expect(result).toMatchObject({
+		selected: 4, unsupported: 1, failed: 1, imported: 1, duplicate: 1, bytesAdded: 26, unprocessed: 0, stopReason: null,
+	});
+	expect(result.items.map(item => item.reason)).toEqual(['unsupported-format', 'display-encode-failed', undefined, 'duplicate']);
+	expect(result.items[3].id).toBe(result.items[2].id);
+	expect(estimate).toHaveBeenCalledOnce();
+	expect(await links()).toEqual([]);
+	const records = operations.state.value.slice(start);
+	expect(records).toMatchObject([{ type: 'media-import', completed: 4, total: 4, status: 'completed' }]);
+	expect(JSON.stringify(records)).not.toContain('private');
+	expect(await session.media.photoUsage()).toMatchObject({ usedBytes: 26 });
+});
+
+it.each(['missing', 'deleted', 'wrong digest', 'unassociated', 'invalid thumbnail'])('does not reuse or repair %s data', async state => {
+	const file = importer(async () => { throw Error('not supported'); });
+	const first = await session.media.importPhotos(file);
+	const key = first.items[0].id;
+	const pairs = images.table('mediaData');
+	const photos = garden.table('media');
+	if (state === 'missing') await pairs.delete(key);
+	if (state === 'deleted') await photos.update(key, { status: 'deleted', deletedAt: timestamp });
+	if (state === 'wrong digest') await pairs.update(key, { displayBlob: webp('changed') });
+	if (state === 'unassociated') await photos.delete(key);
+	if (state === 'invalid thumbnail') await pairs.update(key, { thumbBlob: new Blob(['bad']) });
+	const original = await photos.get(key);
+	const result = await session.media.importPhotos(file);
+	expect(result.imported).toBe(1);
+	expect(result.items[0].id).not.toBe(key);
+	expect(await photos.get(key)).toEqual(original);
+	expect(await pairs.count()).toBe(state === 'missing' ? 1 : 2);
+});
+
+it('accounts for lagging estimates across a batch and stops before the next write', async () => {
+	const file = importer(async () => ({ quota: 50_000_026, usage: 0 }), index => String(index));
+	expect(await session.media.importPhotos([file, file, file])).toMatchObject({
+		imported: 1, failed: 1, unprocessed: 1, bytesAdded: 26, stopReason: 'protected-space',
+	});
+	expect(createImageBitmap).toHaveBeenCalledTimes(2);
+});
+
+it('excludes a competing import and limit change during capacity checks', async () => {
+	const entered = Promise.withResolvers();
+	const resume = Promise.withResolvers();
+	const file = importer(() => { entered.resolve(); return resume.promise; });
+	const first = session.media.importPhotos(file);
+	await entered.promise;
+	try {
+		expect((await session.media.importPhotos(file)).stopReason).toBe('busy');
+		await expect(session.media.setPhotoLimit(100)).rejects.toMatchObject({ code: 'MEDIA_BUSY' });
+	} finally {
+		resume.resolve();
+	}
+	expect((await first).imported).toBe(1);
+});
+
+it('honors cancellation during capacity checks without losing previous saves', async () => {
+	const estimate = vi.fn().mockResolvedValueOnce(undefined).mockImplementation(() => {
+		operations.requestCancellation(operations.state.value.at(-1).id);
+	});
+	const file = importer(estimate, index => String(index));
+	expect(await session.media.importPhotos([file, file, file])).toMatchObject({
+		imported: 1, failed: 0, unprocessed: 2, stopReason: 'cancelled', bytesAdded: 26,
+	});
+	expect(operations.state.value.at(-1).status).toBe('cancelled');
+	expect(await images.table('mediaData').count()).toBe(1);
+});
+
+it.each(['mediaData', 'media'])('reports actual retained bytes on a quota failure in %s', async store => {
+	const file = importer();
+	failWrite(store, 'add');
+	const result = await session.media.importPhotos([file, file]);
+	const partial = store === 'media';
+	expect(result).toMatchObject({
+		imported: 0, failed: 1, unprocessed: 1, stopReason: partial ? 'partial-write' : 'quota',
+		bytesAdded: partial ? 26 : 0,
+	});
+	expect((await session.media.photoUsage()).usedBytes).toBe(result.bytesAdded);
+	if (partial) {
+		expect(result.items[0].cause).toBe('quota');
+		expect((await report()).items).toEqual([{ id: result.items[0].id, status: 'unassociated' }]);
+	}
+});
+
+it('stops on foreign ownership and never reconnects the candidate', async () => {
+	const file = importer();
+	const first = await session.media.importPhotos(file);
+	await images.table('mediaData').update(first.items[0].id, { collectionId: uuid() });
+	expect(await session.media.importPhotos([file, file])).toMatchObject({
+		stopReason: 'storage-unavailable', failed: 1, unprocessed: 1, bytesAdded: 0,
+	});
+	expect(await images.table('mediaData').count()).toBe(1);
+});
+
+it('finishes both commits when cancelled during the first write', async () => {
+	const file = importer();
+	const original = IDBObjectStore.prototype.add;
+	vi.spyOn(IDBObjectStore.prototype, 'add').mockImplementation(function (...args) {
+		if (this.name === 'mediaData') operations.requestCancellation(operations.state.value.at(-1).id);
+		return original.apply(this, args);
+	});
+	expect(await session.media.importPhotos([file, file])).toMatchObject({
+		stopReason: 'cancelled', imported: 1, unprocessed: 1, bytesAdded: 26,
+	});
+	expect(operations.state.value.at(-1)).toMatchObject({ completed: 1, status: 'cancelled' });
+	expect((await report()).items).toMatchObject([{ status: 'available' }]);
+});
+
+it('resumes retained pairs and accepts complete retries without spending new capacity', async () => {
+	const failure = failWrite('media', 'add');
+	await expect(save()).rejects.toMatchObject({ code: 'MEDIA_SAVE_INCOMPLETE' });
+	failure.mockRestore();
+	const estimate = vi.fn(async () => ({ quota: 0, usage: 0 }));
+	importer(estimate);
+	expect((await save()).status).toBe('resumed');
+	expect((await save()).status).toBe('unchanged');
+	expect(estimate).not.toHaveBeenCalled();
+	await expect(session.media.savePrepared(await prepared())).rejects.toMatchObject({ code: 'GARDEN_SPACE' });
+});
+
+it('continues past an invalid hash candidate to a later verified match', async () => {
+	const file = importer();
+	const first = await session.media.importPhotos(file);
+	const key = first.items[0].id;
+	const photos = garden.table('media');
+	const earlier = { ...await photos.get(key), id: '00000000-0000-4000-8000-000000000001' };
+	await photos.add(earlier);
+	const result = await session.media.importPhotos(file);
+	expect(result.items).toMatchObject([{ status: 'duplicate', id: key }]);
+	expect(await photos.count()).toBe(2);
+});
+
+it('processes large selections one file at a time and continues after read errors', async () => {
+	let active = 0;
+	const file = {
+		name: 'bad.jpg',
+		async arrayBuffer() {
+			active++;
+			await Promise.resolve();
+			if (active > 1) return new ArrayBuffer(0);
+			active--;
+			throw Error('unreadable');
+		},
+	};
+	const result = await session.media.importPhotos(Array(1025).fill(file));
+	expect(result).toMatchObject({ selected: 1025, failed: 1025, unprocessed: 0, stopReason: null });
+	expect(active).toBe(0);
+});

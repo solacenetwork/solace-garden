@@ -1,4 +1,5 @@
 import Dexie from 'dexie';
+import { pairBytes } from '../../services/photoStorage.js';
 import { checkExistingPhoto, requireIdenticalPair, requireTombstone, verifyPair } from '../../services/media.js';
 import { validateCollectionRecord } from '../collection.js';
 import { ValidationError } from '../errors.js';
@@ -105,6 +106,37 @@ export function mediaOperations({ gardenDatabase: garden, collectionId, media, d
 			}
 
 			return await work({
+				async findDuplicate(hash, matches) {
+					await checkOwnership();
+					const ids = await photos.where('contentHash').equals(hash).primaryKeys();
+					for (const id of ids) {
+						const record = await photos.get(id);
+						if (record?.status !== 'active' || record.contentHash !== hash) continue;
+						const pair = await pairs.get(id);
+						if (pair && pair.collectionId !== collectionId) throw unavailable();
+						if (await matches(record, pair)) {
+							await checkOwnership();
+							return id;
+						}
+					}
+				},
+				async photoBytes() {
+					await checkOwnership();
+					let bytes = 0;
+					await pairs.each(pair => { bytes += pairBytes(pair); });
+					await checkOwnership();
+					return bytes;
+				},
+				async gardenBytes() {
+					const encoder = new TextEncoder();
+					let bytes = 0;
+					await garden.transaction('r', garden.tables, async () => {
+						for (const table of garden.tables) {
+							await table.each(row => { bytes += encoder.encode(JSON.stringify(row)).length; });
+						}
+					});
+					return bytes;
+				},
 				checkSave: input => save(input, false),
 				async commitPhoto(input) {
 					// An interrupted first phase may have left only this pair. Confirm
@@ -113,15 +145,20 @@ export function mediaOperations({ gardenDatabase: garden, collectionId, media, d
 					await requireIdenticalPair(await pairs.get(input.metadata.id), input.pair);
 					return save(input, true);
 				},
-				ensurePair(pair, complete) {
+				async ensurePair(pair, { complete, fresh, beforeAdd }) {
+					// Estimates run outside IDB transactions but inside exclusive access.
+					const needsCapacity = !complete && (fresh || !await pairs.get(pair.id));
+					if (needsCapacity) await beforeAdd();
 					return writePair(async () => {
 						const existing = await pairs.get(pair.id);
 						if (existing) {
+							if (fresh) throw unavailable();
 							await Dexie.waitFor(requireIdenticalPair(existing, pair));
 							return false;
 						}
 						// A completed import with missing binaries requires recovery.
 						if (complete) throw new ValidationError('MEDIA_CONFLICT', 'Stored photo has no binary pair.');
+						if (!needsCapacity) throw unavailable();
 						await pairs.add(pair);
 						return true;
 					});

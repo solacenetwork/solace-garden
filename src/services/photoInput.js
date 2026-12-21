@@ -5,6 +5,9 @@ import { photoYear } from '../storage/mediaValidation.js';
 
 const reader = createReader({ formats: [tiff], tags: [Orientation, DateTimeOriginal] });
 
+const tooLarge = (width, height) => width * height > 64_000_000;
+const oversized = () => ({ status: 'skipped', reason: 'source-too-large' });
+
 function matches(bytes, offset, text) {
 	for (let i = 0; i < text.length; i++) {
 		if (bytes[offset + i] !== text.charCodeAt(i)) return false;
@@ -32,6 +35,9 @@ function inspect(bytes) {
 			if (p + 2 > bytes.length) break;
 			const size = view.getUint16(p);
 			if (size < 2 || p + size > bytes.length) break;
+			// SOF markers carry precision, height and width before the scan.
+			if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker) &&
+				size >= 7 && tooLarge(view.getUint16(p + 5), view.getUint16(p + 3))) return oversized();
 			if (marker === 0xe1 && matches(bytes, p + 2, 'Exif\0\0')) {
 				exif(p - 2, p + 2, p + size, p + size);
 			}
@@ -56,6 +62,19 @@ function inspect(bytes) {
 			return { status: 'skipped', reason: 'animated-image' };
 		}
 		if (next > bytes.length || (png && name === 'IEND')) break;
+		const data = p + 8;
+		if (png && name === 'IHDR' && size >= 8 &&
+			tooLarge(view.getUint32(data), view.getUint32(data + 4))) return oversized();
+		if (webp && name === 'VP8X' && size >= 10) {
+			const edge = offset => 1 + view.getUint16(offset, true) + bytes[offset + 2] * 65536;
+			if (tooLarge(edge(data + 4), edge(data + 7))) return oversized();
+		}
+		if (webp && name === 'VP8 ' && size >= 10 &&
+			tooLarge(view.getUint16(data + 6, true) & 0x3fff, view.getUint16(data + 8, true) & 0x3fff)) return oversized();
+		if (webp && name === 'VP8L' && size >= 5) {
+			const packed = view.getUint32(data + 1, true);
+			if (tooLarge(1 + (packed & 0x3fff), 1 + ((packed >>> 14) & 0x3fff))) return oversized();
+		}
 		if (name === (png ? 'eXIf' : 'EXIF')) exif(p, p + 8, end, next);
 		p = next;
 	}
@@ -151,6 +170,7 @@ export async function withPhotoInput(file, consume, now = new Date()) {
 	}
 	try {
 		if (!bitmap.width || !bitmap.height) return { status: 'failed', reason: 'decode-failed' };
+		if (tooLarge(bitmap.width, bitmap.height)) return oversized();
 		const { orientation } = input;
 		const image = drawable(bitmap, Number.isInteger(orientation) && orientation >= 1 && orientation <= 8 ? orientation : 1);
 		const metadata = {

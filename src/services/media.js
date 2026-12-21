@@ -1,3 +1,6 @@
+import { createUUID } from '../utils/uuid.js';
+import { importPhotos } from './photoImport.js';
+import { checkCapacity, pairBytes, photoUsage, setPhotoLimit } from './photoStorage.js';
 import { operations } from './operations.js';
 import { ValidationError } from '../storage/errors.js';
 import {
@@ -99,29 +102,50 @@ async function trackWrite(type, work) {
 	}
 }
 
-export function createMediaService(run, collectionId, now = () => new Date().toISOString()) {
+async function savePhoto(storage, input, operation, batch) {
+	const id = input.metadata.id;
+	const complete = await storage.checkSave(input);
+	if (!batch) operation.update({ phase: 'saving-pair' });
+	async function beforeAdd() {
+		const usage = await checkCapacity(storage, pairBytes(input.pair), batch ?? {});
+		if (batch) {
+			if (operation.cancellationRequested) throw Object.assign(new Error('Cancelled'), { code: 'IMPORT_CANCELLED' });
+			batch.usage = usage;
+		}
+	}
+	const added = await storage.ensurePair(input.pair, { complete, fresh: Boolean(batch), beforeAdd });
+	if (complete) return { status: 'unchanged', id };
+	try {
+		if (!batch) operation.update({ phase: 'saving-metadata' });
+		await storage.commitPhoto(input);
+		return { status: added ? 'saved' : 'resumed', id };
+	} catch (cause) {
+		throw Object.assign(new Error('The binary pair was retained. Garden records could not be committed.', { cause }),
+			{ code: 'MEDIA_SAVE_INCOMPLETE', id, bytesAdded: added ? pairBytes(input.pair) : 0 });
+	}
+}
+
+export function createMediaService(run, collectionId, now = () => new Date().toISOString(), randomUUID = createUUID) {
 	return Object.freeze({
+		photoUsage: () => run('read', async storage => photoUsage(await storage.photoBytes())),
+		setPhotoLimit: limitMB => run('write', storage => setPhotoLimit(storage, limitMB)),
+		importPhotos(files) {
+			return importPhotos(files, {
+				run, collectionId, now, randomUUID,
+				matches: async (record, pair) => await classify(record.id, record, pair, collectionId) === 'available',
+				save(storage, input, batch, operation) {
+					validatePrepared(input, collectionId);
+					return savePhoto(storage, input, operation, batch);
+				},
+			});
+		},
 		async savePrepared({ metadata, pair, associations = [] }) {
 			return trackWrite('media-save', async operation => {
 				// Keep caller edits across asynchronous checks out of the committed records.
 				const input = structuredClone({ metadata, pair, associations });
 				validatePrepared(input, collectionId);
-				const id = input.metadata.id;
 				await verifyPair(input.metadata, input.pair, collectionId);
-				return run('write', async storage => {
-					const complete = await storage.checkSave(input);
-					operation.update({ phase: 'saving-pair' });
-					const added = await storage.ensurePair(input.pair, complete);
-					if (complete) return { status: 'unchanged', id };
-					try {
-						operation.update({ phase: 'saving-metadata' });
-						await storage.commitPhoto(input);
-						return { status: added ? 'saved' : 'resumed', id };
-					} catch (cause) {
-						throw Object.assign(new Error('The binary pair was retained. Garden records could not be committed.', { cause }),
-							{ code: 'MEDIA_SAVE_INCOMPLETE', id });
-					}
-				});
+				return run('write', storage => savePhoto(storage, input, operation));
 			});
 		},
 

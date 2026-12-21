@@ -576,3 +576,11 @@ Canvas encoded these photographs faster at similar sizes and avoids shipping a W
 - On desktop and the target mobile browser, restore an older SGA with populated Media, reload offline and verify physical database identities, persisted WebP bytes, unassociated photos and retirement of only the previous Garden.
 - Exercise real Web Locks with two tabs or an installed PWA and a tab. Check contention during reconciliation and restore, then close or suspend the owner and verify lock release and recovery. Navigate during a scan and inspect current progress from a fresh subscriber.
 - Interrupt the browser between commits and after activation. Exercise genuine storage pressure, background suspension and blocked database deletion. Verify startup, rollback, retained pairs and explicit retries against actual browser transaction durability and quota behavior.
+
+## 8J2C — Browser acceptance pending
+
+Vitest covers container limits, batch accounting, cancellation, quota errors and coordinated storage with simulated browser codecs, locks and IndexedDB. Carry these checks into 8J2D–E using disposable desktop and mobile profiles.
+
+- On the S22 and desktop, import single photos and large mixed batches offline. Check orientation, true 64 MP boundaries, corrupt files, peak memory, processing time as the gallery grows and responsiveness during cancellation.
+- Reselect the batch, verify stored IDs and metadata, cancel an editor and check that no draft associations were published. Reload offline and confirm completed imports persist.
+- Race two tabs and an installed PWA near both limits. Check real Web Locks, estimate lag, unavailable estimates, quota exhaustion, partial writes, interruption and retry. Check the 80% warning, device limit persistence through Garden restore and retained-pair accounting.

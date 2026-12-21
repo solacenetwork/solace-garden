@@ -141,7 +141,7 @@ This roadmap tracks SOLACE Garden V1 implementation in small, testable slices, f
 
 See the [Gallery, Media Manager and Data Storage workflow and visual references](MEDIA_UI.md).
 
-**December 20, 2026 — 8J1 accepted, 8J2A–B implemented, 8J2C in progress.** The [storage contract](TECH_SPEC.md#8j1-collection-and-media-identity) and [backup boundaries](TECH_SPEC.md#8j-backup-and-operation-boundaries) are agreed. Carry forward [real-browser checks](TESTING_NOTES.md#8j1f--integrated-acceptance) for import, restoration and integrated acceptance.
+**December 20, 2026 — 8J1 accepted, 8J2A–C services implemented, 8J2D picker integration next.** The [storage contract](TECH_SPEC.md#8j1-collection-and-media-identity) and [backup boundaries](TECH_SPEC.md#8j-backup-and-operation-boundaries) are agreed. Carry forward [real-browser checks](TESTING_NOTES.md#8j1f--integrated-acceptance) for import, restoration and integrated acceptance.
 
 | Slice | Deliverable |
 | --- | --- |

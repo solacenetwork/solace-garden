@@ -66,7 +66,12 @@ export function createOperationService() {
 			},
 			awaitReview: () => change(id, ['running'], () => ({ status: 'awaiting-review' })),
 			resume: () => change(id, ['awaiting-review'], () => ({ status: 'running' })),
-			cancelled: () => finish('cancelled', ['cancelling']),
+			// A non-interruptible commit may finish after cancellation was requested.
+			cancelled: completed => change(id, ['cancelling'], current => {
+				if (completed === undefined) completed = current.completed;
+				if (current.completed !== null && (completed === null || completed < current.completed)) return false;
+				return { status: 'cancelled', ...progress(completed, current.total) };
+			}),
 			complete: () => finish('completed', ['running']),
 			fail: reason => finish('failed', [...active, 'cancelling'], safeErrors.has(reason) ? reason : 'operation-failed'),
 		});
