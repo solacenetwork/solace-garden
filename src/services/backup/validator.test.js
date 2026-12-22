@@ -13,7 +13,7 @@ it('validates the binary fixture against the canonical collection', async () => 
 	const { report, dataset: restored } = await validateForRestore(archive);
 	expect(report.errors).toEqual([]);
 	expect(report.warnings.map(issue => issue.code)).toEqual(['STALE_TEMPLATE_LOCATION']);
-	expect(report.statistics.totalRecords).toBe(239);
+	expect(report.statistics.totalRecords).toBe(240);
 	expect(restored).toEqual(dataset);
 	expect(report.manifest.collectionId).toBe(dataset.collection[0].collectionId);
 	expect(report.manifest.collectionName).toBe(dataset.collection[0].collectionName);
@@ -54,7 +54,7 @@ it('validates a renamed canonical export with measured inventory and nonfatal wa
 	const file = new File([canonical.blob], 'backup.txt', { type: 'text/plain' });
 	const report = await BackupValidator.validate(file);
 	expect(report).toMatchObject({ valid: true, formatVersion: 1, errors: [], manifest: canonical.manifest,
-		statistics: { archiveBytes: file.size, payloadBytes: canonical.statistics.payloadBytes, totalRecords: 239 },
+		statistics: { archiveBytes: file.size, payloadBytes: canonical.statistics.payloadBytes, totalRecords: 240 },
 		configuration: { preferences: { showWelcomeAtStartup: false } },
 		warnings: [{ category: 'dataset', code: 'STALE_TEMPLATE_LOCATION', path: 'data/gardenTemplates.json',
 			recordId: expect.any(String), referenceId: expect.any(String) }] });

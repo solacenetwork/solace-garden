@@ -32,7 +32,7 @@ for (const populated of [true, false]) {
       await expect(page.getByRole('button', { name: 'Generate SGA', exact: true })).toBeDisabled();
       const before = await databaseContents(page);
       await page.getByRole('button', { name: 'Capture Snapshot', exact: true }).click();
-      await expect(page.getByTestId('snapshot-total')).toHaveText(populated ? '239' : '9');
+      await expect(page.getByTestId('snapshot-total')).toHaveText(populated ? '240' : '9');
       await expect(page.locator('tbody tr')).toHaveCount(10);
       await page.getByRole('button', { name: 'Generate SGA', exact: true }).click();
       await expect(page.getByRole('heading', { name: 'Generated archive', exact: true })).toBeVisible();
@@ -45,7 +45,7 @@ for (const populated of [true, false]) {
         expect(manifest.files).toContainEqual({ path: `data/${store}.json`, bytes: 2, recordCount: 0 });
       }
       expect(manifest.storage.mediaBytes).toBe(0);
-      expect(manifest.files.reduce((total, file) => total + (file.recordCount ?? 0), 0)).toBe(populated ? 239 : 9);
+      expect(manifest.files.reduce((total, file) => total + (file.recordCount ?? 0), 0)).toBe(populated ? 240 : 9);
       let firstDownload;
       for (let index = 0; index < 2; index++) {
         if (index === 1) await page.setViewportSize({ width: 1280, height: 900 });

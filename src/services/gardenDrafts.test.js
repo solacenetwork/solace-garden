@@ -11,7 +11,8 @@ import { createGardensService } from './gardens.js';
 import { createGardenTemplatesService } from './gardenTemplates.js';
 import { createNoteDraftsService } from './notes.js';
 import { createLocationsService, DEFAULT_LOCATION_ID } from './locations.js';
-import { createDraftsRepository } from '../storage/dexie/draftsRepository.js';
+import { validateDraftRecord } from '../storage/draftValidation.js';
+import { createGardenEditSession, gardenEditRecovery } from './gardenEdits.js';
 import { createGardenDatabase } from '../storage/dexie/gardenDatabase.js';
 import { initializeDexieStorage } from '../storage/dexie/initializeDexieStorage.js';
 
@@ -36,14 +37,9 @@ describe('Garden draft fixture contract', () => {
 		const gardenDrafts = draftsStore.records
 			.map(({ value }) => value)
 			.filter(({ kind }) => kind === 'garden');
-		expect(gardenDrafts).toHaveLength(13);
-
-		const repository = createDraftsRepository({
-			table: () => ({ put: async () => {} }),
-		});
-		for (const draft of gardenDrafts) {
-			await expect(repository.save(draft)).resolves.toEqual(draft);
-		}
+		expect(gardenDrafts.filter(draft => draft.isNew)).toHaveLength(13);
+		expect(gardenDrafts.filter(draft => !draft.isNew)).toHaveLength(1);
+		for (const draft of gardenDrafts) validateDraftRecord(draft);
 	});
 });
 
@@ -71,6 +67,71 @@ describe('Recoverable Garden drafts', () => {
 		for (const { name } of await dependencies.indexedDB.databases()) {
 			await new Dexie(name, dependencies).delete();
 		}
+	});
+
+	it('serializes competing edit drafts and commits only the latest revision atomically', async () => {
+		const garden = await gardens.create({ name: 'Original', locationId: DEFAULT_LOCATION_ID });
+		const { status, isClosed, saveAsTemplate, ...editable } = fields({ notes: 'Pending' });
+		const open = initialDraft => createGardenEditSession({
+			repository: storage.repositories.gardens, garden, initialDraft, onStatus: vi.fn(),
+		});
+		const read = () => storage.repositories.drafts.getForSubject('garden', garden.id);
+		const first = open(null);
+		const second = open(null);
+		first.change(editable, true);
+		second.change({ ...editable, notes: 'Other' }, true);
+		const results = await Promise.allSettled([first.prepareSave(), second.prepareSave()]);
+		expect(results.map(r => r.status).sort()).toEqual(['fulfilled', 'rejected']);
+		const original = await read();
+		expect(original).toMatchObject({ subjectId: garden.id, isNew: false, baseUpdatedAt: garden.updatedAt });
+		expect(gardenEditRecovery(garden, original)).toBe('recovered');
+		expect(gardenEditRecovery({ ...garden, isClosed: true }, original)).toBe('locked');
+		expect(await drafts.list()).toEqual([]);
+		await expect(drafts.remove(original.id)).rejects.toMatchObject({ code: 'WRONG_DRAFT_KIND' });
+		await Promise.all([first, second].map((session, i) => results[i].status === 'rejected' && session.discard()));
+		const resumed = open(original);
+		resumed.change({ ...editable, thumbnailMediaId: SECOND_DRAFT }, true, true);
+		const edit = await resumed.prepareSave();
+		await expect(open(original).discard()).rejects.toMatchObject({ code: 'GARDEN_DRAFT_CONFLICT' });
+		await expect(gardens.update(garden.id, { name: 'Conflict' }, { ...edit, draft: original }))
+			.rejects.toMatchObject({ code: 'GARDEN_DRAFT_CONFLICT' });
+		await expect(gardens.update(garden.id, { thumbnailMediaId: SECOND_DRAFT }, edit))
+			.rejects.toMatchObject({ code: 'MISSING_MEDIA_REFERENCE' });
+		expect(await read()).toEqual(edit.draft);
+		expect(await gardens.getById(garden.id)).toEqual(garden);
+		resumed.change(editable, true, true);
+		await gardens.update(garden.id, { notes: editable.notes }, await resumed.prepareSave());
+		expect(await read()).toBeNull();
+		expect((await gardens.getById(garden.id)).notes).toBe('Pending');
+	});
+
+	it('clears reverted and cancelled drafts, protects independent changes and cleans up on deletion', async () => {
+		const garden = await gardens.create({ name: 'Original', locationId: DEFAULT_LOCATION_ID });
+		const { status, isClosed, saveAsTemplate, ...editable } = fields({ notes: '', name: '' });
+		const session = createGardenEditSession({
+			repository: storage.repositories.gardens, garden, initialDraft: null, onStatus: vi.fn(),
+		});
+		const read = () => storage.repositories.drafts.getForSubject('garden', garden.id);
+		session.change(editable, true);
+		await session.checkpoint();
+		expect((await read()).fields.name).toBe('');
+		session.change(editable, false);
+		await session.checkpoint();
+		expect(await read()).toBeNull();
+		session.change(editable, true);
+		await session.checkpoint();
+		await session.discard();
+		expect(await read()).toBeNull();
+		expect(await gardens.getById(garden.id)).toEqual(garden);
+		session.change(editable, true);
+		const edit = await session.prepareSave();
+		await gardens.update(garden.id, { name: 'Independent' });
+		expect(gardenEditRecovery(await gardens.getById(garden.id), await read())).toBe('conflict');
+		await expect(gardens.update(garden.id, { name: 'Stale' }, edit))
+			.rejects.toMatchObject({ code: 'GARDEN_EDIT_CONFLICT' });
+		expect(await read()).toEqual(edit.draft);
+		await gardens.removePermanently(garden.id);
+		expect(await read()).toBeNull();
 	});
 
 	it('keeps Note and Garden contracts isolated in the shared store', async () => {

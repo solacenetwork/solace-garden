@@ -33,7 +33,7 @@ const FILENAME_PATTERN = /^[a-z0-9][a-z0-9._-]*\.json$/i;
 const PROFILE_PATTERN = /^[a-z0-9][a-z0-9_-]*$/i;
 const GARDEN_STATUSES = new Set(['planned', 'active', 'completed', 'archived']);
 const DRAFT_EDITORS = new Set(['quickstart', 'wizard', 'advanced']);
-// The repository's draft validators are intentionally private. Keep this
+// Shared dataset validation handles Garden edits. Keep this
 // fixture-side contract limited to persisted field presence and value types;
 // unfinished draft content does not need to satisfy final Garden validation.
 const GARDEN_DRAFT_FIELD_TYPES = Object.freeze({
@@ -251,7 +251,7 @@ export function validateStorageState(state, { capture = false } = {}) {
 		errors.push(`${issue.store} ${issue.field ?? ''} (${issue.code}) ${issue.message}`);
 	}
 	validateCatalogs(data, errors);
-	validateDraftStructures(data.drafts, errors);
+	validateDraftStructures(data.drafts.filter(draft => draft.kind !== 'garden' || draft.isNew), errors);
 	validateRelationships(data, errors, warnings);
 
 	if (errors.length > 0) {
@@ -708,9 +708,9 @@ function buildSummary(origin, activeDatabase, data) {
 		gardenStatus: byStatus,
 		gardensOpen: data.gardens.filter(({ isClosed }) => !isClosed).length,
 		gardensClosed: data.gardens.filter(({ isClosed }) => isClosed).length,
-		gardenDrafts: Object.fromEntries([...DRAFT_EDITORS].map((editor) => [
+		gardenDrafts: Object.fromEntries([...DRAFT_EDITORS, 'edit'].map((editor) => [
 			editor,
-			gardenDrafts.filter(({ preferredEditor }) => preferredEditor === editor).length,
+			gardenDrafts.filter(({ preferredEditor, isNew }) => (isNew ? preferredEditor : 'edit') === editor).length,
 		])),
 		noteDrafts: data.drafts.filter(({ kind }) => kind === 'note').length,
 		notes,

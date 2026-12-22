@@ -31,7 +31,7 @@ afterEach(async () => {
 	await session.dispose();
 });
 
-it.each([['canonical', 240], ['minimal', 10]])('round trips the %s export into the real empty schema', async (kind, count) => {
+it.each([['canonical', 241], ['minimal', 10]])('round trips the %s export into the real empty schema', async (kind, count) => {
 	const dataset = kind === 'canonical' ? canonical : minimal;
 	const result = await session.restore(kind === 'canonical' ? archive.blob : small.blob, { snapshot: { dataset } });
 	const { handle, comparison, warnings } = result;

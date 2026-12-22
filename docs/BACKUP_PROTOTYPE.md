@@ -1,6 +1,6 @@
 # Backup & Restore Prototype
 
-**8J1C implementation update.** The [current contract](TECH_SPEC.md#7-backup-and-restore-confirmed-v1-policy-implementation-in-progress) includes photo metadata, Garden links and shared tags in SGA. The canonical Garden database holds 240 rows across eleven stores. Image binaries stay in the separate Media database. SGA still counts 239 payload records because the collection identity travels in the manifest. The optional source device name is display-only. The acceptance results below describe 8H.
+**8J2D.2.5 implementation update.** The [current contract](TECH_SPEC.md#7-backup-and-restore-confirmed-v1-policy-implementation-in-progress) includes photo metadata, Garden links and shared tags in SGA. The canonical Garden database holds 241 rows across eleven stores, including one Garden edit draft. Image binaries stay in the separate Media database. SGA counts 240 payload records because the collection identity travels in the manifest. The optional source device name is display-only. The acceptance results below describe 8H.
 
 **Status:** 8H1 is accepted. The developer accepted 8H2, including 8H2D, on December 12, 2026. All required manual, Vitest and Playwright tests passed. Automated coverage satisfied the competing-operation protection requirement. Detailed screen-reader testing was deferred to the final accessibility audit.
 

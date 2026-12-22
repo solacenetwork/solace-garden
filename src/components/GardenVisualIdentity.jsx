@@ -133,6 +133,7 @@ export function GardenVisualIdentity({
 	disabled = false,
 	idPrefix,
 	onProcessing,
+	onBeforeOpen,
 	allowCustomIcon = false,
 }) {
 	const [showCustomIcon, setShowCustomIcon] = useState(false);
@@ -264,7 +265,7 @@ export function GardenVisualIdentity({
 					</summary>
 					<div class="accordion-body">
 						<PhotoSelection id={`${idPrefix}-image`} mediaId={fields.thumbnailMediaId} disabled={disabled}
-							onProcessing={onProcessing} onSelect={(id) => onChange('thumbnailMediaId', id)} />
+							onBeforeOpen={onBeforeOpen} onProcessing={onProcessing} onSelect={(id) => onChange('thumbnailMediaId', id)} />
 					</div>
 				</details>
 			</div>

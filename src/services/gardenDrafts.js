@@ -98,6 +98,7 @@ export function createGardenDraftsService(repository, {
 
 		async list() {
 			return (await repository.listByKind('garden'))
+				.filter(record => record.isNew)
 				.map(requireGardenDraft)
 				.sort((first, second) => second.updatedAt.localeCompare(first.updatedAt));
 		},

@@ -80,7 +80,14 @@ it.each([false, true])('requires positive confirmation through the regular resto
 	const names = await discoverDatabaseNames(dependencies);
 	expect(names).toContain(original.mediaDatabase);
 	expect(names).not.toContain(original.gardenDatabase);
-	expect((await session.backupSnapshotSource.capture()).dataset.gardens).toHaveLength(125);
+	const { dataset } = await session.backupSnapshotSource.capture();
+	expect(dataset.gardens).toHaveLength(125);
+	const edit = dataset.drafts.find(row => row.kind === 'garden' && !row.isNew);
+	const snapshot = await session.repositories.gardens.getEditSnapshot(edit.subjectId);
+	expect(snapshot.draft).toEqual(edit);
+	expect(snapshot.garden.updatedAt).toBe(edit.baseUpdatedAt);
+	expect(snapshot.garden.notes).toBeNull();
+	expect(snapshot.draft.fields.notes).toBe('Check spacing before planting.');
 });
 
 it.each(['notes', 'listItems', 'drafts', 'media', 'gardenMedia', 'tags', 'gardens', 'gardenTemplates', 'location', 'timestamp', 'type',

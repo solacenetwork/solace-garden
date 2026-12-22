@@ -2,6 +2,13 @@ import { StorageError, ValidationError } from '../errors.js';
 import { validateRecordId } from '../validation.js';
 import { GARDEN_DRAFT_CONTEXT_FIELDS, validateDraftRecord } from '../draftValidation.js';
 
+// Edit drafts require a Garden and revision check in the same transaction.
+function rejectGardenEdit(record) {
+	if (record?.kind === 'garden' && record.isNew === false) {
+		throw new ValidationError('WRONG_DRAFT_KIND', 'Use the Garden editor to change this draft.');
+	}
+}
+
 function copyRecord(record) {
 	if (!record) return null;
 	return record.kind === 'garden'
@@ -65,8 +72,12 @@ export function createDraftsRepository(database) {
 
 		async save(draft) {
 			validateDraftRecord(draft);
+			rejectGardenEdit(draft);
 			try {
-				await table.put(copyRecord(draft));
+				await database.transaction('rw', table, async () => {
+					rejectGardenEdit(await table.get(draft.id));
+					await table.put(copyRecord(draft));
+				});
 				return copyRecord(draft);
 			} catch (error) {
 				storageFailure('save draft', error);
@@ -75,9 +86,11 @@ export function createDraftsRepository(database) {
 
 		async saveForKind(draft, expectedKind) {
 			validateDraftRecord(draft);
+			rejectGardenEdit(draft);
 			try {
 				return await database.transaction('rw', table, async () => {
 					const existing = await table.get(draft.id);
+					rejectGardenEdit(existing);
 					if (existing && existing.kind !== expectedKind) {
 						throw new ValidationError('WRONG_DRAFT_KIND', `This is not a ${expectedKind} draft.`, { field: 'kind' });
 					}
@@ -95,6 +108,7 @@ export function createDraftsRepository(database) {
 
 		async add(draft) {
 			validateDraftRecord(draft);
+			rejectGardenEdit(draft);
 			try {
 				await table.add(copyRecord(draft));
 				return copyRecord(draft);
@@ -108,6 +122,7 @@ export function createDraftsRepository(database) {
 			try {
 				return await database.transaction('rw', table, async () => {
 					const existing = await table.get(draft.id);
+					rejectGardenEdit(existing);
 					if (!existing) {
 						throw new ValidationError('DRAFT_NOT_FOUND', 'This draft is no longer available.', { field: 'draftId' });
 					}
@@ -119,6 +134,7 @@ export function createDraftsRepository(database) {
 						createdAt: existing.createdAt,
 					});
 					validateDraftRecord(saved);
+					rejectGardenEdit(saved);
 					await table.put(saved);
 					return copyRecord(saved);
 				});
@@ -133,6 +149,7 @@ export function createDraftsRepository(database) {
 				return await database.transaction('rw', table, async () => {
 					const draft = await table.get(id);
 					if (!draft) return false;
+					rejectGardenEdit(draft);
 					if (expectedKind && draft.kind !== expectedKind) {
 						throw new ValidationError('WRONG_DRAFT_KIND', `This is not a ${expectedKind} draft.`, { field: 'kind' });
 					}

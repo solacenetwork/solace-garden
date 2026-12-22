@@ -1,3 +1,4 @@
+import { validateDraftRecord } from '../draftValidation.js';
 import { createUUID } from '../../utils/uuid.js';
 import { StorageError, ValidationError } from '../errors.js';
 import { validateRecordId, validateUtcTimestamp } from '../validation.js';
@@ -9,6 +10,11 @@ import {
 import {
 	normalizeTemplateConfiguration, normalizeTemplateName, validateTemplateRecord,
 } from '../templateValidation.js';
+
+// A second writer in the same millisecond must still invalidate an older base.
+function nextTimestamp(previous, timestamp) {
+	return timestamp > previous ? timestamp : new Date(Date.parse(previous) + 1).toISOString();
+}
 
 function copy(record) {
 	return record ? { ...record, typeIds: [...record.typeIds] } : null;
@@ -32,6 +38,31 @@ export function createGardensRepository(database, {
 			throw new StorageError(operation, error);
 		}
 	}
+	async function readEdit(id) {
+		const matches = await drafts.where('[kind+subjectId]').equals(['garden', id]).limit(2).toArray();
+		if (matches.length > 1) throw gardenError('GARDEN_DRAFT_CONFLICT', 'Multiple unfinished edits were found.');
+		const draft = matches[0] ?? null;
+		if (draft) validateDraftRecord(draft);
+		return draft;
+	}
+
+	async function checkEdit(id, expected) {
+		const current = await readEdit(id);
+		if (current?.id !== expected?.id || current?.updatedAt !== expected?.updatedAt ||
+			current?.baseUpdatedAt !== expected?.baseUpdatedAt) {
+			throw gardenError('GARDEN_DRAFT_CONFLICT', 'Unfinished edits changed in another tab. Reload before editing again.');
+		}
+	}
+
+	function checkBase(existing, baseUpdatedAt) {
+		if (existing && (existing.isClosed || existing.status === 'archived')) {
+			throw gardenError('GARDEN_READ_ONLY', 'Closed or archived Gardens cannot be edited.');
+		}
+		if (!existing || existing.updatedAt !== baseUpdatedAt) {
+			throw gardenError('GARDEN_EDIT_CONFLICT', 'This Garden changed or was deleted. Reload before editing again.');
+		}
+	}
+
 	async function checkReferences(record) {
 		if (!await locations.get(record.locationId)) {
 			throw gardenError('LOCATION_NOT_FOUND', 'Garden must reference an existing Location.', 'locationId');
@@ -86,7 +117,7 @@ export function createGardensRepository(database, {
 				throw gardenError('STALE_GARDEN_LIFECYCLE',
 					'This Garden changed after the page was loaded. Reload it and try again.');
 			}
-			const garden = { ...existing, ...mutate(existing), updatedAt };
+			const garden = { ...existing, ...mutate(existing), updatedAt: nextTimestamp(existing.updatedAt, updatedAt) };
 			validateGardenRecord(garden);
 			await gardens.put(garden);
 			return true;
@@ -99,6 +130,13 @@ export function createGardensRepository(database, {
 		async getById(id) {
 			validateRecordId(id);
 			return run('get Garden', async () => copy(await gardens.get(id)));
+		},
+		async getEditSnapshot(id) {
+			validateRecordId(id);
+			return run('load Garden editor', () => database.transaction('r', gardens, drafts, async () => {
+				const garden = copy(await gardens.get(id));
+				return { garden, draft: garden ? await readEdit(id) : null };
+			}));
 		},
 		async create(record, { creationPolicy } = {}) {
 			const garden = prepareCreate(record, creationPolicy);
@@ -128,18 +166,44 @@ export function createGardensRepository(database, {
 				},
 			));
 		},
-		async update(id, changes) {
+		async writeEdit(id, expected, draft) {
+			validateRecordId(id);
+			if (draft) {
+				validateDraftRecord(draft);
+				if (draft.kind !== 'garden' || draft.subjectId !== id ||
+					(expected && (draft.id !== expected.id || draft.updatedAt <= expected.updatedAt ||
+						draft.baseUpdatedAt !== expected.baseUpdatedAt))) {
+					throw gardenError('INVALID_GARDEN_EDIT', 'Invalid Garden edit revision.');
+				}
+			}
+			return run('checkpoint Garden edit', () => database.transaction('rw', gardens, drafts, async () => {
+				await checkEdit(id, expected);
+				if (!draft) {
+					if (expected) await drafts.delete(expected.id);
+					return;
+				}
+				checkBase(await gardens.get(id), draft.baseUpdatedAt);
+				if (expected) await drafts.put(draft);
+				else await drafts.add(draft);
+			}));
+		},
+		async update(id, changes, edit) {
 			validateRecordId(id);
 			validateGardenFields(changes, [...GARDEN_EDITABLE_FIELDS, 'updatedAt'], { requireChanges: true });
 			const patch = { ...changes, ...(Object.hasOwn(changes, 'typeIds') && Array.isArray(changes.typeIds)
 				? { typeIds: [...changes.typeIds] } : {}) };
-			return run('update Garden', () => database.transaction('rw', gardens, locations, types, media, async () => {
+			return run('update Garden', () => database.transaction('rw', gardens, locations, types, media, drafts, async () => {
 				const existing = await gardens.get(id);
 				if (!existing) return false;
-				if (existing.isClosed || existing.status === 'archived') {
-					throw gardenError('GARDEN_READ_ONLY', 'Closed or archived Gardens cannot be edited.');
+				checkBase(existing, edit ? edit.baseUpdatedAt : existing.updatedAt);
+				if (edit) {
+					await checkEdit(id, edit.draft);
+					if (edit.draft) {
+						checkBase(existing, edit.draft.baseUpdatedAt);
+						await drafts.delete(edit.draft.id);
+					}
 				}
-				const garden = { ...existing, ...patch };
+				const garden = { ...existing, ...patch, updatedAt: nextTimestamp(existing.updatedAt, patch.updatedAt) };
 				validateGardenRecord(garden);
 				await checkReferences(garden);
 				await gardens.put(garden);
@@ -150,7 +214,7 @@ export function createGardensRepository(database, {
 			validateRecordId(id);
 			validateUtcTimestamp(updatedAt, 'updatedAt');
 			return run('permanently delete Garden', () => database.transaction(
-				'rw', gardens, notes, listItems, gardenMedia, async () => {
+				'rw', gardens, notes, listItems, gardenMedia, drafts, async () => {
 					const existing = await gardens.get(id);
 					if (!existing) return false;
 					const [linkedNotes, linkedItems] = await Promise.all([
@@ -164,6 +228,7 @@ export function createGardensRepository(database, {
 						...record, gardenId: null, updatedAt,
 					})));
 					await gardenMedia.where('gardenId').equals(id).delete();
+					await drafts.where('[kind+subjectId]').equals(['garden', id]).delete();
 					await gardens.delete(id);
 					return true;
 				},

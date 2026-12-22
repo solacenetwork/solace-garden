@@ -42,13 +42,13 @@ it('captures the canonical dataset detached, read-only, without opening or closi
 		const captured = await source.capture();
 		expect(transaction).toHaveBeenCalledExactlyOnceWith('r', stores, expect.any(Function));
 		const result = await exportBackup({ source, ...options });
-		expect(result.statistics).toMatchObject({ totalRecords: 239, payloadBytes: 104681, zipBytes: 106945 });
+		expect(result.statistics).toMatchObject({ totalRecords: 240, payloadBytes: 105319, zipBytes: 107583 });
 		expect(result.warnings).toMatchObject([{ code: 'STALE_TEMPLATE_LOCATION' }]);
 		expect(open).not.toHaveBeenCalled();
 		expect(await indexedDB.databases()).toHaveLength(1);
 		expect(db.isOpen()).toBe(true);
 		for (const store of stores) expect(await db.table(store).toArray()).toEqual(captured.dataset[store]);
-		expect(captured.dataset.drafts).toHaveLength(17);
+		expect(captured.dataset.drafts).toHaveLength(18);
 		expect(new Set(captured.dataset.drafts.map(({ kind }) => kind))).toEqual(new Set(['garden', 'note']));
 		await db.notes.update(before.notes[0].id, { text: 'subsequent edit' });
 		expect(captured.dataset.notes.find(({ id }) => id === before.notes[0].id).text).toBe(before.notes[0].text);

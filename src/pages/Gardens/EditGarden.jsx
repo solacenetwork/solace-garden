@@ -1,3 +1,4 @@
+import { createGardenEditSession, gardenEditRecovery } from '../../services/gardenEdits.js';
 import { traceCamera } from '../../dev/camera/recorder.js';
 import { useLocation } from 'preact-iso';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -58,9 +59,9 @@ export function validateGardenEdit(fields, references, gardens) {
 
 export async function loadGardenEdit(workspace, id) {
 	try {
-		let garden;
+		let garden, draft;
 		try {
-			garden = await workspace.gardens.getById(id);
+			({ garden, draft } = await workspace.gardens.getEditSnapshot(id));
 		} catch (error) {
 			if (error instanceof ValidationError && error.code === 'INVALID_RECORD_ID') {
 				return { status: 'not-found' };
@@ -71,7 +72,7 @@ export async function loadGardenEdit(workspace, id) {
 		const [locations, types] = await Promise.all([
 			workspace.locations.list(), workspace.types.list(),
 		]);
-		return { status: 'ready', garden, references: { locations, types } };
+		return { status: 'ready', garden, draft, recovery: gardenEditRecovery(garden, draft), references: { locations, types } };
 	} catch {
 		return { status: 'error' };
 	}
@@ -98,6 +99,8 @@ export function GardenEditView({
 	onRetry = () => {},
 	forceReadOnly = false,
 	identity = null,
+	draftStatus = '',
+	onDiscard = () => {},
 }) {
 	if (state.status === 'loading') {
 		return <section class="container gardens-page"><p class="gardens-state" role="status">Loading Garden editor…</p></section>;
@@ -107,6 +110,16 @@ export function GardenEditView({
 	}
 	if (state.status === 'not-found') {
 		return <section class="container gardens-page"><div class="gardens-state"><h1>Garden not found</h1><p>This Garden link is invalid or the record is no longer available.</p><a class="btn-outline" href="/gardens">All Gardens</a></div></section>;
+	}
+
+	if (state.recovery === 'conflict') {
+		return <section class="container gardens-page">
+			<h1>Unfinished edits found</h1>
+			<p role="alert">This Garden changed since these edits began. They were kept separate from the saved Garden.</p>
+			{message && <p role="alert">{message}</p>}
+			<button type="button" class="btn-outline theme-danger" disabled={saving} onClick={onDiscard}>Discard unfinished edits</button>
+			<a class="btn-text" href={`/gardens/${state.garden.id}`}>Back to Garden</a>
+		</section>;
 	}
 
 	const readOnly = forceReadOnly || state.garden.isClosed || state.garden.status === 'archived';
@@ -123,6 +136,11 @@ export function GardenEditView({
 				description={readOnly ? 'Garden details are shown here for reference.' : undefined}
 			/>
 			<div class="page-content">
+			{state.recovery === 'recovered' && !readOnly && draftStatus !== 'all-saved' &&
+				<div class="alert theme-info" role="status">We recovered unfinished edits. Choose Save Changes to apply them or Cancel to discard them.</div>}
+			{draftStatus === 'saving' && <p role="status">Saving draft…</p>}
+			{draftStatus === 'draft-saved' && <p role="status">Draft saved locally</p>}
+			{draftStatus === 'error' && <p role="alert">Draft could not be saved. Keep this page open to protect your entries.</p>}
 			{readOnly && <div class="garden-edit__notice" role="status"><i class="bi bi-lock" aria-hidden="true"></i><span>This Garden is read-only because it {readOnlyReason}. It must be unlocked in a later lifecycle workflow before it can be edited.</span></div>}
 			{message && <div class="garden-create__error" role="alert"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span>{message}</span></div>}
 			<form class="garden-full-create__form" noValidate onSubmit={readOnly ? (event) => event.preventDefault() : onSubmit}>
@@ -158,6 +176,10 @@ function editFlags(fields, saved) {
 	};
 }
 
+const draftEvents = {
+	saving: 'draft-saving', 'all-saved': 'draft-cleared', 'draft-saved': 'draft-saved', error: 'draft-error',
+};
+
 function GardenEditRecord({ id }) {
 	const { repositories } = useStorage();
 	const { route } = useLocation();
@@ -175,6 +197,9 @@ function GardenEditRecord({ id }) {
 	const [saving, setSaving] = useState(false);
 	const [forceReadOnly, setForceReadOnly] = useState(false);
 	const submitting = useRef(false);
+	const session = useRef(null);
+	const latest = useRef(null);
+	const [draftStatus, setDraftStatus] = useState('');
 	const diagnostic = useRef({});
 	useEffect(() => {
 		traceCamera('editor-mount');
@@ -200,6 +225,12 @@ function GardenEditRecord({ id }) {
 			workspaceChanged: Boolean(previous.workspace && previous.workspace !== workspace),
 		});
 		let active = true;
+		function checkpoint() { void session.current?.checkpoint(); }
+		function visibility() { if (document.hidden) checkpoint(); }
+		document.addEventListener('visibilitychange', visibility);
+		document.addEventListener('freeze', checkpoint);
+		window.addEventListener('pagehide', checkpoint);
+		setDraftStatus('');
 		setState({ status: 'loading' });
 		void loadGardenEdit(workspace, id).then((result) => {
 			if (!active) return traceCamera('editor-load-abandoned');
@@ -212,15 +243,42 @@ function GardenEditRecord({ id }) {
 					readOnly: result.garden.isClosed || result.garden.status === 'archived',
 				});
 				diagnostic.current = { saved, workspace, photo: saved.thumbnailMediaId };
-				setFields(saved);
-			} else traceCamera('editor-load-failed');
+				traceCamera('draft-' + result.recovery);
+				session.current = createGardenEditSession({
+					repository: repositories.gardens, garden: result.garden, initialDraft: result.draft,
+					onStatus(status, error) {
+						traceCamera(draftEvents[status]);
+						if (!active) return;
+						setDraftStatus(status);
+						if (status === 'all-saved') setState(current => ({ ...current, recovery: 'none', draft: null }));
+						if (error instanceof ValidationError) setMessage(error.message);
+						if (error?.code === 'GARDEN_READ_ONLY') setForceReadOnly(true);
+					},
+				});
+				latest.current = result.recovery === 'recovered' ? result.draft.fields : saved;
+				setFields(latest.current);
+			} else {
+				traceCamera('editor-load-failed');
+				if (result.status === 'error') traceCamera('draft-load-failed');
+			}
 		});
 		setForceReadOnly(false);
-		return () => { active = false; };
+		return () => {
+			active = false;
+			document.removeEventListener('visibilitychange', visibility);
+			document.removeEventListener('freeze', checkpoint);
+			window.removeEventListener('pagehide', checkpoint);
+			checkpoint();
+			session.current = null;
+		};
 	}, [workspace, id, attempt]);
 
 	function changeField(field, value) {
-		setFields((current) => ({ ...current, [field]: value }));
+		if (submitting.current || readOnly || !session.current) return;
+		const next = { ...latest.current, [field]: value };
+		latest.current = next;
+		setFields(next);
+		session.current.change(next, editFlags(next, diagnostic.current.saved).dirty, field === 'thumbnailMediaId');
 		setErrors((current) => ({ ...current, [field]: undefined }));
 		setMessage('');
 	}
@@ -230,7 +288,7 @@ function GardenEditRecord({ id }) {
 		if (processing || submitting.current || state.status !== 'ready' || readOnly) return;
 		let input;
 		try {
-			input = validateGardenEdit(fields, state.references, workspace.gardens);
+			input = validateGardenEdit(latest.current, state.references, workspace.gardens);
 		} catch (error) {
 			setErrors(error?.field ? { [error.field]: error.message } : {});
 			setMessage(editError(error));
@@ -243,12 +301,14 @@ function GardenEditRecord({ id }) {
 		setErrors({});
 		setMessage('');
 		try {
-			const updated = await workspace.gardens.update(id, input);
+			const edit = await session.current.prepareSave();
+			const updated = await workspace.gardens.update(id, input, edit);
 			if (!updated) {
 				setMessage('This Garden is no longer available. Your entries have not been saved.');
 				return;
 			}
 			traceCamera('editor-saved');
+			if (edit.draft) traceCamera('draft-cleared');
 			route(`/gardens/${id}`, true);
 		} catch (error) {
 			setErrors(error?.field ? { [error.field]: error.message } : {});
@@ -264,6 +324,26 @@ function GardenEditRecord({ id }) {
 		}
 	}
 
+	async function cancel() {
+		if (submitting.current) return;
+		traceCamera('editor-cancel');
+		submitting.current = true;
+		setSaving(true);
+		try {
+			if (!readOnly) {
+				await session.current.discard();
+				traceCamera('draft-discarded');
+			}
+			route(`/gardens/${id}`);
+		} catch (error) {
+			traceCamera('draft-error');
+			setMessage(error instanceof ValidationError ? error.message : 'Could not discard unfinished edits. Please try again.');
+		} finally {
+			submitting.current = false;
+			setSaving(false);
+		}
+	}
+
 	if (state.status !== 'ready' || !fields) {
 		return <GardenEditView state={state} onRetry={() => setAttempt((value) => value + 1)} />;
 	}
@@ -271,6 +351,8 @@ function GardenEditRecord({ id }) {
 	const readOnly = forceReadOnly || state.garden.isClosed || state.garden.status === 'archived';
 	return <GardenEditView
 		state={state}
+		draftStatus={draftStatus}
+		onDiscard={cancel}
 		fields={fields}
 		errors={errors}
 		message={message}
@@ -280,6 +362,10 @@ function GardenEditRecord({ id }) {
 		identity={
 			<GardenVisualIdentity
 				onProcessing={setProcessing}
+				onBeforeOpen={() => {
+					traceCamera('draft-checkpoint');
+					void session.current.checkpoint();
+				}}
 				fields={fields}
 				onChange={changeField}
 				disabled={saving || readOnly}
@@ -289,10 +375,7 @@ function GardenEditRecord({ id }) {
 		}
 		onChange={changeField}
 		onSubmit={save}
-		onCancel={() => {
-			traceCamera('editor-cancel');
-			route(`/gardens/${id}`);
-		}}
+		onCancel={cancel}
 	/>;
 }
 

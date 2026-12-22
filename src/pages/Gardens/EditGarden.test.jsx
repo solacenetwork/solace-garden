@@ -41,6 +41,26 @@ const garden = {
 const fields = gardenEditFields(garden);
 
 describe('Garden editing UI', () => {
+	it('explains recovery, keeps stale drafts separate and only shows committed values when locked', async () => {
+		const saved = { ...garden, updatedAt: '2026-12-01T00:00:00.000Z' };
+		const draft = { baseUpdatedAt: saved.updatedAt, fields: { ...fields, name: 'Unfinished' } };
+		const load = () => loadGardenEdit({
+			gardens: { getEditSnapshot: async () => ({ garden: saved, draft }) },
+			locations: { list: () => references.locations }, types: { list: () => references.types },
+		}, ID);
+		const state = await load();
+		expect(state.recovery).toBe('recovered');
+		expect(text(GardenEditView({ state, fields: draft.fields }))).toContain('Save Changes to apply them or Cancel to discard');
+		saved.updatedAt = '2026-12-02T00:00:00.000Z';
+		const stale = GardenEditView({ state: await load(), fields });
+		expect(text(stale)).toContain('Discard unfinished edits');
+		expect(nodes(stale).some(node => node.type === 'form')).toBe(false);
+		saved.isClosed = true;
+		const locked = await load();
+		expect(locked.recovery).toBe('locked');
+		expect(text(GardenEditView({ state: locked, fields }))).not.toContain('Save Changes');
+	});
+
 	it('maps every editable field without changing nullable domain values prematurely', () => {
 		expect(fields).toEqual({
 			name: 'Spring Garden', icon: 'tree-fill', color: '#397CAD', thumbnailMediaId: null, subtitle: '', description: '', locationId: LOCATION,
@@ -138,9 +158,9 @@ describe('Garden editing UI', () => {
 		expect(retry).toHaveBeenCalledOnce();
 		expect(text(GardenEditView({ state: { status: 'not-found' } }))).toContain('Garden not found');
 
-		const invalid = await loadGardenEdit({ gardens: { getById: () => { throw new ValidationError('INVALID_RECORD_ID', 'invalid'); } } }, 'invalid');
+		const invalid = await loadGardenEdit({ gardens: { getEditSnapshot: () => { throw new ValidationError('INVALID_RECORD_ID', 'invalid'); } } }, 'invalid');
 		expect(invalid).toEqual({ status: 'not-found' });
-		const missing = await loadGardenEdit({ gardens: { getById: async () => null } }, ID);
+		const missing = await loadGardenEdit({ gardens: { getEditSnapshot: async () => ({ garden: null }) } }, ID);
 		expect(missing).toEqual({ status: 'not-found' });
 	});
 });

@@ -9,6 +9,8 @@ const events = new Set(`
 	recording-start recording-stop startup visibilitychange pagehide pageshow freeze resume
 	reload-persisted reload-update reload-backup reload-recovery session-init session-ready session-recovery session-close session-replaced
 	editor-mount editor-unmount editor-init editor-loaded editor-load-failed editor-load-abandoned
+	draft-saving draft-saved draft-cleared draft-error draft-checkpoint draft-discarded
+	draft-none draft-recovered draft-conflict draft-locked draft-load-failed
 	editor-dirty editor-photo editor-save editor-saved editor-cancel
 	camera-open picker-open camera-change picker-change camera-cancel picker-cancel
 	file-received selection-ignored selection-unmount import-start read-start decode-start

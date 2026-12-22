@@ -42,7 +42,7 @@ test('loads the populated Garden fixture in an isolated Chromium context', async
     notes: 29,
     locations: 3,
     gardenTemplates: 9,
-    drafts: 17,
+    drafts: 18,
     media: 0,
     gardenMedia: 0,
     tags: 0,

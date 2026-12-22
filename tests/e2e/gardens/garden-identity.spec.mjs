@@ -146,6 +146,40 @@ test('Visual Identity panels expand independently and remember only disclosure s
   await expect(panel(page, 'Garden Image')).toHaveJSProperty('open', true);
 });
 
+test('unfinished identity and details survive reload and navigation until saved', async ({ page }) => {
+  await openGardenEditor(page);
+  const updated = { ...garden, name: 'Pending garden', color: '#C99A27' };
+  await page.locator('#edit-garden-name').fill(updated.name);
+  await expand(page, 'Ring Color');
+  await choice(page, gold).click();
+  await expect(page.getByText('Draft saved locally', { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/We recovered unfinished edits/)).toBeVisible();
+  await expect(page.locator('#edit-garden-name')).toHaveValue(updated.name);
+  await expectIdentity(page, updated);
+  await page.goto('/gardens');
+  await expect(page.getByText(updated.name, { exact: true })).toHaveCount(0);
+  expect(await storedGarden(page, garden)).toMatchObject({ name: garden.name, color: garden.color });
+  await openGardenEditor(page);
+  await expect(page.getByText(/We recovered unfinished edits/)).toBeVisible();
+  await finish(page, 'Save Changes', updated);
+  await expect(page.getByText(/We recovered unfinished edits/)).toHaveCount(0);
+});
+
+test('a competing tab cannot replace pending edits and Cancel discards the recovered version', async ({ page, context }) => {
+  const other = await context.newPage();
+  await openGardenEditor(page);
+  await openGardenEditor(other);
+  await page.locator('#edit-garden-name').fill('First tab');
+  await expect(page.getByText('Draft saved locally', { exact: true })).toBeVisible();
+  await other.locator('#edit-garden-name').fill('Second tab');
+  await expect(other.getByText(/Unfinished edits changed in another tab/)).toBeVisible();
+  await other.reload();
+  await expect(other.locator('#edit-garden-name')).toHaveValue('First tab');
+  await finish(other, 'Cancel', garden);
+  await expect(other.getByText(/We recovered unfinished edits/)).toHaveCount(0);
+});
+
 test('Save Changes commits details and both selections together', async ({ page }) => {
   await openGardenEditor(page);
   const updated = { ...garden, name: 'Updated Garden', description: 'New beds', icon: 'flower1', color: '#C99A27' };

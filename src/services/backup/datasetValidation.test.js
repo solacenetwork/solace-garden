@@ -42,10 +42,10 @@ describe('backup dataset acceptance', () => {
 		expect(validateBackupDataset(dataset).errors).toContainEqual(expect.objectContaining({ store: 'collection' }));
 	});
 
-	it('accepts all 240 canonical records and pinpoints the intentionally stale Template Location', () => {
+	it('accepts all 241 canonical records and pinpoints the intentionally stale Template Location', () => {
 		const dataset = fixture();
 		expect(Object.fromEntries(Object.entries(dataset).map(([store, rows]) => [store, rows.length])))
-			.toEqual({ collection: 1, gardens: 125, gardenTemplates: 9, locations: 3, gardenTypes: 8, notes: 29, listItems: 48, drafts: 17, media: 0, gardenMedia: 0, tags: 0 });
+			.toEqual({ collection: 1, gardens: 125, gardenTemplates: 9, locations: 3, gardenTypes: 8, notes: 29, listItems: 48, drafts: 18, media: 0, gardenMedia: 0, tags: 0 });
 		const result = validateBackupDataset(freezeJson(dataset));
 		expect(result).toEqual({
 			valid: true,
@@ -188,6 +188,28 @@ describe('backup dataset acceptance', () => {
 		expect(validateBackupDataset(dataset).errors).toContainEqual(expect.objectContaining({
 			store: 'gardens', recordId: dataset.gardens[0].id, code,
 		}));
+	});
+
+	it('preserves incomplete and stale Garden edits but rejects ambiguous or malformed recovery', () => {
+		const dataset = fixture();
+		const edit = dataset.drafts.find(row => row.kind === 'garden' && !row.isNew);
+		edit.fields.name = '';
+		edit.fields.icon = 'unfinished icon';
+		edit.baseUpdatedAt = DATETIME;
+		const stale = validateBackupDataset(dataset);
+		expect(stale.valid).toBe(true);
+		expect(stale.warnings).toContainEqual(expect.objectContaining({ code: 'STALE_GARDEN_EDIT_DRAFT' }));
+
+		dataset.drafts.push({ ...edit, id: OTHER_ID });
+		expect(validateBackupDataset(dataset).errors).toContainEqual(expect.objectContaining({ code: 'MULTIPLE_GARDEN_EDIT_DRAFTS' }));
+		dataset.drafts.pop();
+		edit.subjectId = MISSING_ID;
+		expect(validateBackupDataset(dataset).errors).toContainEqual(expect.objectContaining({ code: 'ORPHANED_GARDEN_EDIT_DRAFT' }));
+		delete edit.baseUpdatedAt;
+		expect(validateBackupDataset(dataset).errors).toContainEqual(expect.objectContaining({ field: 'baseUpdatedAt' }));
+		edit.baseUpdatedAt = DATETIME;
+		edit.fields.isClosed = true;
+		expect(validateBackupDataset(dataset).errors).toContainEqual(expect.objectContaining({ code: 'INVALID_GARDEN_DRAFT_FIELDS' }));
 	});
 
 	it('rejects an unsupported draft status without applying final Garden lifecycle rules', () => {

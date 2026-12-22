@@ -1,5 +1,5 @@
 import { ValidationError } from './errors.js';
-import { GARDEN_STATUSES } from './gardenValidation.js';
+import { GARDEN_EDITABLE_FIELDS, GARDEN_STATUSES } from './gardenValidation.js';
 import { validateRecordId, validateUtcTimestamp } from './validation.js';
 
 const GARDEN_DRAFT_FIELDS = Object.freeze([
@@ -10,21 +10,22 @@ export const GARDEN_DRAFT_CONTEXT_FIELDS = Object.freeze([
 	'sourceTemplateId', 'preferredEditor', 'currentStepId',
 ]);
 
-function validateGardenDraftFields(fields) {
+function validateGardenDraftFields(fields, editing = false) {
+	const keys = editing ? GARDEN_EDITABLE_FIELDS : GARDEN_DRAFT_FIELDS;
 	if (!fields || Object.getPrototypeOf(fields) !== Object.prototype) {
 		throw new ValidationError('INVALID_GARDEN_DRAFT_FIELDS', 'Garden draft fields are required.', { field: 'fields' });
 	}
-	const unsupported = Object.keys(fields).find((field) => !GARDEN_DRAFT_FIELDS.includes(field));
-	if (unsupported || GARDEN_DRAFT_FIELDS.some((field) => !Object.hasOwn(fields, field))) {
-		throw new ValidationError('INVALID_GARDEN_DRAFT_FIELDS', 'Garden draft fields do not match the creation form.', { field: unsupported ?? 'fields' });
+	const unsupported = Object.keys(fields).find((field) => !keys.includes(field));
+	if (unsupported || keys.some((field) => !Object.hasOwn(fields, field))) {
+		throw new ValidationError('INVALID_GARDEN_DRAFT_FIELDS', 'Garden draft fields do not match the form.', { field: unsupported ?? 'fields' });
 	}
-	for (const field of ['name', 'subtitle', 'description', 'locationId', 'startDate', 'endDate']) {
+	for (const field of ['name', 'subtitle', 'description', 'locationId', 'startDate', 'endDate', ...(editing ? ['notes'] : [])]) {
 		if (typeof fields[field] !== 'string') {
 			throw new ValidationError('INVALID_GARDEN_DRAFT_FIELD', `${field} must be text.`, { field });
 		}
 	}
 	if (fields.thumbnailMediaId !== null) validateRecordId(fields.thumbnailMediaId, 'thumbnailMediaId');
-	if (!GARDEN_STATUSES.includes(fields.status)) {
+	if (!editing && !GARDEN_STATUSES.includes(fields.status)) {
 		throw new ValidationError('INVALID_GARDEN_DRAFT_FIELD', 'Garden draft status must be a supported Garden status.', { field: 'status' });
 	}
 	if (!Array.isArray(fields.typeIds) || Array.from(fields.typeIds).some((id) => typeof id !== 'string')) {
@@ -35,6 +36,7 @@ function validateGardenDraftFields(fields) {
 			throw new ValidationError('INVALID_GARDEN_DRAFT_FIELD', `${field} must be text or null.`, { field });
 		}
 	}
+	if (editing) return;
 	for (const field of ['isClosed', 'saveAsTemplate']) {
 		if (typeof fields[field] !== 'boolean') {
 			throw new ValidationError('INVALID_GARDEN_DRAFT_FIELD', `${field} must be a boolean.`, { field });
@@ -51,7 +53,7 @@ export function validateDraftRecord(draft) {
 	}
 	const allowed = new Set([
 		'id', 'kind', 'subjectId', 'isNew', 'createdAt', 'updatedAt',
-		...(draft.kind === 'garden' ? ['fields', ...GARDEN_DRAFT_CONTEXT_FIELDS] : ['text', 'gardenId']),
+		...(draft.kind === 'garden' ? ['fields', ...(draft.isNew ? GARDEN_DRAFT_CONTEXT_FIELDS : ['baseUpdatedAt'])] : ['text', 'gardenId']),
 	]);
 	const unsupported = Object.keys(draft).find((field) => !allowed.has(field));
 	if (unsupported) {
@@ -75,10 +77,10 @@ export function validateDraftRecord(draft) {
 		if (draft.gardenId !== null) {
 			validateRecordId(draft.gardenId, 'gardenId');
 		}
+	} else if (!draft.isNew) {
+		validateUtcTimestamp(draft.baseUpdatedAt, 'baseUpdatedAt');
+		validateGardenDraftFields(draft.fields, true);
 	} else {
-		if (draft.subjectId !== null || draft.isNew !== true || Object.hasOwn(draft, 'text')) {
-			throw new ValidationError('INVALID_GARDEN_DRAFT_IDENTITY', 'Garden drafts must describe a new Garden.');
-		}
 		validateGardenDraftFields(draft.fields);
 		if (!Object.hasOwn(draft, 'sourceTemplateId')) {
 			throw new ValidationError('INVALID_GARDEN_DRAFT_CONTEXT', 'Garden draft sourceTemplateId is required.', { field: 'sourceTemplateId' });

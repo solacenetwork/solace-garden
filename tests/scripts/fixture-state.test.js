@@ -43,7 +43,7 @@ it('loads the canonical snapshot through ordinary startup with its original Gard
 		const { dataset } = await session.backupSnapshotSource.capture();
 		const garden = databases.find(db => db.name === snapshot.activeDatabaseName);
 		expect(dataset).toEqual(Object.fromEntries(garden.stores.map(store => [store.name, store.records.map(row => row.value)])));
-		expect(Object.values(dataset).flat()).toHaveLength(240);
+		expect(Object.values(dataset).flat()).toHaveLength(241);
 		expect(validateBackupDataset(dataset)).toMatchObject({ valid: true, warnings: [{ code: 'STALE_TEMPLATE_LOCATION' }] });
 	} finally {
 		session.close?.();

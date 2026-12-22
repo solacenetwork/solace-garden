@@ -142,12 +142,28 @@ export function validateBackupDataset(dataset) {
 	}
 
 	const noteEdits = new Map();
+	const gardenEdits = new Set();
+	const gardenVersions = new Map((checkedRecords.get('gardens') ?? []).map(({ record }) => [record.id, record.updatedAt]));
 	for (const { record, context } of checkedRecords.get('drafts') ?? []) {
 		if (record.kind === 'garden') {
+			if (!record.isNew) {
+				checkReference(context, 'gardens', record.subjectId, 'subjectId', {
+					code: 'ORPHANED_GARDEN_EDIT_DRAFT', message: 'Garden edit draft has no saved Garden.',
+				});
+				if (gardenEdits.has(record.subjectId)) errors.push({
+					...context, code: 'MULTIPLE_GARDEN_EDIT_DRAFTS', field: 'subjectId',
+					message: 'Only one edit draft is allowed per Garden.',
+				});
+				gardenEdits.add(record.subjectId);
+				if (gardenVersions.has(record.subjectId) && gardenVersions.get(record.subjectId) !== record.baseUpdatedAt) {
+					warnings.push({ ...context, code: 'STALE_GARDEN_EDIT_DRAFT', field: 'baseUpdatedAt',
+						message: 'The Garden changed since this draft was started.' });
+				}
+			}
 			checkReference(context, 'media', record.fields.thumbnailMediaId, 'fields.thumbnailMediaId', {
 				code: 'UNAVAILABLE_DRAFT_IMAGE', message: 'Garden draft image is unavailable.',
 			}, warnings);
-			checkReference(context, 'gardenTemplates', record.sourceTemplateId, 'sourceTemplateId', {
+			if (record.isNew) checkReference(context, 'gardenTemplates', record.sourceTemplateId, 'sourceTemplateId', {
 				code: 'STALE_DRAFT_TEMPLATE', message: 'Garden draft source Template is no longer available.',
 			}, warnings);
 			checkReference(context, 'locations', record.fields.locationId || null, 'fields.locationId', {

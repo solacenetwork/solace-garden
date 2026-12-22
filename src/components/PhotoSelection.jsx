@@ -53,7 +53,7 @@ const importErrors = {
 	cancelled: 'Photo import cancelled.',
 };
 
-export function PhotoSelection({ id, mediaId, disabled, onSelect, onProcessing }) {
+export function PhotoSelection({ id, mediaId, disabled, onSelect, onProcessing, onBeforeOpen }) {
 	const { media } = useStorage();
 	const [processing, setProcessing] = useState(false);
 	const [error, setError] = useState('');
@@ -74,6 +74,8 @@ export function PhotoSelection({ id, mediaId, disabled, onSelect, onProcessing }
 		if (disabled || pending.current) return;
 		// Repeated captures can use the same filename. Reset only the native control.
 		input.value = '';
+		// Keep the native click in the activation handler.
+		onBeforeOpen?.();
 		traceCamera(input === camera.current ? 'camera-open' : 'picker-open', { hasPhoto: Boolean(mediaId) });
 		input.click();
 	}

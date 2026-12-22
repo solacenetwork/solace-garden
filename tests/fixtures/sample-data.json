@@ -279,6 +279,33 @@
                 },
                 {
                   "value": {
+                    "id": "5642bfc5-2f88-4671-9a0a-96760fc6b6b3",
+                    "kind": "garden",
+                    "subjectId": "fb3fddd0-103e-4fd2-a54c-6730dce86f45",
+                    "isNew": false,
+                    "baseUpdatedAt": "2026-11-30T01:36:02.674Z",
+                    "fields": {
+                      "name": "Garlic",
+                      "subtitle": "Softneck · Raised Bed 2, zone B · 2026",
+                      "startDate": "2026-11-14",
+                      "endDate": "2027-06-02",
+                      "locationId": "system-default-location",
+                      "typeIds": [
+                        "raised-bed",
+                        "outdoor"
+                      ],
+                      "icon": "flower1",
+                      "color": "#397CAD",
+                      "description": "Plant cloves in Raised Bed 2, zone B. Inside the permanent deer fence.",
+                      "notes": "Check spacing before planting.",
+                      "thumbnailMediaId": null
+                    },
+                    "createdAt": "2026-12-01T00:00:00.000Z",
+                    "updatedAt": "2026-12-01T00:00:00.000Z"
+                  }
+                },
+                {
+                  "value": {
                     "id": "70880c88-c73a-49a3-850e-0316861bcbbc",
                     "kind": "note",
                     "subjectId": "3f51ac6b-9bb5-4edf-92db-29fac694dd24",

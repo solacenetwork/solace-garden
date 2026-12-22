@@ -31,7 +31,7 @@ import { GardenVisualIdentity } from './GardenVisualIdentity.jsx';
 import { EditGarden } from '../pages/Gardens/EditGarden.jsx';
 
 const repositories = vi.hoisted(() => ({
-	gardens: { getById: vi.fn(), update: vi.fn() },
+	gardens: { getEditSnapshot: vi.fn(), update: vi.fn(), writeEdit: vi.fn() },
 	locations: { list: () => [{ id: 'system-default-location', name: 'Default' }] },
 	gardenTypes: { list: () => [] },
 }));
@@ -99,9 +99,10 @@ describe('Garden identity UI', () => {
 		vi.stubGlobal('HTMLInputElement', class { get capture() { return ''; } });
 		try {
 			const onSelect = vi.fn();
+			const onBeforeOpen = vi.fn(() => new Promise(() => {}));
 			function render(mediaId, disabled = false) {
 				harness.index = 0;
-				return nodes(PhotoSelection({ id: 'photo', mediaId, onSelect, disabled }));
+				return nodes(PhotoSelection({ id: 'photo', mediaId, onSelect, disabled, onBeforeOpen }));
 			}
 			const button = (all, name) => all.find(node => node.type === 'button' && nodes(node).some(value => typeof value === 'string' && value.trim() === name));
 			const empty = render(null);
@@ -122,6 +123,7 @@ describe('Garden identity UI', () => {
 			expect(action.props.type).toBe('button');
 			action.props.onClick();
 			expect(target.ref.current.click).toHaveBeenCalledOnce();
+			expect(onBeforeOpen).toHaveBeenCalledBefore(target.ref.current.click);
 			expect(target.ref.current.value).toBe('');
 			await target.props.onChange({ currentTarget: { files: [] } });
 			expect(media.importPhotos).not.toHaveBeenCalled();
@@ -203,9 +205,12 @@ describe('Garden identity UI', () => {
 	});
 
 	it('validates and retries details and identity together after failed or missing updates', async () => {
-		repositories.gardens.getById.mockResolvedValue({
+		vi.stubGlobal('document', new EventTarget());
+		vi.stubGlobal('window', new EventTarget());
+		repositories.gardens.getEditSnapshot.mockResolvedValue({ draft: null, garden: {
+			id: 'garden', updatedAt: '2026-12-01T00:00:00.000Z',
 			name: 'Garden', thumbnailMediaId: '550e8400-e29b-41d4-a716-446655440011', locationId: 'system-default-location', typeIds: [], icon: 'flower1', color: '#BD4851',
-		});
+		} });
 		const record = EditGarden({ id: 'garden' });
 		function render() {
 			harness.index = 0;
@@ -228,6 +233,8 @@ describe('Garden identity UI', () => {
 		expect(render()).toContain('Processing photo…');
 		await selection;
 		expect(media.importPhotos).toHaveBeenCalledWith([file]);
+		await vi.waitFor(() => expect(repositories.gardens.writeEdit.mock.calls.at(-1)?.[2]).toEqual(
+			expect.objectContaining({ fields: expect.objectContaining({ name: 'Unsaved', thumbnailMediaId: photoId }) })));
 		expect(repositories.gardens.update).not.toHaveBeenCalled();
 		media.importPhotos.mockResolvedValueOnce({ items: [{ status: 'failed', reason: 'partial-write', id: 'bad' }] });
 		await byId('edit-garden-image').onChange({ currentTarget: { files: [file] } });
@@ -252,6 +259,7 @@ describe('Garden identity UI', () => {
 		await submit();
 		expect(render()).toContain('This Garden is no longer available. Your entries have not been saved.');
 		await submit();
+		vi.unstubAllGlobals();
 		expect(repositories.gardens.update).toHaveBeenCalledTimes(3);
 		for (const [id, changes] of repositories.gardens.update.mock.calls) {
 			expect(id).toBe('garden');

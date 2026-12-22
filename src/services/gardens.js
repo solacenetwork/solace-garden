@@ -64,14 +64,15 @@ export function createGardensService(repository, {
 	return Object.freeze({
 		list() { return repository.list(); },
 		getById(id) { return repository.getById(id); },
+		getEditSnapshot(id) { return repository.getEditSnapshot(id); },
 		validate: ordinary.validate,
 		create: ordinary.create,
 		createFromDraft: ordinary.createFromDraft,
 		createFromDraftWithTemplate: ordinary.createFromDraftWithTemplate,
 		advanced,
-		async update(id, changes) {
+		async update(id, changes, edit) {
 			validateGardenFields(changes, GARDEN_EDITABLE_FIELDS, { requireChanges: true });
-			return repository.update(id, { ...normalizeGardenFields(changes), updatedAt: now() });
+			return repository.update(id, { ...normalizeGardenFields(changes), updatedAt: now() }, edit);
 		},
 		removePermanently(id) {
 			return repository.removePermanently(id, now());
