@@ -308,3 +308,7 @@ Review the relevant subset when each milestone is scoped, then prescribe exact n
 ## 8J2D.2.1 Garden Details
 
 Check a landscape and a portrait photo on desktop and phone. Verify the image fits without distortion to the left of the facts on desktop and stacks above them on mobile. Compare the fallback with the Hub for absent, deleted and unavailable images. Check long names, wrapped and absent subtitles, badge centering, locked and archived records, and the absence of photo controls on Details. Verify Edit Garden changes appear after saving and Cancel preserves the previous identity.
+
+## 8J2D.2.2 Photo selection
+
+Check that only buttons appear, without native filename text. Use keyboard activation and verify phone stacking and desktop wrapping. On a capture-capable phone, use Take Photo twice without removing the first photo, then replace from the file picker and switch back to the camera. Check the thumbnail after each import. Cancel each method and try a broken file with a photo already selected. Confirm the prior photo remains. Remove Photo should restore Choose Photo and keyboard focus. Verify draft recovery, Edit Garden Cancel, retained library photos and disabled controls on locked Gardens.

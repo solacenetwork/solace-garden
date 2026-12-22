@@ -32,8 +32,6 @@ export function PhotoThumbnail({ mediaId, alt, fallback, className }) {
 		onError={() => setPreview({ mediaId, status: 'unavailable' })} />;
 }
 
-const supportsCapture = typeof HTMLInputElement !== 'undefined' && 'capture' in HTMLInputElement.prototype;
-
 const importErrors = {
 	'unsupported-format': 'Choose a JPEG, PNG or WebP photo.',
 	'animated-image': 'Choose a still photo instead of an animation.',
@@ -51,15 +49,34 @@ export function PhotoSelection({ id, mediaId, disabled, onSelect, onProcessing }
 	const [processing, setProcessing] = useState(false);
 	const [error, setError] = useState('');
 	const pending = useRef(false);
+	const picker = useRef(null);
+	const camera = useRef(null);
+	const chooseButton = useRef(null);
+	const supportsCapture = typeof HTMLInputElement !== 'undefined' && 'capture' in HTMLInputElement.prototype;
+	const blocked = disabled || processing;
+
 	useEffect(() => () => {
 		if (pending.current) onProcessing?.(false);
 		pending.current = false;
 	}, []);
 
+	function open(input) {
+		if (disabled || pending.current) return;
+		// Repeated captures can use the same filename. Reset only the native control.
+		input.value = '';
+		input.click();
+	}
+
+	function remove() {
+		if (disabled || pending.current) return;
+		setError('');
+		onSelect(null);
+		chooseButton.current?.focus();
+	}
+
 	async function select(event) {
 		const input = event.currentTarget;
 		const file = input.files?.[0];
-		input.value = '';
 		if (!file || disabled || pending.current) return;
 		pending.current = true;
 		setError('');
@@ -77,6 +94,7 @@ export function PhotoSelection({ id, mediaId, disabled, onSelect, onProcessing }
 		} catch {
 			if (pending.current) setError('Could not import this photo. Please try again.');
 		} finally {
+			input.value = '';
 			if (pending.current) {
 				pending.current = false;
 				setProcessing(false);
@@ -87,18 +105,30 @@ export function PhotoSelection({ id, mediaId, disabled, onSelect, onProcessing }
 
 	return (
 		<div class="form-field">
-			<label class="form-label" for={id}>{mediaId ? 'Replace photo' : 'Choose photo'}</label>
-			<input id={id} class="form-control" type="file" accept="image/*" disabled={disabled || processing} onChange={select} />
-			{supportsCapture && <>
-				<label class="form-label" for={`${id}-camera`}>Take photo</label>
-				<input id={`${id}-camera`} class="form-control" type="file" accept="image/*" capture="environment"
-					disabled={disabled || processing} onChange={select} />
-			</>}
+			<input ref={picker} id={id} hidden type="file" accept="image/*" disabled={blocked} onChange={select} />
+			{supportsCapture && (
+				<input ref={camera} id={`${id}-camera`} hidden type="file" accept="image/*" capture="environment"
+					disabled={blocked} onChange={select} />
+			)}
+			<div class="d-grid sm:d-flex flex-wrap gap-2">
+				<button ref={chooseButton} class="btn-outline" type="button" disabled={blocked} onClick={() => open(picker.current)}>
+					<i class={mediaId ? 'bi bi-arrow-repeat' : 'bi bi-image'} aria-hidden="true"></i>
+					{mediaId ? 'Replace Photo' : 'Choose Photo'}
+				</button>
+				{supportsCapture && (
+					<button class="btn-outline" type="button" disabled={blocked} onClick={() => open(camera.current)}>
+						<i class="bi bi-camera" aria-hidden="true"></i> Take Photo
+					</button>
+				)}
+				{mediaId && (
+					<button class="btn-text theme-danger" type="button" disabled={blocked} onClick={remove}>
+						<i class="bi bi-x-circle" aria-hidden="true"></i> Remove Photo
+					</button>
+				)}
+			</div>
 			<p class="form-text">Imported photos stay in the Media Library even if you remove the image or cancel.</p>
 			{processing && <p role="status">Processing photo…</p>}
 			{error && <p role="alert" class="form-text">{error}</p>}
-			{mediaId && <button class="btn-outline" type="button" disabled={disabled || processing}
-				onClick={() => { setError(''); onSelect(null); }}>Remove photo</button>}
 		</div>
 	);
 }

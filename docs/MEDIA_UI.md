@@ -85,6 +85,6 @@ These cropped examples illustrate layout and interaction. Use SOLACE terminology
 
 ## Garden Image (8J2D.2)
 
-Use **Choose photo** or **Take photo** where capture is supported. The browser controls camera availability. The selection imports immediately, reusing a verified duplicate when available. Processing disables submission. An unsuccessful replacement keeps the previous selection. The Garden Image summary previews the thumbnail or identifies a deleted or unavailable photo. Hub cards fall back to the section illustration.
+Use **Choose Photo** or **Take Photo** where capture is supported. With a selection, **Replace Photo** and **Take Photo** both replace it directly. Cancelling the native picker keeps the current selection. **Remove Photo** clears the reference and returns focus to **Choose Photo**. The browser controls camera availability. The selection imports immediately, reusing a verified duplicate when available. Processing disables submission. An unsuccessful replacement keeps the previous selection. The Garden Image summary previews the thumbnail or identifies a deleted or unavailable photo. Hub cards fall back to the section illustration.
 
 Only the nullable `thumbnailMediaId` belongs to the creation draft or pending Edit Garden form. **Save Changes** applies all edits together. **Cancel** drops pending edits. Removing or replacing an image never deletes a photo. No Gallery association is created. Library browsing, batch selection and Garden Layout remain separate work.

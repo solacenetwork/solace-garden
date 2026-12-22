@@ -83,12 +83,18 @@ test('renders five organized steps, validates Continue, and supports Back and br
   const imageDetails = identity.locator('details').filter({ has: page.getByText('Garden Image', { exact: true }) });
   await expect(imageDetails).toHaveJSProperty('open', false);
   await imageDetails.locator('summary').click();
-  const file = imageDetails.getByLabel('Choose photo');
+  await expect(imageDetails.getByRole('button', { name: 'Choose Photo' })).toBeEnabled();
+  await expect(imageDetails.getByRole('button', { name: 'Remove Photo' })).toHaveCount(0);
+  const file = imageDetails.locator('input[type=file]:not([capture])');
+  await expect(file).toBeHidden();
   await expect(file).toBeEnabled();
   await expect(file).toHaveJSProperty('multiple', false);
   await expect(file).toHaveAttribute('accept', 'image/*');
   if (await page.evaluate(() => 'capture' in HTMLInputElement.prototype)) {
-    await expect(imageDetails.getByLabel('Take photo')).toHaveAttribute('capture', 'environment');
+    await expect(imageDetails.getByRole('button', { name: 'Take Photo' })).toBeEnabled();
+    await expect(imageDetails.locator('input[capture]')).toHaveAttribute('capture', 'environment');
+  } else {
+    await expect(imageDetails.getByRole('button', { name: 'Take Photo' })).toHaveCount(0);
   }
 
   await page.getByRole('button', { name: 'Continue' }).click();
@@ -323,13 +329,15 @@ test('confirms or cancels Template finalization and atomically persists the Gard
 test('an image alone starts a recoverable Wizard draft', async ({ page }) => {
   await openWizard(page);
   await page.getByText('Garden Image', { exact: true }).click();
-  await page.getByLabel('Choose photo', { exact: true }).setInputFiles('public/assets/icons/android-chrome-192x192.png');
+  const picker = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Choose Photo' }).press('Enter');
+  await (await picker).setFiles('public/assets/icons/android-chrome-192x192.png');
   await waitForDraftEstablished(page);
   const { drafts } = await readDraftData(page, { gardenId: null, draftId: null });
   expect(drafts[0].fields.thumbnailMediaId).toMatch(/^[0-9a-f-]{36}$/i);
   await page.reload();
   await expect(page.getByAltText('Selected photo')).toBeVisible();
-  await page.getByRole('button', { name: 'Remove photo' }).click();
+  await page.getByRole('button', { name: 'Remove Photo' }).click();
   await expect.poll(async () => {
     const data = await readDraftData(page, { gardenId: null, draftId: drafts[0].id });
     return data.draft?.fields.thumbnailMediaId;

@@ -309,17 +309,37 @@ test('Garden Image imports immediately and stages the reference until Save Chang
   await openGardenEditor(page);
   await expand(page, 'Garden Image');
   const image = panel(page, 'Garden Image');
-  const file = image.locator('#edit-garden-image');
+  async function selectPhoto(action, file) {
+    const opened = page.waitForEvent('filechooser');
+    await choice(page, action).click();
+    const picker = await opened;
+    expect(picker.isMultiple()).toBe(false);
+    expect(await picker.element().getAttribute('capture')).toBe(action === 'Take Photo' ? 'environment' : null);
+    await picker.setFiles(file);
+  }
+  await expect(image.locator('input[type=file]:visible')).toHaveCount(0);
   const preview = image.getByAltText('Selected photo');
   const photo = 'public/assets/icons/android-chrome-192x192.png';
-  await file.setInputFiles(photo);
+  await selectPhoto('Choose Photo', photo);
   await expect(preview).toBeVisible();
   await finish(page, 'Cancel', garden);
   await expect(preview).toHaveCount(0);
-  await file.setInputFiles(photo);
+  await selectPhoto('Choose Photo', photo);
   await expect(preview).toBeVisible();
-  await file.setInputFiles({ name: 'broken.png', mimeType: 'image/png', buffer: Buffer.from('invalid') });
+  const original = await preview.getAttribute('src');
+  await selectPhoto('Replace Photo', 'public/assets/icons/favicon-32x32.png');
+  await expect(preview).toBeVisible();
+  await expect(preview).not.toHaveAttribute('src', original);
+  if (await page.evaluate(() => 'capture' in HTMLInputElement.prototype)) {
+    const replaced = await preview.getAttribute('src');
+    await selectPhoto('Take Photo', photo);
+    await expect(preview).toBeVisible();
+    await expect(preview).not.toHaveAttribute('src', replaced);
+  }
+  const selected = await preview.getAttribute('src');
+  await selectPhoto('Replace Photo', { name: 'broken.png', mimeType: 'image/png', buffer: Buffer.from('invalid') });
   await expect(image.getByRole('alert')).toBeVisible();
+  await expect(preview).toHaveAttribute('src', selected);
   await expect(preview).toBeVisible();
   await finish(page, 'Save Changes', garden);
   await expect(preview).toBeVisible();
@@ -354,7 +374,8 @@ test('Garden Image imports immediately and stages the reference until Save Chang
     }
   }
   await openGardenEditor(page);
-  await choice(page, 'Remove photo').click();
+  await choice(page, 'Remove Photo').click();
+  await expect(choice(page, 'Choose Photo')).toBeFocused();
   await finish(page, 'Save Changes', garden);
   await expect(preview).toHaveCount(0);
   await page.goto('/gardens');

@@ -237,9 +237,11 @@ describe('Quick Start Garden creation', () => {
 			({ props }) => props.id === 'garden-image'
 		);
 		expect(thumbnail.props).toMatchObject({
-			type: 'file', disabled: false, accept: 'image/*',
+			type: 'file', hidden: true, disabled: false, accept: 'image/*',
 		});
 		expect(thumbnail.props.multiple).toBeFalsy();
+		expect(visibleText(form)).toContain('Choose Photo');
+		expect(visibleText(form)).not.toContain('Remove Photo');
 
 		const radios = nodes(form).filter(
 			({ props }) => props.name === 'garden-status'

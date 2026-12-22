@@ -24,7 +24,7 @@ vi.mock('preact/hooks', () => ({
 	},
 }));
 
-import { PhotoThumbnail } from './PhotoSelection.jsx';
+import { PhotoSelection, PhotoThumbnail } from './PhotoSelection.jsx';
 import { GardenIdentityBadge } from './GardenIdentity.jsx';
 import { GardenVisualIdentity } from './GardenVisualIdentity.jsx';
 import { EditGarden } from '../pages/Gardens/EditGarden.jsx';
@@ -92,6 +92,56 @@ describe('Garden identity UI', () => {
 		const controls = nodes(tree).filter(node => ['button', 'input'].includes(node.type));
 		expect(controls.some(node => node.props.children === 'Custom Icon')).toBe(true);
 		expect(controls.every(node => node.props.disabled)).toBe(true);
+	});
+
+	it.each(['file', 'camera'])('replaces directly from the %s and keeps the selection on cancel or failure', async (source) => {
+		vi.stubGlobal('HTMLInputElement', class { get capture() { return ''; } });
+		try {
+			const onSelect = vi.fn();
+			function render(mediaId, disabled = false) {
+				harness.index = 0;
+				return nodes(PhotoSelection({ id: 'photo', mediaId, onSelect, disabled }));
+			}
+			const button = (all, name) => all.find(node => node.type === 'button' && nodes(node).some(value => typeof value === 'string' && value.trim() === name));
+			const empty = render(null);
+			expect(button(empty, 'Choose Photo')).toBeDefined();
+			expect(button(empty, 'Take Photo')).toBeDefined();
+			expect(button(empty, 'Remove Photo')).toBeUndefined();
+			const all = render('old');
+			const inputs = all.filter(node => node.type === 'input');
+			expect(inputs).toHaveLength(2);
+			for (const input of inputs) {
+				expect(input.props.hidden).toBe(true);
+				input.ref.current = { click: vi.fn(), value: 'previous.jpg' };
+			}
+			const [picker, camera] = inputs;
+			expect(camera.props.capture).toBe('environment');
+			const target = source === 'camera' ? camera : picker;
+			const action = button(all, source === 'camera' ? 'Take Photo' : 'Replace Photo');
+			expect(action.props.type).toBe('button');
+			action.props.onClick();
+			expect(target.ref.current.click).toHaveBeenCalledOnce();
+			expect(target.ref.current.value).toBe('');
+			await target.props.onChange({ currentTarget: { files: [] } });
+			expect(media.importPhotos).not.toHaveBeenCalled();
+			const file = new File(['new'], 'previous.jpg');
+			const select = () => target.props.onChange({ currentTarget: { files: [file] } });
+			media.importPhotos.mockResolvedValueOnce({ items: [{ status: 'failed', reason: 'decode-failed' }] });
+			await select();
+			expect(onSelect).not.toHaveBeenCalled();
+			media.importPhotos.mockResolvedValueOnce({ items: [{ status: 'imported', id: 'new' }] });
+			action.props.onClick();
+			const pending = select();
+			expect(render('old').filter(node => ['button', 'input'].includes(node.type)).every(node => node.props.disabled)).toBe(true);
+			await pending;
+			expect(onSelect.mock.calls).toEqual([['new']]);
+			expect(render('new', true).filter(node => ['button', 'input'].includes(node.type)).every(node => node.props.disabled)).toBe(true);
+			button(render('new'), 'Remove Photo').props.onClick();
+			expect(onSelect.mock.calls).toEqual([['new'], [null]]);
+			expect(media.importPhotos).toHaveBeenCalledTimes(2);
+		} finally {
+			vi.unstubAllGlobals();
+		}
 	});
 
 	it('releases replaced thumbnails and ignores a read that finishes after unmount', async () => {
