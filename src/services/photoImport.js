@@ -1,3 +1,4 @@
+import { traceCamera } from '../dev/camera/recorder.js';
 import { createPhotoMetadata } from '../storage/mediaValidation.js';
 import { operations } from './operations.js';
 import { preparePhoto } from './photoProcessing.js';
@@ -28,6 +29,7 @@ export async function importPhotos(files, { run, collectionId, now, randomUUID, 
 			return { status: prepared.status === 'skipped' ? 'unsupported' : 'failed', reason: prepared.reason };
 		}
 		if (!prepared.pair.originalFilename?.trim()) return { status: 'failed', reason: 'invalid-filename' };
+		traceCamera('duplicate-check');
 		const duplicate = await storage.findDuplicate(prepared.metadata.contentHash, matches);
 		if (operation.cancellationRequested) return;
 		if (duplicate) return { status: 'duplicate', id: duplicate, reason: 'duplicate' };
@@ -36,6 +38,7 @@ export async function importPhotos(files, { run, collectionId, now, randomUUID, 
 		const timestamp = now();
 		const metadata = createPhotoMetadata({ ...prepared.metadata, id, createdAt: timestamp, updatedAt: timestamp });
 		const pair = { ...prepared.pair, id, collectionId };
+		traceCamera('publish-start');
 		await storage.publish(() => save(storage, { metadata, pair, associations: [] }, batch, operation));
 		return { status: 'imported', id, bytesAdded: pairBytes(pair) };
 	}

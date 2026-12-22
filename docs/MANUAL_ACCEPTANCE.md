@@ -312,3 +312,15 @@ Check a landscape and a portrait photo on desktop and phone. Verify the image fi
 ## 8J2D.2.2 Photo selection
 
 Check that only buttons appear, without native filename text. Use keyboard activation and verify phone stacking and desktop wrapping. On a capture-capable phone, use Take Photo twice without removing the first photo, then replace from the file picker and switch back to the camera. Check the thumbnail after each import. Cancel each method and try a broken file with a photo already selected. Confirm the prior photo remains. Remove Photo should restore Choose Photo and keyboard focus. Verify draft recovery, Edit Garden Cancel, retained library photos and disabled controls on locked Gardens.
+
+## 8J2D.2.4 Android camera diagnostics (temporary)
+
+Use one Vivaldi tab on the Galaxy S22 with the HTTPS build containing this change. No developer tools, cable or console are needed.
+
+1. Open `/dev/camera` on the Garden site. Tap **Clear Log**, **Start Recording**, then **Go to Garden Hub**. Check that the recording indicator follows you.
+2. Edit an unlocked test Garden with an existing photo. Change the subtitle without saving. Tap **Take Photo**, capture and accept.
+3. Before navigating away, note whether the subtitle and thumbnail changed and whether an error appeared. Wait for processing to finish. Tap **Stop & View Log**. This leaves the editor, so use disposable edits. If the browser restarted, reopen the same site's `/dev/camera` and tap **Stop Recording** if needed.
+4. Tap **Copy JSON** or **Download JSON**. Keep the result with your observations and browser version. If a storage warning appears, export before leaving the page. Clear the log after keeping a copy.
+5. Repeat separately with camera cancellation, **Replace Photo**, and **Remove Photo** followed by **Take Photo**. Use a fresh log each time. Imported photos remain in the library even without Save Changes.
+
+To verify persistence separately, start recording, reload, restart the browser and reopen the route. Check for different instance labels, stop recording and reload again. Confirm the log remains and recording stays off.

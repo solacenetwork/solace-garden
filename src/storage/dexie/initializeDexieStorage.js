@@ -1,4 +1,5 @@
 import { createMediaService } from '../../services/media.js';
+import { traceCamera } from '../../dev/camera/recorder.js';
 import { mediaOperations } from './mediaOperations.js';
 import { activeMedia, finishInitialization } from './mediaDatabase.js';
 import { createCollection, validateCollectionRecord } from '../collection.js';
@@ -299,6 +300,7 @@ async function initialize(options, access, locks) {
 		function close() {
 			gardenDatabase.close();
 			access.close();
+			traceCamera('session-close');
 		}
 
 		return {
@@ -332,7 +334,10 @@ async function initialize(options, access, locks) {
 						try {
 							return await activate(gardenDatabase, marker, dependencies, () => gardenDatabase.close(), requireAccess);
 						} finally {
-							if (!gardenDatabase.isOpen()) access.close();
+							if (!gardenDatabase.isOpen()) {
+								access.close();
+								traceCamera('session-close');
+							}
 						}
 					}, close);
 				} catch (cause) {

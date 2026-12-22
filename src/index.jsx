@@ -1,4 +1,7 @@
 import { factoryResetStartup, restoreStartup } from './services/backup/restoreStartup.js';
+import { cameraRecorder, traceCamera } from './dev/camera/recorder.js';
+import { CameraDiagnostics, RecordingIndicator } from './dev/camera/CameraDiagnostics.jsx';
+import { getBuildInfo } from './buildInfo.js';
 import { render } from 'preact';
 import { LocationProvider, Router, Route } from 'preact-iso';
 import 'bootstrap/dist/css/bootstrap.min.css';
@@ -39,6 +42,7 @@ import './style.css';
 
 const pageComponents = {
 	home: Home,
+	'camera-diagnostics': CameraDiagnostics,
 	plants: Plants,
 	lists: Lists,
 	locations: Locations,
@@ -108,11 +112,13 @@ export function App({ storage, onReady }) {
 					</StorageProvider>
 				</LocationProvider>}
 			<PwaUpdateNotice />
+			<RecordingIndicator />
 		</>
 	);
 }
 
 async function startApplication() {
+	cameraRecorder.initialize(globalThis, getBuildInfo());
 	const root = document.getElementById('app');
 
 	if (import.meta.env.DEV && globalThis.location?.pathname === WEBP_TEST_PATH) {
@@ -173,9 +179,16 @@ async function startApplication() {
 	}
 
 	const { initializeStorage } = await import('./storage/index.js');
+	traceCamera('session-init');
 	let storage = await initializeStorage();
+	traceCamera(storage.status === 'ready' ? 'session-ready' : 'session-recovery');
 	globalThis.addEventListener('pagehide', () => storage.close?.(), { once: true });
-	globalThis.addEventListener('pageshow', event => { if (event.persisted) globalThis.location.reload(); });
+	globalThis.addEventListener('pageshow', event => {
+		if (event.persisted) {
+			traceCamera('reload-persisted');
+			globalThis.location.reload();
+		}
+	});
 
 	if (import.meta.env.DEV && globalThis.location?.pathname === ARCHIVE_TEST_PATH) {
 		const { ArchiveTest } = await import('./dev/archivetest/ArchiveTest.jsx');
@@ -187,6 +200,7 @@ async function startApplication() {
 		function showWelcome(fresh) {
 			factoryResetStartup();
 			storage = fresh;
+			traceCamera('session-replaced');
 			render(<App storage={storage} />, root);
 		}
 		render(<App storage={storage} onReady={showWelcome} />, root);

@@ -1,3 +1,4 @@
+import { traceCamera } from '../../dev/camera/recorder.js';
 import { useLocation } from 'preact-iso';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { GardenFields } from '../../components/GardenFields.jsx';
@@ -146,6 +147,17 @@ export function GardenEditView({
 	);
 }
 
+function editFlags(fields, saved) {
+	return {
+		dirty: Object.keys(fields).some(key => key === 'typeIds'
+			? fields.typeIds.join(',') !== saved.typeIds.join(',')
+			: fields[key] !== saved[key]),
+		subtitleDirty: fields.subtitle !== saved.subtitle,
+		photoDirty: fields.thumbnailMediaId !== saved.thumbnailMediaId,
+		hasPhoto: Boolean(fields.thumbnailMediaId),
+	};
+}
+
 function GardenEditRecord({ id }) {
 	const { repositories } = useStorage();
 	const { route } = useLocation();
@@ -163,14 +175,45 @@ function GardenEditRecord({ id }) {
 	const [saving, setSaving] = useState(false);
 	const [forceReadOnly, setForceReadOnly] = useState(false);
 	const submitting = useRef(false);
+	const diagnostic = useRef({});
+	useEffect(() => {
+		traceCamera('editor-mount');
+		return () => traceCamera('editor-unmount', diagnostic.current.flags);
+	}, []);
 
 	useEffect(() => {
+		const previous = diagnostic.current;
+		if (!fields || !previous.saved) return;
+		const flags = editFlags(fields, previous.saved);
+		if (flags.dirty !== previous.flags?.dirty || flags.subtitleDirty !== previous.flags?.subtitleDirty) {
+			traceCamera('editor-dirty', flags);
+		}
+		if (previous.photo !== fields.thumbnailMediaId) traceCamera('editor-photo', flags);
+		previous.flags = flags;
+		previous.photo = fields.thumbnailMediaId;
+	}, [fields]);
+
+	useEffect(() => {
+		const previous = diagnostic.current;
+		traceCamera('editor-init', {
+			...previous.flags, retry: attempt > 0, replacing: Boolean(previous.saved),
+			workspaceChanged: Boolean(previous.workspace && previous.workspace !== workspace),
+		});
 		let active = true;
 		setState({ status: 'loading' });
 		void loadGardenEdit(workspace, id).then((result) => {
-			if (!active) return;
+			if (!active) return traceCamera('editor-load-abandoned');
 			setState(result);
-			if (result.status === 'ready') setFields(gardenEditFields(result.garden));
+			if (result.status === 'ready') {
+				const saved = gardenEditFields(result.garden);
+				traceCamera('editor-loaded', {
+					...previous.flags, replacing: Boolean(previous.saved),
+					hasPhoto: Boolean(saved.thumbnailMediaId), samePhoto: previous.photo === saved.thumbnailMediaId,
+					readOnly: result.garden.isClosed || result.garden.status === 'archived',
+				});
+				diagnostic.current = { saved, workspace, photo: saved.thumbnailMediaId };
+				setFields(saved);
+			} else traceCamera('editor-load-failed');
 		});
 		setForceReadOnly(false);
 		return () => { active = false; };
@@ -194,6 +237,7 @@ function GardenEditRecord({ id }) {
 			return;
 		}
 
+		traceCamera('editor-save');
 		submitting.current = true;
 		setSaving(true);
 		setErrors({});
@@ -204,6 +248,7 @@ function GardenEditRecord({ id }) {
 				setMessage('This Garden is no longer available. Your entries have not been saved.');
 				return;
 			}
+			traceCamera('editor-saved');
 			route(`/gardens/${id}`, true);
 		} catch (error) {
 			setErrors(error?.field ? { [error.field]: error.message } : {});
@@ -244,7 +289,10 @@ function GardenEditRecord({ id }) {
 		}
 		onChange={changeField}
 		onSubmit={save}
-		onCancel={() => route(`/gardens/${id}`)}
+		onCancel={() => {
+			traceCamera('editor-cancel');
+			route(`/gardens/${id}`);
+		}}
 	/>;
 }
 

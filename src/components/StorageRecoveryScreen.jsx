@@ -1,3 +1,4 @@
+import { traceCamera } from '../dev/camera/recorder.js';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { GardenBrand } from './GardenBrand.jsx';
 import { RecoveryDiagnostics } from './RecoveryDiagnostics.jsx';
@@ -132,6 +133,7 @@ export function StorageRecoveryScreen({ recovery, onReady }) {
 				switched = true;
 			}
 			onProgress('restart');
+			traceCamera('reload-recovery');
 			globalThis.location.reload();
 			restarting = true;
 		} catch (cause) {

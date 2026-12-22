@@ -24,6 +24,7 @@ vi.mock('preact/hooks', () => ({
 	},
 }));
 
+import { cameraRecorder } from '../dev/camera/recorder.js';
 import { PhotoSelection, PhotoThumbnail } from './PhotoSelection.jsx';
 import { GardenIdentityBadge } from './GardenIdentity.jsx';
 import { GardenVisualIdentity } from './GardenVisualIdentity.jsx';
@@ -140,6 +141,38 @@ describe('Garden identity UI', () => {
 			expect(onSelect.mock.calls).toEqual([['new'], [null]]);
 			expect(media.importPhotos).toHaveBeenCalledTimes(2);
 		} finally {
+			vi.unstubAllGlobals();
+		}
+	});
+
+	it('traces a camera result abandoned on unmount without storing photo details', async () => {
+		vi.stubGlobal('HTMLInputElement', class { get capture() { return ''; } });
+		const host = Object.assign(new EventTarget(), {
+			document: new EventTarget(),
+			localStorage: { getItem: () => null, setItem: vi.fn(), removeItem: vi.fn() },
+		});
+		cameraRecorder.initialize(host, { version: '1', buildId: 'test' });
+		cameraRecorder.start();
+		try {
+			const onSelect = vi.fn();
+			const all = nodes(PhotoSelection({ id: 'photo', mediaId: 'private-id', onSelect }));
+			harness.pending.splice(0).forEach(run => run());
+			const camera = all.find(node => node.props?.capture === 'environment');
+			camera.ref.current = { click: vi.fn(), files: [new File(['private'], 'private.jpg')] };
+			all.find(node => node.type === 'button' && nodes(node).includes(' Take Photo')).props.onClick();
+			media.importPhotos.mockResolvedValueOnce({ items: [{ status: 'imported', id: 'private-result' }] });
+			const pending = camera.props.onChange({ currentTarget: camera.ref.current });
+			harness.slots.forEach(slot => slot?.cleanup?.());
+			await pending;
+			expect(onSelect).not.toHaveBeenCalled();
+			expect(cameraRecorder.history.value.map(row => row.event)).toEqual([
+				'recording-start', 'camera-open', 'camera-change', 'file-received', 'import-start',
+				'selection-unmount', 'import-success', 'result-abandoned',
+			]);
+			expect(cameraRecorder.json()).not.toContain('private');
+		} finally {
+			cameraRecorder.stop();
+			cameraRecorder.clear();
 			vi.unstubAllGlobals();
 		}
 	});

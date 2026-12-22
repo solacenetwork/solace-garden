@@ -873,3 +873,16 @@ Candidate `AppDrawer` supports `placement` (bottom/top/start/end), `title`, `lab
 **Future bulk-transfer consideration (not V1 scope):** The portable, independently validated SGA may later serve as a bulk upload/download interchange package (for example, transfer to a central or household SOS Laravel service) rather than hundreds of individual file requests. A future destination would validate before import and supply its own MariaDB/SQLite conversion, authorization and conflict-handling logic. Neither server import nor incremental/delta synchronization is a V1 deliverable; avoid defining a delta protocol prematurely.
 
 **Sync transport note:** Native filesystem access in Tauri and Laravel simplifies file/media transfers, but SQLite/MariaDB records still need an interchange contract. Prefer authenticated HTTPS API transfer for browser interoperability; SFTP may be useful administratively, while unencrypted FTP should not carry private data. Browser local-network access/certificates need validation in later phases.
+
+## Temporary Android camera diagnostics (8J2D.2.4)
+
+The production SPA registers `/dev/camera` outside the navigation catalog. See [device procedure](MANUAL_ACCEPTANCE.md#8j2d24-android-camera-diagnostics-temporary). Recording starts only by explicit action, stays on across restarts until stopped, and uses two origin-local keys, `solace-garden.camera-log.v1` and its `.enabled` flag. Clear Log clears history independently. Storage failures show a warning and leave in-memory export available. Use a single tab for reliable ordering. Concurrent tabs share localStorage and writes are not transactional.
+
+The [recorder](../src/dev/camera/recorder.js) keeps the newest 250 events with UTC time, sequence, build version and ID, and a fresh random application-instance token. Only predefined event names, flags, navigation types and failure categories are accepted. No record IDs, field contents, URLs, file details or exception text are captured. No network reporting, Dexie records, recovery snapshots or backup payloads are added. Stop recording before exporting a stable trace. The page shows newest first and JSON is chronological.
+
+- A new instance with startup indicates document recreation. A persisted pageshow followed by reload-persisted identifies the application's restoration reload. Absence of lifecycle events cannot rule out process termination.
+- Within one instance, compare editor-mount, editor-init and editor-loaded. On replacement, dirty flags describe the outgoing form and hasPhoto describes the incoming saved value.
+- Compare camera-open or picker-open with native change/cancel and file-received. Missing change is inconclusive if the browser never delivered the result. Processing stage entries mark starts. A gap before import-success or import-duplicate helps locate interruption.
+- Follow reference-assigned through editor-photo and preview-loaded. A duplicate of the current selection can leave the reference unchanged. Result-abandoned indicates a late callback ignored after unmount. No diagnostic event commits Garden edits.
+
+Remove the temporary route, indicator, startup registration and recorder imports/calls together after diagnosis.

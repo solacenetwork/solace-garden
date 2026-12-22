@@ -1,3 +1,4 @@
+import { traceCamera } from '../dev/camera/recorder.js';
 import { createReader } from 'exifreader/core';
 import { tiff } from 'exifreader/formats';
 import { DateTimeOriginal, Orientation } from 'exifreader/tags/exif';
@@ -157,6 +158,7 @@ function drawable(bitmap, orientation) {
 export async function withPhotoInput(file, consume, now = new Date()) {
 	let input;
 	try {
+		traceCamera('read-start');
 		input = await prepare(file);
 	} catch {
 		return { status: 'failed', reason: 'read-failed' };
@@ -164,6 +166,7 @@ export async function withPhotoInput(file, consume, now = new Date()) {
 	if (input.status) return input;
 	let bitmap;
 	try {
+		traceCamera('decode-start');
 		bitmap = await createImageBitmap(input.blob);
 	} catch {
 		return { status: 'failed', reason: 'decode-failed' };

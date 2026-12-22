@@ -1,3 +1,4 @@
+import { traceCamera } from '../dev/camera/recorder.js';
 import { hashDisplayBlob } from '../storage/mediaValidation.js';
 import { withPhotoInput } from './photoInput.js';
 import { dimensions, draw, isWebp, nativeEncode, prepareCanvas } from './photoCanvas.js';
@@ -21,6 +22,7 @@ export async function preparePhoto(file, now = new Date()) {
 	let reason = 'display-draw-failed';
 	try {
 		const input = await withPhotoInput(file, (image, metadata) => {
+			traceCamera('draw-start');
 			display = document.createElement('canvas');
 			const size = dimensions(image, 1920);
 			image.draw(prepareCanvas(display, size), size.width, size.height);
@@ -30,6 +32,7 @@ export async function preparePhoto(file, now = new Date()) {
 
 		// withPhotoInput has closed the full-resolution bitmap.
 		reason = 'display-encode-failed';
+		traceCamera('encode-display');
 		const displayBlob = await encode(display);
 
 		reason = 'thumbnail-draw-failed';
@@ -40,11 +43,13 @@ export async function preparePhoto(file, now = new Date()) {
 		display = null;
 
 		reason = 'thumbnail-encode-failed';
+		traceCamera('encode-thumbnail');
 		const thumbBlob = await encode(thumbnail);
 		release(thumbnail);
 		thumbnail = null;
 
 		reason = 'hash-failed';
+		traceCamera('hash-start');
 		const contentHash = await hashDisplayBlob(displayBlob);
 		const { originalFilename, photoDate, importedAt } = input.value;
 		return {

@@ -158,7 +158,7 @@ describe('destination registry and route contracts', () => {
 
 	it('preserves the complete route registration order', () => {
 		expect(applicationRoutes.map(({ path }) => path)).toEqual([
-			'/settings/backup',
+			'/dev/camera', '/settings/backup',
 			'/notes/new/:draftId', '/notes/new', '/notes/:id',
 			'/gardens/new/wizard/:draftId', '/gardens/new/advanced/:draftId', '/gardens/new/quickstart/:draftId',
 			'/gardens/new/wizard', '/gardens/new/advanced', '/gardens/new/quickstart', '/gardens/new', '/gardens/drafts',

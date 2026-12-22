@@ -1,3 +1,4 @@
+import { traceCamera } from '../../dev/camera/recorder.js';
 import { useLocation } from 'preact-iso';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { ConfirmDialog } from '../../components/ConfirmDialog.jsx';
@@ -107,6 +108,7 @@ export function Backup() {
 					},
 				});
 				if (restarting) {
+					traceCamera('reload-backup');
 					globalThis.location.reload();
 				} else {
 					update({ report: preview, error: 'Garden could not activate this backup. Close other Garden tabs and windows, then retry in a browser that supports Web Locks.' });

@@ -1,3 +1,4 @@
+import { traceCamera } from '../dev/camera/recorder.js';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { operationGuard } from '../services/operationGuard.js';
 import { registerSW } from 'virtual:pwa-register';
@@ -12,6 +13,10 @@ export function PwaUpdateNotice() {
 		let active = true;
 
 		updateServiceWorker.current = registerSW({
+			onNeedReload() {
+				traceCamera('reload-update');
+				globalThis.location.reload();
+			},
 			onNeedRefresh() {
 				if (active) {
 					setError('');

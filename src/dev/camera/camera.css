@@ -1,0 +1,31 @@
+.camera-indicator {
+	position: fixed;
+	inset-inline-end: 0.5rem;
+	bottom: max(0.5rem, env(safe-area-inset-bottom));
+	z-index: 100;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	max-width: calc(100% - 1rem);
+	padding: 0.35rem 0.6rem;
+	gap: 0.5rem;
+	background: var(--sg-color-surface);
+	border: 1px solid var(--sg-color-border);
+	border-radius: var(--sg-radius-card);
+	font-size: 0.875rem;
+}
+
+body:has(.camera-indicator) {
+	padding-bottom: 6rem;
+}
+
+.camera-history {
+	padding: 0;
+	list-style: none;
+	font-size: 0.875rem;
+}
+
+.camera-history li {
+	padding-block: 0.75rem;
+	border-bottom: 1px solid var(--sg-color-border);
+}

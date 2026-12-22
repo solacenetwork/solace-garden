@@ -147,6 +147,7 @@ export const routeCatalog = [
 // treated as a create view rather than as a record ID. Destination registration
 // is independent of navigation placement.
 export const applicationRoutes = [
+	{ path: '/dev/camera', view: 'camera-diagnostics' },
 	{ path: '/settings/backup', view: 'backup' },
 	{ path: '/notes/new/:draftId', view: 'note-new-draft' },
 	{ path: '/notes/new', view: 'note-new' },
