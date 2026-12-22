@@ -180,6 +180,16 @@ Close receives initial focus by default. To target a different control, give it 
 - Future data-entry screens use explicit Save/Done actions. Save availability follows the editor's validation and change rules; prevent duplicate submission while persistence is pending, and report success only after the repository confirms the write.
 - Dirty screens require confirmation before route changes or destructive close. Add `beforeunload` only while dirty, recognizing that browsers may suppress it. Implement this with a real editor workflow rather than a speculative global state manager.
 
+### Proposed modified-field indicators (deferred)
+
+In editors such as Edit Garden, show which values differ from the saved record. Compare each field with its saved value, including when reopening pending edits. Clear the indicator when the gardener restores the original value or successfully saves the record. Saving a local draft leaves the indicator in place.
+
+- Consider a blue outline, subtle tint and pencil icon with an accessible “Modified” label. Keep text readable, preserve keyboard focus and give validation errors visual priority. Never rely on color alone.
+- Mark the Icon, Ring Color and Garden Image accordion headers independently so changes remain visible when collapsed. Replacing or removing the saved photograph counts as a change.
+- Pair the field indicators with a page-level “Unsaved changes” message. Where draft recovery exists, distinguish local draft saves, recovered edits and autosave failures from a successful Save Changes action.
+
+Revisit floating labels separately during 8T.
+
 ## Shared Signals usage
 
 Use `@preact/signals` for the shared [Backup & Restore and PWA update guard](../src/services/operationGuard.js). Keep the writable signal private to its owning module. Expose reactive read-only state for rendering and named actions that enforce exclusion synchronously. Keep component-specific progress, dialogs and errors in Preact hooks. Standalone recovery shares this guard through confirmation, cancellation cleanup and controlled restart.
