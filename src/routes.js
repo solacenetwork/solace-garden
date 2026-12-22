@@ -148,6 +148,7 @@ export const routeCatalog = [
 // is independent of navigation placement.
 export const applicationRoutes = [
 	{ path: '/dev/camera', view: 'camera-diagnostics' },
+	{ path: '/dev/capture', view: 'capture-prototype' },
 	{ path: '/settings/backup', view: 'backup' },
 	{ path: '/notes/new/:draftId', view: 'note-new-draft' },
 	{ path: '/notes/new', view: 'note-new' },

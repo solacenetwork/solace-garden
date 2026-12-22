@@ -896,3 +896,11 @@ The [recorder](../src/dev/camera/recorder.js) keeps the newest 250 events with U
 - Follow reference-assigned through editor-photo and preview-loaded. A duplicate of the current selection can leave the reference unchanged. Result-abandoned indicates a late callback ignored after unmount. No diagnostic event commits Garden edits.
 
 Remove the temporary route, indicator, startup registration and recorder imports/calls together after diagnosis.
+
+## In-app capture prototype (8J2D.2.6)
+
+The production SPA exposes `/dev/capture` through Camera diagnostics, outside normal navigation. [CaptureDialog](../src/dev/camera/CapturePrototype.jsx) uses the shared Bootstrap Dialog. Open Camera, Retry and Retake each start a fresh video-only request with ideal environment facing and 1920 × 1080 dimensions. The browser chooses the camera and resolution. The oriented video frame's intrinsic dimensions determine the canvas aspect ratio. The preview uses contain sizing without cropping or mirroring.
+
+Capture copies one frame directly to a display canvas and stops all tracks before encoding. The shared photo encoder validates WebP at quality 0.8 with long edges capped at 1920 and 256 pixels, without upscaling. Processing time measures frame copy through both encodes and validation. Use Photo retains only the latest result in page memory. There is no import, hashing, database write or change to native photo selection. Image URLs are revoked on replacement or unmount. Cancellation, dismissal, pagehide and disposal invalidate pending attempts and stop any late stream on arrival.
+
+The opt-in recorder adds fixed capture events including capture-stopped with closed indicating whether all tracks reported ended. Device identifiers, dimensions, timings, sizes and images stay out of the log. Track state alone cannot establish Android hardware release or foreground continuity. Follow the [Android procedure](MANUAL_ACCEPTANCE.md#8j2d26-in-app-capture-android).

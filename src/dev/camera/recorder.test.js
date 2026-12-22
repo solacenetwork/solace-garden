@@ -71,3 +71,11 @@ it('keeps a usable in-memory log when localStorage access fails', () => {
 	recorder.clear();
 	expect(recorder.history.value).toEqual([]);
 });
+
+it('keeps in-app shutdown evidence without camera or photo details', () => {
+	const { recorder } = setup();
+	recorder.start();
+	recorder.log('capture-stopped', { closed: true, deviceId: 'private', width: 1920, message: 'private' });
+	expect(recorder.history.value.at(-1)).toMatchObject({ event: 'capture-stopped', closed: true });
+	expect(recorder.json()).not.toMatch(/private|"width"/);
+});

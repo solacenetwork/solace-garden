@@ -1,5 +1,6 @@
 import { factoryResetStartup, restoreStartup } from './services/backup/restoreStartup.js';
 import { cameraRecorder, traceCamera } from './dev/camera/recorder.js';
+import { CapturePrototype } from './dev/camera/CapturePrototype.jsx';
 import { CameraDiagnostics, RecordingIndicator } from './dev/camera/CameraDiagnostics.jsx';
 import { getBuildInfo } from './buildInfo.js';
 import { render } from 'preact';
@@ -43,6 +44,7 @@ import './style.css';
 const pageComponents = {
 	home: Home,
 	'camera-diagnostics': CameraDiagnostics,
+	'capture-prototype': CapturePrototype,
 	plants: Plants,
 	lists: Lists,
 	locations: Locations,

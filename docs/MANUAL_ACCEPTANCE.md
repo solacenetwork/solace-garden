@@ -324,3 +324,13 @@ Use one Vivaldi tab on the Galaxy S22 with the HTTPS build containing this chang
 5. Repeat separately with camera cancellation, **Replace Photo**, and **Remove Photo** followed by **Take Photo**. Use a fresh log each time. Imported photos remain in the library even without Save Changes.
 
 To verify persistence separately, start recording, reload, restart the browser and reopen the route. Check for different instance labels, stop recording and reload again. Confirm the log remains and recording stays off.
+
+## 8J2D.2.6 In-app capture (Android)
+
+Use one Vivaldi tab on the Galaxy S22 over HTTPS. No DevTools required.
+
+1. At `/dev/camera`, clear the log, start recording and tap **Test in-app capture**. Confirm `/dev/capture` opens without a permission prompt. Tap **Open Camera**, deny access, check the explanation, then allow camera access in site settings and retry.
+2. Confirm a fullscreen live preview, preferably rear-facing, without launching the Android camera app. Photograph an upright object with text. Tap **Capture Photo** and check that the tracks stop and the Android camera indicator clears after any system delay.
+3. Tap **Retake**, rotate to landscape and capture again. Tap **Use Photo**. Check orientation, proportions and framing in both images. Note frame and output dimensions, byte counts and processing time before leaving. Repeat in portrait.
+4. Reopen and test **Cancel**, header Close, Android Back and navigating away while live. Check camera release each time. Reopen the route and confirm no photo persists after leaving.
+5. Tap **Stop & View Log**. Compare capture-live, capture-stopped (closed=true), capture-frame and capture-ready with visibility, pagehide and startup events. Report any unexpected app switch, restart, interruption or lingering camera use. Export JSON with browser version and observations, then clear the log.

@@ -1,0 +1,113 @@
+import { dimensions, draw } from '../../services/photoCanvas.js';
+import { encodePhotoVariants } from '../../services/photoProcessing.js';
+import { traceCamera } from './recorder.js';
+
+export const constraints = {
+	audio: false,
+	video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+};
+
+function acquisitionError(name) {
+	switch (name) {
+		case 'NotAllowedError':
+		case 'SecurityError':
+			return ['capture-denied', 'Camera access blocked. Check site and browser permissions, then retry.'];
+		case 'NotFoundError':
+		case 'OverconstrainedError':
+			return ['capture-unavailable', 'No suitable camera found. Check that a camera is connected and enabled.'];
+		default:
+			return ['capture-error', 'Camera could not start. Close other camera apps and retry.'];
+	}
+}
+
+// One attempt owns its stream. A permission prompt can outlive the dialog.
+export function cameraAttempt(video, update) {
+	let stream;
+	let cancelled = false;
+	let stopped = '';
+
+	function stop() {
+		if (!stream) return;
+		const tracks = stream.getTracks();
+		for (const track of tracks) {
+			track.removeEventListener('ended', ended);
+			track.stop();
+		}
+		if (video.srcObject === stream) video.srcObject = null;
+		stream = null;
+		const closed = tracks.every(track => track.readyState === 'ended');
+		stopped = closed ? 'Camera tracks stopped.' : 'Track shutdown unconfirmed.';
+		traceCamera('capture-stopped', { closed });
+	}
+
+	function fail(event, error, reason) {
+		stop();
+		traceCamera(event, { reason });
+		update({ error, stopped });
+	}
+
+	function ended() {
+		fail('capture-ended', 'Camera stream interrupted. Retry to reconnect.');
+	}
+
+	async function start() {
+		traceCamera('capture-request');
+		update({ message: 'Waiting for camera access…' });
+		if (!navigator.mediaDevices?.getUserMedia) {
+			fail('capture-unsupported', 'Camera access requires HTTPS and a browser supporting getUserMedia.');
+			return;
+		}
+		try {
+			stream = await navigator.mediaDevices.getUserMedia(constraints);
+			if (cancelled) return stop();
+			const track = stream.getVideoTracks()[0];
+			if (!track || track.readyState === 'ended') return ended();
+			track.addEventListener('ended', ended);
+			video.srcObject = stream;
+			await video.play();
+			if (!stream) return;
+			traceCamera('capture-live');
+			update({ live: true, message: 'Camera active.' });
+		} catch (error) {
+			if (!cancelled && !stopped) fail(...acquisitionError(error.name));
+		}
+	}
+
+	async function capture() {
+		if (!stream || cancelled) return;
+		const startTime = performance.now();
+		const source = { width: video.videoWidth, height: video.videoHeight };
+		const display = dimensions(source, 1920);
+		let canvas;
+		try {
+			if (!source.width || !source.height || video.readyState < 2) throw new Error();
+			canvas = document.createElement('canvas');
+			draw(canvas, video, display.width, display.height);
+		} catch {
+			if (canvas) canvas.width = canvas.height = 0;
+			fail('capture-failed', 'Could not copy the video frame. Retry when the preview is visible.', 'display-draw-failed');
+			return;
+		}
+		stop();
+		traceCamera('capture-frame');
+		update({ message: 'Processing photo…', stopped });
+		const result = await encodePhotoVariants(canvas);
+		if (cancelled) return;
+		if (result.status === 'failed') {
+			fail('capture-failed', 'WebP processing failed (' + result.reason + '). Try another browser.', result.reason);
+			return;
+		}
+		const duration = Math.round(performance.now() - startTime);
+		traceCamera('capture-ready');
+		update({ stopped, photo: { ...result, source, display, thumb: dimensions(display, 256), duration } });
+	}
+
+	return {
+		start, capture,
+		cancel() {
+			cancelled = true;
+			stop();
+			return stopped;
+		},
+	};
+}

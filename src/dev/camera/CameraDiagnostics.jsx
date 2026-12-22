@@ -39,6 +39,7 @@ export function CameraDiagnostics() {
 			<button class="btn-solid theme-primary" type="button" disabled={active} onClick={recorder.start}>Start Recording</button>
 			<button class="btn-outline" type="button" disabled={!active} onClick={recorder.stop}>Stop Recording</button>
 			<a class="btn-outline" href="/gardens">Go to Garden Hub</a>
+			<a class="btn-outline" href="/dev/capture">Test in-app capture</a>
 			<button class="btn-outline" type="button" onClick={copy}>Copy JSON</button>
 			<button class="btn-outline" type="button" onClick={download}>Download JSON</button>
 			<button class="btn-text theme-danger" type="button" onClick={() => { recorder.clear(); setMessage('Log cleared.'); }}>Clear Log</button>

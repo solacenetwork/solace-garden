@@ -13,6 +13,8 @@ const events = new Set(`
 	draft-none draft-recovered draft-conflict draft-locked draft-load-failed
 	editor-dirty editor-photo editor-save editor-saved editor-cancel
 	camera-open picker-open camera-change picker-change camera-cancel picker-cancel
+	capture-request capture-live capture-frame capture-stopped capture-retake capture-use capture-cancel
+	capture-denied capture-unavailable capture-unsupported capture-error capture-ready capture-failed capture-ended
 	file-received selection-ignored selection-unmount import-start read-start decode-start
 	draw-start encode-display encode-thumbnail hash-start duplicate-check publish-start
 	import-success import-duplicate import-failed result-abandoned reference-assigned

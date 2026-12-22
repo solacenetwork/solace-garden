@@ -4,7 +4,7 @@ import './Dialog.css';
 
 export function Dialog({
 	open = false, staticBackdrop = false, keyboard = true,
-	title, children, footer, onDismiss, initialFocusRef,
+	className = '', title, children, footer, onDismiss, initialFocusRef,
 }) {
 	const titleId = useId();
 	const elementRef = useRef(null);
@@ -23,7 +23,11 @@ export function Dialog({
 		let closing = false;
 
 		function handleShown(event) {
-			if (event.target !== element || !latest.current.open) return;
+			if (event.target !== element) return;
+			if (!latest.current.open) {
+				void instance.hide();
+				return;
+			}
 			const active = element.ownerDocument.activeElement;
 			if (active === element || !element.contains(active)) {
 				(latest.current.initialFocusRef?.current ?? closeRef.current).focus();
@@ -69,7 +73,7 @@ export function Dialog({
 	}, [open, staticBackdrop, keyboard]);
 
 	return (
-		<dialog ref={elementRef} class="dialog dialog-scrollable app-dialog" aria-labelledby={titleId}>
+		<dialog ref={elementRef} class={('dialog dialog-scrollable app-dialog ' + className).trim()} aria-labelledby={titleId}>
 			<div class="dialog-header">
 				<h2 class="dialog-title" id={titleId}>{title}</h2>
 				<button ref={closeRef} type="button" class="btn-close" aria-label="Close"

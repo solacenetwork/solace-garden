@@ -18,7 +18,7 @@ function release(canvas) {
 // Ownership stays with this call until both variants are ready. IDs and
 // collection membership are assigned only after duplicate handling.
 export async function preparePhoto(file, now = new Date()) {
-	let display, thumbnail;
+	let display;
 	let reason = 'display-draw-failed';
 	try {
 		const input = await withPhotoInput(file, (image, metadata) => {
@@ -30,8 +30,31 @@ export async function preparePhoto(file, now = new Date()) {
 		}, now);
 		if (input.status !== 'accepted') return input;
 
-		// withPhotoInput has closed the full-resolution bitmap.
-		reason = 'display-encode-failed';
+		const variants = await encodePhotoVariants(display);
+		display = null;
+		if (variants.status === 'failed') return variants;
+		const { displayBlob, thumbBlob } = variants;
+		reason = 'hash-failed';
+		traceCamera('hash-start');
+		const contentHash = await hashDisplayBlob(displayBlob);
+		const { originalFilename, photoDate, importedAt } = input.value;
+		return {
+			status: 'prepared',
+			metadata: { ...input.value, contentHash },
+			pair: { originalFilename, photoDate, importedAt, displayBlob, thumbBlob },
+		};
+	} catch {
+		return { status: 'failed', reason };
+	} finally {
+		release(display);
+	}
+}
+
+// Takes ownership of the oriented, display-sized canvas, including on failure.
+export async function encodePhotoVariants(display) {
+	let thumbnail;
+	let reason = 'display-encode-failed';
+	try {
 		traceCamera('encode-display');
 		const displayBlob = await encode(display);
 
@@ -48,15 +71,7 @@ export async function preparePhoto(file, now = new Date()) {
 		release(thumbnail);
 		thumbnail = null;
 
-		reason = 'hash-failed';
-		traceCamera('hash-start');
-		const contentHash = await hashDisplayBlob(displayBlob);
-		const { originalFilename, photoDate, importedAt } = input.value;
-		return {
-			status: 'prepared',
-			metadata: { ...input.value, contentHash },
-			pair: { originalFilename, photoDate, importedAt, displayBlob, thumbBlob },
-		};
+		return { status: 'encoded', displayBlob, thumbBlob };
 	} catch {
 		return { status: 'failed', reason };
 	} finally {
