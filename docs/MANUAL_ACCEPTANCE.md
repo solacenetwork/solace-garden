@@ -304,3 +304,7 @@ Review the relevant subset when each milestone is scoped, then prescribe exact n
 - In Quick Start, Wizard, Advanced and template-based creation, open all three identity panels, select a photo, wait for draft save, reload and resume. Verify independent disclosure preferences, badge, draft card and saved Hub card. Check a phone camera and desktop selection, cancellation, keyboard navigation and narrow widths.
 - Try an unsupported file and a failed replacement. Check feedback and the prior preview. Reimport the same photo and confirm verified ID reuse. Test offline after the application is cached.
 - Edit the photo and details together. Confirm Cancel leaves the saved Garden unchanged and the import available. Save a replacement, then remove and save. Verify the section illustration returns and both photos remain. Check locked and archived Gardens, deleted metadata and missing photo binaries.
+
+## 8J2D.2.1 Garden Details
+
+Check a landscape and a portrait photo on desktop and phone. Verify the image fits without distortion to the left of the facts on desktop and stacks above them on mobile. Compare the fallback with the Hub for absent, deleted and unavailable images. Check long names, wrapped and absent subtitles, badge centering, locked and archived records, and the absence of photo controls on Details. Verify Edit Garden changes appear after saving and Cancel preserves the previous identity.

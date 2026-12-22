@@ -131,7 +131,7 @@
 	min-width: 0;
 }
 
-.garden-facts,
+.garden-detail__info,
 .garden-text,
 .gardens-state {
 	padding: clamp(1rem, 4vw, 1.5rem);
@@ -229,8 +229,8 @@
 	place-items: center;
 }
 
-.garden-card__visual img[hidden],
-.garden-card__visual img:not([hidden]) + .garden-card__fallback {
+:is(.garden-card__visual, .garden-detail__photo) img[hidden],
+:is(.garden-card__visual, .garden-detail__photo) img:not([hidden]) + .garden-card__fallback {
 	display: none;
 }
 
@@ -326,7 +326,38 @@
 	opacity: 0.65;
 }
 
+.garden-detail__info {
+	display: grid;
+	grid-template-columns: 14rem minmax(0, 1fr);
+	align-items: center;
+	gap: 1.5rem;
+	margin-block-end: var(--bs-spacer);
+}
+
+.garden-detail__photo {
+	display: grid;
+	justify-self: center;
+	width: min(100%, 14rem);
+	place-items: center;
+}
+
+.garden-detail__photo img {
+	display: block;
+	width: 100%;
+	height: auto;
+	max-height: 16rem;
+	object-fit: contain;
+	border-radius: var(--sg-radius-card);
+}
+
+@media (max-width: 47.999rem) {
+	.garden-detail__info {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
 .garden-facts {
+	margin: 0;
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
 	gap: 1.25rem;

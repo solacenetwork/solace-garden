@@ -6,22 +6,33 @@ export function PageHeader({
 	eyebrow,
 	description,
 	leading,
+	badge,
 	breadcrumbs,
 	actions,
 	status,
 	className = '',
 }) {
+	const heading = (
+		<>
+			{eyebrow && <p class="page-header__eyebrow">{eyebrow}</p>}
+			<h1 id={titleId} class="h1 page-header__title">
+				{leading && <span class="page-header__leading">{leading}</span>}
+				<span class="page-header__title-text">{title}</span>
+			</h1>
+			{description && <p class="page-header__description">{description}</p>}
+		</>
+	);
 	return (
 		<header class={`page-header${className ? ` ${className}` : ''}`}>
 			{breadcrumbs && <div class="page-header__breadcrumbs">{breadcrumbs}</div>}
 			<div class="page-header__layout">
 				<div class="page-header__main">
-					{eyebrow && <p class="page-header__eyebrow">{eyebrow}</p>}
-					<h1 id={titleId} class="h1 page-header__title">
-						{leading && <span class="page-header__leading">{leading}</span>}
-						<span class="page-header__title-text">{title}</span>
-					</h1>
-					{description && <p class="page-header__description">{description}</p>}
+					{badge ? (
+						<div class="page-header__identity">
+							{badge}
+							<div>{heading}</div>
+						</div>
+					) : heading}
 				</div>
 				{(actions || status) && (
 					<div class="page-header__aside">

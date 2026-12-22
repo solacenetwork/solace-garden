@@ -50,16 +50,17 @@ function gardenDraftView(draft) {
 	};
 }
 
+export function gardenGroup(garden) {
+	if (garden.isClosed || garden.status === 'completed' || garden.status === 'archived') return 'previous';
+	if (garden.status === 'active') return 'current';
+	if (garden.status === 'planned') return 'planned';
+}
+
 export function groupGardenRecords(items) {
 	const groups = { current: [], planned: [], previous: [] };
 	for (const item of items) {
-		if (item.isClosed || item.status === 'completed' || item.status === 'archived') {
-			groups.previous.push(item);
-		} else if (item.status === 'active') {
-			groups.current.push(item);
-		} else if (item.status === 'planned') {
-			groups.planned.push(item);
-		}
+		const group = gardenGroup(item);
+		if (group) groups[group].push(item);
 	}
 	return groups;
 }

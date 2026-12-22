@@ -7,7 +7,7 @@ import { PageHeader } from '../../components/PageHeader.jsx';
 import { useStorage } from '../../context/StorageContext.jsx';
 import { formatDateOnly } from '../Home/dashboardData.js';
 import {
-	createGardenReaders, loadGardenDetail, loadGardenDrafts, loadGardenOverview,
+	createGardenReaders, gardenGroup, loadGardenDetail, loadGardenDrafts, loadGardenOverview,
 } from './viewModel.js';
 import { GardenLifecycle } from './GardenLifecycle.jsx';
 import { GardenDeletion } from './GardenDeletion.jsx';
@@ -58,16 +58,22 @@ function ReadState({ state, onRetry }) {
 	return null;
 }
 
-function GardenCardVisual({ src, garden = null }) {
+function GardenPhoto({ mediaId, src, alt = '' }) {
 	const placeholder = <img key={src} src={src} alt="" loading="lazy" decoding="async"
 		onError={({ currentTarget }) => { currentTarget.hidden = true; }} />;
 	return (
 		<>
+			{mediaId ? <PhotoThumbnail mediaId={mediaId} alt={alt} fallback={placeholder} /> : placeholder}
+			<i class="garden-card__fallback bi bi-flower1" aria-hidden="true"></i>
+		</>
+	);
+}
+
+function GardenCardVisual({ src, garden = null }) {
+	return (
+		<>
 			<span class="garden-card__visual">
-				{garden?.thumbnailMediaId
-					? <PhotoThumbnail mediaId={garden.thumbnailMediaId} alt="" fallback={placeholder} />
-					: placeholder}
-				<i class="garden-card__fallback bi bi-flower1" aria-hidden="true"></i>
+				<GardenPhoto mediaId={garden?.thumbnailMediaId} src={src} />
 				{garden?.isClosed && (
 					<span class="garden-card__lock" role="img" aria-label="Locked">
 						<i class="bi bi-lock-fill" aria-hidden="true"></i>
@@ -322,7 +328,7 @@ export function GardenDetailView({ state, onRetry, lifecycle = null, deletion = 
 					<PageHeader
 						title={garden.name}
 						titleId="garden-detail-title"
-						leading={<GardenIdentityBadge icon={garden.icon} color={garden.color} />}
+						badge={<GardenIdentityBadge icon={garden.icon} color={garden.color} />}
 						description={garden.subtitle}
 						actions={(
 							<>
@@ -339,14 +345,20 @@ export function GardenDetailView({ state, onRetry, lifecycle = null, deletion = 
 						)}
 					/>
 					<div class="page-content">
-						<dl class="garden-facts">
-							<div><dt>Status</dt><dd>{garden.statusLabel}</dd></div>
-							<div><dt>Locked</dt><dd>{garden.isClosed ? 'Yes' : 'No'}</dd></div>
-							<div><dt>Location</dt><dd>{garden.locationName}</dd></div>
-							<div><dt>Garden Types</dt><dd>{garden.typeNames.length ? garden.typeNames.join(', ') : 'No types selected'}</dd></div>
-							{garden.startDate && <div><dt>Start date</dt><dd><time dateTime={garden.startDate}>{garden.startDate}</time></dd></div>}
-							{garden.endDate && <div><dt>End date</dt><dd><time dateTime={garden.endDate}>{garden.endDate}</time></dd></div>}
-						</dl>
+						<div class="garden-detail__info">
+							<div class="garden-detail__photo">
+								<GardenPhoto mediaId={garden.thumbnailMediaId} alt={`Garden photo for ${garden.name}`}
+									src={GARDEN_CARD_PLACEHOLDERS[gardenGroup(garden)]} />
+							</div>
+							<dl class="garden-facts">
+								<div><dt>Status</dt><dd>{garden.statusLabel}</dd></div>
+								<div><dt>Locked</dt><dd>{garden.isClosed ? 'Yes' : 'No'}</dd></div>
+								<div><dt>Location</dt><dd>{garden.locationName}</dd></div>
+								<div><dt>Garden Types</dt><dd>{garden.typeNames.length ? garden.typeNames.join(', ') : 'No types selected'}</dd></div>
+								{garden.startDate && <div><dt>Start date</dt><dd><time dateTime={garden.startDate}>{garden.startDate}</time></dd></div>}
+								{garden.endDate && <div><dt>End date</dt><dd><time dateTime={garden.endDate}>{garden.endDate}</time></dd></div>}
+							</dl>
+						</div>
 						{lifecycle}
 						{garden.description && (
 							<section class="garden-text" aria-labelledby="garden-description">

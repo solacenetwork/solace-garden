@@ -4,6 +4,7 @@ vi.mock('bootstrap/js/dist/dialog.js', () => ({ default: class Dialog {} }));
 vi.mock('bootstrap/js/dist/carousel.js', () => ({ default: class Carousel {} }));
 vi.mock('bootstrap/js/dist/tab.js', () => ({ default: class Tab {} }));
 
+import { PhotoThumbnail } from '../../components/PhotoSelection.jsx';
 import { CardCarousel } from '../../components/CardCarousel.jsx';
 import {
 	discardGardenDraft, GardenDraftsView, GardensOverviewView, GardenDetailView,
@@ -22,7 +23,7 @@ function nodes(node) {
 			onToggle: vi.fn(), onOverflowChange: vi.fn(),
 		}));
 	}
-	if (typeof node.type === 'function' && node.type !== CardCarousel) return nodes(node.type(node.props));
+	if (typeof node.type === 'function' && node.type !== CardCarousel && node.type !== PhotoThumbnail) return nodes(node.type(node.props));
 	return [node, ...nodes(node.props.children)];
 }
 function text(tree) {
@@ -30,7 +31,7 @@ function text(tree) {
 }
 const garden = {
 	id: 'ad4a4e9a-1db0-4e87-8fe1-f197a9d52c01', href: '/gardens/ad4a4e9a-1db0-4e87-8fe1-f197a9d52c01',
-	name: 'Tomatoes', subtitle: 'Patio', statusLabel: 'Active', isClosed: false,
+	name: 'Tomatoes', subtitle: 'Patio', status: 'active', statusLabel: 'Active', isClosed: false,
 	locationName: 'Home Farm', typeNames: ['Container', 'Outdoor'],
 	description: 'Planning near the kitchen', notes: 'Remember the watering can.\nCheck tomorrow.',
 	startDate: '2026-02-01', endDate: '2026-10-31',
@@ -140,7 +141,8 @@ describe('Garden read-only views', () => {
 			'/assets/img/garden/placeholders/veggies.svg',
 		]);
 		for (const visual of nodes(tree).filter(node => node.props?.class === 'garden-card__visual')) {
-			const [image, fallback] = visual.props.children;
+			const image = nodes(visual).find(node => node.type === 'img');
+			const fallback = nodes(visual).find(node => node.props?.class?.includes('garden-card__fallback'));
 			expect(image.props.alt).toBe('');
 			const currentTarget = {};
 			image.props.onError({ currentTarget });
@@ -253,6 +255,37 @@ describe('Garden read-only views', () => {
 		expect(nodes(actions).filter((node) => node.type === 'a').map((node) => text(node).trim())).toEqual([
 			'Locations', 'Templates', 'Create Garden',
 		]);
+	});
+
+	it.each([
+		['active', false, 'flowers'],
+		['planned', false, 'tools'],
+		['completed', false, 'veggies'],
+		['active', true, 'veggies'],
+		['archived', true, 'veggies'],
+	])('uses the Hub illustration on Details for %s (locked %s)', (status, isClosed, illustration) => {
+		const tree = GardenDetailView({ state: { status: 'ready', garden: { ...garden, status, isClosed } } });
+		const image = nodes(tree).find(node => node.type === 'img');
+		expect(image.props.src).toBe(`/assets/img/garden/placeholders/${illustration}.svg`);
+		expect(image.props.alt).toBe('');
+	});
+
+	it('keeps a locked Garden photo alongside its facts and the badge beside both heading lines', () => {
+		const record = { ...garden, icon: 'tree-fill', color: '#287D46', isClosed: true, thumbnailMediaId: 'photo' };
+		const tree = GardenDetailView({ state: { status: 'ready', garden: record } });
+		const all = nodes(tree);
+		const identity = all.find(node => node.props?.class === 'page-header__identity');
+		const [badge, labels] = identity.props.children;
+		expect(nodes(badge).find(node => node.type === 'i').props.class).toBe('bi bi-tree-fill');
+		expect(text(labels)).toBe('Tomatoes Patio');
+		const info = all.find(node => node.props?.class === 'garden-detail__info');
+		const [visual, facts] = info.props.children;
+		const photo = nodes(visual).find(node => node.type === PhotoThumbnail);
+		expect(photo.props).toMatchObject({ mediaId: 'photo', alt: 'Garden photo for Tomatoes' });
+		expect(photo.props.fallback.props.src).toContain('/veggies.svg');
+		expect(facts.type).toBe('dl');
+		expect(all.some(node => node.props?.href === garden.href + '/edit')).toBe(false);
+		expect(nodes(visual).some(node => ['a', 'button', 'input'].includes(node.type))).toBe(false);
 	});
 
 	it('shows saved detail fields, embedded Garden Notes and local date-only values', () => {

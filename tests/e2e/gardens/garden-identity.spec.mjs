@@ -18,6 +18,7 @@ const gardens = [
   {
     id: '00000000-0000-4000-8000-000000000065',
     name: 'Identity Test Garden',
+    subtitle: 'South patio',
     icon: 'tree-fill',
     color: '#287D46',
   },
@@ -326,10 +327,38 @@ test('Garden Image imports immediately and stages the reference until Save Chang
   const card = page.locator(`a.garden-card[href="/gardens/${garden.id}"]`);
   await expect(card.locator('img')).toHaveAttribute('src', /^blob:/);
   await expect(card.locator('.garden-identity-badge .bi-tree-fill')).toBeAttached();
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await card.click();
+  const detail = page.getByRole('region', { name: 'Garden details' });
+  const picture = detail.getByAltText(`Garden photo for ${garden.name}`);
+  await expect(picture).toBeVisible();
+  await expect(picture).toHaveAttribute('src', /^blob:/);
+  await expect(picture).toHaveCSS('object-fit', 'contain');
+  await expect(detail.locator('.garden-identity-badge .bi-tree-fill')).toBeAttached();
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const badge = await detail.locator('.garden-identity-badge').boundingBox();
+    const title = await detail.locator('.page-header__title-text').boundingBox();
+    const subtitle = await detail.getByText(garden.subtitle, { exact: true }).boundingBox();
+    expect(Math.abs(title.x - subtitle.x)).toBeLessThan(2);
+    expect(Math.abs(badge.y + badge.height / 2 - (title.y + subtitle.y + subtitle.height) / 2)).toBeLessThan(2);
+    const imageBox = await picture.boundingBox();
+    const facts = await detail.locator('.garden-facts').boundingBox();
+    if (width === 1280) {
+      expect(imageBox.width).toBeGreaterThanOrEqual(200);
+      expect(imageBox.width).toBeLessThanOrEqual(250);
+      expect(imageBox.x + imageBox.width).toBeLessThan(facts.x);
+    } else {
+      expect(imageBox.y + imageBox.height).toBeLessThan(facts.y);
+    }
+  }
   await openGardenEditor(page);
   await choice(page, 'Remove photo').click();
   await finish(page, 'Save Changes', garden);
   await expect(preview).toHaveCount(0);
   await page.goto('/gardens');
   await expect(card.locator('img')).toHaveAttribute('src', /placeholders\/tools\.svg$/);
+  await card.click();
+  await expect(detail.locator('.garden-detail__photo img')).toHaveAttribute('src', /placeholders\/tools\.svg$/);
 });
