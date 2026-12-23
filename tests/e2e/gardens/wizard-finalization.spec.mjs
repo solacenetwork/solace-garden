@@ -90,9 +90,11 @@ test('renders five organized steps, validates Continue, and supports Back and br
   await expect(file).toBeEnabled();
   await expect(file).toHaveJSProperty('multiple', false);
   await expect(file).toHaveAttribute('accept', 'image/*');
-  if (await page.evaluate(() => 'capture' in HTMLInputElement.prototype)) {
+  if (await page.evaluate(() => !!navigator.mediaDevices?.getUserMedia || 'capture' in HTMLInputElement.prototype)) {
     await expect(imageDetails.getByRole('button', { name: 'Take Photo' })).toBeEnabled();
-    await expect(imageDetails.locator('input[capture]')).toHaveAttribute('capture', 'environment');
+    if (await page.evaluate(() => 'capture' in HTMLInputElement.prototype)) {
+      await expect(imageDetails.locator('input[capture]')).toHaveAttribute('capture', 'environment');
+    }
   } else {
     await expect(imageDetails.getByRole('button', { name: 'Take Photo' })).toHaveCount(0);
   }

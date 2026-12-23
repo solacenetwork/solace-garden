@@ -1,6 +1,6 @@
 import { traceCamera } from '../dev/camera/recorder.js';
 import { hashDisplayBlob } from '../storage/mediaValidation.js';
-import { withPhotoInput } from './photoInput.js';
+import { photoDates, withPhotoInput } from './photoInput.js';
 import { dimensions, draw, isWebp, nativeEncode, prepareCanvas } from './photoCanvas.js';
 
 async function encode(canvas) {
@@ -19,7 +19,7 @@ function release(canvas) {
 // collection membership are assigned only after duplicate handling.
 export async function preparePhoto(file, now = new Date()) {
 	let display;
-	let reason = 'display-draw-failed';
+
 	try {
 		const input = await withPhotoInput(file, (image, metadata) => {
 			traceCamera('draw-start');
@@ -33,18 +33,9 @@ export async function preparePhoto(file, now = new Date()) {
 		const variants = await encodePhotoVariants(display);
 		display = null;
 		if (variants.status === 'failed') return variants;
-		const { displayBlob, thumbBlob } = variants;
-		reason = 'hash-failed';
-		traceCamera('hash-start');
-		const contentHash = await hashDisplayBlob(displayBlob);
-		const { originalFilename, photoDate, importedAt } = input.value;
-		return {
-			status: 'prepared',
-			metadata: { ...input.value, contentHash },
-			pair: { originalFilename, photoDate, importedAt, displayBlob, thumbBlob },
-		};
+		return await prepareVariants(variants, input.value);
 	} catch {
-		return { status: 'failed', reason };
+		return { status: 'failed', reason: 'display-draw-failed' };
 	} finally {
 		release(display);
 	}
@@ -77,5 +68,28 @@ export async function encodePhotoVariants(display) {
 	} finally {
 		release(display);
 		release(thumbnail);
+	}
+}
+
+export function prepareCapture(photo, now) {
+	return prepareVariants(photo, {
+		...photoDates(null, photo.capturedAt, now),
+		originalFilename: photo.name, originalSize: photo.displayBlob.size,
+		originalWidth: photo.display.width, originalHeight: photo.display.height,
+	});
+}
+
+async function prepareVariants({ displayBlob, thumbBlob }, metadata) {
+	try {
+		traceCamera('hash-start');
+		const contentHash = await hashDisplayBlob(displayBlob);
+		const { originalFilename, photoDate, importedAt } = metadata;
+		return {
+			status: 'prepared',
+			metadata: { ...metadata, contentHash },
+			pair: { originalFilename, photoDate, importedAt, displayBlob, thumbBlob },
+		};
+	} catch {
+		return { status: 'failed', reason: 'hash-failed' };
 	}
 }

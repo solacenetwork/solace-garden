@@ -1,6 +1,7 @@
 import Dexie from 'dexie';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+vi.mock('bootstrap/js/dist/dialog.js', () => ({ default: class Dialog {} }));
 import { createGardensService } from '../../services/gardens.js';
 import { DEFAULT_LOCATION_ID } from '../../services/locations.js';
 import { initializeDexieStorage } from '../../storage/dexie/initializeDexieStorage.js';

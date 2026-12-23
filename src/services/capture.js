@@ -1,6 +1,6 @@
-import { dimensions, draw } from '../../services/photoCanvas.js';
-import { encodePhotoVariants } from '../../services/photoProcessing.js';
-import { traceCamera } from './recorder.js';
+import { dimensions, draw } from './photoCanvas.js';
+import { encodePhotoVariants } from './photoProcessing.js';
+import { traceCamera } from '../dev/camera/recorder.js';
 
 export const constraints = {
 	audio: false,
@@ -28,6 +28,7 @@ export function cameraAttempt(video, update) {
 
 	function stop() {
 		if (!stream) return;
+		video.removeEventListener('error', ended);
 		const tracks = stream.getTracks();
 		for (const track of tracks) {
 			track.removeEventListener('ended', ended);
@@ -54,7 +55,7 @@ export function cameraAttempt(video, update) {
 		traceCamera('capture-request');
 		update({ message: 'Waiting for camera access…' });
 		if (!navigator.mediaDevices?.getUserMedia) {
-			fail('capture-unsupported', 'Camera access requires HTTPS and a browser supporting getUserMedia.');
+			fail('capture-unsupported', 'Camera access requires HTTPS and a supported browser.');
 			return;
 		}
 		try {
@@ -63,6 +64,7 @@ export function cameraAttempt(video, update) {
 			const track = stream.getVideoTracks()[0];
 			if (!track || track.readyState === 'ended') return ended();
 			track.addEventListener('ended', ended);
+			video.addEventListener('error', ended);
 			video.srcObject = stream;
 			await video.play();
 			if (!stream) return;
@@ -75,6 +77,7 @@ export function cameraAttempt(video, update) {
 
 	async function capture() {
 		if (!stream || cancelled) return;
+		const capturedAt = Date.now();
 		const startTime = performance.now();
 		const source = { width: video.videoWidth, height: video.videoHeight };
 		const display = dimensions(source, 1920);
@@ -94,12 +97,12 @@ export function cameraAttempt(video, update) {
 		const result = await encodePhotoVariants(canvas);
 		if (cancelled) return;
 		if (result.status === 'failed') {
-			fail('capture-failed', 'WebP processing failed (' + result.reason + '). Try another browser.', result.reason);
+			fail('capture-failed', 'Could not process this photo. Try another browser.', result.reason);
 			return;
 		}
 		const duration = Math.round(performance.now() - startTime);
 		traceCamera('capture-ready');
-		update({ stopped, photo: { ...result, source, display, thumb: dimensions(display, 256), duration } });
+		update({ stopped, photo: { ...result, capturedAt, source, display, thumb: dimensions(display, 256), duration } });
 	}
 
 	return {

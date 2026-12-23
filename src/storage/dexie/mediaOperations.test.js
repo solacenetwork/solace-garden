@@ -885,3 +885,26 @@ it('uses measured retained bytes and committed growth at the exact configured li
 	});
 	expect((await session.media.photoUsage()).remainingBytes).toBe(0);
 });
+
+it('imports reviewed camera variants once and reuses the verified pair without decoding or encoding', async () => {
+	const encode = vi.fn();
+	importer(async () => ({ quota: 50_000_026, usage: 0 }), encode);
+	const capture = {
+		capturedAt: new Date(2026, 10, 15, 12).getTime(),
+		display: { width: 1920, height: 1080 },
+		displayBlob: webp('RIFF1234WEBPa'), thumbBlob: webp('RIFF1234WEBPb'),
+	};
+	const first = await session.media.importCapture(capture);
+	expect(first).toMatchObject({ imported: 1, bytesAdded: 26 });
+	const photoId = first.items[0].id;
+	expect(await garden.table('media').get(photoId)).toMatchObject({
+		photoDate: '2026-11-15', originalFilename: `Camera-${capture.capturedAt}.webp`,
+		originalWidth: 1920, originalHeight: 1080,
+	});
+	expect(await session.media.importCapture(capture)).toMatchObject({
+		duplicate: 1, bytesAdded: 0, items: [{ id: photoId }],
+	});
+	expect(await links()).toEqual([]);
+	expect(createImageBitmap).not.toHaveBeenCalled();
+	expect(encode).not.toHaveBeenCalled();
+});

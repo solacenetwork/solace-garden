@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+vi.mock('bootstrap/js/dist/dialog.js', () => ({ default: class Dialog {} }));
 import { DEFAULT_LOCATION_ID } from '../../services/locations.js';
 import {
 	GARDEN_WIZARD_STEP_FORMS,

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+vi.mock('bootstrap/js/dist/dialog.js', () => ({ default: class Dialog {} }));
 
 const harness = vi.hoisted(() => ({ slots: [], index: 0, pending: [] }));
 vi.mock('preact/hooks', () => ({
@@ -25,6 +26,7 @@ vi.mock('preact/hooks', () => ({
 }));
 
 import { cameraRecorder } from '../dev/camera/recorder.js';
+import { CaptureDialog } from './CaptureDialog.jsx';
 import { PhotoSelection, PhotoThumbnail } from './PhotoSelection.jsx';
 import { GardenIdentityBadge } from './GardenIdentity.jsx';
 import { GardenVisualIdentity } from './GardenVisualIdentity.jsx';
@@ -35,7 +37,7 @@ const repositories = vi.hoisted(() => ({
 	locations: { list: () => [{ id: 'system-default-location', name: 'Default' }] },
 	gardenTypes: { list: () => [] },
 }));
-const media = vi.hoisted(() => ({ importPhotos: vi.fn(), getThumbnail: vi.fn() }));
+const media = vi.hoisted(() => ({ importCapture: vi.fn(), importPhotos: vi.fn(), getThumbnail: vi.fn() }));
 vi.mock('../context/StorageContext.jsx', () => ({ useStorage: () => ({ repositories, media }) }));
 vi.mock('../services/locations.js', () => ({ createLocationsService: (repository) => repository }));
 vi.mock('../services/gardenTypes.js', () => ({ createGardenTypesService: (repository) => repository }));
@@ -45,6 +47,7 @@ function nodes(node) {
 	if (node === null || node === undefined || typeof node === 'boolean') return [];
 	if (Array.isArray(node)) return node.flatMap(nodes);
 	if (typeof node !== 'object') return [node];
+	if (node.type === CaptureDialog) return [node];
 	if (typeof node.type === 'function') return nodes(node.type(node.props));
 	return [node, ...nodes(node.props.children)];
 }
@@ -93,6 +96,34 @@ describe('Garden identity UI', () => {
 		const controls = nodes(tree).filter(node => ['button', 'input'].includes(node.type));
 		expect(controls.some(node => node.props.children === 'Custom Icon')).toBe(true);
 		expect(controls.every(node => node.props.disabled)).toBe(true);
+	});
+
+	it('imports only confirmed in-app photos and applies only successful results', async () => {
+		vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: vi.fn() } });
+		try {
+			const onSelect = vi.fn();
+			const onProcessing = vi.fn();
+			const render = disabled => {
+				harness.index = 0;
+				return nodes(PhotoSelection({ mediaId: 'old', disabled, onSelect, onProcessing }))
+					.find(node => node.type === CaptureDialog).props;
+			};
+			const photo = { displayBlob: new Blob(), thumbBlob: new Blob() };
+			await render(true).onUse(photo);
+			expect(media.importCapture).not.toHaveBeenCalled();
+			media.importCapture.mockResolvedValueOnce({ items: [{ status: 'failed' }] });
+			await render(false).onUse(photo);
+			expect(onSelect).not.toHaveBeenCalled();
+			media.importCapture.mockResolvedValueOnce({ items: [{ status: 'duplicate', id: 'existing' }] });
+			const use = render(false).onUse;
+			await Promise.all([use(photo), use(photo)]);
+			expect(media.importCapture).toHaveBeenCalledTimes(2);
+			expect(media.importPhotos).not.toHaveBeenCalled();
+			expect(onSelect.mock.calls).toEqual([['existing']]);
+			expect(onProcessing.mock.calls).toEqual([[true], [false], [true], [false]]);
+		} finally {
+			vi.unstubAllGlobals();
+		}
 	});
 
 	it.each(['file', 'camera'])('replaces directly from the %s and keeps the selection on cancel or failure', async (source) => {

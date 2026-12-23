@@ -1,3 +1,4 @@
+import { prepareCapture } from './photoProcessing.js';
 import { createUUID } from '../utils/uuid.js';
 import { importPhotos } from './photoImport.js';
 import { checkCapacity, pairBytes, photoUsage, setPhotoLimit } from './photoStorage.js';
@@ -134,6 +135,17 @@ async function savePhoto(storage, input, operation, batch) {
 }
 
 export function createMediaService(run, collectionId, now = () => new Date().toISOString(), randomUUID = createUUID) {
+	function importBatch(files, prepare) {
+		return importPhotos(files, {
+			run, collectionId, now, randomUUID,
+			matches: async (record, pair) => await classify(record.id, record, pair, collectionId) === 'available',
+			save(storage, input, batch, operation) {
+				validatePrepared(input, collectionId);
+				return savePhoto(storage, input, operation, batch);
+			},
+		}, prepare);
+	}
+
 	return Object.freeze({
 		photoUsage: () => run('read', async storage => photoUsage(await storage.photoBytes())),
 		setPhotoLimit: limitMB => run('write', storage => setPhotoLimit(storage, limitMB)),
@@ -145,15 +157,9 @@ export function createMediaService(run, collectionId, now = () => new Date().toI
 				return status === 'available' ? { status, blob: pair.thumbBlob } : { status };
 			});
 		},
-		importPhotos(files) {
-			return importPhotos(files, {
-				run, collectionId, now, randomUUID,
-				matches: async (record, pair) => await classify(record.id, record, pair, collectionId) === 'available',
-				save(storage, input, batch, operation) {
-					validatePrepared(input, collectionId);
-					return savePhoto(storage, input, operation, batch);
-				},
-			});
+		importPhotos: files => importBatch(files),
+		importCapture(photo) {
+			return importBatch([{ ...photo, name: `Camera-${photo.capturedAt}.webp` }], prepareCapture);
 		},
 		async savePrepared({ metadata, pair, associations = [] }) {
 			return trackWrite('media-save', async operation => {

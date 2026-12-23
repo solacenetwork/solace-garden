@@ -340,6 +340,7 @@ test('mobile palettes fit two colors per row and keep chevrons aligned and savin
 });
 
 test('Garden Image imports immediately and stages the reference until Save Changes', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'mediaDevices', { value: undefined }));
   await openGardenEditor(page);
   await expand(page, 'Garden Image');
   const image = panel(page, 'Garden Image');
@@ -416,4 +417,48 @@ test('Garden Image imports immediately and stages the reference until Save Chang
   await expect(card.locator('img')).toHaveAttribute('src', /placeholders\/tools\.svg$/);
   await card.click();
   await expect(detail.locator('.garden-detail__photo img')).toHaveAttribute('src', /placeholders\/tools\.svg$/);
+});
+
+test('camera reviews before selection, releases tracks and offers fallback after denial', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.cameraTracks = [];
+    Object.defineProperty(navigator, 'mediaDevices', { value: {
+      async getUserMedia() {
+        if (window.cameraTracks.length === 2) throw new DOMException('', 'NotAllowedError');
+        const canvas = document.createElement('canvas');
+        canvas.width = 640;
+        canvas.height = 480;
+        const stream = canvas.captureStream(15);
+        canvas.getContext('2d').fillRect(0, 0, 640, 480);
+        window.cameraTracks.push(...stream.getTracks());
+        return stream;
+      },
+    } });
+  });
+  await openGardenEditor(page, garden, { width: 390, height: 844 });
+  await expand(page, 'Garden Image');
+  const dialog = page.getByRole('dialog', { name: 'In-app camera' });
+  const action = name => dialog.getByRole('button', { name, exact: true });
+  const preview = panel(page, 'Garden Image').getByAltText('Selected photo');
+  await choice(page, 'Take Photo').click();
+  for (const [width, height] of [[390, 844], [844, 390]]) {
+    await page.setViewportSize({ width, height });
+    await expect(action('Capture Photo')).toBeInViewport({ ratio: 1 });
+    await expect(dialog.locator('video')).toHaveCSS('object-fit', 'contain');
+    await action('Capture Photo').click();
+    await expect(dialog.getByAltText('Captured photograph')).toBeVisible();
+    await expect(action('Use Photo')).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => window.cameraTracks.every(track => track.readyState === 'ended'))).toBe(true);
+    await expect(preview).toHaveCount(0);
+    if (width === 390) await action('Retake').click();
+  }
+  await action('Use Photo').click();
+  await expect(preview).toBeVisible();
+  const previous = await preview.getAttribute('src');
+  await choice(page, 'Take Photo').click();
+  await expect(dialog.getByRole('alert')).toContainText('Camera access blocked');
+  await expect(action('Choose Photo')).toBeEnabled();
+  await action('Cancel').click();
+  await expect(dialog).toBeHidden();
+  await expect(preview).toHaveAttribute('src', previous);
 });

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+vi.mock('bootstrap/js/dist/dialog.js', () => ({ default: class Dialog {} }));
 
 import { CharacterCounter } from '../../components/CharacterCounter.jsx';
 import { GardenFields } from '../../components/GardenFields.jsx';

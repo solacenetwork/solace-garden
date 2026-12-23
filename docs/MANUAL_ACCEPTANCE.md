@@ -318,7 +318,7 @@ Check that only buttons appear, without native filename text. Use keyboard activ
 Use one Vivaldi tab on the Galaxy S22 with the HTTPS build containing this change. No developer tools, cable or console are needed.
 
 1. Open `/dev/camera` on the Garden site. Tap **Clear Log**, **Start Recording**, then **Go to Garden Hub**. Check that the recording indicator follows you.
-2. Edit an unlocked test Garden with an existing photo. Change the subtitle without saving. Tap **Take Photo**, capture and accept.
+2. Edit an unlocked test Garden with an existing photo. Change the subtitle without saving. For the native trace, block browser camera permission, tap **Take Photo** and choose **Use Device Camera** where available. Capture and accept.
 3. Before navigating away, note whether the subtitle and thumbnail changed and whether an error appeared. Wait for processing to finish. Tap **Stop & View Log**. This leaves the editor, so use disposable edits. If the browser restarted, reopen the same site's `/dev/camera` and tap **Stop Recording** if needed.
 4. Tap **Copy JSON** or **Download JSON**. Keep the result with your observations and browser version. If a storage warning appears, export before leaving the page. Clear the log after keeping a copy.
 5. Repeat separately with camera cancellation, **Replace Photo**, and **Remove Photo** followed by **Take Photo**. Use a fresh log each time. Imported photos remain in the library even without Save Changes.
@@ -334,3 +334,14 @@ Use one Vivaldi tab on the Galaxy S22 over HTTPS. No DevTools required.
 3. Tap **Retake**, rotate to landscape and capture again. Tap **Use Photo**. Check orientation, proportions and framing in both images. Note frame and output dimensions, byte counts and processing time before leaving. Repeat in portrait.
 4. Reopen and test **Cancel**, header Close, Android Back and navigating away while live. Check camera release each time. Reopen the route and confirm no photo persists after leaving.
 5. Tap **Stop & View Log**. Compare capture-live, capture-stopped (closed=true), capture-frame and capture-ready with visibility, pagehide and startup events. Report any unexpected app switch, restart, interruption or lingering camera use. Export JSON with browser version and observations, then clear the log.
+
+## 8J2D.2.7 Production Garden Image camera
+
+Use the HTTPS production build on the Galaxy S22 in Vivaldi and in the installed app. Repeat on other supported phones and a desktop webcam. Record device, browser, build and mode. Use disposable Gardens and compare library counts before and after each test.
+
+1. In Quick Start, Wizard, Advanced and template creation, change another field and open Garden Image. Confirm permission is requested only on **Take Photo**. Allow it and verify the preferred rear camera where available. Check portrait and landscape, including rotation while live. On desktop check centering and the 800 px limit.
+2. Frame text and all four corners of an object. **Capture Photo** should clear the camera indicator after any system delay and show processing followed by the full upright frame. Check proportions, reachable controls without scrolling, keyboard focus, screen reader feedback and absence of diagnostics. **Retake** and **Cancel** must leave library counts and the prior selection unchanged.
+3. **Use Photo** once. Confirm one import, thumbnail and autosave. Reload and resume the draft with the other field intact. Replace directly with another capture. Check the retained first photo. Repeat offline after caching the app.
+4. In Edit Garden, replace a saved image with other edits pending. Check draft recovery, **Cancel** restoring the saved Garden with imports retained, then **Save Changes** updating the Hub and detail. Confirm a duplicate file reuses its ID. Check locked and read-only Gardens cannot launch capture or change the selection.
+5. Deny permission, retry after granting it, and test camera unavailable or busy. Check native capture where offered and file selection, both cancellation and success. Test a failed replacement at the photo limit. Verify errors are announced, controls recover and prior selections survive.
+6. Test Cancel, Close, Back or Escape, task switching, locking, navigation and interrupted video. Include dismissal during permission and processing. Confirm no late import or lingering camera indicator and successful reopening. Use the temporary recorder and isolated prototype above to investigate restarts or hardware release delays.

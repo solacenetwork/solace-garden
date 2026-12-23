@@ -85,6 +85,10 @@ These cropped examples illustrate layout and interaction. Use SOLACE terminology
 
 ## Garden Image (8J2D.2)
 
-Use **Choose Photo** or **Take Photo** where capture is supported. With a selection, **Replace Photo** and **Take Photo** both replace it directly. Cancelling the native picker keeps the current selection. **Remove Photo** clears the reference and returns focus to **Choose Photo**. The browser controls camera availability. The selection imports immediately, reusing a verified duplicate when available. Processing disables submission. An unsuccessful replacement keeps the previous selection. The Garden Image summary previews the thumbnail or identifies a deleted or unavailable photo. Hub cards fall back to the section illustration.
+Use **Choose Photo** or **Take Photo** where capture is supported. With a selection, **Replace Photo** and **Take Photo** both replace it directly. Cancelling the native picker keeps the current selection. **Remove Photo** clears the reference and returns focus to **Choose Photo**. File and native camera selections import immediately. All imports reuse a verified duplicate when available. Processing disables submission. An unsuccessful replacement keeps the previous selection. The Garden Image summary previews the thumbnail or identifies a deleted or unavailable photo. Hub cards fall back to the section illustration.
+
+In creation and editing, **Take Photo** requests an in-app preview when supported. **Capture Photo** stops the camera and prepares a temporary review. **Retake** discards the review and requests a fresh stream. Only **Use Photo** imports it. Cancel or backgrounding discards the attempt. The centered preview fits the whole frame within 800 px and uses side controls on short landscape screens.
+
+When in-app capture is unavailable, **Take Photo** opens native capture if supported. If a request or capture fails, offer **Retry**, **Use Device Camera** where supported and **Choose Photo**. File selection remains available on the form.
 
 Only the nullable `thumbnailMediaId` belongs to the creation draft or pending Edit Garden form. **Save Changes** applies all edits together. **Cancel** drops pending edits. Removing or replacing an image never deletes a photo. No Gallery association is created. Library browsing, batch selection and Garden Layout remain separate work.

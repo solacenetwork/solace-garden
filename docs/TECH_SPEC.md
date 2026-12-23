@@ -897,10 +897,16 @@ The [recorder](../src/dev/camera/recorder.js) keeps the newest 250 events with U
 
 Remove the temporary route, indicator, startup registration and recorder imports/calls together after diagnosis.
 
-## In-app capture prototype (8J2D.2.6)
+## Garden Image capture (8J2D.2.7)
 
-The production SPA exposes `/dev/capture` through Camera diagnostics, outside normal navigation. [CaptureDialog](../src/dev/camera/CapturePrototype.jsx) uses the shared Bootstrap Dialog. Open Camera, Retry and Retake each start a fresh video-only request with ideal environment facing and 1920 × 1080 dimensions. The browser chooses the camera and resolution. The oriented video frame's intrinsic dimensions determine the canvas aspect ratio. The preview uses contain sizing without cropping or mirroring.
+Shared PhotoSelection uses [CaptureDialog](../src/components/CaptureDialog.jsx) when getUserMedia is available and retains native capture and file input fallbacks. [Each attempt](../src/services/capture.js) owns its stream. Hiding the document, pagehide, disabling selection and unmount cancel the attempt. Track termination and playback errors release the stream and allow retry.
 
-Capture copies one frame directly to a display canvas and stops all tracks before encoding. The shared photo encoder validates WebP at quality 0.8 with long edges capped at 1920 and 256 pixels, without upscaling. Processing time measures frame copy through both encodes and validation. Use Photo retains only the latest result in page memory. There is no import, hashing, database write or change to native photo selection. Image URLs are revoked on replacement or unmount. Cancellation, dismissal, pagehide and disposal invalidate pending attempts and stop any late stream on arrival.
+Use Photo passes the two encoded WebPs to media.importCapture. The display WebP acts as the generated source file with its own dimensions and size, a `Camera-<milliseconds>.webp` filename and shutter time as its file date. The existing batch path hashes the display once, checks verified duplicates and publishes through the same quota and storage safeguards as file import. The selection changes only on import or verified reuse. The Garden draft stores only the Media ID.
+
+### Isolated prototype (8J2D.2.6)
+
+The production SPA exposes `/dev/capture` through Camera diagnostics, outside normal navigation. [The prototype](../src/dev/camera/CapturePrototype.jsx) adds diagnostic review to CaptureDialog and uses the shared Bootstrap Dialog. Open Camera, Retry and Retake each start a fresh video-only request with ideal environment facing and 1920 × 1080 dimensions. The browser chooses the camera and resolution. The oriented video frame's intrinsic dimensions determine the canvas aspect ratio. The preview uses contain sizing without cropping or mirroring.
+
+Capture copies one frame directly to a display canvas and stops all tracks before encoding. The shared photo encoder validates WebP at quality 0.8 with long edges capped at 1920 and 256 pixels, without upscaling. Processing time measures frame copy through both encodes and validation. In the prototype, Use Photo retains only the latest result in page memory. There is no import, hashing, database write or change to native photo selection. Image URLs are revoked on replacement or unmount. Cancellation, dismissal, pagehide and disposal invalidate pending attempts and stop any late stream on arrival.
 
 The opt-in recorder adds fixed capture events including capture-stopped with closed indicating whether all tracks reported ended. Device identifiers, dimensions, timings, sizes and images stay out of the log. Track state alone cannot establish Android hardware release or foreground continuity. Follow the [Android procedure](MANUAL_ACCEPTANCE.md#8j2d26-in-app-capture-android).

@@ -1,3 +1,4 @@
+import { CaptureDialog } from './CaptureDialog.jsx';
 import { traceCamera } from '../dev/camera/recorder.js';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useStorage } from '../context/StorageContext.jsx';
@@ -61,6 +62,7 @@ export function PhotoSelection({ id, mediaId, disabled, onSelect, onProcessing, 
 	const picker = useRef(null);
 	const camera = useRef(null);
 	const chooseButton = useRef(null);
+	const inApp = typeof navigator !== 'undefined' && typeof navigator.mediaDevices?.getUserMedia === 'function';
 	const supportsCapture = typeof HTMLInputElement !== 'undefined' && 'capture' in HTMLInputElement.prototype;
 	const blocked = disabled || processing;
 
@@ -87,12 +89,18 @@ export function PhotoSelection({ id, mediaId, disabled, onSelect, onProcessing, 
 		chooseButton.current?.focus();
 	}
 
-	async function select(event) {
+	function select(event) {
 		const input = event.currentTarget;
 		const fromCamera = input === camera.current;
 		traceCamera(fromCamera ? 'camera-change' : 'picker-change', { hasPhoto: Boolean(mediaId) });
 		const file = input.files?.[0];
 		if (file) traceCamera('file-received', { camera: fromCamera });
+		input.value = '';
+		return importPhoto(file, fromCamera ? 'native' : 'file');
+	}
+
+	async function importPhoto(file, source) {
+		const fromCamera = source !== 'file';
 		if (!file || disabled || pending.current) return traceCamera('selection-ignored');
 		pending.current = true;
 		setError('');
@@ -100,7 +108,7 @@ export function PhotoSelection({ id, mediaId, disabled, onSelect, onProcessing, 
 		onProcessing?.(true);
 		try {
 			traceCamera('import-start', { camera: fromCamera });
-			const result = await media.importPhotos([file]);
+			const result = source === 'capture' ? await media.importCapture(file) : await media.importPhotos([file]);
 			const item = result.items[0];
 			traceCamera(item?.status === 'imported' ? 'import-success'
 				: item?.status === 'duplicate' ? 'import-duplicate' : 'import-failed',
@@ -116,7 +124,6 @@ export function PhotoSelection({ id, mediaId, disabled, onSelect, onProcessing, 
 			traceCamera(pending.current ? 'import-failed' : 'result-abandoned');
 			if (pending.current) setError('Could not import this photo. Please try again.');
 		} finally {
-			input.value = '';
 			if (pending.current) {
 				pending.current = false;
 				setProcessing(false);
@@ -138,7 +145,10 @@ export function PhotoSelection({ id, mediaId, disabled, onSelect, onProcessing, 
 					<i class={mediaId ? 'bi bi-arrow-repeat' : 'bi bi-image'} aria-hidden="true"></i>
 					{mediaId ? 'Replace Photo' : 'Choose Photo'}
 				</button>
-				{supportsCapture && (
+				{inApp ? <CaptureDialog disabled={blocked} onBeforeOpen={onBeforeOpen}
+					onUse={photo => importPhoto(photo, 'capture')}
+					onNative={supportsCapture ? () => open(camera.current) : undefined}
+					onFile={() => open(picker.current)} /> : supportsCapture && (
 					<button class="btn-outline" type="button" disabled={blocked} onClick={() => open(camera.current)}>
 						<i class="bi bi-camera" aria-hidden="true"></i> Take Photo
 					</button>

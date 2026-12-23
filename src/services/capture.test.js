@@ -11,7 +11,7 @@ function setup() {
 	const stream = { getTracks: () => [track], getVideoTracks: () => [track] };
 	const getUserMedia = vi.fn(async () => stream);
 	vi.stubGlobal('navigator', { mediaDevices: { getUserMedia } });
-	const video = { play: vi.fn(), videoWidth: 1440, videoHeight: 2560, readyState: 4 };
+	const video = Object.assign(new EventTarget(), { play: vi.fn(), videoWidth: 1440, videoHeight: 2560, readyState: 4 });
 	const update = vi.fn();
 	const canvases = [];
 	vi.stubGlobal('document', { createElement() {
@@ -74,10 +74,11 @@ it('handles missing APIs', async () => {
 	expect(update.mock.lastCall[0].error).toMatch(/HTTPS/);
 });
 
-it.each(['ended', 'draw', 'play'])('releases on %s failure', async phase => {
+it.each(['ended', 'video', 'draw', 'play'])('releases on %s failure', async phase => {
 	const { attempt, video, track, update } = setup();
 	if (phase === 'play') video.play.mockRejectedValue(Error());
 	await attempt.start();
+	if (phase === 'video') video.dispatchEvent(new Event('error'));
 	if (phase === 'ended') track.dispatchEvent(new Event('ended'));
 	if (phase === 'draw') {
 		video.readyState = 0;

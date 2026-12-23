@@ -13,7 +13,7 @@ function stopReason(error) {
 	return 'storage-unavailable';
 }
 
-export async function importPhotos(files, { run, collectionId, now, randomUUID, matches, save }) {
+export async function importPhotos(files, { run, collectionId, now, randomUUID, matches, save }, prepare = preparePhoto) {
 	files = files instanceof Blob ? [files] : Array.from(files);
 	const selected = files.length;
 	const summary = {
@@ -23,7 +23,7 @@ export async function importPhotos(files, { run, collectionId, now, randomUUID, 
 	const operation = operations.start('media-import', { phase: 'importing', cancellable: true });
 	operation.update({ completed: 0, total: selected });
 	async function process(storage, batch, file) {
-		const prepared = await preparePhoto(file, new Date(now()));
+		const prepared = await prepare(file, new Date(now()));
 		if (operation.cancellationRequested) return;
 		if (prepared.status !== 'prepared') {
 			return { status: prepared.status === 'skipped' ? 'unsupported' : 'failed', reason: prepared.reason };

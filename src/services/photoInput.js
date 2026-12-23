@@ -110,7 +110,7 @@ async function prepare(file) {
 	return { blob };
 }
 
-function dates(timestamp, modified, now) {
+export function photoDates(timestamp, modified, now) {
 	const importedAt = now.toISOString();
 	const match = /^(\d{4}):(\d{2}):(\d{2}) ((?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d)$/.exec(timestamp);
 	if (match && match[1] !== '0000') {
@@ -177,7 +177,7 @@ export async function withPhotoInput(file, consume, now = new Date()) {
 		const { orientation } = input;
 		const image = drawable(bitmap, Number.isInteger(orientation) && orientation >= 1 && orientation <= 8 ? orientation : 1);
 		const metadata = {
-			...dates(input.timestamp, file.lastModified, now),
+			...photoDates(input.timestamp, file.lastModified, now),
 			originalFilename: file.name, originalSize: file.size,
 			originalWidth: bitmap.width, originalHeight: bitmap.height,
 		};
