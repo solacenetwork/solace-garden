@@ -895,7 +895,21 @@ The [recorder](../src/dev/camera/recorder.js) keeps the newest 250 events with U
 - Compare camera-open or picker-open with native change/cancel and file-received. Missing change is inconclusive if the browser never delivered the result. Processing stage entries mark starts. A gap before import-success or import-duplicate helps locate interruption.
 - Follow reference-assigned through editor-photo and preview-loaded. A duplicate of the current selection can leave the reference unchanged. Result-abandoned indicates a late callback ignored after unmount. No diagnostic event commits Garden edits.
 
-Remove the temporary route, indicator, startup registration and recorder imports/calls together after diagnosis.
+After diagnosis, retire the temporary production exposure under the approved diagnostic build configuration below rather than deleting the diagnostic facilities from the repository.
+
+### Diagnostic build configurations (8J2D.2.8)
+
+**Approved December 24, 2026; implementation pending.** Retain the camera diagnostic recorder, downloadable JSON reports, `/dev/camera`, `/dev/capture` and their automated tests for future investigations.
+
+| Configuration | Diagnostic facilities | Build behavior |
+| --- | --- | --- |
+| Development | Enabled | Standard development |
+| Diagnostic production | Enabled | Full production optimization and PWA behavior |
+| Normal production (default) | Excluded | Full production optimization and PWA behavior |
+
+Diagnostic production builds require explicit opt-in and must be identifiable in build metadata. Minimize differences from normal production builds except where needed to enable diagnostics. Exclude diagnostic routes, indicators, startup registration and recording instrumentation from normal production artifacts. Preserve explicit recording initiation, existing privacy boundaries and production camera functionality, durable drafts and operational safeguards.
+
+The current temporary production exposure remains in place through camera acceptance. Build commands and implementation details are deferred to 8J2D.2.8; a generalized diagnostic framework is outside scope.
 
 ## Garden Image capture (8J2D.2.7)
 
