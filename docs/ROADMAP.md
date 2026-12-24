@@ -153,6 +153,7 @@ See the [Gallery, Media Manager and Data Storage workflow and visual references]
 | 8J2B | Native Canvas WebP display and thumbnail processing. |
 | 8J2C | [Sequential imports and safeguards](TECH_SPEC.md#8j2c-import-safeguards), verified duplicate skipping, cancellation and recovery. |
 | 8J2D | Native browser file selection, progress, cancellation and summaries for the [shared picker](MEDIA_UI.md#reusable-media-picker). |
+| 8J2D.2.8 | Diagnostic retention and production cleanup (approved December 24, 2026; implementation pending after camera acceptance). Retain diagnostic facilities and tests; implement the [three diagnostic build configurations](TECH_SPEC.md#diagnostic-build-configurations-8j2d28). |
 | 8J2E | Desktop and mobile acceptance including S22 batches, persistence, offline reopening, interruption, storage pressure, navigation and lock contention. |
 | 8J3 | Gallery browsing and viewing, including placeholders for unavailable or deleted media. |
 | 8J4 | Garden associations, thumbnails and layouts without duplicating photos. |
