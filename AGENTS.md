@@ -26,6 +26,8 @@
 
 For routine alpha acceptance, propose at most 3–5 high-level manual checks targeting 5–10 minutes total, with fewer when sufficient. Focus on the main workflow, visual usability and important regressions. Automate repeatable details, reuse passed results and reserve deeper testing for specific risks or release gates. Follow the [Alpha Testing Efficiency Policy](docs/MANUAL_ACCEPTANCE.md#alpha-testing-efficiency-policy).
 
+During milestone cleanup, review tests in the affected area. Retire obsolete experiments and consolidate redundant checks while preserving meaningful regression and safeguard coverage. Test counts are informational.
+
 ### Alpha Development Data Policy
 
 SOLACE projects follow a strict distinction between disposable alpha development data and persistent user data after release.
@@ -44,8 +46,6 @@ SOLACE projects follow a strict distinction between disposable alpha development
 - Preserve user data through appropriate migrations and recovery mechanisms.
 
 **Important:** Do not confuse protecting currently valid data during normal operations (autosave, draft recovery, atomic transactions) with supporting obsolete alpha data formats. Operational data integrity remains required, even during alpha.
-
-During milestone cleanup, review tests in the affected area. Retire obsolete experiments and consolidate redundant checks while preserving meaningful regression and safeguard coverage. Test counts are informational.
 
 ### UI design consistency
 
