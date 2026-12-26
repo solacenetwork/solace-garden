@@ -45,6 +45,8 @@ SOLACE projects follow a strict distinction between disposable alpha development
 
 **Important:** Do not confuse protecting currently valid data during normal operations (autosave, draft recovery, atomic transactions) with supporting obsolete alpha data formats. Operational data integrity remains required, even during alpha.
 
+During milestone cleanup, review tests in the affected area. Retire obsolete experiments and consolidate redundant checks while preserving meaningful regression and safeguard coverage. Test counts are informational.
+
 ### UI design consistency
 
 - Before implementing or changing UI, consult relevant rules in `docs/UI_CONVENTIONS.md` and consider how the new workflow fits existing navigation, page layouts, and related feature journeys.
