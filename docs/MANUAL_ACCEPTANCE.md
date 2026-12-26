@@ -10,6 +10,16 @@ This specification defines the testing foundation and the prescribed Step 9 exec
 
 **Closure — November 30, 2026 (developer acceptance):** UI Redesign Step 9 and the umbrella redesign are complete. Scenarios 9-01–13 and CP-01–13 accepted through targeted UI checks and validated fixture expansion. The developer explicitly accepted prior successful phone/tablet/installed-PWA testing in lieu of another dedicated 9-14 device pass, and waived the remaining redundant 9-15 capture/isolated mutate-and-restore cycle; no fresh device matrix or isolated repeat is claimed. The committed [sample-data.json](../tests/fixtures/sample-data.json) at [6dd09d0](https://github.com/solacenetwork/solace-garden/commit/6dd09d0968095a34c6ae81e56e15f94409ca5b9d) was restored and accepted, and final static comparison against G/S inputs found zero audited value/reference mismatches (239 data records, one control record, unique data IDs, one origin, zero cookies, intentional TP-009 missing Location). Existing automated sample-garden.json remains unchanged. Actual prior runtime evidence and deviations: [TESTING_NOTES.md](TESTING_NOTES.md). Nonblocking issues remain in [UI_ISSUES.md](UI_ISSUES.md) and [PARKING_LOT.md](PARKING_LOT.md); no known blocking defect reported. Resume GARDEN-V1-8G; later feature and release acceptance gates remain in force.
 
+## Alpha Testing Efficiency Policy
+
+For routine alpha milestones, aim for **3–5 high-level checks in 5–10 minutes total**. Use fewer when sufficient. Exercise a representative workflow, judge appearance and usability, and check the most important adjacent behavior. Count the actual work, including substeps. Treat the detailed scenarios below as a reference for selecting checks.
+
+Use automated tests for repeatable logic, validation, error paths and regressions. Keep production behavior covered independently of developer tools. Verify diagnostic-only behavior separately when relevant. Follow the [testing responsibilities](../AGENTS.md#testing-responsibilities) for who runs each suite.
+
+Accept a brief pass report for routine checks. Request screenshots for visual review and logs for specific investigations. Reuse existing evidence and avoid repeating passed checks unless a relevant change or failure warrants it. Record issues discovered during ordinary use and prioritize by impact.
+
+Expand testing selectively for data loss risks, backup or recovery failures, reproducible device issues and significant architectural changes. Focus on the risk and stop once the evidence resolves it. Preserve operational data integrity and the broader beta and release-candidate checks.
+
 ## 1. Testing methodology
 
 SOLACE Garden adopts a lightweight **Scenario-Based Regression Testing process with standardized test datasets and requirements traceability**.
