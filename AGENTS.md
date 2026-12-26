@@ -22,6 +22,10 @@
 - **Exception:** If a specific defect cannot reasonably be diagnosed without browser-level testing, Codex may use a narrowly scoped browser test for troubleshooting. Explain why it is necessary and keep it limited to the defect. Apply explicit timeouts, clean up any test-owned browsers and servers, and leave unrelated browser sessions untouched.
 - Report which Vitest/build checks ran and their results. State explicitly when Playwright was not run; do not imply E2E acceptance from unit tests alone.
 
+### Alpha Testing Efficiency Policy
+
+For routine alpha acceptance, propose at most 3–5 high-level manual checks targeting 5–10 minutes total, with fewer when sufficient. Focus on the main workflow, visual usability and important regressions. Automate repeatable details, reuse passed results and reserve deeper testing for specific risks or release gates. Follow the [Alpha Testing Efficiency Policy](docs/MANUAL_ACCEPTANCE.md#alpha-testing-efficiency-policy).
+
 ### Alpha Development Data Policy
 
 SOLACE projects follow a strict distinction between disposable alpha development data and persistent user data after release.
