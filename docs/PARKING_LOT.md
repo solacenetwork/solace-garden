@@ -154,6 +154,12 @@ From an existing Garden detail workspace, consider a **+ Add Note** action that 
 
 **Open future design questions:** Account architecture, credential protection, user consent and permission scopes, API authentication/rate limits, hosted versus local inference, supported providers, cost transparency, photo handling, server sync and conflicts, and a revocation/audit interface. Reassess versions and scope when the prerequisite server capabilities exist.
 
+## Post-launch diagnostic hosting
+
+After public launch, consider hosting Garden test and diagnostic builds at `dev.solace.network` so testing can proceed independently of public releases. If several SOLACE apps share the host, evaluate app paths such as `/garden/`, service worker scope and shared-origin storage before choosing a layout.
+
+During alpha, continue using `garden.solace.network` for normal and diagnostic deployments. Hosting changes are outside 8J2D.2.8.
+
 ## V1 release-candidate tooling review
 
 **Status:** Deferred until the V1 release-candidate preparation and repository-wide cleanup; not part of current feature development.
