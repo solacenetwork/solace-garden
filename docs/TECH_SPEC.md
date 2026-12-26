@@ -909,9 +909,11 @@ After diagnosis, retire the temporary production exposure under the approved dia
 
 Diagnostic production builds require explicit opt-in and must be identifiable in build metadata. Minimize differences from normal production builds except where needed to enable diagnostics. Exclude diagnostic routes, indicators, startup registration and recording instrumentation from normal production artifacts. Preserve explicit recording initiation, existing privacy boundaries and production camera functionality, durable drafts and operational safeguards.
 
-The current temporary production exposure remains in place through camera acceptance. Build commands and implementation details are deferred to 8J2D.2.8; a generalized diagnostic framework is outside scope.
+Temporary production diagnostics remain enabled pending 8J2D.2.8. Build commands and implementation details are deferred to 8J2D.2.8; a generalized diagnostic framework is outside scope.
 
 ## Garden Image capture (8J2D.2.7)
+
+**Complete — December 26, 2026.** See [camera acceptance](TESTING_NOTES.md#8j2d27-camera-acceptance) for device results and the native Android fallback limitation.
 
 Shared PhotoSelection uses [CaptureDialog](../src/components/CaptureDialog.jsx) when getUserMedia is available and retains native capture and file input fallbacks. [Each attempt](../src/services/capture.js) owns its stream. Hiding the document, pagehide, disabling selection and unmount cancel the attempt. Track termination and playback errors release the stream and allow retry.
 
