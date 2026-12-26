@@ -18,6 +18,8 @@ Use automated tests for repeatable logic, validation, error paths and regression
 
 Accept a brief pass report for routine checks. Request screenshots for visual review and logs for specific investigations. Reuse existing evidence and avoid repeating passed checks unless a relevant change or failure warrants it. Record issues discovered during ordinary use and prioritize by impact.
 
+**Test lifecycle.** During milestone cleanup, review tests for the affected features and tools. Keep coverage for current behavior, meaningful regressions and operational safeguards. When retiring a feature or promoting a prototype, remove obsolete checks and consolidate overlaps while preserving distinct failure cases. Keep one-time experiment tests only when they still protect something in use. Judge changes by the risks covered and maintenance cost. There is no target test count.
+
 Expand testing selectively for data loss risks, backup or recovery failures, reproducible device issues and significant architectural changes. Focus on the risk and stop once the evidence resolves it. Preserve operational data integrity and the broader beta and release-candidate checks.
 
 ## 1. Testing methodology
