@@ -21,6 +21,7 @@ function Review({ photo, thumbnail = false }) {
 export function CapturePrototype() {
 	const [photo, setPhoto] = useState(null);
 	return <section class="workspace-page capture-prototype">
+		<a href="/dev/">Developer Tools</a>
 		<PageHeader title="In-app capture prototype" description="Rear camera preferred · 1920 × 1080 requested · Video only. Photos stay in memory until replaced or you leave." />
 		<CaptureDialog DiagnosticReview={Review} onUse={setPhoto} />
 		<a href="/dev/camera">Camera diagnostics</a>

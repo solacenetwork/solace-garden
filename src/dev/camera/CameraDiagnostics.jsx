@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import { PageHeader } from '../../components/PageHeader.jsx';
 import { createArchiveDownload } from '../../utils/archiveDownload.js';
 import { cameraRecorder as recorder } from './recorder.js';
-import './camera.css';
+if (__DIAGNOSTICS__) void import('./camera.css');
 
 export function RecordingIndicator() {
 	if (!recorder.recording.value) return null;
@@ -32,6 +32,7 @@ export function CameraDiagnostics() {
 		finally { file?.dispose(); }
 	}
 	return <section class="workspace-page camera-diagnostics">
+		<a href="/dev/">Developer Tools</a>
 		<PageHeader title="Camera diagnostics" description="Local only. Recording continues across restarts until stopped. The latest 250 events are kept." />
 		<p role="status">{active ? 'Recording' : 'Stopped'} · {rows.length} events</p>
 		{recorder.warning.value && <p role="alert">{recorder.warning.value}</p>}

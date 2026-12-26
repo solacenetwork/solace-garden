@@ -13,7 +13,7 @@ const yesNo = (value) => value === true ? 'Yes' : value === false ? 'No' : 'Unkn
 const workingTree = (value) => value === false ? 'Clean' : value === true ? 'Uncommitted changes' : 'Unknown';
 function metadataLines(info) {
 	return [
-		`Version: ${info.version}`, `Build ID: ${info.buildId}`, `Built: ${utc(info.builtAt)}`,
+		`Version: ${info.version}`, `Configuration: ${info.configuration}`, `Build ID: ${info.buildId}`, `Built: ${utc(info.builtAt)}`,
 		`Git commit: ${info.gitCommit ?? 'Unavailable'}`, `Working tree: ${workingTree(info.gitDirty)}`,
 	];
 }

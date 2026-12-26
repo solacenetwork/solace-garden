@@ -3,7 +3,9 @@ import { traceCamera } from '../dev/camera/recorder.js';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useStorage } from '../context/StorageContext.jsx';
 
-export function PhotoThumbnail({ mediaId, alt, fallback, className, diagnose }) {
+export function PhotoThumbnail(props) {
+	const { mediaId, alt, fallback, className } = props;
+	const diagnose = __DIAGNOSTICS__ && props.diagnose;
 	const { media } = useStorage();
 	const [preview, setPreview] = useState(null);
 	useEffect(() => {
@@ -35,7 +37,7 @@ export function PhotoThumbnail({ mediaId, alt, fallback, className, diagnose }) 
 		{preview.status === 'deleted' ? 'Photo deleted' : 'Photo unavailable'}
 	</span>;
 	return <img class={className} src={preview.url} alt={alt} decoding="async"
-		onLoad={() => { if (diagnose) traceCamera('preview-loaded'); }}
+		onLoad={diagnose ? () => traceCamera('preview-loaded') : undefined}
 		onError={() => {
 			if (diagnose) traceCamera('preview-failed');
 			setPreview({ mediaId, status: 'unavailable' });
@@ -67,7 +69,7 @@ export function PhotoSelection({ id, mediaId, disabled, onSelect, onProcessing, 
 	const blocked = disabled || processing;
 
 	useEffect(() => () => {
-		traceCamera('selection-unmount', { pending: pending.current });
+		if (__DIAGNOSTICS__) traceCamera('selection-unmount', { pending: pending.current });
 		if (pending.current) onProcessing?.(false);
 		pending.current = false;
 	}, []);
@@ -78,7 +80,7 @@ export function PhotoSelection({ id, mediaId, disabled, onSelect, onProcessing, 
 		input.value = '';
 		// Keep the native click in the activation handler.
 		onBeforeOpen?.();
-		traceCamera(input === camera.current ? 'camera-open' : 'picker-open', { hasPhoto: Boolean(mediaId) });
+		if (__DIAGNOSTICS__) traceCamera(input === camera.current ? 'camera-open' : 'picker-open', { hasPhoto: Boolean(mediaId) });
 		input.click();
 	}
 
@@ -92,36 +94,36 @@ export function PhotoSelection({ id, mediaId, disabled, onSelect, onProcessing, 
 	function select(event) {
 		const input = event.currentTarget;
 		const fromCamera = input === camera.current;
-		traceCamera(fromCamera ? 'camera-change' : 'picker-change', { hasPhoto: Boolean(mediaId) });
+		if (__DIAGNOSTICS__) traceCamera(fromCamera ? 'camera-change' : 'picker-change', { hasPhoto: Boolean(mediaId) });
 		const file = input.files?.[0];
-		if (file) traceCamera('file-received', { camera: fromCamera });
+		if (__DIAGNOSTICS__ && file) traceCamera('file-received', { camera: fromCamera });
 		input.value = '';
 		return importPhoto(file, fromCamera ? 'native' : 'file');
 	}
 
 	async function importPhoto(file, source) {
 		const fromCamera = source !== 'file';
-		if (!file || disabled || pending.current) return traceCamera('selection-ignored');
+		if (!file || disabled || pending.current) return __DIAGNOSTICS__ ? traceCamera('selection-ignored') : undefined;
 		pending.current = true;
 		setError('');
 		setProcessing(true);
 		onProcessing?.(true);
 		try {
-			traceCamera('import-start', { camera: fromCamera });
+			if (__DIAGNOSTICS__) traceCamera('import-start', { camera: fromCamera });
 			const result = source === 'capture' ? await media.importCapture(file) : await media.importPhotos([file]);
 			const item = result.items[0];
-			traceCamera(item?.status === 'imported' ? 'import-success'
+			if (__DIAGNOSTICS__) traceCamera(item?.status === 'imported' ? 'import-success'
 				: item?.status === 'duplicate' ? 'import-duplicate' : 'import-failed',
 				{ reason: item?.reason ?? result.stopReason, camera: fromCamera });
-			if (!pending.current) return traceCamera('result-abandoned');
+			if (!pending.current) return __DIAGNOSTICS__ ? traceCamera('result-abandoned') : undefined;
 			if (item?.status === 'imported' || item?.status === 'duplicate') {
 				onSelect(item.id);
-				traceCamera('reference-assigned', { samePhoto: mediaId === item.id, replacing: Boolean(mediaId) });
+				if (__DIAGNOSTICS__) traceCamera('reference-assigned', { samePhoto: mediaId === item.id, replacing: Boolean(mediaId) });
 			} else {
 				setError(importErrors[item?.reason ?? result.stopReason] ?? 'Could not import this photo. Try another photo.');
 			}
 		} catch {
-			traceCamera(pending.current ? 'import-failed' : 'result-abandoned');
+			if (__DIAGNOSTICS__) traceCamera(pending.current ? 'import-failed' : 'result-abandoned');
 			if (pending.current) setError('Could not import this photo. Please try again.');
 		} finally {
 			if (pending.current) {
@@ -135,10 +137,10 @@ export function PhotoSelection({ id, mediaId, disabled, onSelect, onProcessing, 
 	return (
 		<div class="form-field">
 			<input ref={picker} id={id} hidden type="file" accept="image/*" disabled={blocked} onChange={select}
-				onCancel={() => traceCamera('picker-cancel')} />
+				onCancel={__DIAGNOSTICS__ ? () => traceCamera('picker-cancel') : undefined} />
 			{supportsCapture && (
 				<input ref={camera} id={`${id}-camera`} hidden type="file" accept="image/*" capture="environment"
-					disabled={blocked} onChange={select} onCancel={() => traceCamera('camera-cancel')} />
+					disabled={blocked} onChange={select} onCancel={__DIAGNOSTICS__ ? () => traceCamera('camera-cancel') : undefined} />
 			)}
 			<div class="d-grid sm:d-flex flex-wrap gap-2">
 				<button ref={chooseButton} class="btn-outline" type="button" disabled={blocked} onClick={() => open(picker.current)}>

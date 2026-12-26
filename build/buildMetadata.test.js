@@ -62,6 +62,7 @@ describe('build metadata generation', () => {
 
 		expect(metadata).toEqual({
 			version: '0.0.3-alpha',
+			configuration: 'production',
 			buildId: '20261130-191523-a8f32c91',
 			builtAt: '2026-11-30T19:15:23.456Z',
 			gitCommit: null,
@@ -95,6 +96,7 @@ describe('build metadata generation', () => {
 	it('represents development without a production identity', () => {
 		expect(createDevelopmentBuildMetadata('0.0.3-alpha')).toEqual({
 			version: '0.0.3-alpha',
+			configuration: 'development',
 			buildId: 'development',
 			builtAt: null,
 			gitCommit: null,

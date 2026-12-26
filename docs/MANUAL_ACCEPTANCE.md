@@ -325,9 +325,18 @@ Check a landscape and a portrait photo on desktop and phone. Verify the image fi
 
 Check that only buttons appear, without native filename text. Use keyboard activation and verify phone stacking and desktop wrapping. On a capture-capable phone, use Take Photo twice without removing the first photo, then replace from the file picker and switch back to the camera. Check the thumbnail after each import. Cancel each method and try a broken file with a photo already selected. Confirm the prior photo remains. Remove Photo should restore Choose Photo and keyboard focus. Verify draft recovery, Edit Garden Cancel, retained library photos and disabled controls on locked Gardens.
 
+## 8J2D.2.8 Build selection and developer tools
+
+Allow 5–10 minutes with prepared builds. Check the running build ID after switching, accepting any pending PWA update.
+
+1. In normal production, confirm About has no developer link or badge. Take a Garden photo and reload an unfinished edit to check draft recovery.
+2. In diagnostic production, follow About → Developer Tools at phone width. Check both badges, the three tools, return links and browser or installed status. After the worker takes control, go offline and reopen the index and WebP bench.
+3. Start camera recording explicitly, try capture, then stop and inspect the local report. Confirm it excludes images and user content.
+4. In development, check the additional previews and archive bench appear and return to the index.
+
 ## 8J2D.2.4 Android camera diagnostics (temporary)
 
-Use one Vivaldi tab on the Galaxy S22 with the HTTPS build containing this change. No developer tools, cable or console are needed.
+Use one Vivaldi tab on the Galaxy S22 with the HTTPS diagnostic build. No developer tools, cable or console are needed.
 
 1. Open `/dev/camera` on the Garden site. Tap **Clear Log**, **Start Recording**, then **Go to Garden Hub**. Check that the recording indicator follows you.
 2. Edit an unlocked test Garden with an existing photo. Change the subtitle without saving. For the native trace, block browser camera permission, tap **Take Photo** and choose **Use Device Camera** where available. Capture and accept.

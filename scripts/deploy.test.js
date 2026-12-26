@@ -30,11 +30,11 @@ beforeEach(() => {
 	fs.mkdirSync(destination);
 	git(source, 'init');
 	write(source, 'package.json', JSON.stringify({ name: 'solace-garden', version: '0.0.3-alpha' }));
-	write(source, '.gitignore', 'dist/\n');
+	write(source, '.gitignore', 'dist/\ndist-diagnostic/\n');
 	commit(source);
 	git(destination, 'init');
 	git(destination, 'remote', 'add', 'origin', 'git@github.com:solacenetwork/solace-garden-www.git');
-	metadata = { version: '0.0.3-alpha', buildId: '20261130-215050-8fe3d468', builtAt: '2026-11-30T21:50:50.290Z', gitCommit: git(source, 'rev-parse', 'HEAD').trim(), gitDirty: false };
+	metadata = { version: '0.0.3-alpha', configuration: 'production', buildId: '20261130-215050-8fe3d468', builtAt: '2026-11-30T21:50:50.290Z', gitCommit: git(source, 'rev-parse', 'HEAD').trim(), gitDirty: false };
 	updateMetadata({});
 	write(dist, 'index.html', '<script type="module" src="/assets/index-abc.js"></script><link href="/assets/index-abc.css"><link href="/manifest.webmanifest">');
 	write(dist, 'assets/index-abc.js', 'export const app = true;');
@@ -58,6 +58,18 @@ function rejectedUnchanged(pattern, extra) {
 }
 
 describe('source eligibility', () => {
+	it('rejects mismatched configurations in either directory before synchronization', () => {
+		const diagnostic = join(source, 'dist-diagnostic');
+		fs.cpSync(dist, diagnostic, { recursive: true });
+		updateMetadata({ configuration: 'diagnostic' });
+		rejectedUnchanged(/Wrong build configuration/);
+		rejectedUnchanged(/Wrong build configuration/, { argv: ['--diagnostic'] });
+		write(diagnostic, 'build-info.json', JSON.stringify({ ...metadata, configuration: 'diagnostic' }));
+		write(diagnostic, 'assets/diagnostic.js', 'diagnostic');
+		run({ argv: ['--diagnostic'] });
+		expect(tree()).toEqual(inventory(diagnostic));
+	});
+
 	it('accepts clean production metadata and an empty destination without HEAD', () => {
 		expect(() => git(destination, 'rev-parse', 'HEAD')).toThrow();
 		run();

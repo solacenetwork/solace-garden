@@ -22,7 +22,7 @@ export async function preparePhoto(file, now = new Date()) {
 
 	try {
 		const input = await withPhotoInput(file, (image, metadata) => {
-			traceCamera('draw-start');
+			if (__DIAGNOSTICS__) traceCamera('draw-start');
 			display = document.createElement('canvas');
 			const size = dimensions(image, 1920);
 			image.draw(prepareCanvas(display, size), size.width, size.height);
@@ -46,7 +46,7 @@ export async function encodePhotoVariants(display) {
 	let thumbnail;
 	let reason = 'display-encode-failed';
 	try {
-		traceCamera('encode-display');
+		if (__DIAGNOSTICS__) traceCamera('encode-display');
 		const displayBlob = await encode(display);
 
 		reason = 'thumbnail-draw-failed';
@@ -57,7 +57,7 @@ export async function encodePhotoVariants(display) {
 		display = null;
 
 		reason = 'thumbnail-encode-failed';
-		traceCamera('encode-thumbnail');
+		if (__DIAGNOSTICS__) traceCamera('encode-thumbnail');
 		const thumbBlob = await encode(thumbnail);
 		release(thumbnail);
 		thumbnail = null;
@@ -81,7 +81,7 @@ export function prepareCapture(photo, now) {
 
 async function prepareVariants({ displayBlob, thumbBlob }, metadata) {
 	try {
-		traceCamera('hash-start');
+		if (__DIAGNOSTICS__) traceCamera('hash-start');
 		const contentHash = await hashDisplayBlob(displayBlob);
 		const { originalFilename, photoDate, importedAt } = metadata;
 		return {

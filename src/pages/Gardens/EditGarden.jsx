@@ -165,15 +165,10 @@ export function GardenEditView({
 	);
 }
 
-function editFlags(fields, saved) {
-	return {
-		dirty: Object.keys(fields).some(key => key === 'typeIds'
-			? fields.typeIds.join(',') !== saved.typeIds.join(',')
-			: fields[key] !== saved[key]),
-		subtitleDirty: fields.subtitle !== saved.subtitle,
-		photoDirty: fields.thumbnailMediaId !== saved.thumbnailMediaId,
-		hasPhoto: Boolean(fields.thumbnailMediaId),
-	};
+function isDirty(fields, saved) {
+	return Object.keys(fields).some(key => key === 'typeIds'
+		? fields.typeIds.join(',') !== saved.typeIds.join(',')
+		: fields[key] !== saved[key]);
 }
 
 const draftEvents = {
@@ -200,27 +195,36 @@ function GardenEditRecord({ id }) {
 	const session = useRef(null);
 	const latest = useRef(null);
 	const [draftStatus, setDraftStatus] = useState('');
-	const diagnostic = useRef({});
-	useEffect(() => {
-		traceCamera('editor-mount');
-		return () => traceCamera('editor-unmount', diagnostic.current.flags);
-	}, []);
+	const baseline = useRef(null);
+	const diagnostic = __DIAGNOSTICS__ ? useRef({}) : null;
+	// The build flag is constant for the lifetime of the application.
+	if (__DIAGNOSTICS__) {
+		useEffect(() => {
+			traceCamera('editor-mount');
+			return () => traceCamera('editor-unmount', diagnostic.current.flags);
+		}, []);
+
+		useEffect(() => {
+			const previous = diagnostic.current;
+			if (!fields || !previous.saved) return;
+			const flags = {
+				dirty: isDirty(fields, previous.saved),
+				subtitleDirty: fields.subtitle !== previous.saved.subtitle,
+				photoDirty: fields.thumbnailMediaId !== previous.saved.thumbnailMediaId,
+				hasPhoto: Boolean(fields.thumbnailMediaId),
+			};
+			if (flags.dirty !== previous.flags?.dirty || flags.subtitleDirty !== previous.flags?.subtitleDirty) {
+				traceCamera('editor-dirty', flags);
+			}
+			if (previous.photo !== fields.thumbnailMediaId) traceCamera('editor-photo', flags);
+			previous.flags = flags;
+			previous.photo = fields.thumbnailMediaId;
+		}, [fields]);
+	}
 
 	useEffect(() => {
-		const previous = diagnostic.current;
-		if (!fields || !previous.saved) return;
-		const flags = editFlags(fields, previous.saved);
-		if (flags.dirty !== previous.flags?.dirty || flags.subtitleDirty !== previous.flags?.subtitleDirty) {
-			traceCamera('editor-dirty', flags);
-		}
-		if (previous.photo !== fields.thumbnailMediaId) traceCamera('editor-photo', flags);
-		previous.flags = flags;
-		previous.photo = fields.thumbnailMediaId;
-	}, [fields]);
-
-	useEffect(() => {
-		const previous = diagnostic.current;
-		traceCamera('editor-init', {
+		const previous = diagnostic?.current;
+		if (__DIAGNOSTICS__) traceCamera('editor-init', {
 			...previous.flags, retry: attempt > 0, replacing: Boolean(previous.saved),
 			workspaceChanged: Boolean(previous.workspace && previous.workspace !== workspace),
 		});
@@ -233,21 +237,22 @@ function GardenEditRecord({ id }) {
 		setDraftStatus('');
 		setState({ status: 'loading' });
 		void loadGardenEdit(workspace, id).then((result) => {
-			if (!active) return traceCamera('editor-load-abandoned');
+			if (!active) return __DIAGNOSTICS__ ? traceCamera('editor-load-abandoned') : undefined;
 			setState(result);
 			if (result.status === 'ready') {
 				const saved = gardenEditFields(result.garden);
-				traceCamera('editor-loaded', {
+				if (__DIAGNOSTICS__) traceCamera('editor-loaded', {
 					...previous.flags, replacing: Boolean(previous.saved),
 					hasPhoto: Boolean(saved.thumbnailMediaId), samePhoto: previous.photo === saved.thumbnailMediaId,
 					readOnly: result.garden.isClosed || result.garden.status === 'archived',
 				});
-				diagnostic.current = { saved, workspace, photo: saved.thumbnailMediaId };
-				traceCamera('draft-' + result.recovery);
+				baseline.current = saved;
+				if (__DIAGNOSTICS__) diagnostic.current = { saved, workspace, photo: saved.thumbnailMediaId };
+				if (__DIAGNOSTICS__) traceCamera('draft-' + result.recovery);
 				session.current = createGardenEditSession({
 					repository: repositories.gardens, garden: result.garden, initialDraft: result.draft,
 					onStatus(status, error) {
-						traceCamera(draftEvents[status]);
+						if (__DIAGNOSTICS__) traceCamera(draftEvents[status]);
 						if (!active) return;
 						setDraftStatus(status);
 						if (status === 'all-saved') setState(current => ({ ...current, recovery: 'none', draft: null }));
@@ -258,8 +263,8 @@ function GardenEditRecord({ id }) {
 				latest.current = result.recovery === 'recovered' ? result.draft.fields : saved;
 				setFields(latest.current);
 			} else {
-				traceCamera('editor-load-failed');
-				if (result.status === 'error') traceCamera('draft-load-failed');
+				if (__DIAGNOSTICS__) traceCamera('editor-load-failed');
+				if (__DIAGNOSTICS__ && result.status === 'error') traceCamera('draft-load-failed');
 			}
 		});
 		setForceReadOnly(false);
@@ -278,7 +283,7 @@ function GardenEditRecord({ id }) {
 		const next = { ...latest.current, [field]: value };
 		latest.current = next;
 		setFields(next);
-		session.current.change(next, editFlags(next, diagnostic.current.saved).dirty, field === 'thumbnailMediaId');
+		session.current.change(next, isDirty(next, baseline.current), field === 'thumbnailMediaId');
 		setErrors((current) => ({ ...current, [field]: undefined }));
 		setMessage('');
 	}
@@ -295,7 +300,7 @@ function GardenEditRecord({ id }) {
 			return;
 		}
 
-		traceCamera('editor-save');
+		if (__DIAGNOSTICS__) traceCamera('editor-save');
 		submitting.current = true;
 		setSaving(true);
 		setErrors({});
@@ -307,8 +312,8 @@ function GardenEditRecord({ id }) {
 				setMessage('This Garden is no longer available. Your entries have not been saved.');
 				return;
 			}
-			traceCamera('editor-saved');
-			if (edit.draft) traceCamera('draft-cleared');
+			if (__DIAGNOSTICS__) traceCamera('editor-saved');
+			if (__DIAGNOSTICS__ && edit.draft) traceCamera('draft-cleared');
 			route(`/gardens/${id}`, true);
 		} catch (error) {
 			setErrors(error?.field ? { [error.field]: error.message } : {});
@@ -326,17 +331,17 @@ function GardenEditRecord({ id }) {
 
 	async function cancel() {
 		if (submitting.current) return;
-		traceCamera('editor-cancel');
+		if (__DIAGNOSTICS__) traceCamera('editor-cancel');
 		submitting.current = true;
 		setSaving(true);
 		try {
 			if (!readOnly) {
 				await session.current.discard();
-				traceCamera('draft-discarded');
+				if (__DIAGNOSTICS__) traceCamera('draft-discarded');
 			}
 			route(`/gardens/${id}`);
 		} catch (error) {
-			traceCamera('draft-error');
+			if (__DIAGNOSTICS__) traceCamera('draft-error');
 			setMessage(error instanceof ValidationError ? error.message : 'Could not discard unfinished edits. Please try again.');
 		} finally {
 			submitting.current = false;
@@ -363,7 +368,7 @@ function GardenEditRecord({ id }) {
 			<GardenVisualIdentity
 				onProcessing={setProcessing}
 				onBeforeOpen={() => {
-					traceCamera('draft-checkpoint');
+					if (__DIAGNOSTICS__) traceCamera('draft-checkpoint');
 					void session.current.checkpoint();
 				}}
 				fields={fields}

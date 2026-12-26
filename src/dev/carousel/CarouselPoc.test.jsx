@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const harness = vi.hoisted(() => ({
@@ -70,7 +71,8 @@ describe('Carousel proof-of-concept content', () => {
 	it('uses eight existing public sample-image URLs and varied prototype content', () => {
 		expect(gallerySamples).toHaveLength(8);
 		for (const image of gallerySamples) {
-			expect(image.src).toMatch(/^\/assets\/temp\/stock-images\/.+\.jpg$/);
+			expect(image.src).toMatch(/^\/src\/dev\/carousel\/images\/.+\.jpg$/);
+			expect(existsSync('.' + image.src)).toBe(true);
 			expect(image.alt.length).toBeGreaterThan(0);
 		}
 		expect(new Set(gallerySamples.map(({ fit }) => fit))).toEqual(new Set(['cover', 'contain']));

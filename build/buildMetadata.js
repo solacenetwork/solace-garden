@@ -35,6 +35,7 @@ export function readApplicationVersion(packageJsonUrl = PACKAGE_JSON_URL) {
 }
 
 export function generateBuildMetadata({
+	configuration = 'production',
 	version = readApplicationVersion(),
 	now = new Date(),
 	randomBytesFn = randomBytes,
@@ -50,6 +51,7 @@ export function generateBuildMetadata({
 
 	return Object.freeze({
 		version,
+		configuration,
 		buildId: `${timestamp}-${suffix}`,
 		builtAt,
 		gitCommit: gitSource.gitCommit,
@@ -60,6 +62,7 @@ export function generateBuildMetadata({
 export function createDevelopmentBuildMetadata(version = readApplicationVersion()) {
 	return Object.freeze({
 		version,
+		configuration: 'development',
 		buildId: 'development',
 		builtAt: null,
 		gitCommit: null,

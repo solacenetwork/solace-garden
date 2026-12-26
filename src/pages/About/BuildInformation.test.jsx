@@ -19,7 +19,7 @@ import { getBuildInfo } from '../../buildInfo.js';
 import { checkBuildFreshness } from '../../services/buildFreshness.js';
 import { inspectServiceWorkerState } from '../../services/serviceWorkerDiagnostics.js';
 import { BuildInformation, formatBuildDiagnostics } from './BuildInformation.jsx';
-const running = { version: '0.0.3-alpha', buildId: '20261130-215050-8fe3d468', builtAt: '2026-11-30T21:50:50.290Z', gitCommit: 'a'.repeat(40), gitDirty: false };
+const running = { version: '0.0.3-alpha', configuration: 'production', buildId: '20261130-215050-8fe3d468', builtAt: '2026-11-30T21:50:50.290Z', gitCommit: 'a'.repeat(40), gitDirty: false };
 const active = { supported: true, registrationStatus: 'present', active: true, controlling: true, waiting: false, installing: false };
 function nodes(node) { return !node || typeof node !== 'object' ? [] : Array.isArray(node) ? node.flatMap(nodes) : [node, ...nodes(node.props?.children)]; }
 function render() { h.cursor = 0; return nodes(BuildInformation()); }
@@ -39,7 +39,7 @@ describe('About build diagnostics', () => {
 		for (const value of [running.buildId, running.gitCommit, 'UTC', `Working tree: ${label}`]) expect(text).toContain(value);
 	});
 	it('identifies development and unavailable metadata', () => {
-		expect(formatBuildDiagnostics({ ...running, buildId: 'development', builtAt: null, gitCommit: null }, { status: 'development' }, active)).toContain('Build type: Development build');
+		expect(formatBuildDiagnostics({ ...running, configuration: 'development', buildId: 'development', builtAt: null, gitCommit: null }, { status: 'development' }, active)).toContain('Build type: Development build');
 		expect(formatBuildDiagnostics({ ...running, gitCommit: null }, { status: 'unknown' }, active)).toContain('Git commit: Unavailable');
 	});
 	it.each(['older-build-running', 'newer-build-running', 'different-build'])('shows verified deployed identity for %s', status => {
@@ -92,7 +92,7 @@ describe('About build diagnostics', () => {
 		const snapshot = [...h.slots]; worker.resolve(active); await flush(); expect(h.slots).toEqual(snapshot);
 	});
 	it('refreshes development diagnostics with development identity', async () => {
-		getBuildInfo.mockReturnValue({ ...running, buildId: 'development', builtAt: null });
+		getBuildInfo.mockReturnValue({ ...running, configuration: 'development', buildId: 'development', builtAt: null });
 		checkBuildFreshness.mockResolvedValue({ status: 'development', checkedAt: null });
 		render(); h.effects[0](); await flush();
 		expect(field().value).toContain('Status: Development');

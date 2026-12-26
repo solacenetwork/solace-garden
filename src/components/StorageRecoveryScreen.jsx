@@ -133,7 +133,7 @@ export function StorageRecoveryScreen({ recovery, onReady }) {
 				switched = true;
 			}
 			onProgress('restart');
-			traceCamera('reload-recovery');
+			if (__DIAGNOSTICS__) traceCamera('reload-recovery');
 			globalThis.location.reload();
 			restarting = true;
 		} catch (cause) {

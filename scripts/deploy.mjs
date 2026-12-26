@@ -7,9 +7,9 @@ import { fileURLToPath } from 'node:url';
 import { validateProductionBuildInfo } from '../src/buildMetadataValidation.js';
 
 export const HELP = `SOLACE Garden — Deployment Preparation
-Usage: npm run deploy [-- --dry-run | --help]
+Usage: npm run deploy or npm run deploy:diagnostic [-- --dry-run | --help]
 
-Requires an accepted production dist/ built from the current clean source HEAD
+Requires an accepted production dist/ (diagnostic uses dist-diagnostic/) built from the current clean source HEAD
 and package version. Commit and push source before building; remote state is
 not checked. Clone solacenetwork/solace-garden-www as a sibling of solace-garden.
 The destination must be clean, with the expected origin (an empty clone is OK).
@@ -17,7 +17,7 @@ The destination must be clean, with the expected origin (an empty clone is OK).
 --dry-run  Validate and list changes without writing files or staging copies.
 --help     Show this help.
 
-Synchronizes existing dist/ including hidden files, removes obsolete files,
+Synchronizes the selected directory including hidden files, removes obsolete files,
 preserves .git, and verifies SHA-256 inventories. Never builds or publishes.
 Review destination changes in GitHub Desktop, then manually commit and push.
 Hostinger auto-deployment requires separate configuration. Build once, test
@@ -92,12 +92,12 @@ function validateGitRoot(root, execFile) {
 	requireCondition(git(root, ['rev-parse', '--show-toplevel'], execFile).trim() === root, `Git top-level does not match ${root}`);
 }
 
-function preflight(source, destination, io, execFile) {
+function preflight(source, destination, io, execFile, diagnostic) {
 	realDirectory(source, io);
 	requireCondition(basename(source) === 'solace-garden', 'Expected application directory solace-garden.');
 	const pkg = JSON.parse(io.readFileSync(join(source, 'package.json'), 'utf8'));
 	requireCondition(pkg.name === 'solace-garden', 'Source package must identify solace-garden.');
-	const dist = join(source, 'dist');
+	const dist = join(source, diagnostic ? 'dist-diagnostic' : 'dist');
 	realDirectory(dist, io);
 	const artifact = inventory(dist, { io });
 	for (const name of ['index.html', 'build-info.json', 'manifest.webmanifest', 'sw.js', '.htaccess']) {
@@ -109,6 +109,7 @@ function preflight(source, destination, io, execFile) {
 	} catch (error) {
 		throw new Error(`Invalid production build-info.json (${error.code ?? 'malformed JSON'}). Explicitly build and accept a replacement artifact.`);
 	}
+	requireCondition(metadata.configuration === (diagnostic ? 'diagnostic' : 'production'), 'Wrong build configuration for this deployment command.');
 	requireCondition(metadata.gitCommit !== null && metadata.gitDirty === false, 'Build is dirty or has unknown Git provenance. Commit source, then explicitly build and accept a clean artifact.');
 	requireCondition(metadata.version === pkg.version, 'Build version differs from package.json. Explicitly build and accept a replacement artifact.');
 	validateGitRoot(source, execFile);
@@ -182,14 +183,16 @@ function clearContents(root, io) {
 }
 
 export function runDeploy({ argv = [], scriptUrl = import.meta.url, io = fs, execFile = execFileSync, log = console.log } = {}) {
+	const diagnostic = argv[0] === '--diagnostic';
+	if (diagnostic) argv = argv.slice(1);
 	requireCondition(argv.length === 0 || (argv.length === 1 && ['--dry-run', '--help'].includes(argv[0])), 'Unsupported arguments. Use --dry-run or --help.');
 	if (argv[0] === '--help') { log(HELP); return; }
 	const source = resolve(dirname(fileURLToPath(scriptUrl)), '..');
 	const destination = join(dirname(source), 'solace-garden-www');
-	const validated = preflight(source, destination, io, execFile);
+	const validated = preflight(source, destination, io, execFile, diagnostic);
 	const { dist, metadata, artifact, previous } = validated;
 	const plan = planChanges(artifact, previous);
-	log(`SOLACE Garden — Deployment Preparation\n\nSource:      ${dist}\nDestination: ${destination}\n\nVersion:     ${metadata.version}\nBuild ID:    ${metadata.buildId}\nGit commit:  ${metadata.gitCommit}\nGit status:  Clean\n\n[PASS] Production artifact validated\n[PASS] Source revision verified\n[PASS] Destination repository verified\n[PASS] Destination working tree clean`);
+	log(`SOLACE Garden — Deployment Preparation\n\nSource:      ${dist}\nDestination: ${destination}\n\nConfiguration: ${metadata.configuration}\nVersion:     ${metadata.version}\nBuild ID:    ${metadata.buildId}\nGit commit:  ${metadata.gitCommit}\nGit status:  Clean\n\n[PASS] Production artifact validated\n[PASS] Source revision verified\n[PASS] Destination repository verified\n[PASS] Destination working tree clean`);
 	log('\nSynchronization:');
 	for (const [label, names] of Object.entries(plan)) {
 		log(`  ${label}: ${names.length}`);
@@ -218,7 +221,7 @@ export function runDeploy({ argv = [], scriptUrl = import.meta.url, io = fs, exe
 			verify(stage, artifact, io);
 			copyTree(destination, backup, previous, io);
 			verify(backup, previous, io);
-			const current = preflight(source, destination, io, execFile);
+			const current = preflight(source, destination, io, execFile, diagnostic);
 			requireCondition(equalInventory(current.artifact, artifact) && equalInventory(current.previous, previous), 'Files changed during preparation. Retry after closing editors/build tools.');
 			mutated = true;
 			for (const name of plan.removed) io.unlinkSync(inside(destination, name));

@@ -71,13 +71,15 @@ export const pwaOptions = {
   },
 };
 
-export function createViteConfig({ command = 'serve', buildInfo } = {}) {
+export function createViteConfig({ command = 'serve', mode, buildInfo } = {}) {
+  const diagnostic = command === 'build' && mode === 'diagnostic';
+  const outDir = diagnostic ? 'dist-diagnostic' : 'dist';
   const runningBuildInfo = buildInfo ?? (
     command === 'build'
-      ? generateBuildMetadata()
+      ? generateBuildMetadata({ configuration: diagnostic ? 'diagnostic' : 'production' })
       : createDevelopmentBuildMetadata()
   );
-  const plugins = [preact(), VitePWA(pwaOptions)];
+  const plugins = [preact(), VitePWA({ ...pwaOptions, outDir })];
 
   if (command === 'build') {
     // Vite hashes these files. The upstream query would miss Workbox's exact URL.
@@ -92,7 +94,9 @@ export function createViteConfig({ command = 'serve', buildInfo } = {}) {
   }
 
   return {
+    build: { outDir },
     define: {
+      __DIAGNOSTICS__: command === 'serve' || diagnostic,
       __SOLACE_BUILD_INFO__: JSON.stringify(runningBuildInfo),
     },
     plugins,

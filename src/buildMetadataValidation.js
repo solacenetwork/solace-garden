@@ -1,5 +1,6 @@
 export const REQUIRED_PROPERTIES = Object.freeze([
 	'version',
+	'configuration',
 	'buildId',
 	'builtAt',
 	'gitCommit',
@@ -43,6 +44,7 @@ export function validateProductionBuildInfo(value) {
 	if (typeof value.buildId !== 'string' || !BUILD_ID_PATTERN.test(value.buildId)) {
 		failValidation(value.buildId === 'development' ? 'development-metadata' : 'invalid-build-id');
 	}
+	if (!['production', 'diagnostic'].includes(value.configuration)) failValidation('invalid-configuration');
 	if (typeof value.builtAt !== 'string' || !UTC_TIMESTAMP_PATTERN.test(value.builtAt)) {
 		failValidation('invalid-built-at');
 	}

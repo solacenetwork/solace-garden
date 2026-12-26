@@ -3,6 +3,17 @@ import { createViteConfig, pwaOptions } from './vite.config.js';
 import { readApplicationVersion } from './build/buildMetadata.js';
 
 describe('PWA build configuration', () => {
+	it.each([
+		['serve', 'development', 'dist', true],
+		['build', undefined, 'dist', false],
+		['build', 'production', 'dist', false],
+		['build', 'diagnostic', 'dist-diagnostic', true],
+	])('selects the tool boundary and output for %s mode %s', (command, mode, outDir, enabled) => {
+		const config = createViteConfig({ command, mode, buildInfo: {} });
+		expect(config.define.__DIAGNOSTICS__).toBe(enabled);
+		expect(config.build.outDir).toBe(outDir);
+	});
+
 	it('uses consent-based service worker updates', () => {
 		expect(pwaOptions.strategies).toBe('generateSW');
 		expect(pwaOptions.registerType).toBe('prompt');
@@ -62,6 +73,7 @@ describe('PWA build configuration', () => {
 	it('uses one production metadata object for the embedded and emitted representations', () => {
 		const buildInfo = {
 			version: '0.0.3-alpha',
+			configuration: 'production',
 			buildId: '20261130-191523-a8f32c91',
 			builtAt: '2026-11-30T19:15:23.000Z',
 			gitCommit: 'a'.repeat(40),
@@ -86,6 +98,7 @@ describe('PWA build configuration', () => {
 
 		expect(JSON.parse(config.define.__SOLACE_BUILD_INFO__)).toEqual({
 			version: readApplicationVersion(),
+			configuration: 'development',
 			buildId: 'development',
 			builtAt: null,
 			gitCommit: null,

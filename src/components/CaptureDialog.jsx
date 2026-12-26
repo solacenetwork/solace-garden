@@ -15,17 +15,19 @@ export function CaptureImage({ blob, alt }) {
 	return <img ref={image} class="capture-image" alt={alt} />;
 }
 
-export function CaptureDialog({ onUse, disabled, onBeforeOpen, onNative, onFile, DiagnosticReview }) {
+export function CaptureDialog(props) {
+	const { onUse, disabled, onBeforeOpen, onNative, onFile } = props;
+	const DiagnosticReview = __DIAGNOSTICS__ && props.DiagnosticReview;
 	const video = useRef(null);
 	const attempt = useRef(null);
 	const [state, setState] = useState(null);
-	const [status, setStatus] = useState('');
+	const [status, setStatus] = __DIAGNOSTICS__ ? useState('') : [];
 
 	function start() {
 		if (disabled) return;
 		if (!attempt.current) onBeforeOpen?.();
 		if (attempt.current) {
-			traceCamera('capture-retake');
+			if (__DIAGNOSTICS__) traceCamera('capture-retake');
 			attempt.current.cancel();
 		}
 		attempt.current = cameraAttempt(video.current, setState);
@@ -36,7 +38,7 @@ export function CaptureDialog({ onUse, disabled, onBeforeOpen, onNative, onFile,
 		if (!attempt.current) return;
 		const stopped = attempt.current.cancel();
 		attempt.current = null;
-		traceCamera(photo ? 'capture-use' : 'capture-cancel');
+		if (__DIAGNOSTICS__) traceCamera(photo ? 'capture-use' : 'capture-cancel');
 		if (DiagnosticReview) setStatus((photo ? 'Photo selected. ' : 'Cancelled. ') + stopped);
 		setState(null);
 		if (photo) onUse(photo);

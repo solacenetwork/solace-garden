@@ -14,7 +14,7 @@ export function PwaUpdateNotice() {
 
 		updateServiceWorker.current = registerSW({
 			onNeedReload() {
-				traceCamera('reload-update');
+				if (__DIAGNOSTICS__) traceCamera('reload-update');
 				globalThis.location.reload();
 			},
 			onNeedRefresh() {

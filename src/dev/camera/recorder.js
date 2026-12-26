@@ -5,7 +5,7 @@ const key = 'solace-garden.camera-log.v1';
 const enabledKey = key + '.enabled';
 const limit = 250;
 // Only fixed event names and boolean observations cross the diagnostic boundary.
-const events = new Set(`
+const events = __DIAGNOSTICS__ && new Set(`
 	recording-start recording-stop startup visibilitychange pagehide pageshow freeze resume
 	reload-persisted reload-update reload-backup reload-recovery session-init session-ready session-recovery session-close session-replaced
 	editor-mount editor-unmount editor-init editor-loaded editor-load-failed editor-load-abandoned
@@ -22,7 +22,7 @@ const events = new Set(`
 `.trim().split(/\s+/));
 const flags = ['hidden', 'persisted', 'discarded', 'dirty', 'subtitleDirty', 'photoDirty', 'hasPhoto',
 	'replacing', 'samePhoto', 'pending', 'camera', 'readOnly', 'retry', 'workspaceChanged', 'closed'];
-const failureReasons = new Set([
+const failureReasons = __DIAGNOSTICS__ && new Set([
 	'cancelled', 'busy', 'unsupported-format', 'animated-image', 'source-too-large', 'decode-failed',
 	'read-failed', 'display-draw-failed', 'display-encode-failed', 'thumbnail-draw-failed',
 	'thumbnail-encode-failed', 'hash-failed', 'invalid-filename', 'storage-unavailable',
@@ -128,5 +128,5 @@ export function createRecorder() {
 	};
 }
 
-export const cameraRecorder = createRecorder();
-export const traceCamera = cameraRecorder.log;
+export const cameraRecorder = __DIAGNOSTICS__ ? createRecorder() : null;
+export const traceCamera = cameraRecorder?.log;

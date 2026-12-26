@@ -8,6 +8,7 @@ describe('running build information', () => {
 
 		expect(buildInfo).toEqual({
 			version: readApplicationVersion(),
+			configuration: 'development',
 			buildId: 'development',
 			builtAt: null,
 			gitCommit: null,

@@ -258,7 +258,7 @@ export function GardenVisualIdentity({
 						<span class="garden-create__accordion-title">Garden Image</span>
 						<span class="garden-create__accordion-preview">
 							{fields.thumbnailMediaId
-								? <PhotoThumbnail mediaId={fields.thumbnailMediaId} diagnose alt="Selected photo" className="garden-image-preview" />
+								? <PhotoThumbnail mediaId={fields.thumbnailMediaId} {...(__DIAGNOSTICS__ && { diagnose: true })} alt="Selected photo" className="garden-image-preview" />
 								: 'Choose image'}
 						</span>
 						<i class="accordion-icon bi bi-chevron-down" aria-hidden="true"></i>

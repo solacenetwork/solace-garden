@@ -158,7 +158,7 @@ function drawable(bitmap, orientation) {
 export async function withPhotoInput(file, consume, now = new Date()) {
 	let input;
 	try {
-		traceCamera('read-start');
+		if (__DIAGNOSTICS__) traceCamera('read-start');
 		input = await prepare(file);
 	} catch {
 		return { status: 'failed', reason: 'read-failed' };
@@ -166,7 +166,7 @@ export async function withPhotoInput(file, consume, now = new Date()) {
 	if (input.status) return input;
 	let bitmap;
 	try {
-		traceCamera('decode-start');
+		if (__DIAGNOSTICS__) traceCamera('decode-start');
 		bitmap = await createImageBitmap(input.blob);
 	} catch {
 		return { status: 'failed', reason: 'decode-failed' };

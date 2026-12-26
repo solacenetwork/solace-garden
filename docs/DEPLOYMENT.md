@@ -5,6 +5,15 @@ publication. It uses built-in Node modules only and never builds, stages Git
 changes, commits, pushes, pulls, contacts a server or configures hosting.
 Use the project's supported Node runtime (Node 24 is used for verification).
 
+| Configuration | Build and verify | Output | Prepare deployment |
+| --- | --- | --- | --- |
+| Normal (default) | `npm run build` | `dist/` | `npm run deploy` |
+| Diagnostic | `npm run build:diagnostic` | `dist-diagnostic/` | `npm run deploy:diagnostic` |
+
+Both commands target the same sibling repository and site. Diagnostic deployment exposes the three investigation tools to visitors. Use it only for an intentional investigation. Return to the normal procedure afterward. Each command checks the selected directory's configuration before synchronization. Neither falls back to the other directory. Both support `-- --dry-run` and `-- --help`.
+
+Preview diagnostics with `npm run preview -- --outDir dist-diagnostic`. Check the Diagnostic Build badge on About and compare the running build ID with the selected artifact. An installed PWA may still run the previous build until its update is accepted.
+
 The script resolves paths from its own location, independently of the current
 working directory. Paths cannot be configured through arguments or environment
 variables. Clone the private deployment repository before use:
@@ -13,7 +22,8 @@ variables. Clone the private deployment repository before use:
 solacenetwork/
 ├── solace-garden/
 │   ├── scripts/deploy.mjs
-│   └── dist/
+│   ├── dist/
+│   └── dist-diagnostic/
 └── solace-garden-www/
     └── .git/
 ```
@@ -33,14 +43,14 @@ validation, Git, filesystem, integrity or cleanup errors exit nonzero.
 ## Accepted artifact and repository checks
 
 The source must be the real `solace-garden` application directory and its Git
-working-tree root. `dist/` must be a real directory. Required regular files are
+working-tree root. The selected output directory must be a real directory. Required regular files are
 `index.html`, `build-info.json`, `manifest.webmanifest`, `sw.js` and `.htaccess`.
 HTML asset references (including generated JavaScript and CSS), the generated
 Workbox runtime and service-worker precache references, and manifest icons must resolve to artifact files;
 no hashed filename is hardcoded.
 
 The browser freshness service and deployment script share the current metadata
-validator. All five properties are required: nonempty version, production build
+validator. All six properties are required, including `configuration` (`production` or `diagnostic`), nonempty version, production build
 ID `YYYYMMDD-HHMMSS-<8 lowercase hex>`, real millisecond UTC timestamp consistent
 with the ID, full lowercase Git SHA or null, and boolean dirty state or null.
 Deployment additionally requires a full SHA, `gitDirty === false`, successful

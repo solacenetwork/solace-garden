@@ -300,7 +300,7 @@ async function initialize(options, access, locks) {
 		function close() {
 			gardenDatabase.close();
 			access.close();
-			traceCamera('session-close');
+			if (__DIAGNOSTICS__) traceCamera('session-close');
 		}
 
 		return {
@@ -336,7 +336,7 @@ async function initialize(options, access, locks) {
 						} finally {
 							if (!gardenDatabase.isOpen()) {
 								access.close();
-								traceCamera('session-close');
+								if (__DIAGNOSTICS__) traceCamera('session-close');
 							}
 						}
 					}, close);

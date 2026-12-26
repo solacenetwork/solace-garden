@@ -11,12 +11,12 @@ function acquisitionError(name) {
 	switch (name) {
 		case 'NotAllowedError':
 		case 'SecurityError':
-			return ['capture-denied', 'Camera access blocked. Check site and browser permissions, then retry.'];
+			return [__DIAGNOSTICS__ && 'capture-denied', 'Camera access blocked. Check site and browser permissions, then retry.'];
 		case 'NotFoundError':
 		case 'OverconstrainedError':
-			return ['capture-unavailable', 'No suitable camera found. Check that a camera is connected and enabled.'];
+			return [__DIAGNOSTICS__ && 'capture-unavailable', 'No suitable camera found. Check that a camera is connected and enabled.'];
 		default:
-			return ['capture-error', 'Camera could not start. Close other camera apps and retry.'];
+			return [__DIAGNOSTICS__ && 'capture-error', 'Camera could not start. Close other camera apps and retry.'];
 	}
 }
 
@@ -24,7 +24,8 @@ function acquisitionError(name) {
 export function cameraAttempt(video, update) {
 	let stream;
 	let cancelled = false;
-	let stopped = '';
+	let stopped = false;
+	let shutdownMessage = '';
 
 	function stop() {
 		if (!stream) return;
@@ -36,26 +37,29 @@ export function cameraAttempt(video, update) {
 		}
 		if (video.srcObject === stream) video.srcObject = null;
 		stream = null;
-		const closed = tracks.every(track => track.readyState === 'ended');
-		stopped = closed ? 'Camera tracks stopped.' : 'Track shutdown unconfirmed.';
-		traceCamera('capture-stopped', { closed });
+		stopped = true;
+		if (__DIAGNOSTICS__) {
+			const closed = tracks.every(track => track.readyState === 'ended');
+			shutdownMessage = closed ? 'Camera tracks stopped.' : 'Track shutdown unconfirmed.';
+			traceCamera('capture-stopped', { closed });
+		}
 	}
 
 	function fail(event, error, reason) {
 		stop();
-		traceCamera(event, { reason });
-		update({ error, stopped });
+		if (__DIAGNOSTICS__) traceCamera(event, { reason });
+		update({ error, stopped: shutdownMessage });
 	}
 
 	function ended() {
-		fail('capture-ended', 'Camera stream interrupted. Retry to reconnect.');
+		fail(__DIAGNOSTICS__ && 'capture-ended', 'Camera stream interrupted. Retry to reconnect.');
 	}
 
 	async function start() {
-		traceCamera('capture-request');
+		if (__DIAGNOSTICS__) traceCamera('capture-request');
 		update({ message: 'Waiting for camera access…' });
 		if (!navigator.mediaDevices?.getUserMedia) {
-			fail('capture-unsupported', 'Camera access requires HTTPS and a supported browser.');
+			fail(__DIAGNOSTICS__ && 'capture-unsupported', 'Camera access requires HTTPS and a supported browser.');
 			return;
 		}
 		try {
@@ -68,7 +72,7 @@ export function cameraAttempt(video, update) {
 			video.srcObject = stream;
 			await video.play();
 			if (!stream) return;
-			traceCamera('capture-live');
+			if (__DIAGNOSTICS__) traceCamera('capture-live');
 			update({ live: true, message: 'Camera active.' });
 		} catch (error) {
 			if (!cancelled && !stopped) fail(...acquisitionError(error.name));
@@ -78,7 +82,7 @@ export function cameraAttempt(video, update) {
 	async function capture() {
 		if (!stream || cancelled) return;
 		const capturedAt = Date.now();
-		const startTime = performance.now();
+		const startTime = __DIAGNOSTICS__ && performance.now();
 		const source = { width: video.videoWidth, height: video.videoHeight };
 		const display = dimensions(source, 1920);
 		let canvas;
@@ -88,21 +92,21 @@ export function cameraAttempt(video, update) {
 			draw(canvas, video, display.width, display.height);
 		} catch {
 			if (canvas) canvas.width = canvas.height = 0;
-			fail('capture-failed', 'Could not copy the video frame. Retry when the preview is visible.', 'display-draw-failed');
+			fail(__DIAGNOSTICS__ && 'capture-failed', 'Could not copy the video frame. Retry when the preview is visible.', 'display-draw-failed');
 			return;
 		}
 		stop();
-		traceCamera('capture-frame');
-		update({ message: 'Processing photo…', stopped });
+		if (__DIAGNOSTICS__) traceCamera('capture-frame');
+		update({ message: 'Processing photo…', stopped: shutdownMessage });
 		const result = await encodePhotoVariants(canvas);
 		if (cancelled) return;
 		if (result.status === 'failed') {
-			fail('capture-failed', 'Could not process this photo. Try another browser.', result.reason);
+			fail(__DIAGNOSTICS__ && 'capture-failed', 'Could not process this photo. Try another browser.', result.reason);
 			return;
 		}
-		const duration = Math.round(performance.now() - startTime);
-		traceCamera('capture-ready');
-		update({ stopped, photo: { ...result, capturedAt, source, display, thumb: dimensions(display, 256), duration } });
+		const review = __DIAGNOSTICS__ && { source, thumb: dimensions(display, 256), duration: Math.round(performance.now() - startTime) };
+		if (__DIAGNOSTICS__) traceCamera('capture-ready');
+		update({ stopped: shutdownMessage, photo: { ...result, capturedAt, display, ...review } });
 	}
 
 	return {
@@ -110,7 +114,7 @@ export function cameraAttempt(video, update) {
 		cancel() {
 			cancelled = true;
 			stop();
-			return stopped;
+			return shutdownMessage;
 		},
 	};
 }

@@ -11,6 +11,7 @@ import {
 
 const RUNNING = Object.freeze({
 	version: '0.0.3-alpha',
+	configuration: 'production',
 	buildId: '20261130-215050-8fe3d468',
 	builtAt: '2026-11-30T21:50:50.290Z',
 	gitCommit: '751e03fb6dd2b7e3fa6538d9f6dff6e9de59790f',
@@ -59,13 +60,14 @@ describe('production build metadata validation', () => {
 		[{ ...RUNNING, builtAt: '2026-11-30T21:50:51.290Z' }, 'inconsistent-build-timestamp'],
 		[{ ...RUNNING, gitCommit: 'A'.repeat(40) }, 'invalid-git-commit'],
 		[{ ...RUNNING, gitCommit: 'a'.repeat(39) }, 'invalid-git-commit'],
+		[{ ...RUNNING, configuration: 'preview' }, 'invalid-configuration'],
 		[{ ...RUNNING, gitDirty: 0 }, 'invalid-git-dirty'],
-		[{ ...RUNNING, buildId: 'development', builtAt: null }, 'development-metadata'],
+		[{ ...RUNNING, configuration: 'development', buildId: 'development', builtAt: null }, 'development-metadata'],
 	])('rejects invalid metadata %#', (metadata, code) => {
 		expect(() => validateProductionBuildInfo(metadata)).toThrow(expect.objectContaining({ code }));
 	});
 
-	it.each(['version', 'buildId', 'builtAt', 'gitCommit', 'gitDirty'])('requires %s', (property) => {
+	it.each(['version', 'configuration', 'buildId', 'builtAt', 'gitCommit', 'gitDirty'])('requires %s', (property) => {
 		const metadata = { ...RUNNING };
 		delete metadata[property];
 		expect(() => validateProductionBuildInfo(metadata))
@@ -87,6 +89,7 @@ describe('build freshness comparison', () => {
 
 	it.each([
 		['version', '0.0.4-alpha'],
+		['configuration', 'diagnostic'],
 		['builtAt', '2026-11-30T21:50:50.291Z'],
 		['gitCommit', null],
 		['gitDirty', true],
@@ -109,7 +112,7 @@ describe('build freshness comparison', () => {
 	});
 
 	it('does not compare development metadata', () => {
-		const development = { version: RUNNING.version, buildId: 'development', builtAt: null, gitCommit: null, gitDirty: null };
+		const development = { version: RUNNING.version, configuration: 'development', buildId: 'development', builtAt: null, gitCommit: null, gitDirty: null };
 		expect(compareBuildFreshness(development, RUNNING).status).toBe(BUILD_FRESHNESS_STATUS.DEVELOPMENT);
 	});
 });
@@ -180,7 +183,7 @@ describe('deployed build network check', () => {
 
 	it('does not fetch in development mode', async () => {
 		const fetchFn = vi.fn();
-		const development = { version: RUNNING.version, buildId: 'development', builtAt: null, gitCommit: null, gitDirty: null };
+		const development = { version: RUNNING.version, configuration: 'development', buildId: 'development', builtAt: null, gitCommit: null, gitDirty: null };
 		await expect(checkBuildFreshness({ runningBuildInfo: development, production: false, fetchFn }))
 			.resolves.toMatchObject({ status: BUILD_FRESHNESS_STATUS.DEVELOPMENT, checkedAt: null });
 		expect(fetchFn).not.toHaveBeenCalled();

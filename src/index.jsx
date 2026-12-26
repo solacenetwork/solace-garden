@@ -43,8 +43,10 @@ import './style.css';
 
 const pageComponents = {
 	home: Home,
-	'camera-diagnostics': CameraDiagnostics,
-	'capture-prototype': CapturePrototype,
+	...(__DIAGNOSTICS__ && {
+		'camera-diagnostics': CameraDiagnostics,
+		'capture-prototype': CapturePrototype,
+	}),
 	plants: Plants,
 	lists: Lists,
 	locations: Locations,
@@ -101,12 +103,15 @@ function AppShell() {
 	);
 }
 
+// The standalone index must load before Garden storage, outside the SPA router.
+const gardenScope = __DIAGNOSTICS__ ? /^(?!\/dev\/?(?:[?#]|$))/ : undefined;
+
 export function App({ storage, onReady }) {
 	return (
 		<>
 			{storage.status === 'recovery-required'
 				? <StorageRecoveryScreen recovery={storage} onReady={onReady} />
-				: <LocationProvider>
+				: <LocationProvider scope={gardenScope}>
 					<StorageProvider storage={storage}>
 						<InterfaceModeProvider>
 							<AppShell />
@@ -114,18 +119,28 @@ export function App({ storage, onReady }) {
 					</StorageProvider>
 				</LocationProvider>}
 			<PwaUpdateNotice />
-			<RecordingIndicator />
+			{__DIAGNOSTICS__ && <RecordingIndicator />}
 		</>
 	);
 }
 
+function ToolLink() {
+	return <nav class="container py-4"><a href="/dev/">Developer Tools</a></nav>;
+}
+
 async function startApplication() {
-	cameraRecorder.initialize(globalThis, getBuildInfo());
+	if (__DIAGNOSTICS__) cameraRecorder.initialize(globalThis, getBuildInfo());
 	const root = document.getElementById('app');
 
-	if (import.meta.env.DEV && globalThis.location?.pathname === WEBP_TEST_PATH) {
+	if (__DIAGNOSTICS__ && ['/dev', '/dev/'].includes(globalThis.location?.pathname)) {
+		const { DeveloperTools } = await import('./dev/DeveloperTools.jsx');
+		render(<><DeveloperTools /><RecordingIndicator /><PwaUpdateNotice /></>, root);
+		return;
+	}
+
+	if (__DIAGNOSTICS__ && globalThis.location?.pathname === WEBP_TEST_PATH) {
 		const { WebpTest } = await import('./dev/webptest/WebpTest.jsx');
-		render(<WebpTest />, root);
+		render(<><ToolLink /><WebpTest /><RecordingIndicator /><PwaUpdateNotice /></>, root);
 		return;
 	}
 
@@ -149,7 +164,7 @@ async function startApplication() {
 				alert(error.message);
 			}
 		}
-		render(<main class="container py-4"><button type="button" class="btn btn-primary" onClick={downloadOctet}>Download SGA (octet-stream)</button></main>, root);
+		render(<><ToolLink /><main class="container py-4"><button type="button" class="btn btn-primary" onClick={downloadOctet}>Download SGA (octet-stream)</button></main></>, root);
 		return;
 	}
 
@@ -158,7 +173,7 @@ async function startApplication() {
 		&& globalThis.location?.pathname === CAROUSEL_POC_PATH
 	) {
 		const { CarouselPoc } = await import('./dev/carousel/CarouselPoc.jsx');
-		render(<CarouselPoc />, root);
+		render(<><ToolLink /><CarouselPoc /></>, root);
 		return;
 	}
 
@@ -167,7 +182,7 @@ async function startApplication() {
 		&& globalThis.location?.pathname === HUBTEST_PATH
 	) {
 		const { HubTest } = await import('./dev/hubtest/HubTest.jsx');
-		render(<HubTest />, root);
+		render(<><ToolLink /><HubTest /></>, root);
 		return;
 	}
 
@@ -176,25 +191,25 @@ async function startApplication() {
 		&& globalThis.location?.pathname === WIZARD_PREVIEW_PATH
 	) {
 		const { WizardPreview } = await import('./dev/wizard/WizardPreview.jsx');
-		render(<WizardPreview />, root);
+		render(<><ToolLink /><WizardPreview /></>, root);
 		return;
 	}
 
 	const { initializeStorage } = await import('./storage/index.js');
-	traceCamera('session-init');
+	if (__DIAGNOSTICS__) traceCamera('session-init');
 	let storage = await initializeStorage();
-	traceCamera(storage.status === 'ready' ? 'session-ready' : 'session-recovery');
+	if (__DIAGNOSTICS__) traceCamera(storage.status === 'ready' ? 'session-ready' : 'session-recovery');
 	globalThis.addEventListener('pagehide', () => storage.close?.(), { once: true });
 	globalThis.addEventListener('pageshow', event => {
 		if (event.persisted) {
-			traceCamera('reload-persisted');
+			if (__DIAGNOSTICS__) traceCamera('reload-persisted');
 			globalThis.location.reload();
 		}
 	});
 
 	if (import.meta.env.DEV && globalThis.location?.pathname === ARCHIVE_TEST_PATH) {
 		const { ArchiveTest } = await import('./dev/archivetest/ArchiveTest.jsx');
-		render(<StorageProvider storage={storage}><ArchiveTest /></StorageProvider>, root);
+		render(<><ToolLink /><StorageProvider storage={storage}><ArchiveTest /></StorageProvider></>, root);
 		return;
 	}
 
@@ -202,7 +217,7 @@ async function startApplication() {
 		function showWelcome(fresh) {
 			factoryResetStartup();
 			storage = fresh;
-			traceCamera('session-replaced');
+			if (__DIAGNOSTICS__) traceCamera('session-replaced');
 			render(<App storage={storage} />, root);
 		}
 		render(<App storage={storage} onReady={showWelcome} />, root);

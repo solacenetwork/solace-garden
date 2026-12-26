@@ -42,6 +42,7 @@ describe('secondary information pages', () => {
 		expect(tree.props['aria-labelledby']).toBe('about-title');
 		expect(buildInformation).toHaveLength(1);
 		expect(links.map(({ props }) => props.href)).toEqual([
+			'/dev/',
 			'https://solace.network',
 			'https://github.com/solacenetwork/solace-garden',
 		]);
