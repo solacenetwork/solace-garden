@@ -585,3 +585,14 @@ Vitest covers container limits, batch accounting, cancellation, quota errors and
 - On the S22 and desktop, import single photos and large mixed batches offline. Check orientation, true 64 MP boundaries, corrupt files, peak memory, processing time as the gallery grows and responsiveness during cancellation.
 - Reselect the batch, verify stored IDs and metadata, cancel an editor and check that no draft associations were published. Reload offline and confirm completed imports persist.
 - Race two tabs and an installed PWA near both limits. While decoding, verify Garden edits, navigation, usage reads and reconciliation remain available. Confirm a second import, save, deletion or limit change is blocked until the batch exits. Check lock release after cancellation and failed writes. Test intermittent estimate outages after a successful reading. Check real Web Locks, estimate lag, unavailable estimates, quota exhaustion, partial writes, interruption and retry. Check the 80% warning, device limit persistence through Garden restore and retained-pair accounting.
+
+## 8J2D.2.7 camera acceptance
+
+**Complete — December 26, 2026.** CAP-01 through CAP-08 accepted for the [Garden Image camera](MANUAL_ACCEPTANCE.md#8j2d27-production-garden-image-camera). CAP-01–03 established prototype feasibility. CAP-04–08 exercised production build `0.0.4-alpha+20261224-174112-e7dda366`.
+
+- Galaxy S22 in Vivaldi — direct replacement and subtitle save, retake, cancellation, draft recovery, permission denial and retry, and file selection passed.
+- Native camera limitation on the S22 — one of three external camera attempts returned a photo. On the other two, Garden restarted before receiving the file. Both drafts recovered the edits made before launch. Prefer in-app capture. Choose Photo remains available when permission is blocked.
+- Installed S22 PWA — offline Quick Start creation, portrait and landscape previews, capture, persistence across relaunch and return online passed.
+- Samsung SM-T397U (Android 9, Vivaldi) — both captures released their tracks. Processing took 2,560 ms and 2,173 ms with visible feedback. Only the accepted retake was imported. The replacement and subtitle saved together and the draft cleared.
+
+Carry CAP-05C.4 (verify the imported photo remains in the Media Library after cancelling Garden edits) into 8J2E when browsing is available. Include native camera cancellation, remaining creation flows, duplicate reuse, locked and read-only Gardens, device and storage failures, interruptions, desktop layout and accessibility in broader integration testing.
