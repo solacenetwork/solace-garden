@@ -27,6 +27,7 @@ export const secondaryDestinations = secondaryDestinationIds.map(findRouteById);
 
 export const simpleCardIds = [
 	'gardens',
+	'photos',
 	'tasks',
 	'journal',
 	'calendar',

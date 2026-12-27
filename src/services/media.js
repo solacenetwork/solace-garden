@@ -1,3 +1,4 @@
+import { watchPhotos } from './photoCollection.js';
 import { prepareCapture } from './photoProcessing.js';
 import { createUUID } from '../utils/uuid.js';
 import { importPhotos } from './photoImport.js';
@@ -135,13 +136,26 @@ async function savePhoto(storage, input, operation, batch) {
 }
 
 export function createMediaService(run, collectionId, now = () => new Date().toISOString(), randomUUID = createUUID) {
+	const listeners = new Set();
+	function publish(record) {
+		for (const listener of listeners) {
+			// A failed view must never change the outcome of a durable write.
+			try { listener(structuredClone(record)); } catch (error) { console.error(error); }
+		}
+	}
+	async function save(storage, input, operation, batch) {
+		const result = await savePhoto(storage, input, operation, batch);
+		if (result.status !== 'unchanged') publish(input.metadata);
+		return result;
+	}
+
 	function importBatch(files, prepare, onStart) {
 		return importPhotos(files, {
 			run, collectionId, now, randomUUID, onStart,
 			matches: async (record, pair) => await classify(record.id, record, pair, collectionId) === 'available',
 			save(storage, input, batch, operation) {
 				validatePrepared(input, collectionId);
-				return savePhoto(storage, input, operation, batch);
+				return save(storage, input, operation, batch);
 			},
 		}, prepare);
 	}
@@ -149,6 +163,17 @@ export function createMediaService(run, collectionId, now = () => new Date().toI
 	return Object.freeze({
 		photoUsage: () => run('read', async storage => photoUsage(await storage.photoBytes())),
 		setPhotoLimit: limitMB => run('write', storage => setPhotoLimit(storage, limitMB)),
+		watchPhotos: (notify, options) => watchPhotos(run, listeners, notify, options),
+		getGridThumbnail(id) {
+			validateRecordId(id);
+			return run('read', async storage => {
+				const { metadata, pair } = await storage.readPhoto(id);
+				if (!pair || metadata?.status !== 'active') return null;
+				validateMediaRecord(metadata);
+				validateMediaDataRecord(pair, { collectionId, mediaId: id });
+				return pair.thumbBlob;
+			});
+		},
 		getThumbnail(id) {
 			validateRecordId(id);
 			return run('read', async storage => {
@@ -167,7 +192,7 @@ export function createMediaService(run, collectionId, now = () => new Date().toI
 				const input = structuredClone({ metadata, pair, associations });
 				validatePrepared(input, collectionId);
 				await verifyPair(input.metadata, input.pair, collectionId);
-				return run('write', storage => savePhoto(storage, input, operation));
+				return run('write', storage => save(storage, input, operation));
 			});
 		},
 
@@ -180,6 +205,7 @@ export function createMediaService(run, collectionId, now = () => new Date().toI
 					validateUtcTimestamp(deletedAt, 'deletedAt');
 					operation.update({ phase: 'marking-deleted' });
 					const tombstone = await storage.markDeleted(id, deletedAt);
+					publish(tombstone);
 					try {
 						operation.update({ phase: 'removing-pair' });
 						await storage.removePair(tombstone);

@@ -2,7 +2,7 @@ import { simpleCardIds } from '../../navigation.js';
 import { findRouteById } from '../../routes.js';
 
 const simpleCards = simpleCardIds.map(findRouteById);
-const displayLabels = { wishlist: 'Wishlist', plants: 'Plant DB' };
+const displayLabels = { photos: 'Gallery', wishlist: 'Wishlist', plants: 'Plant DB' };
 
 const labelFor = (destination) =>
 	displayLabels[destination.id] ?? destination.label;

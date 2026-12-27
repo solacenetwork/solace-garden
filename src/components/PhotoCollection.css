@@ -1,0 +1,28 @@
+.photo-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(5rem, 25vw, 10rem)), 1fr));
+	gap: 0.375rem;
+	margin-bottom: 1rem;
+}
+
+.photo-tile {
+	position: relative;
+	display: grid;
+	place-items: center;
+	width: 100%;
+	aspect-ratio: 1;
+	overflow: hidden;
+	background: var(--sg-color-primary-soft);
+	border-radius: 0.375rem;
+	text-align: center;
+	font-size: 0.8125rem;
+	overflow-wrap: anywhere;
+}
+
+.photo-tile img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}

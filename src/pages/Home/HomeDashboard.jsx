@@ -1,3 +1,4 @@
+import { PhotoCollection } from '../../components/PhotoCollection.jsx';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { CardCarousel } from '../../components/CardCarousel.jsx';
 import { useStorage } from '../../context/StorageContext.jsx';
@@ -137,10 +138,8 @@ export function HomeDashboardView({
 			<ListSection id="home-tasks" title="Tasks" href="/tasks" kind="task" state={tasks} onRetry={retryTasks} />
 			<ListSection id="home-wishlist" title="Wish List" href="/wishlist" kind="wishlist" state={wishlist} onRetry={retryWishlist} />
 			<section class="home-dashboard__section" aria-labelledby="home-gallery">
-				<SectionHeader id="home-gallery" title="Gallery" href="/photos" linkLabel="View Gallery placeholder" />
-				<div class="home-dashboard__state home-dashboard__state--unavailable">
-					<p>Gallery is not available yet.</p>
-				</div>
+				<SectionHeader id="home-gallery" title="Gallery" href="/photos" linkLabel="View Gallery" />
+				<PhotoCollection recent />
 			</section>
 			<GardenSection id="home-previous-gardens" title="Previous Gardens" state={gardens} collection="previous" onRetry={retryGardens} previous />
 		</div>

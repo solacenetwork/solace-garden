@@ -1,0 +1,46 @@
+import { validateMediaRecord } from '../storage/mediaValidation.js';
+
+function entry(record, order) {
+	validateMediaRecord(record);
+	const capture = order === 'capture' && ['manual', 'exif'].includes(record.photoDateSource);
+	const imported = new Date(record.importedAt);
+	const date = capture ? record.photoDate : [
+		imported.getFullYear(), imported.getMonth() + 1, imported.getDate(),
+	].map((n, i) => String(n).padStart(i ? 2 : 4, '0')).join('-');
+	const time = capture ? record.photoTime ?? '' : imported.toTimeString().slice(0, 8);
+	return { record, year: date.slice(0, 4), sortKey: order === 'import' ? record.importedAt : date + time };
+}
+
+function newest(a, b) {
+	return b.sortKey.localeCompare(a.sortKey) || b.record.importedAt.localeCompare(a.record.importedAt) ||
+		a.record.id.localeCompare(b.record.id);
+}
+
+// Subscribe before reading so a commit racing the initial snapshot cannot be lost.
+export function watchPhotos(run, listeners, notify, { order = 'capture', limit } = {}) {
+	let items;
+	const pending = new Map();
+	function changed(record) {
+		if (!items) {
+			pending.set(record.id, record);
+			return;
+		}
+		items = items.filter(item => item.record.id !== record.id);
+		if (record.status === 'active') items.push(entry(record, order));
+		items.sort(newest);
+		notify({ status: 'ready', items: items.slice(0, limit) });
+	}
+	listeners.add(changed);
+	run('read', storage => storage.listPhotos()).then(rows => {
+		if (!listeners.has(changed)) return;
+		const records = new Map(rows.map(row => [row.id, row]));
+		for (const [id, record] of pending) records.set(id, record);
+		pending.clear();
+		items = Array.from(records.values()).filter(row => row.status === 'active')
+			.map(row => entry(row, order)).sort(newest);
+		notify({ status: 'ready', items: items.slice(0, limit) });
+	}).catch(error => {
+		if (listeners.delete(changed)) notify({ status: error.code === 'MEDIA_UNAVAILABLE' ? 'unavailable' : 'error' });
+	});
+	return () => listeners.delete(changed);
+}

@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
+vi.mock('../../components/PhotoCollection.jsx', () => ({
+	PhotoCollection: ({ recent }) => recent && <div>Recent imports</div>,
+}));
+
 vi.mock('../../components/CardCarousel.jsx', () => ({
 	CardCarousel: ({ children, id, label }) => <div data-carousel={label} id={id}>{children}</div>,
 }));
@@ -95,7 +99,7 @@ describe('HomeDashboard presentation', () => {
 		});
 		for (const copy of [
 			'Your Gardens will appear here.', 'No tasks yet.', 'Your Wish List is empty.',
-			'Gallery is not available yet.', 'No previous Gardens yet.',
+			'View Gallery', 'Recent imports', 'No previous Gardens yet.',
 		]) expect(text(tree)).toContain(copy);
 		expect(nodes(tree).find((node) => node.props?.href === '/gardens/new')).toBeTruthy();
 		expect(nodes(tree).find((node) => node.props?.href === '/tasks#lists-quick-text')).toBeTruthy();

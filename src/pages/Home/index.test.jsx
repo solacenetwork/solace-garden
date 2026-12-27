@@ -26,9 +26,9 @@ beforeEach(() => {
 });
 
 describe('Home interface-mode presentations', () => {
-	it('renders the seven cards before the shared dashboard in Simple Mode', () => {
+	it('renders the eight cards before the shared dashboard in Simple Mode', () => {
 		const tree = Home();
-		expect(simpleLinks(tree)).toHaveLength(7);
+		expect(simpleLinks(tree)).toHaveLength(8);
 		const children = tree.props.children.flat(Infinity).filter(Boolean);
 		expect(children.findIndex(({ type }) => type === SimpleNavigationCards)).toBeLessThan(
 			children.findIndex(({ type }) => type === HomeDashboard),

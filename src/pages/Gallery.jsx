@@ -1,3 +1,4 @@
+import { PhotoCollection } from '../components/PhotoCollection.jsx';
 import { useContext, useRef } from 'preact/hooks';
 import { PageHeader } from '../components/PageHeader.jsx';
 import { GalleryImportContext } from '../context/GalleryImportContext.js';
@@ -31,6 +32,7 @@ export function Gallery() {
 					</button>
 				</>}
 			/>
+			<PhotoCollection />
 		</section>
 	);
 }

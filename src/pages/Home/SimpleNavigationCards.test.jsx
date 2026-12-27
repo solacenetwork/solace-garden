@@ -14,15 +14,15 @@ describe('SimpleNavigationCards', () => {
 	const allNodes = nodes(tree);
 	const links = allNodes.filter(({ type }) => type === 'a');
 
-	it('renders exactly seven native links in the approved order', () => {
+	it('renders exactly eight native links in the approved order', () => {
 		expect(links.map(({ props }) => props['data-simple-destination'])).toEqual([
-			'gardens', 'tasks', 'journal', 'calendar', 'notes', 'wishlist', 'plants',
+			'gardens', 'photos', 'tasks', 'journal', 'calendar', 'notes', 'wishlist', 'plants',
 		]);
 		expect(links.map(({ props }) => props.href)).toEqual([
-			'/gardens', '/tasks', '/journal', '/calendar', '/notes', '/wishlist', '/plants',
+			'/gardens', '/photos', '/tasks', '/journal', '/calendar', '/notes', '/wishlist', '/plants',
 		]);
 		expect(links.map(({ props }) => nodes(props.children).find(({ type }) => type === 'span').props.children)).toEqual([
-			'Gardens', 'Tasks', 'Journal', 'Calendar', 'Notes', 'Wishlist', 'Plant DB',
+			'Gardens', 'Gallery', 'Tasks', 'Journal', 'Calendar', 'Notes', 'Wishlist', 'Plant DB',
 		]);
 	});
 
@@ -38,14 +38,14 @@ describe('SimpleNavigationCards', () => {
 			expect(descendants.some(({ type }) => ['a', 'button', 'input', 'select', 'textarea'].includes(type))).toBe(false);
 			expect(link.props.onClick).toBeUndefined();
 		}
-		expect(allNodes.filter(({ type }) => type === 'a')).toHaveLength(7);
+		expect(allNodes.filter(({ type }) => type === 'a')).toHaveLength(8);
 		expect(allNodes.some(({ props }) => props.class?.includes('workspace-directory'))).toBe(false);
 	});
 
-	it('uses two columns by default, three from md, and spans Gardens in both', () => {
+	it('uses two columns by default, four from md, with equal cards', () => {
 		const css = readFileSync(new URL('./style.css', import.meta.url), 'utf8');
 		expect(css).toMatch(/\.simple-navigation\s*\{[^}]*grid-template-columns:\s*repeat\(2,/s);
-		expect(css).toMatch(/\.simple-navigation__card--featured\s*\{[^}]*grid-column:\s*1 \/ -1/s);
-		expect(css).toMatch(/@media \(min-width:\s*48rem\)\s*\{[\s\S]*?\.simple-navigation\s*\{[^}]*grid-template-columns:\s*repeat\(3,/);
+		expect(css).not.toMatch(/\.simple-navigation__card--featured\s*\{[^}]*grid-column:\s*1 \/ -1/s);
+		expect(css).toMatch(/@media \(min-width:\s*48rem\)\s*\{[\s\S]*?\.simple-navigation\s*\{[^}]*grid-template-columns:\s*repeat\(4,/);
 	});
 });

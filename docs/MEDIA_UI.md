@@ -32,6 +32,8 @@ Plan picker reuse for Templates, Plant Groups and Journal as their features are 
 
 ## Gallery and management · 8J2–8J5
 
+**8J3A implemented.** Gallery groups active photos by effective capture year, including photos without Garden links. Missing thumbnails retain their square. Home previews up to 12 recent imports and links to Gallery. Both views update on each committed import. Selection and contextual Details follow in 8J3B. The viewer, interactive ordering and year filters follow in 8J3C.
+
 **Approved December 27, 2026.** Use a responsive, progressively loaded grid of square, image-only thumbnails. Keep titles, dates and Garden context in Details. Offer **Import Photos**, a date selector, year filtering and Details. Default to **Capture date**, newest first, using import date when capture date is unknown. **Import date** also sorts newest first. Group and filter by year using the selected date. Home continues to show recent imports. Reserve advanced filters, search and tag controls for 8M.
 
 Tap or click a photo to open lightGallery. Use a separate checkbox to select it without opening the viewer. Navigate within the current filtered order. Closing the viewer restores scroll position, filters and selection. Garden links organize photos without folders or duplicate copies.

@@ -121,6 +121,12 @@ export function mediaOperations({ gardenDatabase: garden, collectionId, media, d
 						}
 					}
 				},
+				async listPhotos() {
+					await checkOwnership();
+					const rows = await photos.toArray();
+					await checkOwnership();
+					return rows;
+				},
 				async readPhoto(id) {
 					await checkOwnership();
 					const metadata = await photos.get(id);

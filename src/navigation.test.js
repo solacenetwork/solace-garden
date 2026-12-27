@@ -110,16 +110,16 @@ describe('shared shell navigation', () => {
 });
 
 describe('Simple Mode card navigation', () => {
-	it('defines the approved seven destinations in exact order', () => {
+	it('defines the approved eight destinations in exact order', () => {
 		expect(simpleCardIds).toEqual([
-			'gardens', 'tasks', 'journal', 'calendar', 'notes', 'wishlist', 'plants',
+			'gardens', 'photos', 'tasks', 'journal', 'calendar', 'notes', 'wishlist', 'plants',
 		]);
 		expect(new Set(simpleCardIds).size).toBe(simpleCardIds.length);
 	});
 
 	it('resolves every card to its existing registered URL', () => {
 		expect(simpleCardIds.map((id) => findRouteById(id)?.path)).toEqual([
-			'/gardens', '/tasks', '/journal', '/calendar', '/notes', '/wishlist', '/plants',
+			'/gardens', '/photos', '/tasks', '/journal', '/calendar', '/notes', '/wishlist', '/plants',
 		]);
 		for (const id of simpleCardIds) {
 			expect(applicationRoutes).toContain(findRouteById(id));

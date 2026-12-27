@@ -908,3 +908,76 @@ it('imports reviewed camera variants once and reuses the verified pair without d
 	expect(createImageBitmap).not.toHaveBeenCalled();
 	expect(encode).not.toHaveBeenCalled();
 });
+
+it('streams committed photos once, independently of links and pair availability', async () => {
+	await link();
+	await link();
+	await save();
+	const notify = vi.fn();
+	const stop = session.media.watchPhotos(notify);
+	await vi.waitFor(() => expect(notify).toHaveBeenCalled());
+	const ids = () => notify.mock.lastCall[0].items.map(item => item.record.id);
+	expect(ids()).toEqual([id]);
+	await save();
+	expect(notify).toHaveBeenCalledTimes(1);
+	const next = await prepared();
+	Object.assign(next.metadata, { photoDate: '2027-01-02', year: 2027, photoDateSource: 'manual' });
+	next.pair.photoDate = next.metadata.photoDate;
+	await session.media.savePrepared(next);
+	expect(ids()).toEqual([next.metadata.id, id]);
+	await images.table('mediaData').delete(next.metadata.id);
+	expect(await session.media.getGridThumbnail(next.metadata.id)).toBeNull();
+	await remove();
+	expect(ids()).toEqual([next.metadata.id]);
+	stop();
+	await session.media.savePrepared(await prepared());
+	expect(notify).toHaveBeenCalledTimes(3);
+});
+
+it('uses local import day for file dates and orders recent imports independently of capture', async () => {
+	const importedAt = new Date(2028, 0, 1, 0, 10).toISOString();
+	Object.assign(input.metadata, { photoDateSource: 'file', importedAt });
+	input.pair.importedAt = importedAt;
+	await save();
+	const other = await prepared();
+	Object.assign(other.metadata, { photoDateSource: 'manual', photoDate: '2029-04-02', year: 2029 });
+	other.pair.photoDate = other.metadata.photoDate;
+	await session.media.savePrepared(other);
+	const read = options => new Promise(resolve => {
+		const stop = session.media.watchPhotos(state => {
+			stop();
+			resolve(state.items.map(({ year, record }) => [year, record.id]));
+		}, options);
+	});
+	expect(await read()).toEqual([['2029', other.metadata.id], ['2028', id]]);
+	expect(await read({ order: 'import', limit: 1 })).toEqual([['2028', id]]);
+});
+
+it('reads only thumbnail bytes and rejects foreign pairs and stale bindings', async () => {
+	await save();
+	const readBytes = vi.spyOn(Blob.prototype, 'arrayBuffer');
+	const thumb = await session.media.getGridThumbnail(id);
+	expect(readBytes).not.toHaveBeenCalled();
+	expect(await thumb.text()).toBe('thumb');
+	await images.table('mediaData').update(id, { collectionId: uuid() });
+	await expect(session.media.getGridThumbnail(id)).rejects.toThrow();
+	await images.table('identity').clear();
+	const notify = vi.fn();
+	session.media.watchPhotos(notify);
+	await vi.waitFor(() => expect(notify).toHaveBeenCalledWith({ status: 'unavailable' }));
+});
+
+it('publishes each import before preparing the next photo', async () => {
+	const counts = [];
+	const stop = session.media.watchPhotos(({ items }) => counts.push(items.length));
+	await vi.waitFor(() => expect(counts).toEqual([0]));
+	const beforeEncode = [];
+	const file = importer(undefined, index => {
+		if (index % 2 === 0) beforeEncode.push(counts.at(-1));
+		return String(index);
+	});
+	expect((await session.media.importPhotos([file, file])).imported).toBe(2);
+	stop();
+	expect(beforeEncode).toEqual([0, 1]);
+	expect(counts).toEqual([0, 1, 2]);
+});
