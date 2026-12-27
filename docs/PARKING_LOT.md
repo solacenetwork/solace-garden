@@ -392,6 +392,12 @@ The isolated backup prototype and production current-data foundation are now pla
 - Preserve already committed Garden data, correct identity-field updates, and normal operational data integrity. Review interaction with navigation/Back links, standalone identity saves, and edit conflicts before scoping implementation.
 - The aim is to reduce editing friction and inconsistent navigation expectations created by the convenient autosave behavior of proposed-Garden Drafts; this is a future exploration, not approval of a specific storage design.
 
+## V3 candidate — Hands-free operation with smartphone accessibility tools
+
+Explore how gardeners with limited hand mobility or both hands occupied can use Garden through Android Voice Access and iOS Voice Control. Build on the phone’s accessibility features. Keep visible button labels and accessible names consistent so people can speak the action they see. No custom speech recognition is planned.
+
+Try a complete workflow by voice, from **Take Photo** through **Capture Photo**, **Use Photo** and **Save Changes**. Also check that gardeners who use their phone’s native voice shutter or a paired watch can import the resulting photos through **Choose Photo**. Apply lessons from these checks to other Garden workflows.
+
 ## V3 candidate — Preferred camera workflow
 
 Under **Settings → Image Preferences**, offer two radio buttons for the gardener’s preferred way to add photos.
