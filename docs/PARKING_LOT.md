@@ -392,6 +392,18 @@ The isolated backup prototype and production current-data foundation are now pla
 - Preserve already committed Garden data, correct identity-field updates, and normal operational data integrity. Review interaction with navigation/Back links, standalone identity saves, and edit conflicts before scoping implementation.
 - The aim is to reduce editing friction and inconsistent navigation expectations created by the convenient autosave behavior of proposed-Garden Drafts; this is a future exploration, not approval of a specific storage design.
 
+## V2 candidate — Guided support diagnostics
+
+**Parked December 27, 2026.** Give gardeners a short troubleshooting wizard in About or Help. A support code opens the relevant test directly. Keep developer tools and destructive operations inaccessible. Explain what the test records and ask permission before starting.
+
+For a camera issue, use three screens.
+
+1. **Take a picture.** Try the camera and record the permission result, camera startup and capture outcome.
+2. **Use the picture.** Try processing and previewing the test photo. Leave Garden records and the Media Library unchanged.
+3. **Submit report.** Show a plain-language summary of what will be sent. Tapping **Submit report** sends the diagnostic data directly to a server support API. Confirm receipt or offer a retry if offline or unsuccessful. The gardener never needs to view, download or attach JSON.
+
+If a step fails, let the gardener submit the partial report immediately. Include relevant build, device and browser information, timings, errors and test outcomes. Exclude the photograph and personal Garden content. Allow cancellation without submission and end diagnostic recording when the session closes.
+
 ## Future candidate: External support and knowledge base
 
 Collect draft questions and answers in [SUPPORT_FAQs.md](SUPPORT_FAQs.md) until the support site is ready.
