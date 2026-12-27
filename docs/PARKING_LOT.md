@@ -681,7 +681,7 @@ A reusable physical-space definition is created initially and normally changes o
 
 ## Info Box and mobile Info Bar (V2 candidate)
 
-**Proposed December 20, 2026.** Bring back the original Garden Info Box below the desktop sidebar navigation. On phones, collapse it into a single-line Info Bar that gardeners can tap for details. Keep navigation and form controls clear in both Standard and Simple modes.
+**Updated December 27, 2026.** [Operation feedback](UI_CONVENTIONS.md#operation-feedback-in-v1) moves into V1 with batch import. The following content and preferences remain V2 candidates from the December 20 proposal.
 
 - **Content and controls.** Let gardeners choose informational categories such as gardening tips, PlantDB facts, weather and feature tips. Use the current page or plant to select relevant items locally. Share preferences and rotation across layouts, avoid recent repeats and pause rotation while reading. Keep bundled tips and plant information available offline.
 - **Details.** Consider a shared `/info/:id` page that looks up the selected item by stable ID. Hide the panel on its own detail page. Give gardeners a separate, deliberate link to visit a sponsor’s website.
