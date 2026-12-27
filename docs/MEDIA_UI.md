@@ -32,7 +32,9 @@ Plan picker reuse for Templates, Plant Groups and Journal as their features are 
 
 ## Gallery and management · 8J2–8J5
 
-Use a responsive grid of square thumbnails grouped by photo date, with progressive loading and year filtering. Prioritize title, date and Garden context on cards. Keep technical details in the panel. Offer **Import Photos**, sorting, filtering and Details. Show one batch progress indicator across navigation. Garden links organize photos without folders or duplicate copies. Search and tag controls follow 8M.
+**Approved December 27, 2026.** Use a responsive, progressively loaded grid of square, image-only thumbnails. Keep titles, dates and Garden context in Details. Offer **Import Photos**, a date selector, year filtering and Details. Default to **Capture date**, newest first, using import date when capture date is unknown. **Import date** also sorts newest first. Group and filter by year using the selected date. Home continues to show recent imports. Reserve advanced filters, search and tag controls for 8M.
+
+Tap or click a photo to open lightGallery. Use a separate checkbox to select it without opening the viewer. Navigate within the current filtered order. Closing the viewer restores scroll position, filters and selection. Garden links organize photos without folders or duplicate copies.
 
 | Selection | Details |
 | --- | --- |
@@ -43,6 +45,8 @@ Use a responsive grid of square thumbnails grouped by photo date, with progressi
 Use a collapsible desktop panel and mobile `AppDrawer`. Preserve placeholders for unavailable or deleted photos where referenced. Read shared operation progress when returning to the page.
 
 ## Import feedback
+
+Start a batch from Gallery using the native file picker. Add completed imports progressively to the grid when they match the active filter. Use the [Info Box or Info Bar](UI_CONVENTIONS.md#operation-feedback-in-v1) for batch progress even in Gallery. Keep one operation visible across navigation. Open the private summary from its completion message. Single-photo feedback remains inline.
 
 Confirm a successful single import inline. For a batch, show progress and cancellation, then explain whether it finished, stopped or was cancelled. Show selected, imported, duplicates skipped, unsupported, failed and unprocessed counts plus storage added. **View Details** lists skipped or failed filenames and reasons. Completed imports remain saved. Reselecting the batch skips verified duplicates.
 
