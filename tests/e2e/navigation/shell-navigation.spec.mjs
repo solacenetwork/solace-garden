@@ -35,6 +35,7 @@ async function expandNotesAccordion(accordion) {
 
 const simpleDestinations = [
   { label: 'Gardens', href: '/gardens', heading: 'Gardens' },
+  { label: 'Gallery', href: '/photos', heading: 'Gallery' },
   { label: 'Tasks', href: '/tasks', heading: 'Tasks' },
   { label: 'Journal', href: '/journal', heading: 'Journal' },
   { label: 'Calendar', href: '/calendar', heading: 'Calendar' },
@@ -54,7 +55,7 @@ test('Simple navigation cards remain usable on desktop and mobile; logo and brow
     await page.goto('/');
     await expect(page.locator('.app-shell')).toHaveAttribute('data-interface-mode', 'simple');
     const navigation = page.getByRole('navigation', { name: 'Garden navigation' });
-    await expect(navigation.getByRole('link')).toHaveCount(7);
+    await expect(navigation.getByRole('link')).toHaveCount(simpleDestinations.length);
 
     for (const destination of simpleDestinations) {
       const link = navigation.getByRole('link', { name: destination.label, exact: true });
@@ -67,7 +68,7 @@ test('Simple navigation cards remain usable on desktop and mobile; logo and brow
       await expect(page).toHaveURL('/');
     }
 
-    const galleryLink = page.getByRole('link', { name: 'View Gallery placeholder' });
+    const galleryLink = page.getByRole('link', { name: 'View Gallery', exact: true });
     await galleryLink.scrollIntoViewIfNeeded();
     await expect(galleryLink).toBeInViewport();
     await galleryLink.click();
@@ -109,7 +110,7 @@ test('Standard desktop navigation reaches primary and global workspaces and pres
   for (const destination of [
     { label: 'Gardens', href: '/gardens', heading: 'Gardens', nav: 'primary' },
     { label: 'Journal', href: '/journal', heading: 'Journal', nav: 'primary' },
-    { label: 'Gallery', href: '/photos', heading: 'Gallery', nav: 'primary' },
+    { label: 'Gallery', href: '/photos', heading: 'Galleryf', nav: 'primary' },
     { label: 'PlantDB', href: '/plants', heading: 'Plants', nav: 'primary' },
     { label: 'Tasks', href: '/tasks', heading: 'Tasks', nav: 'tool' },
     { label: 'Notes', href: '/notes', heading: 'Notes', nav: 'tool' },
