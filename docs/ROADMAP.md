@@ -155,8 +155,14 @@ See the [Gallery, Media Manager and Data Storage workflow and visual references]
 | 8J2D | Native browser file selection, progress, cancellation and summaries for the [shared picker](MEDIA_UI.md#reusable-media-picker). |
 | 8J2D.2.7 | Production in-app camera integration — complete December 26, 2026. See [camera acceptance](TESTING_NOTES.md#8j2d27-camera-acceptance) for the native Android fallback limitation and 8J2E follow-up. |
 | 8J2D.2.8 | Diagnostic retention and production cleanup ([accepted December 27, 2026](TESTING_NOTES.md#8j2d28-build-acceptance)). See the [three diagnostic build configurations](TECH_SPEC.md#diagnostic-build-configurations-8j2d28). |
-| 8J2E | Desktop and mobile acceptance including S22 batches, persistence, offline reopening, interruption, storage pressure, navigation and lock contention. |
-| 8J3 | Gallery browsing and viewing, including placeholders for unavailable or deleted media. |
+| 8J2D.3 | Batch photo import and Gallery form one coordinated delivery. |
+| 8J2D.3.1 | [Info Box and mobile Info Bar](UI_CONVENTIONS.md#operation-feedback-in-v1) for persistent operation progress. |
+| 8J2D.3.2 | Gallery batch file selection, cancellation, progressive updates and [import summaries](MEDIA_UI.md#import-feedback). |
+| 8J3 | [Gallery browsing and viewing](MEDIA_UI.md), including placeholders for unavailable or deleted media. |
+| 8J3A | Collection queries and progressively loaded image-only thumbnail grid. |
+| 8J3B | Selection, collapsible Details panel and mobile drawer. |
+| 8J3C | lightGallery viewer, capture or import date ordering and year filtering. Advanced filters, search and tag controls follow in 8M. |
+| 8J2E | Combine import and 8J3 acceptance on desktop and mobile, including S22 batches, persistence, offline reopening, interruption, storage pressure, navigation and lock contention. |
 | 8J4 | Garden associations, thumbnails and layouts without duplicating photos. |
 | 8J5 | Metadata editing, unlinking, confirmed deletion and tombstone protection. Tag UI belongs to 8M. |
 | 8J6 | Storage usage and budget controls. Add **Unassociated Images** review for verified same-collection pairs without metadata. Require explicit recovery or removal decisions. Exclude tombstone residuals and Gallery photos without Garden links. Scope Backup History and the Large Files and Duplicates filters. |
