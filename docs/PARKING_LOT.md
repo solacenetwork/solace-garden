@@ -396,10 +396,10 @@ The isolated backup prototype and production current-data foundation are now pla
 
 Under **Settings → Image Preferences**, offer two radio buttons for the gardener’s preferred way to add photos.
 
-- **Use SOLACE Garden’s built-in camera** — show **Take Photo** as the primary action.
-- **Use my own camera app and import photos** — show **Choose Photo** first. Gardeners take photos independently, then select saved pictures without granting Garden camera access.
+- **Use SOLACE Garden’s built-in camera** — show **Take Photo** where supported and keep **Choose Photo** available.
+- **Use my own camera app and import photos** — hide **Take Photo** and other in-app camera controls throughout Garden. Gardeners take photos independently and use **Choose Photo** to import saved pictures. Garden opens the file picker without launching a camera app or requesting camera permission.
 
-Keep both actions available wherever supported. The preference changes which action is most prominent across Garden. Choosing the import workflow should open the file picker without launching a camera app or requesting camera permission.
+Switching back to the built-in camera option restores its controls.
 
 ## V2 candidate — Guided support diagnostics
 
