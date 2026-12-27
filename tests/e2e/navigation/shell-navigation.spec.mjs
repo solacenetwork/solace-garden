@@ -110,7 +110,7 @@ test('Standard desktop navigation reaches primary and global workspaces and pres
   for (const destination of [
     { label: 'Gardens', href: '/gardens', heading: 'Gardens', nav: 'primary' },
     { label: 'Journal', href: '/journal', heading: 'Journal', nav: 'primary' },
-    { label: 'Gallery', href: '/photos', heading: 'Galleryf', nav: 'primary' },
+    { label: 'Gallery', href: '/photos', heading: 'Gallery', nav: 'primary' },
     { label: 'PlantDB', href: '/plants', heading: 'Plants', nav: 'primary' },
     { label: 'Tasks', href: '/tasks', heading: 'Tasks', nav: 'tool' },
     { label: 'Notes', href: '/notes', heading: 'Notes', nav: 'tool' },
