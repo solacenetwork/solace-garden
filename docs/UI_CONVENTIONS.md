@@ -260,6 +260,12 @@ The queue uses tab-scoped `sessionStorage`. A `false` return means the message i
 </AppDrawer>
 ```
 
+## Operation feedback in V1
+
+Use the Info Box below expanded desktop navigation. Where the sidebar is collapsed or absent, use a single-line Info Bar immediately below the app header, above page content. Keep navigation and form controls accessible in Standard and Simple modes. Hide the surface when idle.
+
+Batch photo import is the first use. Show one progress indicator across pages, including Gallery. Show counts and cancellation in the desktop box. Tapping the bar opens an `AppDrawer` with progress and cancellation. Keep active feedback visible through cancellation or completion, then offer a dismissible summary with access to details. Leave rotating information and promotions for V2.
+
 ## Selection and contextual details
 
 **Approved direction for 8J and similar workspaces.** Keep the grid visible beside a collapsible Details panel when space permits. On narrow screens, expose the same information through the [contextual drawer](#contextual-drawer). Keep full editing workflows separate.
