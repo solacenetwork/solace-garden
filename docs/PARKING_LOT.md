@@ -392,6 +392,15 @@ The isolated backup prototype and production current-data foundation are now pla
 - Preserve already committed Garden data, correct identity-field updates, and normal operational data integrity. Review interaction with navigation/Back links, standalone identity saves, and edit conflicts before scoping implementation.
 - The aim is to reduce editing friction and inconsistent navigation expectations created by the convenient autosave behavior of proposed-Garden Drafts; this is a future exploration, not approval of a specific storage design.
 
+## V3 candidate — Preferred camera workflow
+
+Under **Settings → Image Preferences**, offer two radio buttons for the gardener’s preferred way to add photos.
+
+- **Use SOLACE Garden’s built-in camera** — show **Take Photo** as the primary action.
+- **Use my own camera app and import photos** — show **Choose Photo** first. Gardeners take photos independently, then select saved pictures without granting Garden camera access.
+
+Keep both actions available wherever supported. The preference changes which action is most prominent across Garden. Choosing the import workflow should open the file picker without launching a camera app or requesting camera permission.
+
 ## V2 candidate — Guided support diagnostics
 
 **Parked December 27, 2026.** Give gardeners a short troubleshooting wizard in About or Help. A support code opens the relevant test directly. Keep developer tools and destructive operations inaccessible. Explain what the test records and ask permission before starting.
