@@ -141,7 +141,7 @@ This roadmap tracks SOLACE Garden V1 implementation in small, testable slices, f
 
 See the [Gallery, Media Manager and Data Storage workflow and visual references](MEDIA_UI.md).
 
-**December 20, 2026 — 8J1 accepted, 8J2A–C services implemented, 8J2D picker integration next.** The [storage contract](TECH_SPEC.md#8j1-collection-and-media-identity) and [backup boundaries](TECH_SPEC.md#8j-backup-and-operation-boundaries) are agreed. Carry forward [real-browser checks](TESTING_NOTES.md#8j1f--integrated-acceptance) for import, restoration and integrated acceptance.
+**December 27, 2026 — 8J1 accepted, 8J2A–C services and 8J2D.3 Gallery import implemented. Browser acceptance pending.** The [storage contract](TECH_SPEC.md#8j1-collection-and-media-identity) and [backup boundaries](TECH_SPEC.md#8j-backup-and-operation-boundaries) are agreed. Carry forward [real-browser checks](TESTING_NOTES.md#8j1f--integrated-acceptance) for import, restoration and integrated acceptance.
 
 | Slice | Deliverable |
 | --- | --- |
@@ -157,7 +157,7 @@ See the [Gallery, Media Manager and Data Storage workflow and visual references]
 | 8J2D.2.8 | Diagnostic retention and production cleanup ([accepted December 27, 2026](TESTING_NOTES.md#8j2d28-build-acceptance)). See the [three diagnostic build configurations](TECH_SPEC.md#diagnostic-build-configurations-8j2d28). |
 | 8J2D.3 | Batch photo import and Gallery form one coordinated delivery. |
 | 8J2D.3.1 | [Info Box and mobile Info Bar](UI_CONVENTIONS.md#operation-feedback-in-v1) for persistent operation progress. |
-| 8J2D.3.2 | Gallery batch file selection, cancellation, progressive updates and [import summaries](MEDIA_UI.md#import-feedback). |
+| 8J2D.3.2 | Gallery batch file selection, cancellation, operation progress and [import summaries](MEDIA_UI.md#import-feedback). |
 | 8J3 | [Gallery browsing and viewing](MEDIA_UI.md), including placeholders for unavailable or deleted media. |
 | 8J3A | Collection queries and progressively loaded image-only thumbnail grid. |
 | 8J3B | Selection, collapsible Details panel and mobile drawer. |

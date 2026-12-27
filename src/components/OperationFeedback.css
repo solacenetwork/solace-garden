@@ -1,0 +1,63 @@
+.info-box-idle,
+.info-box {
+	margin-block-start: 1rem;
+	min-block-size: 11rem;
+	display: grid;
+	place-content: center;
+	text-align: center;
+	color: var(--sg-color-primary);
+}
+
+.info-box-idle {
+	font-size: 2.5em;
+	line-height: 1.1;
+}
+
+.operation-progress,
+.info-box {
+	display: grid;
+	gap: 0.75rem;
+}
+
+.operation-progress progress {
+	width: 100%;
+	accent-color: var(--sg-color-primary);
+}
+
+.info-bar-trigger {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	width: 100%;
+	min-height: 2.75rem;
+	padding-inline: 0.75rem;
+	border: 0;
+	background: var(--sg-color-primary-soft);
+	color: var(--sg-color-primary-strong);
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.info-bar-trigger span:first-child {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.import-summary {
+	overflow-wrap: anywhere;
+}
+
+.import-summary dl {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	column-gap: 1rem;
+}
+
+.import-summary dd {
+	text-align: end;
+}
+
+.info-box {
+	position: sticky;
+	inset-block-start: 5rem;
+}

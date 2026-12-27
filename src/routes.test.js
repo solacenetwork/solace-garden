@@ -130,7 +130,7 @@ describe('destination registry and route contracts', () => {
 		['home', '/', 'home'],
 		['plants', '/plants', 'plants'],
 		['harvest', '/harvest', 'harvest'],
-		['photos', '/photos', undefined],
+		['photos', '/photos', 'gallery'],
 		['tasks', '/tasks', 'lists'],
 		['wishlist', '/wishlist', 'lists'],
 		['calendar', '/calendar', undefined],

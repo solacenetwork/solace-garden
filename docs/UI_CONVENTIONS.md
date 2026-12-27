@@ -262,7 +262,7 @@ The queue uses tab-scoped `sessionStorage`. A `false` return means the message i
 
 ## Operation feedback in V1
 
-Use the Info Box below expanded desktop navigation. Where the sidebar is collapsed or absent, use a single-line Info Bar immediately below the app header, above page content. Keep navigation and form controls accessible in Standard and Simple modes. Hide the surface when idle.
+Use the Info Box below expanded desktop navigation. Where the sidebar is collapsed or absent, use a single-line Info Bar immediately below the app header, above page content. Keep navigation and form controls accessible in Standard and Simple modes. Hide the idle Info Bar, including in Simple Mode. The idle desktop Info Box temporarily shows only **SOLACE** above **Garden**, centered horizontally and vertically in the theme green at approximately 2.5em. Replace this text during an operation and restore it after summary dismissal.
 
 Batch photo import is the first use. Show one progress indicator across pages, including Gallery. Show counts and cancellation in the desktop box. Tapping the bar opens an `AppDrawer` with progress and cancellation. Keep active feedback visible through cancellation or completion, then offer a dismissible summary with access to details. Leave rotating information and promotions for V2.
 

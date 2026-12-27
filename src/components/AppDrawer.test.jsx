@@ -146,6 +146,19 @@ describe('AppDrawer', () => {
 		view.cleanup();
 	});
 
+	it('runs a dismissal callback only after the drawer finishes closing', () => {
+		const dismiss = vi.fn();
+		let close;
+		const view = mount({ children: controls => { close = controls.close; } });
+		view.open();
+		view.emit('shown');
+		close(dismiss);
+		expect(dismiss).not.toHaveBeenCalled();
+		view.emit('hidden');
+		expect(dismiss).toHaveBeenCalledOnce();
+		view.cleanup();
+	});
+
 	it('defers rapid close until the opening transition completes', () => {
 		const view = mount();
 		view.open();

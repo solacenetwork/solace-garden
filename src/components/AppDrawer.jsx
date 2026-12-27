@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import './AppDrawer.css';
 
 // renderTrigger receives native button props; forward them to the invoking button.
-// children may be content or a render function receiving { close }.
+// Render children receive { close }. An optional close(callback) runs after hidden.bs.drawer.
 export function AppDrawer({
 	id, title, placement = 'bottom', triggerLabel = 'Information', renderTrigger, children, style, footerCloseIcon,
 }) {
@@ -15,6 +15,7 @@ export function AppDrawer({
 	const returnFocusElement = useRef(null);
 	const isDrawerShown = useRef(false);
 	const closeAfterShown = useRef(false);
+	const afterClose = useRef(null);
 	const focusFrame = useRef(null);
 	const [isOpen, setIsOpen] = useState(false);
 
@@ -49,6 +50,9 @@ export function AppDrawer({
 			isDrawerShown.current = false;
 			closeAfterShown.current = false;
 			setIsOpen(false);
+			const callback = afterClose.current;
+			afterClose.current = null;
+			callback?.();
 			focusFrame.current = requestAnimationFrame(() => {
 				focusFrame.current = null;
 
@@ -83,7 +87,8 @@ export function AppDrawer({
 		void drawerInstance.current?.show(returnFocusElement.current);
 	};
 
-	const closeDrawer = () => {
+	const closeDrawer = (callback) => {
+		if (typeof callback === 'function') afterClose.current = callback;
 		if (!isDrawerShown.current) {
 			closeAfterShown.current = true;
 			return;

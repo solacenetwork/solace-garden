@@ -13,7 +13,7 @@ function stopReason(error) {
 	return 'storage-unavailable';
 }
 
-export async function importPhotos(files, { run, collectionId, now, randomUUID, matches, save }, prepare = preparePhoto) {
+export async function importPhotos(files, { run, collectionId, now, randomUUID, matches, save, onStart }, prepare = preparePhoto) {
 	files = files instanceof Blob ? [files] : Array.from(files);
 	const selected = files.length;
 	const summary = {
@@ -73,6 +73,7 @@ export async function importPhotos(files, { run, collectionId, now, randomUUID, 
 	}
 
 	try {
+		onStart?.(operation.id);
 		if (selected && !operation.cancellationRequested) await run('batch', importBatch);
 	} catch (error) {
 		// Admission or initial measurement failed before any file was attempted.

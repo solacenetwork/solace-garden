@@ -2,7 +2,7 @@
 
 Approved V1 design direction • December 20, 2026
 
-Use the existing [SOLACE shell and UI conventions](UI_CONVENTIONS.md#selection-and-contextual-details). The [8J roadmap](ROADMAP.md#8j-media-and-gallery) sets delivery order. These screens are planned work.
+Use the existing [SOLACE shell and UI conventions](UI_CONVENTIONS.md#selection-and-contextual-details). The [8J roadmap](ROADMAP.md#8j-media-and-gallery) sets delivery order. Gallery currently supports batch import. Browsing, management and storage screens remain planned.
 
 ## Where gardeners start
 
@@ -46,11 +46,13 @@ Use a collapsible desktop panel and mobile `AppDrawer`. Preserve placeholders fo
 
 ## Import feedback
 
-Start a batch from Gallery using the native file picker. Add completed imports progressively to the grid when they match the active filter. Use the [Info Box or Info Bar](UI_CONVENTIONS.md#operation-feedback-in-v1) for batch progress even in Gallery. Keep one operation visible across navigation. Open the private summary from its completion message. Single-photo feedback remains inline.
+In Gallery (`/photos`), **Import Photos** opens the native multiple-file picker. Even a single file chosen here uses batch feedback. Close the details drawer to keep results available across navigation. Dismiss the summary to release it and enable another import. Reloading or closing the app ends in-memory feedback. Saved photos remain in storage.
+
+In 8J3, update the grid as each imported photo becomes available and matches the active filter. Use the [Info Box or Info Bar](UI_CONVENTIONS.md#operation-feedback-in-v1) for batch progress even in Gallery. Keep one operation visible across navigation. Open the private summary from its completion message. Single-photo feedback remains inline.
 
 Confirm a successful single import inline. For a batch, show progress and cancellation, then explain whether it finished, stopped or was cancelled. Show selected, imported, duplicates skipped, unsupported, failed and unprocessed counts plus storage added. **View Details** lists skipped or failed filenames and reasons. Completed imports remain saved. Reselecting the batch skips verified duplicates.
 
-Distinguish a configured limit from low estimated space or a failed storage write. Offer **Manage Storage** when relevant. Keep device-specific cleanup instructions in a future [support FAQ](SUPPORT_FAQs.md) linked from **Get Help**. Warn there against clearing site data without verified Garden and Media backups.
+Distinguish a configured limit from low estimated space or a failed storage write. Offer **Manage Storage** when relevant once the storage workspace is available. Keep device-specific cleanup instructions in a future [support FAQ](SUPPORT_FAQs.md) linked from **Get Help**. Warn there against clearing site data without verified Garden and Media backups.
 
 ## Data Storage · 8J6
 

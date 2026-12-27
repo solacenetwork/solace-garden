@@ -1,0 +1,112 @@
+import { operations } from '../services/operations.js';
+import { AppDrawer } from './AppDrawer.jsx';
+import './OperationFeedback.css';
+
+const reasons = {
+	duplicate: 'Verified duplicate.',
+	'unsupported-format': 'Unsupported file format.',
+	'animated-image': 'Animated images are unsupported.',
+	'source-too-large': 'Image exceeds the size limit.',
+	'invalid-filename': 'Missing filename.',
+	'read-failed': 'Could not read the file.',
+	'decode-failed': 'Could not open the image.',
+	'display-draw-failed': 'Could not draw the photo.',
+	'display-encode-failed': 'Could not encode the photo.',
+	'thumbnail-draw-failed': 'Could not draw the thumbnail.',
+	'thumbnail-encode-failed': 'Could not encode the thumbnail.',
+	'hash-failed': 'Could not calculate the photo fingerprint.',
+	'photo-limit': 'Photo storage limit reached.',
+	'protected-space': 'Too little space remains to protect Garden data.',
+	quota: 'Device storage is full.',
+	busy: 'Photo storage is busy. Try again later.',
+	'partial-write': 'Photo files were retained, but the Garden record could not be saved.',
+	'storage-unavailable': 'Photo storage could not be read or written.',
+};
+
+function ImportSummary({ summary }) {
+	const { selected, imported, duplicate, unsupported, failed, unprocessed, bytesAdded, stopReason, warning, items } = summary;
+	return (
+		<div class="import-summary">
+			{reasons[stopReason] && <p>{reasons[stopReason]}</p>}
+			<dl>
+				<dt>Selected</dt><dd>{selected}</dd>
+				<dt>Imported</dt><dd>{imported}</dd>
+				<dt>Duplicates skipped</dt><dd>{duplicate}</dd>
+				<dt>Unsupported</dt><dd>{unsupported}</dd>
+				<dt>Failed</dt><dd>{failed}</dd>
+				<dt>Unprocessed</dt><dd>{unprocessed}</dd>
+				<dt>Storage added</dt><dd>{bytesAdded.toLocaleString()} bytes</dd>
+			</dl>
+			{warning && <p>At least 80% of the photo storage limit is in use.</p>}
+			{stopReason && <p>Completed imports remain saved. You can reselect the files. Verified duplicates will be skipped.</p>}
+			{duplicate + unsupported + failed > 0 && <>
+				<h3>Skipped or failed photos</h3>
+				<ul>{items.map((item, index) => item.status !== 'imported' && (
+					<li key={index}><bdi>{item.name || 'Unnamed photo'}</bdi> — {reasons[item.reason] ?? 'Photo processing failed.'} {reasons[item.cause]}</li>
+				))}</ul>
+			</>}
+		</div>
+	);
+}
+
+function Progress({ label, operation, selected }) {
+	return (
+		<div class="operation-progress">
+			<strong role="status">{label}</strong>
+			<progress aria-label="Photos processed" max={selected} value={operation?.completed ?? 0} />
+			<button type="button" class="btn-outline" disabled={!operation?.cancellable}
+				onClick={() => operations.requestCancellation(operation.id)}>Cancel import</button>
+		</div>
+	);
+}
+
+export function GalleryImportFeedback({ batch, compact = false }) {
+	const entry = batch.current.value;
+	if (!entry) return compact ? null : <div class="info-box-idle">SOLACE<br />Garden</div>;
+
+	const { summary, interrupted, operation, selected } = entry;
+	const finished = summary || interrupted;
+	const outcome = interrupted ? 'Import interrupted' : summary?.stopReason === 'cancelled' ? 'Import cancelled'
+		: summary?.stopReason ? 'Import stopped' : 'Import finished';
+	const phase = operation?.status === 'cancelling' ? 'Cancelling' : 'Importing';
+	const label = finished ? outcome : `${phase} ${operation?.completed ?? 0} of ${selected}`;
+	const progress = <Progress label={label} operation={operation} selected={selected} />;
+	const dismiss = () => {
+		batch.dismiss();
+		requestAnimationFrame(() => (document.getElementById('import-photos') ?? document.querySelector('.garden-brand'))?.focus({ preventScroll: true }));
+	};
+
+	return (
+		<OperationFeedback compact={compact} title="Photo import" label={label} progress={progress}
+			dismiss={finished ? dismiss : null}
+			counts={summary && `${summary.imported} of ${summary.selected} imported`}>
+			{summary ? <ImportSummary summary={summary} /> : <p>Results are unavailable. Completed imports remain saved.</p>}
+		</OperationFeedback>
+	);
+}
+
+function OperationFeedback({ compact, title, label, progress, dismiss, counts, children }) {
+	const finished = Boolean(dismiss);
+	return (
+		<div class={compact ? 'info-bar' : 'info-box'}>
+			{!compact && !finished ? progress : <>
+				{!compact && <strong role="status">{label}{counts && ` · ${counts}`}</strong>}
+				<AppDrawer id="operation-details" title={title} style={{ '--app-drawer-height': '75dvh' }}
+					renderTrigger={props => compact ? (
+						<button {...props} class="info-bar-trigger">
+							<span aria-live="polite">{label}</span>
+							<span>{finished ? 'View Details' : 'Details'} <i class="bi bi-chevron-down" aria-hidden="true" /></span>
+						</button>
+					) : <button {...props} class="btn-outline">View Details</button>}
+				>
+					{({ close }) => finished ? <>
+						<h2 role="status">{label}</h2>
+						{children}
+						<button type="button" class="btn-solid theme-primary" onClick={() => close(dismiss)}>Dismiss summary</button>
+					</> : progress}
+				</AppDrawer>
+				{!compact && <button type="button" class="btn-text" onClick={dismiss}>Dismiss</button>}
+			</>}
+		</div>
+	);
+}

@@ -4,10 +4,11 @@ import { findRoute, findRouteById } from '../routes.js';
 import { standardPrimaryIds } from '../navigation.js';
 import { AppDrawer } from './AppDrawer.jsx';
 
+export const EXPANDED_NAVIGATION_QUERY = '(min-width: 1024px)';
 const primaryDestinations = standardPrimaryIds.map(findRouteById);
 const displayLabels = { photos: 'Gallery', plants: 'PlantDB' };
 const labelFor = (destination) => displayLabels[destination.id] ?? destination.label;
-const presentationFor = () => globalThis.matchMedia?.('(min-width: 1024px)').matches ? 'large'
+const presentationFor = () => globalThis.matchMedia?.(EXPANDED_NAVIGATION_QUERY).matches ? 'large'
 	: globalThis.matchMedia?.('(min-width: 768px)').matches ? 'medium' : 'small';
 const ordinaryActivation = (event) => !event.defaultPrevented && event.button === 0
 	&& !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey;
@@ -37,7 +38,7 @@ function NavigationLinks({ currentId, iconsOnly = false, onNavigate }) {
 	);
 }
 
-export function StandardNavigation() {
+export function StandardNavigation({ children } = {}) {
 	const { path } = useLocation();
 	const currentRoute = findRoute(path);
 	const currentId = currentRoute?.id;
@@ -50,7 +51,7 @@ export function StandardNavigation() {
 	useEffect(() => {
 		const element = root.current;
 		const doc = element.ownerDocument;
-		const media = ['(min-width: 768px)', '(min-width: 1024px)'].map((query) => globalThis.matchMedia?.(query));
+		const media = ['(min-width: 768px)', EXPANDED_NAVIGATION_QUERY].map((query) => globalThis.matchMedia?.(query));
 		let previous = presentation;
 		const change = () => {
 			const next = presentationFor();
@@ -128,6 +129,7 @@ export function StandardNavigation() {
 					<NavigationLinks currentId={currentId} />
 				</nav>
 			)}
+		{presentation === 'large' && children}
 		</aside>
 	);
 }

@@ -1,0 +1,95 @@
+import { expect, it, vi } from 'vitest';
+import { createGalleryImport } from '../services/galleryImport.js';
+import { operations } from '../services/operations.js';
+import { GalleryImportFeedback } from './OperationFeedback.jsx';
+
+vi.mock('./AppDrawer.jsx', () => ({
+	AppDrawer: ({ renderTrigger, children }) => [renderTrigger({}), children({})],
+}));
+
+function nodes(node) {
+	if (Array.isArray(node)) return node.flatMap(nodes);
+	if (node == null || typeof node === 'boolean') return [];
+	if (typeof node.type === 'function') return nodes(node.type(node.props));
+	return typeof node === 'object' ? [node, ...nodes(node.props.children)] : [node];
+}
+
+const text = tree => tree.filter(value => typeof value !== 'object').join('');
+const button = (tree, label) => tree.find(node => node.type === 'button' && node.props.children === label);
+
+it('tracks only the Gallery operation across presentation changes and keeps private results until dismissal', async () => {
+	const gate = Promise.withResolvers();
+	const single = operations.start('media-import', { cancellable: true });
+	let owner;
+	const importPhotos = vi.fn((files, { onStart }) => {
+		owner = operations.start('media-import', { cancellable: true });
+		owner.update({ completed: 1, total: files.length });
+		onStart(owner.id);
+		return gate.promise;
+	});
+	const batch = createGalleryImport({ importPhotos });
+	const view = compact => nodes(GalleryImportFeedback({ batch, compact }));
+	expect(text(view(false))).toBe('SOLACEGarden');
+	expect(view(true)).toEqual([]);
+	const files = ['saved.jpg', 'private.jpg', 'remaining.jpg'];
+	const running = batch.start(files);
+	await batch.start(files);
+	expect(importPhotos).toHaveBeenCalledTimes(1);
+	expect(view(false).filter(node => node.type === 'progress')).toHaveLength(1);
+	expect(text(view(true))).toContain('Importing 1 of 3');
+	button(view(true), 'Cancel import').props.onClick();
+	expect(single.cancellationRequested).toBe(false);
+	expect(owner.cancellationRequested).toBe(true);
+	batch.dismiss();
+	expect(button(view(false), 'Cancel import').props.disabled).toBe(true);
+	owner.cancelled(2);
+	gate.resolve({
+		selected: 3, imported: 1, duplicate: 1, unsupported: 0, failed: 0, unprocessed: 1,
+		bytesAdded: 123, stopReason: 'cancelled', items: [
+			{ name: files[0], status: 'imported' },
+			{ name: files[1], status: 'duplicate', reason: 'duplicate' },
+		],
+	});
+	await running;
+	expect(text(view(false))).toContain('Import cancelled');
+	expect(text(view(true))).toContain('private.jpg — Verified duplicate.');
+	expect(text(view(true))).not.toContain('saved.jpg');
+	expect(JSON.stringify(operations.state.value)).not.toContain('private.jpg');
+	await batch.start(files);
+	expect(importPhotos).toHaveBeenCalledTimes(1);
+	batch.dismiss();
+	expect(view(true)).toEqual([]);
+	expect(operations.state.value.map(item => item.id)).toEqual([single.id]);
+	single.complete();
+	operations.remove(single.id);
+});
+
+it('ignores empty selection and recovers from an interrupted request without exposing the exception', async () => {
+	const importPhotos = vi.fn().mockRejectedValue(new Error('private.jpg'));
+	const batch = createGalleryImport({ importPhotos });
+	await batch.start([]);
+	expect(importPhotos).not.toHaveBeenCalled();
+	await batch.start(['private.jpg']);
+	const result = text(nodes(GalleryImportFeedback({ batch })));
+	expect(result).toContain('Import interrupted');
+	expect(result).not.toContain('private.jpg');
+	batch.dismiss();
+	expect(batch.current.value).toBeNull();
+});
+
+it('connects the actual media service operation to stopped import details', async () => {
+	const { createMediaService } = await import('../services/media.js');
+	const gate = Promise.withResolvers();
+	const media = createMediaService(() => gate.promise, 'collection');
+	const batch = createGalleryImport(media);
+	const pending = batch.start([new File([], 'example.jpg')]);
+	expect(batch.current.value.operation).toMatchObject({ type: 'media-import', completed: 0, total: 1 });
+	gate.reject(Object.assign(new Error(), { code: 'MEDIA_BUSY' }));
+	await pending;
+	const result = text(nodes(GalleryImportFeedback({ batch })));
+	expect(result).toContain('Import stopped');
+	expect(result).toContain('Photo storage is busy');
+	expect(result).toContain('Unprocessed1');
+	batch.dismiss();
+	expect(operations.state.value).toEqual([]);
+});

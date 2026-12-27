@@ -9,10 +9,15 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 import { Header } from './components/Header.jsx';
 import { PwaUpdateNotice } from './components/PwaUpdateNotice.jsx';
-import { StandardNavigation } from './components/StandardNavigation.jsx';
+import { EXPANDED_NAVIGATION_QUERY, StandardNavigation } from './components/StandardNavigation.jsx';
 import { StorageRecoveryScreen } from './components/StorageRecoveryScreen.jsx';
 import { InterfaceModeProvider, useInterfaceMode } from './context/InterfaceModeContext.jsx';
-import { StorageProvider } from './context/StorageContext.jsx';
+import { useEffect, useMemo, useState } from 'preact/hooks';
+import { Gallery } from './pages/Gallery.jsx';
+import { GalleryImportFeedback } from './components/OperationFeedback.jsx';
+import { GalleryImportContext } from './context/GalleryImportContext.js';
+import { createGalleryImport } from './services/galleryImport.js';
+import { StorageProvider, useStorage } from './context/StorageContext.jsx';
 import { applicationRoutes } from './routes.js';
 import { Home } from './pages/Home/index.jsx';
 import { Lists } from './pages/Lists/index.jsx';
@@ -43,6 +48,7 @@ import './style.css';
 
 const pageComponents = {
 	home: Home,
+	gallery: Gallery,
 	...(__DIAGNOSTICS__ && {
 		'camera-diagnostics': CameraDiagnostics,
 		'capture-prototype': CapturePrototype,
@@ -76,6 +82,16 @@ const pageComponents = {
 
 function AppShell() {
 	const { preference, effectiveMode } = useInterfaceMode();
+	const { media } = useStorage();
+	const batch = useMemo(() => createGalleryImport(media), [media]);
+	const desktop = useMemo(() => globalThis.matchMedia?.(EXPANDED_NAVIGATION_QUERY), []);
+	const [wide, setWide] = useState(desktop?.matches);
+	useEffect(() => {
+		const update = () => setWide(desktop.matches);
+		desktop?.addEventListener('change', update);
+		return () => desktop?.removeEventListener('change', update);
+	}, [desktop]);
+	const expanded = effectiveMode === 'standard' && wide;
 
 	return (
 		<div
@@ -83,20 +99,22 @@ function AppShell() {
 			data-interface-mode={effectiveMode}
 			data-interface-preference={preference}
 		>
-			<Header />
+			<Header>{!expanded && <GalleryImportFeedback batch={batch} compact />}</Header>
 			<div class="app-workspace">
-				{effectiveMode === 'standard' && <StandardNavigation />}
+				{effectiveMode === 'standard' && <StandardNavigation>{expanded && <GalleryImportFeedback batch={batch} />}</StandardNavigation>}
 				<main id="main-content" class="app-main">
-					<Router>
-						{applicationRoutes.map((route) => (
-							<Route
-								key={route.path}
-								path={route.path}
-								component={pageComponents[route.view] ?? PlaceholderPage}
-							/>
-						))}
-						<Route default component={NotFound} />
-					</Router>
+					<GalleryImportContext.Provider value={batch}>
+						<Router>
+							{applicationRoutes.map((route) => (
+								<Route
+									key={route.path}
+									path={route.path}
+									component={pageComponents[route.view] ?? PlaceholderPage}
+								/>
+							))}
+							<Route default component={NotFound} />
+						</Router>
+					</GalleryImportContext.Provider>
 				</main>
 			</div>
 		</div>

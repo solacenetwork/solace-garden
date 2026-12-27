@@ -28,6 +28,7 @@ export const routeCatalog = [
 	{
 		id: 'photos',
 		path: '/photos',
+		view: 'gallery',
 		label: 'Photos',
 		detail: 'Open Gallery',
 		icon: 'camera',

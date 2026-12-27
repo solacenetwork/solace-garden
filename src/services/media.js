@@ -135,9 +135,9 @@ async function savePhoto(storage, input, operation, batch) {
 }
 
 export function createMediaService(run, collectionId, now = () => new Date().toISOString(), randomUUID = createUUID) {
-	function importBatch(files, prepare) {
+	function importBatch(files, prepare, onStart) {
 		return importPhotos(files, {
-			run, collectionId, now, randomUUID,
+			run, collectionId, now, randomUUID, onStart,
 			matches: async (record, pair) => await classify(record.id, record, pair, collectionId) === 'available',
 			save(storage, input, batch, operation) {
 				validatePrepared(input, collectionId);
@@ -157,7 +157,7 @@ export function createMediaService(run, collectionId, now = () => new Date().toI
 				return status === 'available' ? { status, blob: pair.thumbBlob } : { status };
 			});
 		},
-		importPhotos: files => importBatch(files),
+		importPhotos: (files, { onStart } = {}) => importBatch(files, undefined, onStart),
 		importCapture(photo) {
 			return importBatch([{ ...photo, name: `Camera-${photo.capturedAt}.webp` }], prepareCapture);
 		},
