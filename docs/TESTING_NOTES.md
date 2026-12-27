@@ -596,3 +596,9 @@ Vitest covers container limits, batch accounting, cancellation, quota errors and
 - Samsung SM-T397U (Android 9, Vivaldi) — both captures released their tracks. Processing took 2,560 ms and 2,173 ms with visible feedback. Only the accepted retake was imported. The replacement and subtitle saved together and the draft cleared.
 
 Carry CAP-05C.4 (verify the imported photo remains in the Media Library after cancelling Garden edits) into 8J2E when browsing is available. Include native camera cancellation, remaining creation flows, duplicate reuse, locked and read-only Gardens, device and storage failures, interruptions, desktop layout and accessibility in broader integration testing.
+
+## 8J2D.2.8 build acceptance
+
+Accepted December 27, 2026 on commit `4839a02` (0.0.4-alpha). Vitest passed 1,616 tests and Playwright passed 63. Both optimized builds passed offline verification (21 production and 25 diagnostic precache entries).
+
+The desktop development index displayed all nine tools. On the Galaxy S22, diagnostic build `20261227-002309-7aacba6d` exposed the three approved tools. Camera recording and offline WebP benchmarking passed. After updating to production build `20261227-174152-1515c5c4`, the installed PWA reported current with an active controlling service worker. The badge and developer link disappeared and Garden camera capture still worked.
