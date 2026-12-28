@@ -5,7 +5,7 @@ import './AppDrawer.css';
 // renderTrigger receives native button props; forward them to the invoking button.
 // Render children receive { close }. An optional close(callback) runs after hidden.bs.drawer.
 export function AppDrawer({
-	id, title, placement = 'bottom', triggerLabel = 'Information', renderTrigger, children, style, footerCloseIcon,
+	id, title, placement = 'bottom', triggerLabel = 'Information', renderTrigger, renderFooterActions, children, style, footerCloseIcon,
 }) {
 	const resolvedPlacement = ['top', 'end', 'bottom', 'start'].includes(placement) ? placement : 'bottom';
 	const drawerElement = useRef(null);
@@ -149,6 +149,7 @@ export function AppDrawer({
 					>
 						{footerCloseIcon ? <><i class={`bi bi-${footerCloseIcon}`} aria-hidden="true"></i><span class="visually-hidden">Close {title}</span></> : 'Close'}
 					</button>
+					{renderFooterActions?.({ close: closeDrawer })}
 				</div>
 			</dialog>
 		</>

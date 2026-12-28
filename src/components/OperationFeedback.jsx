@@ -23,6 +23,16 @@ const reasons = {
 	'storage-unavailable': 'Photo storage could not be read or written.',
 };
 
+function formatStorage(bytes) {
+	const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+	let index = 0;
+	while (bytes >= 1000 && index < units.length - 1) {
+		bytes /= 1000;
+		index++;
+	}
+	return `${bytes.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${units[index]}`;
+}
+
 function ImportSummary({ summary }) {
 	const { selected, imported, duplicate, unsupported, failed, unprocessed, bytesAdded, stopReason, warning, items } = summary;
 	return (
@@ -35,7 +45,7 @@ function ImportSummary({ summary }) {
 				<dt>Unsupported</dt><dd>{unsupported}</dd>
 				<dt>Failed</dt><dd>{failed}</dd>
 				<dt>Unprocessed</dt><dd>{unprocessed}</dd>
-				<dt>Storage added</dt><dd>{bytesAdded.toLocaleString()} bytes</dd>
+				<dt>Storage added</dt><dd>{formatStorage(bytesAdded)}</dd>
 			</dl>
 			{warning && <p>At least 80% of the photo storage limit is in use.</p>}
 			{stopReason && <p>Completed imports remain saved. You can reselect the files. Verified duplicates will be skipped.</p>}
@@ -92,6 +102,9 @@ function OperationFeedback({ compact, title, label, progress, dismiss, counts, c
 			{!compact && !finished ? progress : <>
 				{!compact && <strong role="status">{label}{counts && ` · ${counts}`}</strong>}
 				<AppDrawer id="operation-details" title={title} style={{ '--app-drawer-height': '75dvh' }}
+					renderFooterActions={finished ? ({ close }) => (
+						<button type="button" class="btn-solid theme-primary" onClick={() => close(dismiss)}>Dismiss</button>
+					) : undefined}
 					renderTrigger={props => compact ? (
 						<button {...props} class="info-bar-trigger">
 							<span aria-live="polite">{label}</span>
@@ -99,10 +112,9 @@ function OperationFeedback({ compact, title, label, progress, dismiss, counts, c
 						</button>
 					) : <button {...props} class="btn-outline">View Details</button>}
 				>
-					{({ close }) => finished ? <>
+					{finished ? <>
 						<h2 role="status">{label}</h2>
 						{children}
-						<button type="button" class="btn-solid theme-primary" onClick={() => close(dismiss)}>Dismiss summary</button>
 					</> : progress}
 				</AppDrawer>
 				{!compact && <button type="button" class="btn-text" onClick={dismiss}>Dismiss</button>}

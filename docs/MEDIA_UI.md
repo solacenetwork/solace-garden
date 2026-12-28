@@ -48,7 +48,7 @@ Use a collapsible desktop panel and mobile `AppDrawer`. Preserve placeholders fo
 
 ## Import feedback
 
-In Gallery (`/photos`), **Import Photos** opens the native multiple-file picker. Even a single file chosen here uses batch feedback. Close the details drawer to keep results available across navigation. Dismiss the summary to release it and enable another import. Reloading or closing the app ends in-memory feedback. Saved photos remain in storage.
+In Gallery (`/photos`), **Import Photos** opens the native multiple-file picker. Even a single file chosen here uses batch feedback. In desktop, mobile and Simple Mode, Import Photos stays available whenever photo storage is available and no batch is importing or cancelling. Completed, cancelled and failed results survive navigation and picker cancellation until you choose new files or dismiss them. The fixed details footer offers **Close** (like the X, retains results) and **Dismiss** (clears results and closes the drawer). Storage added uses decimal units consistent with photo limits. Reloading or closing the app ends in-memory feedback. Saved photos remain in storage.
 
 In 8J3, update the grid as each imported photo becomes available and matches the active filter. Use the [Info Box or Info Bar](UI_CONVENTIONS.md#operation-feedback-in-v1) for batch progress even in Gallery. Keep one operation visible across navigation. Open the private summary from its completion message. Single-photo feedback remains inline.
 

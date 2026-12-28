@@ -3,8 +3,11 @@ import { createGalleryImport } from '../services/galleryImport.js';
 import { operations } from '../services/operations.js';
 import { GalleryImportFeedback } from './OperationFeedback.jsx';
 
+const close = vi.fn();
 vi.mock('./AppDrawer.jsx', () => ({
-	AppDrawer: ({ renderTrigger, children }) => [renderTrigger({}), children({})],
+	AppDrawer: ({ renderTrigger, children, renderFooterActions }) => [
+		renderTrigger({}), children, <footer>{renderFooterActions?.({ close })}</footer>,
+	],
 }));
 
 function nodes(node) {
@@ -33,19 +36,21 @@ it('tracks only the Gallery operation across presentation changes and keeps priv
 	expect(view(true)).toEqual([]);
 	const files = ['saved.jpg', 'private.jpg', 'remaining.jpg'];
 	const running = batch.start(files);
+	expect(batch.canStart.value).toBe(false);
 	await batch.start(files);
 	expect(importPhotos).toHaveBeenCalledTimes(1);
 	expect(view(false).filter(node => node.type === 'progress')).toHaveLength(1);
 	expect(text(view(true))).toContain('Importing 1 of 3');
 	button(view(true), 'Cancel import').props.onClick();
 	expect(single.cancellationRequested).toBe(false);
+	expect(batch.canStart.value).toBe(false);
 	expect(owner.cancellationRequested).toBe(true);
 	batch.dismiss();
 	expect(button(view(false), 'Cancel import').props.disabled).toBe(true);
 	owner.cancelled(2);
 	gate.resolve({
 		selected: 3, imported: 1, duplicate: 1, unsupported: 0, failed: 0, unprocessed: 1,
-		bytesAdded: 123, stopReason: 'cancelled', items: [
+		bytesAdded: 1500000, stopReason: 'cancelled', items: [
 			{ name: files[0], status: 'imported' },
 			{ name: files[1], status: 'duplicate', reason: 'duplicate' },
 		],
@@ -55,9 +60,26 @@ it('tracks only the Gallery operation across presentation changes and keeps priv
 	expect(text(view(true))).toContain('private.jpg — Verified duplicate.');
 	expect(text(view(true))).not.toContain('saved.jpg');
 	expect(JSON.stringify(operations.state.value)).not.toContain('private.jpg');
-	await batch.start(files);
-	expect(importPhotos).toHaveBeenCalledTimes(1);
-	batch.dismiss();
+	expect(batch.canStart.value).toBe(true);
+	const previous = batch.current.value;
+	await batch.start([]);
+	expect(batch.current.value).toBe(previous);
+	expect(text(view(true))).toContain(`${(1.5).toLocaleString()} MB`);
+	importPhotos.mockImplementationOnce(async () => ({ ...previous.summary, stopReason: null }));
+	const next = batch.start(files);
+	expect(batch.current.value.summary).toBeUndefined();
+	expect(operations.state.value.map(item => item.id)).toEqual([single.id]);
+	await next;
+	expect(batch.canStart.value).toBe(true);
+	const footer = view(true).find(node => node.type === 'footer');
+	button(nodes(footer), 'Dismiss').props.onClick();
+	expect(text(view(true))).toContain('Import finished');
+	vi.stubGlobal('requestAnimationFrame', vi.fn());
+	try {
+		close.mock.lastCall[0]();
+	} finally {
+		vi.unstubAllGlobals();
+	}
 	expect(view(true)).toEqual([]);
 	expect(operations.state.value.map(item => item.id)).toEqual([single.id]);
 	single.complete();
@@ -73,8 +95,8 @@ it('ignores empty selection and recovers from an interrupted request without exp
 	const result = text(nodes(GalleryImportFeedback({ batch })));
 	expect(result).toContain('Import interrupted');
 	expect(result).not.toContain('private.jpg');
-	batch.dismiss();
-	expect(batch.current.value).toBeNull();
+	await batch.start(['retry.jpg']);
+	expect(importPhotos).toHaveBeenCalledTimes(2);
 });
 
 it('connects the actual media service operation to stopped import details', async () => {
@@ -87,9 +109,17 @@ it('connects the actual media service operation to stopped import details', asyn
 	gate.reject(Object.assign(new Error(), { code: 'MEDIA_BUSY' }));
 	await pending;
 	const result = text(nodes(GalleryImportFeedback({ batch })));
+	expect(batch.canStart.value).toBe(true);
 	expect(result).toContain('Import stopped');
 	expect(result).toContain('Photo storage is busy');
 	expect(result).toContain('Unprocessed1');
 	batch.dismiss();
 	expect(operations.state.value).toEqual([]);
+});
+
+it('blocks imports without photo storage', async () => {
+	const batch = createGalleryImport(null);
+	expect(batch.canStart.value).toBe(false);
+	await batch.start(['photo.jpg']);
+	expect(batch.current.value).toBeNull();
 });

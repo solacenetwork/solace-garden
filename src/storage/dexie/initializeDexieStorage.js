@@ -352,6 +352,7 @@ async function initialize(options, access, locks) {
 			},
 			databaseName: configuration.activeDatabase,
 			collectionId,
+			mediaAvailable: Boolean(media),
 			mediaDatabaseName: media?.name ?? null,
 			media: createMediaService(mediaOperations({ gardenDatabase, collectionId, media, dependencies, locks }), collectionId, now, randomUUID),
 			backupSnapshotSource: createBackupSnapshotSource(gardenDatabase),

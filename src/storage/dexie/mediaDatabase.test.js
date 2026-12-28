@@ -111,6 +111,7 @@ it.each([false, true])('checks a durable reservation after interruption before p
 		db.close();
 	}
 	session = await start();
+	expect(session.mediaAvailable).toBe(!tampered);
 	expect(session.mediaDatabaseName).toBe(tampered ? null : name);
 	expect(await inventory()).toContain(name);
 	expect(await registry().count()).toBe(1);

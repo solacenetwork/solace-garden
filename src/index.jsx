@@ -82,8 +82,8 @@ const pageComponents = {
 
 function AppShell() {
 	const { preference, effectiveMode } = useInterfaceMode();
-	const { media } = useStorage();
-	const batch = useMemo(() => createGalleryImport(media), [media]);
+	const { media, mediaAvailable } = useStorage();
+	const batch = useMemo(() => createGalleryImport(mediaAvailable ? media : null), [media, mediaAvailable]);
 	const desktop = useMemo(() => globalThis.matchMedia?.(EXPANDED_NAVIGATION_QUERY), []);
 	const [wide, setWide] = useState(desktop?.matches);
 	useEffect(() => {

@@ -6,8 +6,7 @@ import { GalleryImportContext } from '../context/GalleryImportContext.js';
 export function Gallery() {
 	const picker = useRef(null);
 	const batch = useContext(GalleryImportContext);
-	const current = batch.current.value;
-	const blocked = Boolean(current);
+	const blocked = !batch.canStart.value;
 
 	function select(event) {
 		const input = event.currentTarget;
@@ -21,7 +20,6 @@ export function Gallery() {
 			<PageHeader
 				title="Gallery"
 				titleId="page-title"
-				status={(current?.summary || current?.interrupted) && <span>Dismiss the import summary to import more photos.</span>}
 				leading={<i class="bi bi-camera" aria-hidden="true" />}
 				description="Choose one or more JPEG, PNG or WebP photos. Verified duplicates are skipped."
 				actions={<>

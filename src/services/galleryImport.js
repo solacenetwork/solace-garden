@@ -4,6 +4,10 @@ import { operations } from './operations.js';
 // The shell owns one batch. Detailed results never enter shared operation records.
 export function createGalleryImport(media) {
 	const batch = signal(null);
+	const canStart = computed(() => {
+		const entry = batch.value;
+		return typeof media?.importPhotos === 'function' && (!entry || Boolean(entry.summary || entry.interrupted));
+	});
 	const current = computed(() => {
 		const entry = batch.value;
 		if (!entry || entry.summary || entry.interrupted) return entry;
@@ -12,7 +16,8 @@ export function createGalleryImport(media) {
 	});
 
 	async function start(files) {
-		if (!files.length || batch.peek()) return;
+		if (!files.length || !canStart.peek()) return;
+		dismiss();
 		const selected = files.length;
 		batch.value = { selected };
 		let id;
@@ -37,5 +42,5 @@ export function createGalleryImport(media) {
 		batch.value = null;
 	}
 
-	return { current, start, dismiss };
+	return { current, canStart, start, dismiss };
 }
