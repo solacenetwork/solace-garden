@@ -2,7 +2,7 @@
 
 Approved V1 design direction • December 20, 2026
 
-Use the existing [SOLACE shell and UI conventions](UI_CONVENTIONS.md#selection-and-contextual-details). The [8J roadmap](ROADMAP.md#8j-media-and-gallery) sets delivery order. Gallery currently supports batch import. Browsing, management and storage screens remain planned.
+Use the existing [SOLACE shell and UI conventions](UI_CONVENTIONS.md#selection-and-contextual-details). The [8J roadmap](ROADMAP.md#8j-media-and-gallery) sets delivery order. Gallery currently supports batch import, browsing, selection and read-only Details. Management and storage screens remain planned.
 
 ## Where gardeners start
 
@@ -32,7 +32,11 @@ Plan picker reuse for Templates, Plant Groups and Journal as their features are 
 
 ## Gallery and management · 8J2–8J5
 
-**8J3A implemented.** Gallery groups active photos by effective capture year, including photos without Garden links. Missing thumbnails retain their square. Home previews up to 12 recent imports and links to Gallery. Both views update on each committed import. Selection and contextual Details follow in 8J3B. The viewer, interactive ordering and year filters follow in 8J3C.
+**8J3A implemented.** Gallery groups active photos by effective capture year, including photos without Garden links. Missing thumbnails retain their square. Home previews up to 12 recent imports and links to Gallery. Both views update on each committed import. The viewer, interactive ordering and year filters follow in 8J3C.
+
+**8J3B implemented.** Choose **Select** on any device or use a checkbox revealed on hover or keyboard focus. In selection mode every thumbnail toggles its checkbox. The green border and checkmark identify selected photos. **Clear selection** keeps selection mode active. **Done** clears and exits. New imports leave existing selections intact.
+
+**Details** opens beside the grid from 64rem up, initially expanded with the preference saved per browser. Smaller screens use the shared drawer. The table below describes the full design. Current Details are read-only. Storage counts include both optimized files, and the selection range follows the grid’s effective dates. Media backup status is unavailable until tracking ships. Storage and backup links, the viewer and management actions remain deferred.
 
 **Approved December 27, 2026.** Use a responsive, progressively loaded grid of square, image-only thumbnails. Keep titles, dates and Garden context in Details. Offer **Import Photos**, a date selector, year filtering and Details. Default to **Capture date**, newest first, using import date when capture date is unknown. **Import date** also sorts newest first. Group and filter by year using the selected date. Home continues to show recent imports. Reserve advanced filters, search and tag controls for 8M.
 

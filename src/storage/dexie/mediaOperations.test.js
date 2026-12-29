@@ -981,3 +981,19 @@ it('publishes each import before preparing the next photo', async () => {
 	expect(beforeEncode).toEqual([0, 1]);
 	expect(counts).toEqual([0, 1, 2]);
 });
+
+it('reads a verified Details preview and Garden names, counting each selected pair once', async () => {
+	const { gardenId } = await link();
+	await save();
+	const next = await prepared();
+	await session.media.savePrepared(next);
+	const details = await session.media.getPhotoDetails([id]);
+	expect(details.gardens).toEqual([{ id: gardenId, name: 'Garden' }]);
+	expect(await details.preview.text()).toBe('display');
+	expect(details.bytes).toBe(12);
+	const ids = [id, next.metadata.id, id];
+	expect(await session.media.getPhotoDetails(ids)).toEqual({ bytes: 24 });
+	await images.table('mediaData').delete(id);
+	expect(await session.media.getPhotoDetails(ids)).toEqual({ bytes: null });
+	expect(await session.media.getPhotoDetails([id])).toEqual({ bytes: null, gardens: details.gardens });
+});

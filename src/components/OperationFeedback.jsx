@@ -1,3 +1,4 @@
+import { formatStorage } from '../utils/formatStorage.js';
 import { operations } from '../services/operations.js';
 import { AppDrawer } from './AppDrawer.jsx';
 import './OperationFeedback.css';
@@ -22,16 +23,6 @@ const reasons = {
 	'partial-write': 'Photo files were retained, but the Garden record could not be saved.',
 	'storage-unavailable': 'Photo storage could not be read or written.',
 };
-
-function formatStorage(bytes) {
-	const units = ['B', 'KB', 'MB', 'GB', 'TB'];
-	let index = 0;
-	while (bytes >= 1000 && index < units.length - 1) {
-		bytes /= 1000;
-		index++;
-	}
-	return `${bytes.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${units[index]}`;
-}
 
 function ImportSummary({ summary }) {
 	const { selected, imported, duplicate, unsupported, failed, unprocessed, bytesAdded, stopReason, warning, items } = summary;

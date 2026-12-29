@@ -137,7 +137,7 @@ export function AppDrawer({
 					></button>
 				</div>
 				<div class="drawer-body app-drawer__body">
-					{typeof children === 'function' ? children({ close: closeDrawer }) : children}
+					{typeof children === 'function' ? children({ close: closeDrawer, isOpen }) : children}
 				</div>
 				<div class="drawer-footer app-drawer__footer">
 					<button

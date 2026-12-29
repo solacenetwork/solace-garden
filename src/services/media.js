@@ -164,6 +164,28 @@ export function createMediaService(run, collectionId, now = () => new Date().toI
 		photoUsage: () => run('read', async storage => photoUsage(await storage.photoBytes())),
 		setPhotoLimit: limitMB => run('write', storage => setPhotoLimit(storage, limitMB)),
 		watchPhotos: (notify, options) => watchPhotos(run, listeners, notify, options),
+		getPhotoDetails(ids) {
+			const selected = [...new Set(ids)];
+			selected.forEach(id => validateRecordId(id));
+			return run('read', async storage => {
+				let bytes = 0;
+				for (const id of selected) {
+					const { metadata, pair } = await storage.readPhoto(id);
+					if (!pair || metadata?.status !== 'active') {
+						if (selected.length === 1) return { bytes: null, gardens: await storage.linkedGardens(id) };
+						return { bytes: null };
+					}
+					validateMediaRecord(metadata);
+					validateMediaDataRecord(pair, { collectionId, mediaId: id });
+					bytes += pairBytes(pair);
+					if (selected.length === 1) {
+						await verifyPair(metadata, pair, collectionId);
+						return { bytes, preview: pair.displayBlob, gardens: await storage.linkedGardens(id) };
+					}
+				}
+				return { bytes };
+			});
+		},
 		getGridThumbnail(id) {
 			validateRecordId(id);
 			return run('read', async storage => {

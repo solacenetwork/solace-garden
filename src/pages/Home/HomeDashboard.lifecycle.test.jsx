@@ -7,6 +7,7 @@ const harness = vi.hoisted(() => ({
 	list: vi.fn(),
 }));
 
+vi.mock('../../components/AppDrawer.jsx', () => ({ AppDrawer: () => null }));
 vi.mock('../../components/CardCarousel.jsx', () => ({ CardCarousel: () => null }));
 vi.mock('../../context/StorageContext.jsx', () => ({
 	useStorage: () => ({ repositories: { gardens: {}, listItems: {} } }),

@@ -127,6 +127,16 @@ export function mediaOperations({ gardenDatabase: garden, collectionId, media, d
 					await checkOwnership();
 					return rows;
 				},
+				async linkedGardens(id) {
+					await checkOwnership();
+					const associations = await links.where('mediaId').equals(id).toArray();
+					const rows = await garden.table('gardens').bulkGet(associations.map(link => link.gardenId));
+					await checkOwnership();
+					return rows.filter(Boolean).map(row => {
+						validateGardenRecord(row);
+						return { id: row.id, name: row.name };
+					});
+				},
 				async readPhoto(id) {
 					await checkOwnership();
 					const metadata = await photos.get(id);
