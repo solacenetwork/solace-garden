@@ -687,7 +687,7 @@ A reusable physical-space definition is created initially and normally changes o
 
 ## Desktop Info Box — idle illustration (8T)
 
-Keep the centered green **SOLACE** and **Garden** branding on two lines. Beneath it, center one decorative gardening SVG (about 120–150 px square) with its original colors, no border or background, and empty alt text.
+Keep the centered green **SOLACE** and **Garden** branding on two lines. Beneath it, center one decorative gardening SVG (about 120–150 px square) with no border or background and empty alt text. Replace the green in all eight illustrations with SOLACE Garden’s brand green. Preserve the other colors and outlines.
 
 Choose once at random per application load. Keep the same illustration across SPA navigation and restore it when operation feedback clears. No timers, animation or transitions. Leave the mobile Info Bar unchanged.
 
