@@ -272,6 +272,15 @@ Optional UI-specific improvements to otherwise functional UI. Non-UI stuff belon
 **Related:** 8H5D manual acceptance, ER-06 (acknowledgment behavior passed)  
 **Priority:** Optional visual refinement
 
+### UI-031 — Clarify photo import summary actions
+
+**Target milestone:** 8T  
+**Location:** Photo import details drawer after an import ends  
+**Observed:** “Close” and “Dismiss” sound interchangeable, but only “Dismiss” clears the summary.  
+**Expected:** Remove the footer “Close” button. Keep the upper-right X to close the drawer and retain the summary. Rename “Dismiss” to “Clear Summary” as the sole footer action. It clears the summary and closes the drawer without affecting imported photos.  
+**Related:** GARDEN-V1-8J3A.1 mobile acceptance  
+**Priority:** Nonblocking enhancement.
+
 ## Resolved	
 Completed corrections with commit references and verification results.
 
