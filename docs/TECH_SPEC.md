@@ -492,6 +492,12 @@ Units, future appearance preferences and interface-mode preferences are separate
 - Welcome describes implemented features and offers the approved routes without creating Gardens or drafts. Beta local-storage/backup cautions and optional PWA installation Help/FAQ remain separate release communication work, **not uncompleted Step 7 implementation**. See [ROADMAP.md](ROADMAP.md) for their release scope.
 - **Accepted Step 7 checks:** The gardener reported successful desktop/mobile visual review, carousel/navigation, startup preference on/off, deep-link preservation and offline installation behavior. Do not interpret this as independently rerun automated browser coverage.
 
+### Date and time presentation
+
+Use [formatDateTime.js](../src/utils/formatDateTime.js) at the rendering boundary. Its `Intl.DateTimeFormat` instances inherit the browser locale. `formatDateOnly` and `formatDateRange` take calendar days (`YYYY-MM-DD`). `formatTime` takes recorded local time (`HH:mm:ss`). These use UTC for both construction and display to prevent timezone and daylight-saving shifts. Only `formatTimestamp` converts a stored instant to the system timezone.
+
+Keep original values for native controls, HTML datetime attributes, validation, calculations, ordering, filtering, persistence and interchange. Keep diagnostic UTC output and backup filenames stable.
+
 ## 6. Search (proposed)
 
 One search entry point with scopes: Garden (default), Lists/Notes, Calendar, Journal. Search Plant Group names, Garden names **and embedded Garden Notes** locally, including completed/archived gardens. In Lists/Notes results distinguish **Note**, **Linked Note** (show the linked garden), and **Garden Notes** (which navigates to its Garden record). Garden Notes are part of Garden scope, not separate Notes rows. Garden status and specific garden are optional filters. Exclude PlantDB's botanical reference corpus.

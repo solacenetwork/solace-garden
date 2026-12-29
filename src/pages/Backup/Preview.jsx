@@ -1,3 +1,4 @@
+import { formatTimestamp } from '../../utils/formatDateTime.js';
 import { BACKUP_DEFINITION } from '../../services/backup/definition.js';
 
 const stores = BACKUP_DEFINITION.payloads.filter(member => member.kind === 'records');
@@ -28,7 +29,7 @@ export function Warnings({ warnings }) {
 export function Preview({ report }) {
 	const date = report.manifest.exportedAt;
 	return <>
-		<p>Created <time dateTime={date}>{new Date(date).toLocaleString()}</time></p>
+		<p>Created <time dateTime={date}>{formatTimestamp(date)}</time></p>
 		<dl class="backup-inventory">
 			{stores.map(({ store, path }) => <div key={store}>
 				<dt>{labels[store]}</dt>

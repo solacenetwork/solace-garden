@@ -1,3 +1,4 @@
+import { formatTimestamp } from '../../utils/formatDateTime.js';
 import { createUUID } from '../../utils/uuid.js';
 import { useLocation } from 'preact-iso';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -21,13 +22,7 @@ import { StorageError, ValidationError } from '../../storage/errors.js';
 import { prepareNotesWorkspace } from './workspace.js';
 import './style.css';
 
-const dateFormatter = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 const STATUS_TEXT = { pristine: 'Your first change will start a local draft', 'all-saved': 'All changes saved', saving: 'Saving draft…', 'draft-saved': 'Draft saved locally', error: 'Unable to save draft' };
-
-function formatDate(value) {
-	const date = new Date(value);
-	return Number.isNaN(date.getTime()) ? 'Update time unavailable' : dateFormatter.format(date);
-}
 
 function errorMessage(error, action) {
 	if (error instanceof ValidationError) return error.message;
@@ -308,7 +303,7 @@ function AccordionIcon() {
 }
 
 function NoteCard({ note, deleting, onDelete }) {
-	return <article class="note-card"><a class="note-card__open" href={`/notes/${note.id}`}><span class="note-card__preview">{note.text}</span><span class="note-card__metadata">Updated {formatDate(note.updatedAt)}</span></a><button class="btn-text theme-danger note-card__delete" type="button" onClick={() => onDelete(note)} disabled={deleting}><i class="bi bi-trash3" aria-hidden="true"></i>{deleting ? 'Deleting…' : 'Delete'}</button></article>;
+	return <article class="note-card"><a class="note-card__open" href={`/notes/${note.id}`}><span class="note-card__preview">{note.text}</span><span class="note-card__metadata">Updated {formatTimestamp(note.updatedAt, 'short') ?? 'Update time unavailable'}</span></a><button class="btn-text theme-danger note-card__delete" type="button" onClick={() => onDelete(note)} disabled={deleting}><i class="bi bi-trash3" aria-hidden="true"></i>{deleting ? 'Deleting…' : 'Delete'}</button></article>;
 }
 
 export function NotesAccordion({ label, notes, expanded, emptyMessage, groupId, deletingId, onDelete, onToggle }) {
@@ -336,7 +331,7 @@ export function DraftsAccordion({ drafts, expanded, highlightedDraftId, expansio
 			<div class="accordion-body notes-drafts__body"><div class="notes-drafts__list">{drafts.map((draft) => {
 				const highlighted = draft.id === highlightedDraftId;
 				return <a class={`notes-draft-row${highlighted ? ' notes-draft-row--highlighted' : ''}`} href={draft.isNew ? `/notes/new/${draft.id}` : `/notes/${draft.subjectId}`} key={draft.id} data-draft-id={draft.id}>
-					<span class="notes-draft-row__content"><span class="notes-draft-row__preview">{draft.text || 'Empty draft'}</span><span class="notes-draft-row__metadata">Draft saved {formatDate(draft.updatedAt)}</span>{highlighted && <span class="visually-hidden">Draft just saved</span>}</span>
+					<span class="notes-draft-row__content"><span class="notes-draft-row__preview">{draft.text || 'Empty draft'}</span><span class="notes-draft-row__metadata">Draft saved {formatTimestamp(draft.updatedAt, 'short') ?? 'Update time unavailable'}</span>{highlighted && <span class="visually-hidden">Draft just saved</span>}</span>
 					<span class="notes-draft-row__resume">Resume <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
 				</a>;
 			})}</div></div>

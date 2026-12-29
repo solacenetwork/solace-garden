@@ -1,4 +1,4 @@
-import { formatDateOnly } from './dashboardData.js';
+import { formatDateOnly } from '../../utils/formatDateTime.js';
 
 function lifecycleLabel(garden) {
 	if (garden.status === 'archived') return 'Archived';

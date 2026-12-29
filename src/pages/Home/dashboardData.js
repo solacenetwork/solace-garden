@@ -50,19 +50,3 @@ export async function readGardenPreviews(gardens) {
 export async function readListPreview(lists, kind) {
 	return prepareRecentItems(await lists.list(kind));
 }
-
-const dateFormatter = new Intl.DateTimeFormat(undefined, {
-	year: 'numeric',
-	month: 'short',
-	day: 'numeric',
-	timeZone: 'UTC',
-});
-
-export function formatDateOnly(value) {
-	if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-		return null;
-	}
-
-	const [year, month, day] = value.split('-').map(Number);
-	return dateFormatter.format(new Date(Date.UTC(year, month - 1, day)));
-}

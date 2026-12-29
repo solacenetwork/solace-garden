@@ -5,7 +5,7 @@ import { GardenIdentityBadge } from '../../components/GardenIdentity.jsx';
 import { PhotoThumbnail } from '../../components/PhotoSelection.jsx';
 import { PageHeader } from '../../components/PageHeader.jsx';
 import { useStorage } from '../../context/StorageContext.jsx';
-import { formatDateOnly } from '../Home/dashboardData.js';
+import { formatDateOnly } from '../../utils/formatDateTime.js';
 import {
 	createGardenReaders, gardenGroup, loadGardenDetail, loadGardenDrafts, loadGardenOverview,
 } from './viewModel.js';
@@ -355,8 +355,8 @@ export function GardenDetailView({ state, onRetry, lifecycle = null, deletion = 
 								<div><dt>Locked</dt><dd>{garden.isClosed ? 'Yes' : 'No'}</dd></div>
 								<div><dt>Location</dt><dd>{garden.locationName}</dd></div>
 								<div><dt>Garden Types</dt><dd>{garden.typeNames.length ? garden.typeNames.join(', ') : 'No types selected'}</dd></div>
-								{garden.startDate && <div><dt>Start date</dt><dd><time dateTime={garden.startDate}>{garden.startDate}</time></dd></div>}
-								{garden.endDate && <div><dt>End date</dt><dd><time dateTime={garden.endDate}>{garden.endDate}</time></dd></div>}
+								{garden.startDate && <div><dt>Start date</dt><dd><time dateTime={garden.startDate}>{formatDateOnly(garden.startDate)}</time></dd></div>}
+								{garden.endDate && <div><dt>End date</dt><dd><time dateTime={garden.endDate}>{formatDateOnly(garden.endDate)}</time></dd></div>}
 							</dl>
 						</div>
 						{lifecycle}

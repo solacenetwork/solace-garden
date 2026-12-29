@@ -1,17 +1,18 @@
+import { formatDateOnly, formatDateRange, formatTime, formatTimestamp } from '../utils/formatDateTime.js';
 import { useEffect, useState } from 'preact/hooks';
 import { useStorage } from '../context/StorageContext.jsx';
 import { formatStorage } from '../utils/formatStorage.js';
 
-function range(first, last) {
+function yearRange(first, last) {
 	return first === last ? first : `${first} – ${last}`;
 }
 
-export function PhotoDetails({ items, selected, clear }) {
+export function PhotoDetails({ items, selected }) {
 	const ids = selected.map(item => item.record.id);
-	return <DetailsContent key={ids.join(',')} ids={ids} items={items} selected={selected} clear={clear} />;
+	return <DetailsContent key={ids.join(',')} ids={ids} items={items} selected={selected} />;
 }
 
-function DetailsContent({ ids, items, selected, clear }) {
+function DetailsContent({ ids, items, selected }) {
 	const { media } = useStorage();
 	const [data, setData] = useState(null);
 	const [failed, setFailed] = useState(false);
@@ -43,18 +44,17 @@ function DetailsContent({ ids, items, selected, clear }) {
 	if (!ids.length) return <dl>
 		<dt>Photos</dt><dd>{items.length}</dd>
 		<dt>Storage used</dt><dd>{size}</dd>
-		<dt>Years covered</dt><dd>{items.length ? range(items.at(-1).year, items[0].year) : 'None'}</dd>
+		<dt>Years covered</dt><dd>{items.length ? yearRange(items.at(-1).year, items[0].year) : 'None'}</dd>
 		<dt>Media backup status</dt><dd>Unavailable</dd>
 	</dl>;
 
-	if (ids.length > 1) return <>
+	if (ids.length > 1) return (
 		<dl>
 			<dt>Photos selected</dt><dd>{ids.length}</dd>
 			<dt>Combined size</dt><dd>{size}</dd>
-			<dt>Date range</dt><dd>{range(selected.at(-1).sortKey.slice(0, 10), selected[0].sortKey.slice(0, 10))}</dd>
+			<dt>Date range</dt><dd>{formatDateRange(selected.at(-1).sortKey.slice(0, 10), selected[0].sortKey.slice(0, 10))}</dd>
 		</dl>
-		<button type="button" class="btn-outline theme-primary" onClick={clear}>Clear selection</button>
-	</>;
+	);
 
 	const { record } = selected[0];
 	return <>
@@ -65,7 +65,7 @@ function DetailsContent({ ids, items, selected, clear }) {
 		<dl>
 			<dt>Title</dt><dd>{record.title || 'Untitled'}</dd>
 			<dt>Description</dt><dd>{record.description || 'None'}</dd>
-			<dt>Photo date ({record.photoDateSource})</dt><dd>{record.photoDate} {record.photoTime}</dd>
+			<dt>Photo date ({record.photoDateSource})</dt><dd>{formatDateOnly(record.photoDate)}{record.photoTime && ` ${formatTime(record.photoTime)}`}</dd>
 			<dt>Gardens</dt><dd>{!data ? 'Loading…' : !data.gardens ? 'Unavailable' : data.gardens.length
 				? data.gardens.map(garden => <div key={garden.id}><a href={`/gardens/${garden.id}`}>{garden.name}</a></div>)
 				: 'None'}</dd>
@@ -73,7 +73,7 @@ function DetailsContent({ ids, items, selected, clear }) {
 			<dt>Original dimensions</dt><dd>{record.originalWidth && record.originalHeight
 				? `${record.originalWidth} × ${record.originalHeight} px` : 'Unknown'}</dd>
 			<dt>Stored size</dt><dd>{size}</dd>
-			<dt>Imported</dt><dd>{new Date(record.importedAt).toLocaleString()}</dd>
+			<dt>Imported</dt><dd>{formatTimestamp(record.importedAt)}</dd>
 		</dl>
 	</>;
 }

@@ -84,7 +84,7 @@ export function GalleryGrid({ items, viewport }) {
 	const selected = items.filter(({ record }) => selection?.has(record.id));
 	const toggle = id => setSelection(current => togglePhoto(current, id));
 	const clear = () => setSelection(new Set());
-	const details = <PhotoDetails items={items} selected={selected} clear={clear} />;
+	const details = <PhotoDetails items={items} selected={selected} />;
 	const groups = new Map();
 	for (const item of items) {
 		if (!groups.has(item.year)) groups.set(item.year, []);
@@ -97,12 +97,12 @@ export function GalleryGrid({ items, viewport }) {
 				{selection ? 'Done' : 'Select'}
 			</button>
 			{selection && <>
+				{selected.length > 0 && <button type="button" class="btn-outline theme-primary" onClick={clear}>Clear Selection</button>}
 				<span role="status">{selected.length} selected</span>
-				<button type="button" class="btn-text theme-primary" disabled={!selected.length} onClick={clear}>Clear selection</button>
 			</>}
 			{desktop ? <button type="button" class="btn-outline theme-primary" aria-expanded={expanded}
 				aria-controls="photo-details" onClick={togglePanel}>
-				<i class={expanded ? 'bi bi-chevron-right' : 'bi bi-chevron-left'} aria-hidden="true" /> Details
+				{expanded ? 'Hide Details' : 'Show Details'}
 			</button> : <AppDrawer id="photo-details" title="Details"
 				renderTrigger={props => <button class="btn-outline theme-primary" {...props}>Details</button>}>
 				{({ isOpen }) => isOpen && details}

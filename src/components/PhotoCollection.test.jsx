@@ -31,6 +31,8 @@ function render(...ids) {
 	const items = ids.map(id => ({ record: { id }, year: '2026' }));
 	const tree = nodes(GalleryGrid({ items }));
 	return {
+		controls: tree.filter(n => n.type === 'button' || n.props.role === 'status')
+			.map(n => [n.props.children].flat().join('')),
 		button: label => tree.find(n => n.type === 'button' && n.props.children === label)?.props,
 		tile: id => tree.find(n => n.props.record?.id === id).props,
 		details: tree.find(n => n.type === PhotoDetails)?.props,
@@ -54,7 +56,11 @@ it('keeps checked IDs through imports and distinguishes clearing from leaving se
 	expect(imported.details.selected).toHaveLength(1);
 	imported.tile('b').toggle('b');
 	expect(render('b', 'a').details.selected).toHaveLength(2);
-	render('b', 'a').button('Clear selection').onClick();
+	const multiple = render('b', 'a');
+	expect(multiple.controls).toEqual(['Done', 'Clear Selection', '2 selected', 'Hide Details']);
+	expect(multiple.button('Clear Selection').class).toBe(multiple.button('Done').class);
+	multiple.button('Clear Selection').onClick();
+	expect(render('b', 'a').controls).toEqual(['Done', '0 selected', 'Hide Details']);
 	expect(render('b', 'a').button('Done')).toBeDefined();
 	expect(render('b', 'a').details.selected).toEqual([]);
 	render('a').tile('a').toggle('a');
@@ -75,7 +81,8 @@ it('restores desktop collapse independently of mobile drawer visits', () => {
 	const values = new Map();
 	vi.stubGlobal('localStorage', { getItem: key => values.get(key), setItem: (key, value) => values.set(key, value) });
 	vi.stubGlobal('matchMedia', () => ({ matches: true }));
-	render('a').panel.onClick();
+	render('a').button('Hide Details').onClick();
+	expect(render('a').button('Show Details')).toBeDefined();
 	expect(render('a').details).toBeUndefined();
 	hooks.slots = [];
 	vi.stubGlobal('matchMedia', () => ({ matches: false }));

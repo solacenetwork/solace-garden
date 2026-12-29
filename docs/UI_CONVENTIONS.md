@@ -135,6 +135,10 @@ These are the **recorded candidate swatches**, not a complete mapping of semanti
 
 **V1 boundary:** Implement and validate the single default theme, while avoiding unnecessary styling dependencies that would force edits to core layout rules for future palette/font variants. Do not build a speculative theme engine.
 
+## Dates and times
+
+Use the [shared formatters](../src/utils/formatDateTime.js) for display in the browser’s locale. Keep calendar days and recorded clock times as entered, including photo capture times. Show timestamped events in the viewer’s local timezone. Use medium dates and times, with short times for compact Notes metadata. Show a single date when both ends of a range match. Leave native inputs, machine-readable values and technical diagnostics in their required formats.
+
 ## Controls and focus
 
 - Use native links for navigation and native buttons for actions. Do not add `tabindex` to elements that are already interactive.
@@ -271,7 +275,7 @@ Batch photo import is the first use. Show one progress indicator across pages, i
 **Approved direction for 8J and similar workspaces.** Keep the grid visible beside a collapsible Details panel when space permits. On narrow screens, expose the same information through the [contextual drawer](#contextual-drawer). Keep full editing workflows separate.
 
 - With nothing selected, summarize the collection. With one item selected, show its preview, details and actions. With several selected, show the count, combined details and applicable bulk actions.
-- Make selection distinct from opening an item. Pair the selection border with a checkmark and an accessible selected state. Provide a clearly labelled **Clear selection** action distinct from deletion.
+- Make selection distinct from opening an item. Pair the selection border with a checkmark and an accessible selected state. Provide a clearly labelled **Clear Selection** action distinct from deletion.
 - Let overview cards open the existing management view with the relevant filter applied. For horizontal card previews, follow the [carousel conventions](#card-carousels).
 
 See the [Media and Data Storage workflow](MEDIA_UI.md) for the 8J application of these patterns.

@@ -34,9 +34,9 @@ Plan picker reuse for Templates, Plant Groups and Journal as their features are 
 
 **8J3A implemented.** Gallery groups active photos by effective capture year, including photos without Garden links. Missing thumbnails retain their square. Home previews up to 12 recent imports and links to Gallery. Both views update on each committed import. The viewer, interactive ordering and year filters follow in 8J3C.
 
-**8J3B implemented.** Choose **Select** on any device or use a checkbox revealed on hover or keyboard focus. In selection mode every thumbnail toggles its checkbox. The green border and checkmark identify selected photos. **Clear selection** keeps selection mode active. **Done** clears and exits. New imports leave existing selections intact.
+**8J3B implemented.** Choose **Select** on any device or use a checkbox revealed on hover or keyboard focus. In selection mode every thumbnail toggles its checkbox. The green border and checkmark identify selected photos. The toolbar shows **Done**, **Clear Selection**, then the count. Hide **Clear Selection** at zero. Clearing keeps selection mode active. **Done** clears and exits. New imports leave existing selections intact.
 
-**Details** opens beside the grid from 64rem up, initially expanded with the preference saved per browser. Smaller screens use the shared drawer. The table below describes the full design. Current Details are read-only. Storage counts include both optimized files, and the selection range follows the grid’s effective dates. Media backup status is unavailable until tracking ships. Storage and backup links, the viewer and management actions remain deferred.
+From 64rem up, **Hide Details** and **Show Details** label the same toggle beside the grid. The panel starts expanded and saves visibility per browser. On smaller screens **Details** opens the shared drawer. Selection controls stay in the toolbar on both layouts. Localize capture dates and ranges without shifting days, preserve EXIF clock values and show import timestamps in local time. The table below describes the full design. Current Details are read-only. Storage counts include both optimized files, and the selection range follows the grid’s effective dates. Media backup status is unavailable until tracking ships. Storage and backup links, the viewer and management actions remain deferred.
 
 **Approved December 27, 2026.** Use a responsive, progressively loaded grid of square, image-only thumbnails. Keep titles, dates and Garden context in Details. Offer **Import Photos**, a date selector, year filtering and Details. Default to **Capture date**, newest first, using import date when capture date is unknown. **Import date** also sorts newest first. Group and filter by year using the selected date. Home continues to show recent imports. Reserve advanced filters, search and tag controls for 8M.
 
@@ -46,7 +46,7 @@ Tap or click a photo to open lightGallery. Use a separate checkbox to select it 
 | --- | --- |
 | None | Photo count, storage used, years covered, backup status and links to storage and Media backup |
 | One | Larger preview, title, description, photo date and time, Garden links, original filename, dimensions, stored size and import date. Offer viewing, editing and linking. Distinguish unlinking from confirmed permanent deletion. |
-| Several | Selection count, combined size, date range, applicable bulk actions and Clear selection |
+| Several | Selection count, combined size, date range, applicable bulk actions |
 
 Use a collapsible desktop panel and mobile `AppDrawer`. Preserve placeholders for unavailable or deleted photos where referenced. Read shared operation progress when returning to the page.
 
