@@ -685,6 +685,12 @@ A reusable physical-space definition is created initially and normally changes o
 - Mondrian-like rectangular CSS compositions: https://www.mondriangenerator.io/ and https://getmondrian.com/
 - **Scope boundary:** Garden V1 uses the gardener's uploaded JPG/PNG map as reference media and implements PlantDB lookup/selection and real plant-group creation in 8O/8P. It does not implement an interactive Maps editor. Avoid speculative diagram/geometry fields in V1 storage.
 
+## Header logo spin on click (8T)
+
+When the SOLACE Garden Home link is activated, spin the round SOLACE mark once through 360° around its center, then return it to rest. Keep the wordmark stationary. Use [SOLACE Network](https://solace.network/) as the motion reference.
+
+Preserve the current hover effect and Home navigation, including keyboard activation. Navigation should proceed immediately without waiting for the spin. Skip the rotation when the user prefers reduced motion.
+
 ## Desktop Info Box — idle illustration (8T)
 
 Keep the centered green **SOLACE** and **Garden** branding on two lines. Beneath it, center one decorative gardening SVG (about 120–150 px square) with no border or background and empty alt text. Replace the green in all eight illustrations with SOLACE Garden’s brand green. Preserve the other colors and outlines.
