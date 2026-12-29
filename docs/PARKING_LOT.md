@@ -687,7 +687,7 @@ A reusable physical-space definition is created initially and normally changes o
 
 ## Header logo spin on click (8T)
 
-When the SOLACE Garden Home link is activated, spin the round SOLACE mark once through 360° around its center, then return it to rest. Keep the wordmark stationary. Use [SOLACE Network](https://solace.network/) as the motion reference.
+When the SOLACE Garden Home link is activated, spin the round SOLACE mark once through 360° around its center, then return it to rest. Keep the wordmark stationary. Match [SOLACE Network](https://solace.network/) with a 600 ms counterclockwise turn. The reference uses `0deg` to `360deg` keyframes with `animation-direction: reverse` and the default CSS `ease` timing, so the easing also runs in reverse. The 700 ms timeout only removes the animation class for replay.
 
 Preserve the current hover effect and Home navigation, including keyboard activation. Navigation should proceed immediately without waiting for the spin. Skip the rotation when the user prefers reduced motion.
 
