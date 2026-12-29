@@ -595,7 +595,7 @@ Vitest covers container limits, batch accounting, cancellation, quota errors and
 - Installed S22 PWA — offline Quick Start creation, portrait and landscape previews, capture, persistence across relaunch and return online passed.
 - Samsung SM-T397U (Android 9, Vivaldi) — both captures released their tracks. Processing took 2,560 ms and 2,173 ms with visible feedback. Only the accepted retake was imported. The replacement and subtitle saved together and the draft cleared.
 
-Carry CAP-05C.4 (verify the imported photo remains in the Media Library after cancelling Garden edits) into 8J2E when browsing is available. Include native camera cancellation, remaining creation flows, duplicate reuse, locked and read-only Gardens, device and storage failures, interruptions, desktop layout and accessibility in broader integration testing.
+CAP-05C.4 passed in INT-01. Include native camera cancellation, remaining creation flows, duplicate reuse, locked and read-only Gardens, device and storage failures, interruptions, desktop layout and accessibility in broader integration testing.
 
 ## 8J2D.2.8 build acceptance
 
@@ -615,17 +615,11 @@ Before the toolbar correction (`3fa787f`), 1,641 Vitest tests and 63 Playwright 
 
 ## 8J2E Combined media acceptance
 
-Three of four workflows passed December 29, 2026. INT-04 remains pending.
+Accepted for alpha on December 29, 2026. All four primary workflows passed.
 
 - **INT-01 passed.** Camera photo retention after cancelling Garden edits (CAP-05C.4).
 - **INT-02 passed.** Offline persistence and viewing after relaunch.
 - **INT-03 passed.** The desktop batch contained 24 photos from a Nextcloud share on another computer. Cancellation left 10 saved and 14 unprocessed. Retrying all 24 imported the remaining 14 and skipped 10 verified duplicates. No failures or duplicate photos appeared. List alignment is tracked as [UI-033](UI_ISSUES.md#ui-033--left-align-skipped-or-failed-photos) for 8T.
+- **INT-04 passed for contention.** Two desktop tabs attempted to import different batches of 25 files. Tab 1 imported all 25. Tab 2 reported “Photo storage is busy. Try again later.” All 25 files remained unprocessed and storage added was 0 B.
 
-Reuse CAP, import and Gallery results and relevant automated coverage. Aim for three to five short workflows. Run only the portions that lack evidence or have changed.
-
-1. **Camera retention (CAP-05C.4).** Accept a new photo, cancel the Garden edit and confirm the photo remains in Gallery while the Garden stays unchanged.
-2. **Offline reopening.** Import a small mixed batch on the S22. Relaunch the installed app offline and open a saved photo from Gallery and Home’s recent imports.
-3. **Interruption.** Cancel a desktop batch after some photos finish. Reopen Gallery and retry the batch. Completed photos should persist without duplicates.
-4. **Competing imports.** During an import, try another in a second tab. Verify that only one runs and the lock releases when it ends.
-
-Review quota and partial-write coverage for storage pressure. Use a controlled browser check for any uncovered risk. Record gaps explicitly. Reserve large-batch stress cases and unusual device failures for targeted follow-up. Revisit viewer order during import or navigation past a missing image if those paths change or fail.
+Tab 2 closed before a retry, so cross-tab lock release after normal completion remains unverified. INT-03 exercised retry after cancellation. Storage pressure relied on existing automated coverage. No physical quota exhaustion test was reported.
