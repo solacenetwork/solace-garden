@@ -141,7 +141,7 @@ This roadmap tracks SOLACE Garden V1 implementation in small, testable slices, f
 
 See the [Gallery, Media Manager and Data Storage workflow and visual references](MEDIA_UI.md).
 
-**December 27, 2026 — 8J1 accepted, 8J2A–C services and 8J2D.3 Gallery import implemented. Browser acceptance pending.** The [storage contract](TECH_SPEC.md#8j1-collection-and-media-identity) and [backup boundaries](TECH_SPEC.md#8j-backup-and-operation-boundaries) are agreed. Carry forward [real-browser checks](TESTING_NOTES.md#8j1f--integrated-acceptance) for import, restoration and integrated acceptance.
+**December 29, 2026 — 8J1 and [8J3 Gallery](TESTING_NOTES.md#8j3-gallery-acceptance) accepted. Import is implemented. [8J2E combined media acceptance](TESTING_NOTES.md#8j2e-combined-media-acceptance) is next.** The [storage contract](TECH_SPEC.md#8j1-collection-and-media-identity) and [backup boundaries](TECH_SPEC.md#8j-backup-and-operation-boundaries) are agreed. Carry forward [real-browser checks](TESTING_NOTES.md#8j1f--integrated-acceptance) for import, restoration and integrated acceptance.
 
 | Slice | Deliverable |
 | --- | --- |
@@ -158,12 +158,12 @@ See the [Gallery, Media Manager and Data Storage workflow and visual references]
 | 8J2D.3 | Batch photo import and Gallery form one coordinated delivery. |
 | 8J2D.3.1 | [Info Box and mobile Info Bar](UI_CONVENTIONS.md#operation-feedback-in-v1) for persistent operation progress. |
 | 8J2D.3.2 | Gallery batch file selection, cancellation, operation progress and [import summaries](MEDIA_UI.md#import-feedback). |
-| 8J3 | [Gallery browsing and viewing](MEDIA_UI.md), including placeholders for unavailable or deleted media. |
+| 8J3 | Accepted December 29, 2026. [Gallery browsing and viewing](MEDIA_UI.md), including placeholders for unavailable or deleted media. |
 | 8J3A | Collection queries and progressively loaded image-only thumbnail grid. |
 | 8J3B | Selection, collapsible Details panel and mobile drawer. |
 | 8J3C.1 | Gallery toolbar layout, Photo date or Import date ordering and year filtering. |
 | 8J3C.2 | lightGallery viewer. Advanced filters, search and tag controls follow in 8M. Contextual help follows in 8T. |
-| 8J2E | Combine import and 8J3 acceptance on desktop and mobile, including S22 batches, persistence, offline reopening, interruption, storage pressure, navigation and lock contention. |
+| 8J2E | Reuse CAP, Gallery and automated evidence. Target 3–5 short integration workflows on desktop and mobile, including S22 batches, persistence, offline reopening, interruption, storage pressure, navigation and lock contention. |
 | 8J4 | Garden associations, thumbnails and layouts without duplicating photos. |
 | 8J5 | Metadata editing, unlinking, confirmed deletion and tombstone protection. Tag UI belongs to 8M. |
 | 8J6 | Storage usage and budget controls. Add **Unassociated Images** review for verified same-collection pairs without metadata. Require explicit recovery or removal decisions. Exclude tombstone residuals and Gallery photos without Garden links. Scope Backup History and the Large Files and Duplicates filters. |
