@@ -281,6 +281,15 @@ Optional UI-specific improvements to otherwise functional UI. Non-UI stuff belon
 **Related:** GARDEN-V1-8J3A.1 mobile acceptance  
 **Priority:** Nonblocking enhancement.
 
+### UI-032 — Clarify why the Gallery year can differ from the file date
+
+**Target milestone:** 8T  
+**Location:** Gallery year headings and single-photo Details  
+**Observed:** Details can show the file modification date as **Photo date (file)**. When no capture date or manual correction is available, Gallery uses the local import date for Photo date sorting and year grouping. A file modified in 2021 and imported in 2026 can therefore appear under 2026 while Details shows 2021.  
+**Expected:** Distinguish the file modification date from the date used to sort and group the photo. Make it clear when Gallery uses the import date as a fallback.  
+**Related:** GARDEN-V1-8J3C  
+**Priority:** Nonblocking enhancement.
+
 ## Resolved	
 Completed corrections with commit references and verification results.
 
