@@ -685,6 +685,25 @@ A reusable physical-space definition is created initially and normally changes o
 - Mondrian-like rectangular CSS compositions: https://www.mondriangenerator.io/ and https://getmondrian.com/
 - **Scope boundary:** Garden V1 uses the gardener's uploaded JPG/PNG map as reference media and implements PlantDB lookup/selection and real plant-group creation in 8O/8P. It does not implement an interactive Maps editor. Avoid speculative diagram/geometry fields in V1 storage.
 
+## Desktop Info Box — idle illustration (8T)
+
+Keep the centered green **SOLACE** and **Garden** branding on two lines. Beneath it, center one decorative gardening SVG (about 120–150 px square) with no border or background and empty alt text. Replace the green in all eight illustrations with SOLACE Garden’s brand green. Preserve the other colors and outlines.
+
+Choose once at random per application load. Keep the same illustration across SPA navigation and restore it when operation feedback clears. No timers, animation or transitions. Leave the mobile Info Bar unchanged.
+
+Use these eight files from `public/assets/branding/` only. Exclude `tools-trowel.svg` because its style differs.
+
+- `tools-boot.svg`
+- `tools-fork.svg`
+- `tools-gloves.svg`
+- `tools-hedge-trimmers.svg`
+- `tools-rake.svg`
+- `watering-can.svg`
+- `tools-shears.svg`
+- `tools-shovel.svg`
+
+Verify each SVG Repo license and record any required attribution before distribution. The V2 contextual content ideas below remain separate.
+
 ## Info Box and mobile Info Bar (V2 candidate)
 
 **Updated December 27, 2026.** [Operation feedback](UI_CONVENTIONS.md#operation-feedback-in-v1) shipped with V1 batch import. The following content and preferences remain V2 candidates from the December 20 proposal.
