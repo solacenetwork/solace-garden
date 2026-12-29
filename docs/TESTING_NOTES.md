@@ -611,11 +611,17 @@ Accepted December 29, 2026. Desktop and mobile checks covered batch import feedb
 
 All four desktop checks passed. The mobile viewer passed swipe navigation, pinch zoom and double-tap to full size. The toolbar now has one incremental zoom pair. The developer confirmed the simplified controls on desktop and gestures on mobile.
 
-Before the toolbar correction (`3fa787f`), 1,641 Vitest tests and 63 Playwright tests passed. Both builds passed offline asset verification. Offline viewer reopening remains a device check. The lightGallery key request is pending separately.
+Before the toolbar correction (`3fa787f`), 1,641 Vitest tests and 63 Playwright tests passed. Both builds passed offline asset verification. Offline viewer reopening passed in INT-02. The lightGallery key request is pending separately.
 
 ## 8J2E Combined media acceptance
 
-Pending. Reuse CAP, import and Gallery results and relevant automated coverage. Aim for three to five short workflows. Run only the portions that lack evidence or have changed.
+Three of four workflows passed December 29, 2026. INT-04 remains pending.
+
+- **INT-01 passed.** Camera photo retention after cancelling Garden edits (CAP-05C.4).
+- **INT-02 passed.** Offline persistence and viewing after relaunch.
+- **INT-03 passed.** The desktop batch contained 24 photos from a Nextcloud share on another computer. Cancellation left 10 saved and 14 unprocessed. Retrying all 24 imported the remaining 14 and skipped 10 verified duplicates. No failures or duplicate photos appeared. List alignment is tracked as [UI-033](UI_ISSUES.md#ui-033--left-align-skipped-or-failed-photos) for 8T.
+
+Reuse CAP, import and Gallery results and relevant automated coverage. Aim for three to five short workflows. Run only the portions that lack evidence or have changed.
 
 1. **Camera retention (CAP-05C.4).** Accept a new photo, cancel the Garden edit and confirm the photo remains in Gallery while the Garden stays unchanged.
 2. **Offline reopening.** Import a small mixed batch on the S22. Relaunch the installed app offline and open a saved photo from Gallery and Home’s recent imports.
