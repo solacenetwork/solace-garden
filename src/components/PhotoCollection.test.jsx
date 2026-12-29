@@ -106,7 +106,9 @@ it('keeps visible selections, filters live imports and remembers only the date s
 	const view = () => render(...entries);
 	const change = (index, value) => view().selects[index].onChange({ currentTarget: { value } });
 	expect(view().selects.map(s => s.value)).toEqual(['capture', '']);
+	expect(view().tile('a').open).toBeTypeOf('function');
 	view().tile('a').toggle('a');
+	expect(view().tile('b').open).toBeNull();
 	change(0, 'import');
 	expect(view().tile('a').checked).toBe(true);
 	expect(view().headings).toEqual(['2027', '2025', 'Details']);

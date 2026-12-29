@@ -106,7 +106,7 @@
 .photo-check {
 	position: absolute;
 	inset: 0.25rem auto auto 0.25rem;
-	z-index: 1;
+	z-index: 2;
 	opacity: 0;
 	pointer-events: none;
 	cursor: pointer;
@@ -149,4 +149,18 @@
 	border-radius: inherit;
 	box-shadow: inset 0 0 0 2px white;
 	pointer-events: none;
+}
+
+.photo-open {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	background: transparent;
+	border: 0;
+	cursor: zoom-in;
+}
+
+.photo-open:focus-visible {
+	outline: 3px solid var(--sg-color-focus);
+	outline-offset: -4px;
 }

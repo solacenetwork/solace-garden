@@ -189,6 +189,13 @@ export function createMediaService(run, collectionId, now = () => new Date().toI
 				return { bytes };
 			});
 		},
+		getPhotoDisplay(id) {
+			validateRecordId(id);
+			return run('read', async storage => {
+				const { metadata, pair } = await storage.readPhoto(id);
+				return await classify(id, metadata, pair, collectionId) === 'available' ? pair.displayBlob : null;
+			});
+		},
 		getGridThumbnail(id) {
 			validateRecordId(id);
 			return run('read', async storage => {

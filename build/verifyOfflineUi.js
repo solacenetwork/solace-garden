@@ -40,7 +40,7 @@ const scripts = assets.filter(name => name.endsWith('.js')).map(name => read('as
 for (const [, src] of scripts.matchAll(/["'`](\/assets\/(?:branding|img\/garden\/placeholders)\/[^"'`]+)["'`]/g)) {
 	verify(src);
 }
-for (const name of ['wheelbarrow', 'flowers', 'tools', 'veggies']) {
+for (const name of ['wheelbarrow', 'flowers', 'tools', 'veggies', 'no-image']) {
 	assert.ok(requests.has(`/assets/img/garden/placeholders/${name}.svg`), `Missing Garden graphic: ${name}`);
 }
 assert.ok(requests.has('/assets/branding/solace-garden-green.svg'));

@@ -602,3 +602,9 @@ Carry CAP-05C.4 (verify the imported photo remains in the Media Library after ca
 Accepted December 27, 2026 on commit `4839a02` (0.0.4-alpha). Vitest passed 1,616 tests and Playwright passed 63. Both optimized builds passed offline verification (21 production and 25 diagnostic precache entries).
 
 The desktop development index displayed all nine tools. On the Galaxy S22, diagnostic build `20261227-002309-7aacba6d` exposed the three approved tools. Camera recording and offline WebP benchmarking passed. After updating to production build `20261227-174152-1515c5c4`, the installed PWA reported current with an active controlling service worker. The badge and developer link disappeared and Garden camera capture still worked.
+
+### 8J3C.2 viewer acceptance (developer, 5–10 minutes)
+
+- Filter and sort Gallery, then open a photo during import. Check stable order and counter, keyboard navigation, end stops, title/date and Escape returning focus and scroll. Verify checkboxes and selection mode still operate Details.
+- Open Home’s recent imports offline. Check the limited sequence, swipe, pinch, zoom controls, fullscreen where available and return to the carousel.
+- With a missing or unreadable display image, navigate across the placeholder in both directions. Confirm no blocking dialog.

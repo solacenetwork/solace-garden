@@ -956,6 +956,15 @@ it('uses local import day for file dates and orders recent imports independently
 	expect(await read({ order: 'import', limit: 1 })).toEqual([['2028', id]]);
 });
 
+it('returns only verified display WebPs for the viewer', async () => {
+	await save();
+	expect(await (await session.media.getPhotoDisplay(id)).text()).toBe('display');
+	await images.table('mediaData').update(id, { displayBlob: webp('changed') });
+	expect(await session.media.getPhotoDisplay(id)).toBeNull();
+	await images.table('mediaData').delete(id);
+	expect(await session.media.getPhotoDisplay(id)).toBeNull();
+});
+
 it('reads only thumbnail bytes and rejects foreign pairs and stale bindings', async () => {
 	await save();
 	const readBytes = vi.spyOn(Blob.prototype, 'arrayBuffer');

@@ -41,7 +41,7 @@ export const pwaOptions = {
   workbox: {
     dontCacheBustURLsMatching: hashedAsset,
     globPatterns: [
-      '**/*.{js,css,html,woff,woff2}',
+      '**/*.{js,css,html,gif,woff,woff2}',
       'assets/branding/solace-garden-green.svg',
       'assets/branding/solace-logo.svg',
       'assets/icons/android-chrome-192x192.png',
@@ -49,6 +49,7 @@ export const pwaOptions = {
       'assets/img/garden/placeholders/wheelbarrow.svg',
       'assets/img/garden/placeholders/flowers.svg',
       'assets/img/garden/placeholders/tools.svg',
+      'assets/img/garden/placeholders/no-image.svg',
       'assets/img/garden/placeholders/veggies.svg',
       'assets/data/welcome-slides.json',
       'assets/temp/stock-images/placeholder-active.jpg',

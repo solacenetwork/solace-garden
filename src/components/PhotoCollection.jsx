@@ -1,3 +1,4 @@
+import { openPhotoViewer } from './photoViewer.js';
 import { galleryView } from '../services/photoCollection.js';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useStorage } from '../context/StorageContext.jsx';
@@ -7,7 +8,7 @@ import { AppDrawer } from './AppDrawer.jsx';
 import { PhotoDetails } from './PhotoDetails.jsx';
 import './PhotoCollection.css';
 
-function Tile({ viewport, record, checked, toggle }) {
+function Tile({ viewport, record, checked, toggle, open }) {
 	const element = useRef(null);
 	const [url, show] = useState(null);
 	const alt = record.title || record.originalFilename || 'Garden photo';
@@ -17,6 +18,8 @@ function Tile({ viewport, record, checked, toggle }) {
 			{toggle && <label class="photo-check">
 				<input type="checkbox" aria-label={`Select ${alt}`} checked={checked} onChange={() => toggle(record.id)} />
 			</label>}
+			{open && <button type="button" class="photo-open" aria-label={`View ${alt}`}
+				onClick={event => open(record.id, event.currentTarget)} />}
 			{url ? <img src={url} alt={alt} decoding="async" onError={() => viewport.failed(element.current, url)} />
 				: url === false && <span role="img" aria-label={`Photo unavailable — ${alt}`}>
 					<i class="bi bi-image" aria-hidden="true" /> Unavailable
@@ -27,6 +30,15 @@ function Tile({ viewport, record, checked, toggle }) {
 
 export function PhotoCollection({ recent = false }) {
 	const { media } = useStorage();
+	const viewer = useRef(null);
+	useEffect(() => () => {
+		viewer.current?.();
+		viewer.current = null;
+	}, [media]);
+	function view(items, id, trigger) {
+		if (viewer.current) return;
+		viewer.current = openPhotoViewer(media, items, id, trigger, () => { viewer.current = null; });
+	}
 	const viewport = useMemo(() => thumbnailViewport(media), [media]);
 	const [state, setState] = useState({ status: 'loading' });
 	const [attempt, retry] = useState(0);
@@ -48,9 +60,10 @@ export function PhotoCollection({ recent = false }) {
 	);
 	if (recent && !state.items.length) return <p>No photos yet. Import photos in Gallery to get started.</p>;
 	if (recent) return <CardCarousel label="Recent photo imports">
-		{state.items.map(({ record }) => <Tile key={record.id} record={record} viewport={viewport} />)}
+		{state.items.map(({ record }) => <Tile key={record.id} record={record} viewport={viewport}
+			open={(id, trigger) => view(state.items, id, trigger)} />)}
 	</CardCarousel>;
-	return <GalleryGrid items={state.items} viewport={viewport} />;
+	return <GalleryGrid view={view} items={state.items} viewport={viewport} />;
 }
 
 const orderKey = 'solace-garden.gallery-order';
@@ -63,7 +76,7 @@ function togglePhoto(selection, id) {
 	return next;
 }
 
-export function GalleryGrid({ items: entries, viewport }) {
+export function GalleryGrid({ items: entries, viewport, view }) {
 	const [order, setOrder] = useState(() => {
 		try { return localStorage.getItem(orderKey) === 'import' ? 'import' : 'capture'; }
 		catch { return 'capture'; }
@@ -157,6 +170,7 @@ export function GalleryGrid({ items: entries, viewport }) {
 						<h2 id={`photos-${year}`}>{year}</h2>
 						<div class="photo-grid">{photos.map(({ record }) =>
 							<Tile key={record.id} record={record} viewport={viewport}
+								open={selection ? null : (id, trigger) => view(items, id, trigger)}
 								checked={selection?.has(record.id) ?? false} toggle={toggle} />)}</div>
 					</section>
 				))}
