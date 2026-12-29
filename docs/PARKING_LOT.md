@@ -195,6 +195,15 @@ Evaluate modifier-key alternatives, browser/OS and assistive-technology conflict
 
 Review actual bundle composition and startup costs before choosing optimizations. Evaluate route-level lazy loading of Backup & Restore (`/settings/backup`) and its ZIP/validation dependencies, and other infrequently used features where measurement justifies splitting. Preserve offline-first behavior: verify that required lazy-loaded chunks are available through the installed PWA service worker, including first navigation to a lazy-loaded route while offline after a completed installation. Compare build output and startup performance before and after any changes; do not merely suppress the chunk-size warning. Use Chrome DevTools Lighthouse on production builds, with repeatable desktop/mobile profiles, consistent datasets and throttling, and multiple runs. Record performance score, FCP, LCP, Speed Index, TBT, JavaScript transfer size and unused JavaScript. Distinguish cold initial loads from cached PWA startup; verify offline functionality separately. No dependency changes, code splitting or performance refactor authorized during 8H3B.
 
+## Date and time display preferences
+
+Let users choose date and time formats independently in Settings. Default both to the system locale.
+
+- **Date format** — System default, US (MM/DD/YYYY), European (DD/MM/YYYY), ISO (YYYY-MM-DD).
+- **Time format** — System default, 12-hour, 24-hour.
+
+Apply these preferences through the shared formatting utility across Garden. Keep stored values, backup formats and time zone handling unchanged.
+
 ## Future appearance work (8T and later)
 
 **Status:** PageHeader and baseline visual standardization were implemented and accepted in Step 10. UI-011/012/013/020/025 and UI_CONVENTIONS.md own the remaining UI work. Retain the following research ideas only:
