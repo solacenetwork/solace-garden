@@ -53,6 +53,14 @@ Confirmed issues with an agreed correction.
 **Related:** UI-029  
 **Priority:** Confirmed usability issue
 
+### UI-033 — Left-align skipped or failed photos
+
+**Target milestone:** 8T  
+**Location:** Photo import summary drawer, **Skipped or failed photos**  
+**Observed:** During INT-03, the bullets lined up but each filename and reason was centered, leaving uneven gaps after the bullets.  
+**Expected:** Left-align list entries with consistent spacing after each bullet. Wrapped lines should align with the start of the filename. Keep the surrounding summary layout unchanged.  
+**Priority:** Minor visual issue
+
 ## To Investigate	
 Reproducible issues where the cause or solution is unknown.
 
