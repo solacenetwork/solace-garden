@@ -2,7 +2,7 @@
 
 Unassigned ideas, deferred alternatives and research for future scoping. This is not a second roadmap or specification. Monday.com is the milestone-status source of truth; ROADMAP.md records committed delivery order, TECH_SPEC.md technical contracts, UI_CONVENTIONS.md approved UI patterns and UI_ISSUES.md actionable UI findings. Promote an idea only through an explicit scope decision. Keep tentative versions tentative.
 
-**Reviewed November 30, 2026:** Completed redesign proposals and roadmap-owned duplicate requirements have been retired or shortened. [Previous full revision](https://github.com/solacenetwork/solace-garden/blob/0512fde5eb1d51ed5d779828deb749654018073b/docs/PARKING_LOT.md) preserves their reasoning and original wording. No new feature or dependency is authorized by this cleanup.
+[Parking Lot archive](PARKING_LOT_ARCHIVE.md) covers completed work and superseded approaches reviewed December 29, 2026. [Revision before the November 30 cleanup](https://github.com/solacenetwork/solace-garden/blob/0512fde5eb1d51ed5d779828deb749654018073b/docs/PARKING_LOT.md) preserves earlier proposals.
 
 ## Feedback and messaging ideas for the 8T review
 
@@ -121,7 +121,7 @@ Preserve existing optional association, validation, draft recovery and saved-rec
 
 **Status:** Parked November 24, 2026; no assigned milestone. Identified during post-8B5 Playwright maintenance ([`097a133`](https://github.com/solacenetwork/solace-garden/commit/097a133d4420df877109f34e6adcd1a3fdf04f3e)).
 
-Accordion expansion logic is duplicated across several Playwright specs (Garden lifecycle deletion, viewport scrolling, shell navigation, Notes persistence and populated navigation). During a future test-maintenance pass, consolidate this into a small shared test helper that accepts a scoped accordion locator, checks whether its native `details` is open, clicks `summary` only when necessary, and waits for the open state. Preserve actual user interaction, visibility assertions and each test's original intent. Avoid production code changes or unnecessary test abstractions. Verify affected specs and the full Playwright suite after consolidation. Current 56/56 suite is passing; this is a nonblocking maintainability improvement, not an immediate assignment.
+Accordion expansion logic is duplicated across several Playwright specs (Garden lifecycle deletion, viewport scrolling, shell navigation, Notes persistence and populated navigation). During a future test-maintenance pass, consolidate this into a small shared test helper that accepts a scoped accordion locator, checks whether its native `details` is open, clicks `summary` only when necessary, and waits for the open state. Preserve actual user interaction, visibility assertions and each test's original intent. Avoid production code changes or unnecessary test abstractions. Verify affected specs and the full Playwright suite after consolidation.
 
 ## Future idea: Linking Gardens Back to Notes — contextual creation
 
@@ -167,6 +167,8 @@ During alpha, continue using `garden.solace.network` for normal and diagnostic d
 Review development-only utilities and test harnesses, including `/dev/wizard` (Wizard Stepper tester) and other `/dev/` tooling. For each, decide whether to **keep it beside the application component**, **extract it into a possible `solace-garden-tooling` repository** (following the FreeTV tooling approach), or **retire it** if no longer useful. Standalone fixture generators, validators, and test-data utilities may be better extraction candidates than tightly coupled UI harnesses.
 
 Keep development tooling out of the distributed production PWA, regardless of its source repository. Verify existing development-only build exclusions before relocating anything. Coordinate this review with the final repository sweep for unused files and assets, without disrupting active V1 development or regression coverage.
+
+Keep the development sample photographs until release preparation, then review them with the other development assets.
 
 ## Future idea: Add key command shortcuts
 
@@ -259,11 +261,10 @@ V1 retains one active collection and the existing Garden replacement lifecycle. 
 
 ### Named Garden collections and separate media archives
 
-**Proposal for 8J and 8N discussion.** A collection includes all of a gardener’s records across gardens and seasons. Keep one active collection per installation for V1. Collection switching is outside this proposal.
+The [8J contract](TECH_SPEC.md#8j1-collection-and-media-identity) defines collection identity. [8J7](ROADMAP.md#8j-media-and-gallery) owns separate Garden and Media backups and mismatch review. Remaining ideas:
 
-- Let the gardener optionally set or edit `collectionName` under **Settings → Data Storage**. Give each collection a stable internal UUID (`collectionId`) and an original creation date (`collectionCreatedAt`). Preserve all three across backup, restore and device changes. A restore creates a new physical database without changing the collection’s age or identity.
-- Consider keeping structured records, media metadata and stable photo references in the SOLACE Garden Archive (`.sga`). Store optimized images and thumbnails separately in optional SOLACE Garden Media Archives (`.sgma`), potentially grouped by year. A gardener could restore years of records on a phone and bring back only selected photographs. Show placeholders for missing media and reconnect matching photos by ID when imported. Distinguish unavailable photos from intentional deletions.
-- Include collection identity in both manifests. Validate archive contents and match by ID even if the collection or file was renamed. Warn and stop before mixing collections. Decide how a records-only restore protects existing local photos before implementing it.
+- Edit the collection name under **Settings → Data Storage**. Consider preserving the original collection creation date across restores and devices, independently of the physical database creation time.
+- Explore year-based media archives and selective photo restoration on devices with limited storage. Reconnect photos by ID and distinguish unavailable images from intentional deletions.
 - Show the collection name, original creation date, backup date, record counts, referenced photo count and media availability in the backup preview. Keep UUIDs private. Use a filename-safe version of the name as an optional prefix, omitting it when blank.
 
 Example exports for **Ken’s Backyard**:
@@ -299,7 +300,7 @@ Later, consider the same search experience for an authorized SOLACE OS home serv
 
 8J2C.1 measures Media usage once per batch. When browser capacity information is available, it still recalculates Garden dataset size before each new photo write so edits made during import are reflected in the protected space allowance.
 
-During 8J2E, check whether this repeated scan noticeably slows imports on a populated device, especially the Galaxy S22. Compare everyday batches of 1–10 photos with larger imports. Revisit the calculation only if measurements justify it. Any optimization must account for concurrent Garden edits and preserve storage safeguards.
+If import performance becomes a concern, check whether this repeated scan noticeably slows imports on a populated device, especially the Galaxy S22. Compare everyday batches of 1–10 photos with larger imports. Revisit the calculation only if measurements justify it. Any optimization must account for concurrent Garden edits and preserve storage safeguards.
 
 ## Photo import options (V2/V3 candidates)
 
@@ -308,13 +309,6 @@ Evaluate additional formats such as HEIC with device coverage, optional duplicat
 ## Photograph deletion history and synchronization (V2/V3 considerations)
 
 If future versions synchronize collections across devices, evaluate how to distinguish intentional restoration from stale updates, reconcile concurrent edits and deletions, and handle offline devices returning after a deletion. Consider retention, privacy and user review before adopting any history beyond the active snapshot. These questions are deferred. [V1 historical restoration](TECH_SPEC.md#media-availability-and-recovery) uses the active Garden snapshot and independently verifies local binary availability.
-
-## Media/Gallery encoder candidates and benchmark research (8I / 8J; November 21–23, 2026)
-
-**Accepted December 19, 2026.** [8I selected native Canvas WebP](TECH_SPEC.md#8i3-encoder-decision). The [comparison results](TESTING_NOTES.md#8i-webp-benchmark-acceptance) remain available after removal of the comparison tool and its codec. Keep the development sample photographs until release preparation.
-
-- **Not preferred for browser runtime:** `imagemin-webp` is a Node/native-`cwebp` build-time option. `@stacksjs/ts-webp` (pure TypeScript, MIT, early 0.x) is an interesting portable fallback, but its simplified lossy encoder is explicitly not as compression-efficient as `cwebp`, and the source's preferred system-binary pathway is not available in an installed browser PWA.
-- **Research outcome:** The [application pipeline](TECH_SPEC.md#8j2-photograph-import) processes images sequentially and generates each thumbnail from the display derivative. The original picker recommendation was superseded by the 8J2D decision to use native browser file selection.
 
 ## Future Wizard UX and diagnostics refinements (post-V1 candidates)
 
@@ -326,23 +320,16 @@ If future versions synchronize collections across devices, evaluate how to disti
 - **Richer diagnostics and error handling:** V1 distinguishes recoverable user input/navigation errors from application/configuration/storage failures; use native/browser validation, concise on-screen messages, and basic meaningful `console.error` details without logging private Garden data. Later consider standardized diagnostic codes, richer developer logging, centralized error handling, and optional user-reviewed diagnostic exports if real support requirements justify them. Avoid building a logging framework prematurely.
 - **Wizard configuration integrity:** V1's production JSON includes every active step, with stable IDs and explicit ordering; no `showInWizard` or production test-configuration URL override. Future engine/test-harness work can expand development-only step/form testing without exposing incomplete steps to users.
 
-**Architecture boundary:** The minimal navigation core and Garden-specific form registration were implemented and accepted in 8A4–8A5. Full configurable engine, centralized diagnostics and isolated test host remain deferred; see TECH_SPEC.md.
-
-## Portable backup test bench — promoted to V1 8H (November 24, 2026)
-
-The isolated backup prototype and production current-data foundation are now planned in 8H1–8H4; see ROADMAP and TECH_SPEC. Future synthetic portable fixtures can support repeated desktop/phone acceptance and isolated Wizard testing. Keep fixture data synthetic and retain existing direct IndexedDB Playwright fixtures; do not make all tests depend on SGA restore. The full Wizard test host remains deferred.
-
 ## Future development tooling: Configurable Wizard Engine and isolated full-Wizard test harness
 
-**Status (updated November 21, 2026):** The **full configurable Wizard Engine and isolated test host remain deferred**; the small navigation core and Garden-specific form registration are implemented and accepted. Revisit the test host after SGA export/import is available, since portable fixtures may simplify setup.
+Explore using portable sample backups for isolated Wizard testing. Keep direct IndexedDB fixtures available for Playwright.
 
-- **Existing foundation:** The presentation-only WizardStepper and its development prototype are accepted; do not reopen them as prerequisites.
 - **Future Wizard Engine:** Separate the reusable stepper *display* from orchestration of ordered step definitions, step-form component registration/rendering, Back/Continue navigation, URL history, validation, draft autosave/resume, and final creation. Reuse the same engine in production and in a development testing host; avoid special production URLs, `showInWizard` switches, or test-only branches in the production Wizard.
 - **Full step-form testing:** Eventually extend `/dev/wizard` beyond visual stepper previews to test newly implemented or experimental form steps and their validation before adding them to the production Wizard configuration. Development-only components/configurations must not accidentally enter the production bundle.
 - **Storage isolation:** The future test host injects a **separate storage session** pointing to an isolated, disposable IndexedDB database, never the active production Garden database. Keep Dexie selection and database naming outside the Wizard Engine; use existing storage-neutral services, not global production singletons. Testing may create/delete draft and Garden records **only in this test database**.
-- **Fixture setup:** Start from empty/seeded test data; consider one-way snapshots of selected real data or import of portable sample ZIP fixtures after SGA export/import exists. No live synchronization or writes back to production. Provide an explicit **Reset Test Database** control.
+- **Fixture setup:** Start from empty/seeded test data; consider one-way snapshots of selected real data or import of portable sample ZIP fixtures. No live synchronization or writes back to production. Provide an explicit **Reset Test Database** control.
 - **Integrity boundary:** Test operations must not affect the active Garden database. Alpha test data in the isolated database is expendable; no legacy alpha-format migrations are needed, while ordinary operational write/transaction integrity remains necessary.
-- **Delivery sequence:** Consider the full engine/test harness only as a separate scoped effort, potentially after SGA export/import.
+- **Delivery sequence:** Consider the full engine/test harness only as a separate scoped effort.
 
 ## V2 candidate: Re-enable switching between Garden Wizard and Advanced during creation
 
@@ -392,16 +379,6 @@ The isolated backup prototype and production current-data foundation are now pla
 - Add a preference such as **“When I click Create Garden, open: Wizard | Advanced Form.”** The preference selects the default entry point only; both methods remain accessible at all times.
 - Do not automatically switch a user to Advanced after a certain number of Gardens. A gardener who has created 10–20 Gardens may choose Advanced themselves.
 - Wizard remains guided and incremental; Advanced presents the full form for experienced users and historical-record entry. Current lifecycle and editor contracts are in TECH_SPEC.md.
-
-## Future idea: Preserve unsaved changes to existing Gardens across sessions
-
-**Status (November 19, 2026):** Deferred workflow improvement prompted by manual use; not a Step 6.5 or Step 7 implementation instruction.
-
-- **Terminology:** **Draft** means only a proposed Garden not yet officially created. An official Garden with pending edits is a **Garden with Unsaved Changes**. Do not call the latter a draft in the user interface.
-- Explore automatically preserving edits to an existing Garden locally across navigation, reloads, closed tabs, and later sessions **without committing those edits to the official Garden record**. Clearly indicate when work has been preserved but still needs **Save Changes** to update the Garden.
-- Keep explicit Save Changes and Discard Changes semantics. On returning to the editor, present preserved pending changes rather than silently losing them or silently applying them to the official record.
-- Preserve already committed Garden data, correct identity-field updates, and normal operational data integrity. Review interaction with navigation/Back links, standalone identity saves, and edit conflicts before scoping implementation.
-- The aim is to reduce editing friction and inconsistent navigation expectations created by the convenient autosave behavior of proposed-Garden Drafts; this is a future exploration, not approval of a specific storage design.
 
 ## V3 candidate — Hands-free operation with smartphone accessibility tools
 
@@ -471,7 +448,7 @@ Collect draft questions and answers in [SUPPORT_FAQs.md](SUPPORT_FAQs.md) until 
 
 ## V1.5 developer testing and regression hardening — Playwright
 
-**Status (November 30, 2026):** Local Playwright foundation, fixture tooling and 239-record standardized manual dataset are accepted. CI, expanded regression coverage and advanced diagnostics remain V1.5 candidates, not V1 launch gates. See TEST_COVERAGE_AUDIT.md and TESTING_NOTES.md for evidence and gaps.
+See [testing notes](TESTING_NOTES.md) for the local baseline. The following ideas remain V1.5 candidates.
 
 **Purpose:** After V1 ships, expand the established local Chromium/IndexedDB browser-test suite into a CI-supported regression pipeline before V2 work. Keep the established Vitest suite and hands-on device testing; Playwright complements rather than replaces them.
 
@@ -484,11 +461,7 @@ Collect draft questions and answers in [SUPPORT_FAQs.md](SUPPORT_FAQs.md) until 
 
 ### V1.0 beta versus V1.5 build identification and diagnostics
 
-**Beta backup guidance:** The Welcome page and Help should communicate a simple, consistent message: SOLACE Garden is beta software; data lives locally in the browser/PWA; unexpected bugs, device loss, or clearing browser data may cause loss; **create regular SGA backups and keep a copy somewhere safe**. Explain the manual export, backup validation, and replace-only restore path once implemented. Avoid implying that a beta label excuses unsafe saves or that remote redundancy already exists. Possible post-V1 improvements—backup reminders, easier backup management and later optional online backup/sync—remain exploratory, not V1 requirements.
-
-**V1 soft launch:** Label the first public build **1.0 beta** and clearly explain that bugs may remain. Show **running version/build identity and a simple online PWA freshness check** in the About page's read-only Build Information area (8G), plus an obvious Help/contact link (e.g. `feedback@solace.network`), and explain local-only storage and the importance of SGA backups. Avoid suggesting cloud redundancy or guaranteed recovery. Keep existing service-worker update consent, stable offline use, safe storage operations, and V1 acceptance checks; a beta label is not permission to silently lose real user data.
-
-**8G:** Current build identity/freshness requirements are owned by ROADMAP.md and TECH_SPEC.md; do not duplicate them here.
+**Beta guidance:** Explain local storage, possible data loss, manual export, validation and replace-only restore on Welcome and Help. Encourage regular backups kept somewhere safe and provide an obvious Help or feedback link. Consider reminders, easier backup management and optional online backup or sync later.
 
 **Defer to V1.5:** Detailed `collectDiagnostics()` shared by About/Help and `window.getDiagnostics()`; optional user-reviewed diagnostic content for Help → Report a Problem; deep service-worker/Workbox cache, IndexedDB schema, browser/OS/PWA diagnostics; and expanded Playwright update/offline/persistence validation. Avoid sending user content, secrets or identifying diagnostics automatically.
 
@@ -496,12 +469,8 @@ Collect draft questions and answers in [SUPPORT_FAQs.md](SUPPORT_FAQs.md) until 
 
 ### Future local release orchestration and deployment verification
 
-**Status (December 1, 2026):** Parked enhancement following accepted V1-8G; no assigned milestone or implementation approved. Complementary to the future CI/CD proposal below, not a prerequisite for 8H or V1 release. The developer prefers deliberate local development and release publication rather than using the production site as a development test environment.
+Keep build and deployment independently usable. Explore these additional local commands before considering CI/CD. Retain deliberate publication and a separate development environment.
 
-Keep independently usable commands with distinct responsibilities:
-
-- `npm run build` (implemented): generate the production artifact with unique build identity and source provenance.
-- `npm run deploy` (implemented): validate and synchronize the accepted artifact into the fixed sibling deployment repository, with SHA-256 integrity verification and dry-run support; no automatic Git publication.
 - `npm run check` (proposed): read-only deployment identity verification, independently runnable after manual or automated publication.
 - `npm run release` (proposed): orchestrate the complete local release pipeline, retaining one explicit human publication decision.
 
@@ -708,7 +677,6 @@ A reusable physical-space definition is created initially and normally changes o
 ### Outside this initial concept
 
 - No required drawing of beds to measured dimensions, predefined scale-accurate pot/container objects, automatic collision/fit checking, plant-density calculations or hard blocking of placement.
-- The original scale-aware plan would have combined drawn garden dimensions with PlantDB plant dimensions (e.g., rejecting two large zucchini in a small radish area). That was judged too ambitious and exception-prone and is **superseded as the near-term Maps direction**.
 - In a much later version, optional AI-assisted planning might advise on space, dimensions and spacing **only with appropriate measurements and validated reference information**, clearly as suggestions rather than treating a not-to-scale diagram as physical evidence.
 
 ### Design references
@@ -719,7 +687,7 @@ A reusable physical-space definition is created initially and normally changes o
 
 ## Info Box and mobile Info Bar (V2 candidate)
 
-**Updated December 27, 2026.** [Operation feedback](UI_CONVENTIONS.md#operation-feedback-in-v1) moves into V1 with batch import. The following content and preferences remain V2 candidates from the December 20 proposal.
+**Updated December 27, 2026.** [Operation feedback](UI_CONVENTIONS.md#operation-feedback-in-v1) shipped with V1 batch import. The following content and preferences remain V2 candidates from the December 20 proposal.
 
 - **Content and controls.** Let gardeners choose informational categories such as gardening tips, PlantDB facts, weather and feature tips. Use the current page or plant to select relevant items locally. Share preferences and rotation across layouts, avoid recent repeats and pause rotation while reading. Keep bundled tips and plant information available offline.
 - **Details.** Consider a shared `/info/:id` page that looks up the selected item by stable ID. Hide the panel on its own detail page. Give gardeners a separate, deliberate link to visit a sponsor’s website.
