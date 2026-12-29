@@ -287,7 +287,17 @@ Optional UI-specific improvements to otherwise functional UI. Non-UI stuff belon
 **Location:** Gallery year headings and single-photo Details  
 **Observed:** Details can show the file modification date as **Photo date (file)**. When no capture date or manual correction is available, Gallery uses the local import date for Photo date sorting and year grouping. A file modified in 2021 and imported in 2026 can therefore appear under 2026 while Details shows 2021.  
 **Expected:** Distinguish the file modification date from the date used to sort and group the photo. Make it clear when Gallery uses the import date as a fallback.  
-**Related:** GARDEN-V1-8J3C  
+**Proposed help:** Place a question-mark button (`bi-question-circle`) beside the Gallery sort and year controls. Give it the accessible name “How are photos organized?” and open a Bootstrap popover on click, tap or keyboard activation.
+
+> **How are photos organized?**
+>
+> **Photo date** uses the date the photo was taken. If that date is unknown, Garden uses the import date.
+>
+> **Import date** uses the date the photo was added to Garden.
+>
+> The year filter follows your selected date option.
+
+**Related:** GARDEN-V1-8J3C and the [Parking Lot proposal for contextual Wizard field help and external FAQ links](PARKING_LOT.md#future-wizard-ux-and-diagnostics-refinements-post-v1-candidates).  
 **Priority:** Nonblocking enhancement.
 
 ## Resolved	
