@@ -5,6 +5,13 @@
 	margin-bottom: 1rem;
 }
 
+@media (min-width: 64rem) {
+	.photo-grid {
+		grid-template-columns: repeat(auto-fill, clamp(10rem, 12vw, 12rem));
+		justify-content: start;
+	}
+}
+
 .photo-tile {
 	position: relative;
 	display: grid;
