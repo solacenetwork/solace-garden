@@ -38,6 +38,7 @@ export function openPhotoViewer(media, items, id, trigger, closed) {
 			fullscreen: icon('fullscreen'), fullscreenExit: icon('fullscreen-exit'),
 		},
 		mobileSettings: { controls: true, showCloseIcon: true, showGestureButtons: true, download: false },
+		actualSize: false,
 		showZoomInOutIcons: true,
 		download: false,
 		loop: false,
