@@ -7,12 +7,12 @@ function yearRange(first, last) {
 	return first === last ? first : `${first} – ${last}`;
 }
 
-export function PhotoDetails({ items, selected }) {
+export function PhotoDetails({ items, selected, filtered }) {
 	const ids = selected.map(item => item.record.id);
-	return <DetailsContent key={ids.join(',')} ids={ids} items={items} selected={selected} />;
+	return <DetailsContent key={ids.join(',')} filtered={filtered} ids={ids} items={items} selected={selected} />;
 }
 
-function DetailsContent({ ids, items, selected }) {
+function DetailsContent({ filtered, ids, items, selected }) {
 	const { media } = useStorage();
 	const [data, setData] = useState(null);
 	const [failed, setFailed] = useState(false);
@@ -23,7 +23,7 @@ function DetailsContent({ ids, items, selected }) {
 		let url;
 		async function load() {
 			try {
-				const result = collection ? { bytes: (await media.photoUsage()).usedBytes }
+				const result = collection ? { bytes: (await media.photoUsage(filtered ? collection.map(item => item.record.id) : undefined)).usedBytes }
 					: await media.getPhotoDetails(ids);
 				if (!active) return;
 				if (result.preview) url = URL.createObjectURL(result.preview);
@@ -38,7 +38,7 @@ function DetailsContent({ ids, items, selected }) {
 			clearTimeout(timer);
 			if (url) URL.revokeObjectURL(url);
 		};
-	}, [media, collection]);
+	}, [media, collection, filtered]);
 
 	const size = !data ? 'Loading…' : data.bytes == null ? 'Unavailable' : formatStorage(data.bytes);
 	if (!ids.length) return <dl>
@@ -52,7 +52,7 @@ function DetailsContent({ ids, items, selected }) {
 		<dl>
 			<dt>Photos selected</dt><dd>{ids.length}</dd>
 			<dt>Combined size</dt><dd>{size}</dd>
-			<dt>Date range</dt><dd>{formatDateRange(selected.at(-1).sortKey.slice(0, 10), selected[0].sortKey.slice(0, 10))}</dd>
+			<dt>Date range</dt><dd>{formatDateRange(selected.at(-1).date, selected[0].date)}</dd>
 		</dl>
 	);
 

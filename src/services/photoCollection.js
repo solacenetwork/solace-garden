@@ -2,18 +2,35 @@ import { validateMediaRecord } from '../storage/mediaValidation.js';
 
 function entry(record, order) {
 	validateMediaRecord(record);
+	return datedEntry(record, order);
+}
+
+function datedEntry(record, order) {
 	const capture = order === 'capture' && ['manual', 'exif'].includes(record.photoDateSource);
 	const imported = new Date(record.importedAt);
 	const date = capture ? record.photoDate : [
 		imported.getFullYear(), imported.getMonth() + 1, imported.getDate(),
 	].map((n, i) => String(n).padStart(i ? 2 : 4, '0')).join('-');
 	const time = capture ? record.photoTime ?? '' : imported.toTimeString().slice(0, 8);
-	return { record, year: date.slice(0, 4), sortKey: order === 'import' ? record.importedAt : date + time };
+	return { record, date, year: date.slice(0, 4), sortKey: order === 'import' ? record.importedAt : date + time };
 }
 
 function newest(a, b) {
 	return b.sortKey.localeCompare(a.sortKey) || b.record.importedAt.localeCompare(a.record.importedAt) ||
 		a.record.id.localeCompare(b.record.id);
+}
+
+// Gallery receives validated, capture-ordered entries from the live subscription.
+export function galleryView(entries, order, year) {
+	const ordered = order === 'import'
+		? entries.map(({ record }) => datedEntry(record, order)).sort(newest)
+		: entries;
+	const years = [...new Set(ordered.map(item => item.year))];
+	const activeYear = years.includes(year) ? year : '';
+	return {
+		years, activeYear,
+		items: activeYear ? ordered.filter(item => item.year === activeYear) : ordered,
+	};
 }
 
 // Subscribe before reading so a commit racing the initial snapshot cannot be lost.

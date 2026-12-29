@@ -950,6 +950,9 @@ it('uses local import day for file dates and orders recent imports independently
 		}, options);
 	});
 	expect(await read()).toEqual([['2029', other.metadata.id], ['2028', id]]);
+	const subset = await session.media.photoUsage([id]);
+	expect(subset.usedBytes).toBe((await session.media.getPhotoDetails([id])).bytes);
+	expect(subset.usedBytes).toBeLessThan((await session.media.photoUsage()).usedBytes);
 	expect(await read({ order: 'import', limit: 1 })).toEqual([['2028', id]]);
 });
 

@@ -161,7 +161,8 @@ See the [Gallery, Media Manager and Data Storage workflow and visual references]
 | 8J3 | [Gallery browsing and viewing](MEDIA_UI.md), including placeholders for unavailable or deleted media. |
 | 8J3A | Collection queries and progressively loaded image-only thumbnail grid. |
 | 8J3B | Selection, collapsible Details panel and mobile drawer. |
-| 8J3C | lightGallery viewer, capture or import date ordering and year filtering. Advanced filters, search and tag controls follow in 8M. |
+| 8J3C.1 | Gallery toolbar layout, Photo date or Import date ordering and year filtering. |
+| 8J3C.2 | lightGallery viewer. Advanced filters, search and tag controls follow in 8M. Contextual help follows in 8T. |
 | 8J2E | Combine import and 8J3 acceptance on desktop and mobile, including S22 batches, persistence, offline reopening, interruption, storage pressure, navigation and lock contention. |
 | 8J4 | Garden associations, thumbnails and layouts without duplicating photos. |
 | 8J5 | Metadata editing, unlinking, confirmed deletion and tombstone protection. Tag UI belongs to 8M. |

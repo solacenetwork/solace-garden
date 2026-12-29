@@ -35,15 +35,44 @@
 }
 
 .photo-tools {
-	display: flex;
-	flex-wrap: wrap;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
 	align-items: center;
 	gap: 0.5rem;
 	margin-bottom: 1rem;
 }
 
+.photo-selection,
+.photo-filters {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.photo-filters {
+	grid-column: 1 / -1;
+	grid-row: 2;
+	justify-content: center;
+}
+
+.photo-filters label {
+	display: grid;
+	gap: 0.25rem;
+}
+
 .photo-tools [aria-controls="photo-details"] {
-	margin-inline-start: auto;
+	justify-self: end;
+}
+
+@media (min-width: 64rem) {
+	.photo-tools {
+		grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+	}
+
+	.photo-filters {
+		grid-area: 1 / 2;
+	}
 }
 
 .photo-layout {

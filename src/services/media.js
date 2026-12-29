@@ -161,7 +161,10 @@ export function createMediaService(run, collectionId, now = () => new Date().toI
 	}
 
 	return Object.freeze({
-		photoUsage: () => run('read', async storage => photoUsage(await storage.photoBytes())),
+		photoUsage(ids) {
+			ids?.forEach(id => validateRecordId(id));
+			return run('read', async storage => photoUsage(await storage.photoBytes(ids)));
+		},
 		setPhotoLimit: limitMB => run('write', storage => setPhotoLimit(storage, limitMB)),
 		watchPhotos: (notify, options) => watchPhotos(run, listeners, notify, options),
 		getPhotoDetails(ids) {

@@ -8,7 +8,7 @@ vi.mock('./CardCarousel.jsx', () => ({ CardCarousel: () => null }));
 const hooks = vi.hoisted(() => ({ slots: [], index: 0 }));
 vi.mock('preact/hooks', () => ({
 	useMemo: fn => fn(),
-	useEffect: () => {},
+	useEffect: effect => { effect(); },
 	useRef: () => ({}),
 	useContext: () => ({}),
 	useState(initial) {
@@ -28,9 +28,11 @@ function nodes(node) {
 
 function render(...ids) {
 	hooks.index = 0;
-	const items = ids.map(id => ({ record: { id }, year: '2026' }));
+	const items = ids.map(id => typeof id === 'string' ? { record: { id }, year: '2026' } : id);
 	const tree = nodes(GalleryGrid({ items }));
 	return {
+		selects: tree.filter(n => n.type === 'select').map(n => n.props),
+		headings: tree.filter(n => n.type === 'h2').map(n => n.props.children),
 		controls: tree.filter(n => n.type === 'button' || n.props.role === 'status')
 			.map(n => [n.props.children].flat().join('')),
 		button: label => tree.find(n => n.type === 'button' && n.props.children === label)?.props,
@@ -47,7 +49,7 @@ afterEach(() => {
 });
 
 it('keeps checked IDs through imports and distinguishes clearing from leaving selection', () => {
-	vi.stubGlobal('matchMedia', () => ({ matches: true }));
+	vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {} }));
 	const first = render('a').tile('a');
 	first.toggle('a');
 	const imported = render('b', 'a');
@@ -81,14 +83,49 @@ it('only mounts narrow Details while open and uses the current selection', () =>
 it('restores desktop collapse independently of mobile drawer visits', () => {
 	const values = new Map();
 	vi.stubGlobal('localStorage', { getItem: key => values.get(key), setItem: (key, value) => values.set(key, value) });
-	vi.stubGlobal('matchMedia', () => ({ matches: true }));
+	vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {} }));
 	render('a').button('Hide Details').onClick();
 	expect(render('a').button('Show Details')).toBeDefined();
 	expect(render('a').details).toBeUndefined();
 	hooks.slots = [];
-	vi.stubGlobal('matchMedia', () => ({ matches: false }));
+	vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {} }));
 	expect(render('a').drawer).toBeDefined();
 	hooks.slots = [];
-	vi.stubGlobal('matchMedia', () => ({ matches: true }));
+	vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {} }));
 	expect(render('a').panel['aria-expanded']).toBe(false);
+});
+
+it('keeps visible selections, filters live imports and remembers only the date source', () => {
+	const values = new Map();
+	vi.stubGlobal('localStorage', { getItem: key => values.get(key), setItem: (key, value) => values.set(key, value) });
+	vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {} }));
+	const photo = (id, year, imported) => ({
+		year, record: { id, importedAt: new Date(imported, 0, 1, 0, 10).toISOString() },
+	});
+	const entries = [photo('a', '2026', 2025), photo('b', '2025', 2027)];
+	const view = () => render(...entries);
+	const change = (index, value) => view().selects[index].onChange({ currentTarget: { value } });
+	expect(view().selects.map(s => s.value)).toEqual(['capture', '']);
+	view().tile('a').toggle('a');
+	change(0, 'import');
+	expect(view().tile('a').checked).toBe(true);
+	expect(view().headings).toEqual(['2027', '2025', 'Details']);
+	expect(view().details.items.map(i => i.date)).toEqual(['2027-01-01', '2025-01-01']);
+	change(1, '2025');
+	expect(view().button('Select')).toBeDefined();
+	expect(view().details.selected).toEqual([]);
+	view().tile('a').toggle('a');
+	entries.push(photo('c', '2024', 2028), photo('d', '2023', 2025));
+	expect(view().details.items.map(i => i.record.id)).toEqual(['a', 'd']);
+	expect(nodes(view().selects[1].children).map(n => n.props.value)).toEqual(['', '2028', '2027', '2025']);
+	change(0, 'capture');
+	view();
+	expect(view().button('Select')).toBeDefined();
+	expect(view().details.items.map(i => i.record.id)).toEqual(['b']);
+	change(1, '2023');
+	change(0, 'import');
+	expect(view().selects[1].value).toBe('');
+	change(1, '2027');
+	hooks.slots = [];
+	expect(view().selects.map(s => s.value)).toEqual(['import', '']);
 });

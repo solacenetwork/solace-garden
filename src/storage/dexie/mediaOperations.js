@@ -144,10 +144,11 @@ export function mediaOperations({ gardenDatabase: garden, collectionId, media, d
 					await checkOwnership();
 					return { metadata, pair };
 				},
-				async photoBytes() {
+				async photoBytes(ids) {
 					await checkOwnership();
 					let bytes = 0;
-					await pairs.each(pair => { bytes += pairBytes(pair); });
+					const rows = ids ? pairs.where(':id').anyOf(ids) : pairs;
+					await rows.each(pair => { bytes += pairBytes(pair); });
 					await checkOwnership();
 					return bytes;
 				},

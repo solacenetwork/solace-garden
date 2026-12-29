@@ -1,3 +1,4 @@
+import { galleryView } from '../services/photoCollection.js';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useStorage } from '../context/StorageContext.jsx';
 import { CardCarousel } from './CardCarousel.jsx';
@@ -52,6 +53,7 @@ export function PhotoCollection({ recent = false }) {
 	return <GalleryGrid items={state.items} viewport={viewport} />;
 }
 
+const orderKey = 'solace-garden.gallery-order';
 const panelKey = 'solace-garden.gallery-details';
 
 function togglePhoto(selection, id) {
@@ -61,7 +63,13 @@ function togglePhoto(selection, id) {
 	return next;
 }
 
-export function GalleryGrid({ items, viewport }) {
+export function GalleryGrid({ items: entries, viewport }) {
+	const [order, setOrder] = useState(() => {
+		try { return localStorage.getItem(orderKey) === 'import' ? 'import' : 'capture'; }
+		catch { return 'capture'; }
+	});
+	const [year, setYear] = useState('');
+	const { items, years, activeYear } = useMemo(() => galleryView(entries, order, year), [entries, order, year]);
 	const [selection, setSelection] = useState(null);
 	const [expanded, setExpanded] = useState(() => {
 		try { return localStorage.getItem(panelKey) !== 'false'; }
@@ -82,9 +90,26 @@ export function GalleryGrid({ items, viewport }) {
 	}
 
 	const selected = items.filter(({ record }) => selection?.has(record.id));
+	useEffect(() => {
+		if (year !== activeYear) setYear(activeYear);
+		if (selection && selected.length !== selection.size) setSelection(null);
+	}, [year, activeYear, selection, selected.length]);
+
+	function changeOrder(event) {
+		const next = event.currentTarget.value;
+		setOrder(next);
+		try { localStorage.setItem(orderKey, next); }
+		catch { /* Keep the preference for this visit. */ }
+	}
+
+	function changeYear(event) {
+		setYear(event.currentTarget.value);
+		setSelection(null);
+	}
+
 	const toggle = id => setSelection(current => togglePhoto(current, id));
 	const clear = () => setSelection(new Set());
-	const details = <PhotoDetails items={items} selected={selected} />;
+	const details = <PhotoDetails key={activeYear} filtered={!!activeYear} items={items} selected={selected} />;
 	const groups = new Map();
 	for (const item of items) {
 		if (!groups.has(item.year)) groups.set(item.year, []);
@@ -93,13 +118,29 @@ export function GalleryGrid({ items, viewport }) {
 
 	return <>
 		<div class="photo-tools">
-			<button type="button" class="btn-outline theme-primary" onClick={() => setSelection(selection ? null : new Set())}>
-				{selection ? 'Done' : 'Select'}
-			</button>
-			{selection && <>
-				{selected.length > 0 && <button type="button" class="btn-outline theme-primary" onClick={clear}>Clear Selection</button>}
-				<span role="status">{selected.length} selected</span>
-			</>}
+			<div class="photo-selection">
+				<button type="button" class="btn-outline theme-primary" onClick={() => setSelection(selection ? null : new Set())}>
+					{selection ? 'Done' : 'Select'}
+				</button>
+				{selection && <>
+					{selected.length > 0 && <button type="button" class="btn-outline theme-primary" onClick={clear}>Clear Selection</button>}
+					<span role="status">{selected.length} selected</span>
+				</>}
+			</div>
+			<div class="photo-filters">
+				<label>Sort by
+					<select class="form-control" value={order} onChange={changeOrder}>
+						<option value="capture">Photo date</option>
+						<option value="import">Import date</option>
+					</select>
+				</label>
+				<label>Year
+					<select class="form-control" value={activeYear} onChange={changeYear}>
+						<option value="">All years</option>
+						{years.map(value => <option key={value} value={value}>{value}</option>)}
+					</select>
+				</label>
+			</div>
 			{desktop ? <button type="button" class="btn-outline theme-primary" aria-expanded={expanded}
 				aria-controls="photo-details" onClick={togglePanel}>
 				{expanded ? 'Hide Details' : 'Show Details'}
