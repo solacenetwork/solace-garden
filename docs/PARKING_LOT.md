@@ -197,10 +197,12 @@ Review actual bundle composition and startup costs before choosing optimizations
 
 ## Date and time display preferences
 
-Let users choose date and time formats independently in Settings. Default both to the system locale.
+Under **Settings → Display Preferences**, offer two independent Bootstrap select lists. Start each at **System default** so users can override either format and switch back at any time.
 
 - **Date format** — System default, US (MM/DD/YYYY), European (DD/MM/YYYY), ISO (YYYY-MM-DD).
 - **Time format** — System default, 12-hour, 24-hour.
+
+Show a live example in each option label, including **System default**. Generate all examples from the same current date and time when the settings open so users can compare formats. Use the device locale for the system examples.
 
 Apply these preferences through the shared formatting utility across Garden. Keep stored values, backup formats and time zone handling unchanged.
 
