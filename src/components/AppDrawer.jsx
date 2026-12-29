@@ -5,7 +5,8 @@ import './AppDrawer.css';
 // renderTrigger receives native button props; forward them to the invoking button.
 // Render children receive { close }. An optional close(callback) runs after hidden.bs.drawer.
 export function AppDrawer({
-	id, title, placement = 'bottom', triggerLabel = 'Information', renderTrigger, renderFooterActions, children, style, footerCloseIcon,
+	id, title, placement = 'bottom', triggerLabel = 'Information', renderTrigger, renderFooterActions, children, style,
+	showFooterClose = true, footerCloseIcon,
 }) {
 	const resolvedPlacement = ['top', 'end', 'bottom', 'start'].includes(placement) ? placement : 'bottom';
 	const drawerElement = useRef(null);
@@ -97,6 +98,7 @@ export function AppDrawer({
 		void drawerInstance.current?.hide();
 	};
 
+	const footerActions = renderFooterActions?.({ close: closeDrawer });
 	const titleId = `${id}-title`;
 
 	const triggerProps = {
@@ -139,18 +141,22 @@ export function AppDrawer({
 				<div class="drawer-body app-drawer__body">
 					{typeof children === 'function' ? children({ close: closeDrawer, isOpen }) : children}
 				</div>
-				<div class="drawer-footer app-drawer__footer">
-					<button
-						class={footerCloseIcon ? 'app-button icon-control app-drawer__close' : 'app-button app-drawer__close'}
-						type="button"
-						aria-label={footerCloseIcon ? `Close ${title}` : undefined}
-						title={footerCloseIcon ? `Close ${title}` : undefined}
-						onClick={closeDrawer}
-					>
-						{footerCloseIcon ? <><i class={`bi bi-${footerCloseIcon}`} aria-hidden="true"></i><span class="visually-hidden">Close {title}</span></> : 'Close'}
-					</button>
-					{renderFooterActions?.({ close: closeDrawer })}
-				</div>
+				{(showFooterClose || footerActions) && (
+					<div class="drawer-footer app-drawer__footer">
+						{showFooterClose && (
+							<button
+								class={footerCloseIcon ? 'app-button icon-control app-drawer__close' : 'app-button app-drawer__close'}
+								type="button"
+								aria-label={footerCloseIcon ? `Close ${title}` : undefined}
+								title={footerCloseIcon ? `Close ${title}` : undefined}
+								onClick={closeDrawer}
+							>
+								{footerCloseIcon ? <><i class={`bi bi-${footerCloseIcon}`} aria-hidden="true"></i><span class="visually-hidden">Close {title}</span></> : 'Close'}
+							</button>
+						)}
+						{footerActions}
+					</div>
+				)}
 			</dialog>
 		</>
 	);

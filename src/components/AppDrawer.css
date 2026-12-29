@@ -7,8 +7,21 @@
 
 .app-drawer--top,
 .app-drawer--bottom {
-	--bs-drawer-height: var(--app-drawer-height, 45vh);
-	--bs-drawer-height: var(--app-drawer-height, 45dvh);
+	--bs-drawer-height: auto;
+	max-height: var(--app-drawer-max-height, 80vh);
+	max-height: var(--app-drawer-max-height, 80dvh);
+}
+
+@media (orientation: landscape) {
+	.app-drawer--top,
+	.app-drawer--bottom {
+		max-height: var(--app-drawer-max-height, 90vh);
+		max-height: var(--app-drawer-max-height, 90dvh);
+	}
+}
+
+.app-drawer--bottom .app-drawer__body:last-child {
+	padding-block-end: max(var(--bs-drawer-padding-y), env(safe-area-inset-bottom));
 }
 
 .app-drawer--top {
@@ -115,12 +128,6 @@
 }
 
 @media (min-width: 48rem) {
-	.app-drawer--top,
-	.app-drawer--bottom {
-		--bs-drawer-height: var(--app-drawer-height, 40vh);
-		--bs-drawer-height: var(--app-drawer-height, 40dvh);
-	}
-
 	.app-drawer-trigger {
 		inset-inline-start: auto;
 		inset-inline-end: 1.5rem;

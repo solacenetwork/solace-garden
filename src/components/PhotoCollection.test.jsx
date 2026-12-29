@@ -73,6 +73,7 @@ it('keeps checked IDs through imports and distinguishes clearing from leaving se
 it('only mounts narrow Details while open and uses the current selection', () => {
 	render('a').tile('a').toggle('a');
 	const { drawer } = render('a');
+	expect(drawer.showFooterClose).toBe(false);
 	expect(drawer.children({ isOpen: false })).toBe(false);
 	expect(drawer.children({ isOpen: true }).props.selected).toHaveLength(1);
 });

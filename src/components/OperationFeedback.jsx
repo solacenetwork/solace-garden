@@ -92,7 +92,7 @@ function OperationFeedback({ compact, title, label, progress, dismiss, counts, c
 		<div class={compact ? 'info-bar' : 'info-box'}>
 			{!compact && !finished ? progress : <>
 				{!compact && <strong role="status">{label}{counts && ` · ${counts}`}</strong>}
-				<AppDrawer id="operation-details" title={title} style={{ '--app-drawer-height': '75dvh' }}
+				<AppDrawer id="operation-details" title={title}
 					renderFooterActions={finished ? ({ close }) => (
 						<button type="button" class="btn-solid theme-primary" onClick={() => close(dismiss)}>Dismiss</button>
 					) : undefined}

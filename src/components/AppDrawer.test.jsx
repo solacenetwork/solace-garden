@@ -113,6 +113,27 @@ describe('AppDrawer', () => {
 		view.cleanup();
 	});
 
+	it('keeps the accessible header close when the footer is omitted', () => {
+		const view = mount({ showFooterClose: false, style: { '--app-drawer-max-height': '60dvh' } });
+		const all = nodes(view.render());
+		expect(all.find(node => node.type === 'dialog').props.style['--app-drawer-max-height']).toBe('60dvh');
+		expect(all.some(node => node.props.class === 'drawer-footer app-drawer__footer')).toBe(false);
+		const headerClose = all.find(node => node.props['aria-label'] === 'Close Information panel');
+		expect(headerClose.props.autoFocus).toBe(true);
+		view.open();
+		view.emit('shown');
+		headerClose.props.onClick();
+		expect(view.instance.hide).toHaveBeenCalledOnce();
+		view.cleanup();
+	});
+
+	it('keeps custom footer actions without the default Close button', () => {
+		const view = mount({ showFooterClose: false, renderFooterActions: () => <button>Done</button> });
+		const footer = nodes(view.render()).find(node => node.props.class === 'drawer-footer app-drawer__footer');
+		expect(nodes(footer).filter(node => node.type === 'button').map(node => node.props.children)).toEqual(['Done']);
+		view.cleanup();
+	});
+
 	it('forwards native trigger props and restores focus for a custom trigger', () => {
 		const view = mount({
 			renderTrigger: (props) => <button class="custom-trigger" {...props}>Open custom panel</button>,

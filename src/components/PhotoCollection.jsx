@@ -103,7 +103,7 @@ export function GalleryGrid({ items, viewport }) {
 			{desktop ? <button type="button" class="btn-outline theme-primary" aria-expanded={expanded}
 				aria-controls="photo-details" onClick={togglePanel}>
 				{expanded ? 'Hide Details' : 'Show Details'}
-			</button> : <AppDrawer id="photo-details" title="Details"
+			</button> : <AppDrawer id="photo-details" title="Details" showFooterClose={false}
 				renderTrigger={props => <button class="btn-outline theme-primary" {...props}>Details</button>}>
 				{({ isOpen }) => isOpen && details}
 			</AppDrawer>}
