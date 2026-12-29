@@ -578,9 +578,9 @@ Canvas encoded these photographs faster at similar sizes and avoids shipping a W
 - Exercise real Web Locks with two tabs or an installed PWA and a tab. Check contention during reconciliation and restore, then close or suspend the owner and verify lock release and recovery. Navigate during a scan and inspect current progress from a fresh subscriber.
 - Interrupt the browser between commits and after activation. Exercise genuine storage pressure, background suspension and blocked database deletion. Verify startup, rollback, retained pairs and explicit retries against actual browser transaction durability and quota behavior.
 
-## 8J2C — Browser acceptance pending
+## 8J2C — Browser coverage reference
 
-Vitest covers container limits, batch accounting, cancellation, quota errors and coordinated storage with simulated browser codecs, locks and IndexedDB. Carry these checks into 8J2D–E using disposable desktop and mobile profiles.
+Vitest covers container limits, batch accounting, cancellation, quota errors and coordinated storage with simulated browser codecs, locks and IndexedDB. Use the cases below for targeted investigation on disposable profiles. For routine alpha acceptance, follow the [8J2E plan](#8j2e-combined-media-acceptance).
 
 - On the S22 and desktop, import single photos and large mixed batches offline. Check orientation, true 64 MP boundaries, corrupt files, peak memory, processing time as the gallery grows and responsiveness during cancellation.
 - Reselect the batch, verify stored IDs and metadata, cancel an editor and check that no draft associations were published. Reload offline and confirm completed imports persist.
@@ -603,8 +603,23 @@ Accepted December 27, 2026 on commit `4839a02` (0.0.4-alpha). Vitest passed 1,61
 
 The desktop development index displayed all nine tools. On the Galaxy S22, diagnostic build `20261227-002309-7aacba6d` exposed the three approved tools. Camera recording and offline WebP benchmarking passed. After updating to production build `20261227-174152-1515c5c4`, the installed PWA reported current with an active controlling service worker. The badge and developer link disappeared and Garden camera capture still worked.
 
-### 8J3C.2 viewer acceptance (developer, 5–10 minutes)
+## 8J3 Gallery acceptance
 
-- Filter and sort Gallery, then open a photo during import. Check stable order and counter, keyboard navigation, end stops, title/date and Escape returning focus and scroll. Verify checkboxes and selection mode still operate Details.
-- Open Home’s recent imports offline. Check the limited sequence, swipe, pinch, zoom controls, fullscreen where available and return to the carousel.
-- With a missing or unreadable display image, navigate across the placeholder in both directions. Confirm no blocking dialog.
+Accepted December 29, 2026. Desktop and mobile checks covered batch import feedback, progressive thumbnails, selection and contextual Details. Desktop navigation during import preserved progress. On mobile, closing a summary no longer blocks the next import. Desktop sorting and year filtering passed.
+
+### 8J3C.2 viewer acceptance
+
+All four desktop checks passed. The mobile viewer passed swipe navigation, pinch zoom and double-tap to full size. The toolbar now has one incremental zoom pair. The developer confirmed the simplified controls on desktop and gestures on mobile.
+
+Before the toolbar correction (`3fa787f`), 1,641 Vitest tests and 63 Playwright tests passed. Both builds passed offline asset verification. Offline viewer reopening remains a device check. The lightGallery key request is pending separately.
+
+## 8J2E Combined media acceptance
+
+Pending. Reuse CAP, import and Gallery results and relevant automated coverage. Aim for three to five short workflows. Run only the portions that lack evidence or have changed.
+
+1. **Camera retention (CAP-05C.4).** Accept a new photo, cancel the Garden edit and confirm the photo remains in Gallery while the Garden stays unchanged.
+2. **Offline reopening.** Import a small mixed batch on the S22. Relaunch the installed app offline and open a saved photo from Gallery and Home’s recent imports.
+3. **Interruption.** Cancel a desktop batch after some photos finish. Reopen Gallery and retry the batch. Completed photos should persist without duplicates.
+4. **Competing imports.** During an import, try another in a second tab. Verify that only one runs and the lock releases when it ends.
+
+Review quota and partial-write coverage for storage pressure. Use a controlled browser check for any uncovered risk. Record gaps explicitly. Reserve large-batch stress cases and unusual device failures for targeted follow-up. Revisit viewer order during import or navigation past a missing image if those paths change or fail.
