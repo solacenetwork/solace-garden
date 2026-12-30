@@ -395,6 +395,16 @@ Under **Settings → Image Preferences**, offer two radio buttons for the garden
 
 Switching back to the built-in camera option restores its controls.
 
+## V2 candidate — Interactive Garden demo and conversion tracking
+
+Revisit alongside server-side account work. Let visitors explore several seasons of sample Gardens, photos, Notes and Tasks before installing. Reuse the curated 8J4A dataset. Give each visitor an isolated, editable copy so they can create, change and delete records without affecting other visitors or their own production data.
+
+Offer immediate **Try as Guest** access. Invite visitors to create a free account, explain any benefits and keep registration optional. Clearly label the demo, explain that changes are temporary and offer **Reset Demo** and **Get SOLACE Garden**. Consider expiry after 30 minutes of inactivity. Leave hosting, storage and session handling open.
+
+Evaluate engagement through active use, feature interactions, return visits and progression to the production app. Distinguish a click from a confirmed installation where measurable. Keep Garden content, filenames, photos and personal records out of analytics. Consider a follow-up invitation for engaged registered visitors who opted into email and have no known conversion. Include an easy opt-out.
+
+Explore reuse across SOLACE Network applications later. No implementation milestone assigned.
+
 ## V2 candidate — Guided support diagnostics
 
 **Parked December 27, 2026.** Give gardeners a short troubleshooting wizard in About or Help. A support code opens the relevant test directly. Keep developer tools and destructive operations inaccessible. Explain what the test records and ask permission before starting.
