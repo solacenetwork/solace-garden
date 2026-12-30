@@ -399,9 +399,13 @@ Switching back to the built-in camera option restores its controls.
 
 Revisit alongside server-side account work. Let visitors explore several seasons of sample Gardens, photos, Notes and Tasks before installing. Reuse the curated 8J4A dataset. Give each visitor an isolated, editable copy so they can create, change and delete records without affecting other visitors or their own production data.
 
-Offer immediate **Try as Guest** access. Invite visitors to create a free account, explain any benefits and keep registration optional. Clearly label the demo, explain that changes are temporary and offer **Reset Demo** and **Get SOLACE Garden**. Consider expiry after 30 minutes of inactivity. Leave hosting, storage and session handling open.
+Offer immediate **Try as Guest** access. Invite visitors to create a free account, explain any benefits and keep registration optional. Clearly label the demo, explain that changes are temporary and offer **Reset Demo** and **Get SOLACE Garden**. Keep the demo online only, with no offline PWA or demo installation flow. Explain that the full app works offline first, requires no account and keeps Garden data on the device by default. Disclose demo analytics separately.
 
-Evaluate engagement through active use, feature interactions, return visits and progression to the production app. Distinguish a click from a confirmed installation where measurable. Keep Garden content, filenames, photos and personal records out of analytics. Consider a follow-up invitation for engaged registered visitors who opted into email and have no known conversion. Include an easy opt-out.
+Always start with a populated collection. Allow individual edits and deletions. Omit blank collection creation, bulk deletion, Factory Reset and backup/restore. **Reset Demo** and expired sessions return visitors to the original sample data.
+
+Use a rolling inactivity timeout (30 minutes proposed). Active use renews the session with no fixed overall time limit. Before expiry, warn that temporary changes will be lost and offer **Continue Demo** to renew the full interval. Background requests alone should never count as activity. Leave hosting, storage and implementation details open.
+
+Use first-party, demo-only analytics to evaluate active use, page visits, return visits and progression to the production app. Record route names only for page views. Exclude raw URLs, UUIDs, query strings, fragments and user-generated page titles. Distinguish a click from a confirmed installation where measurable. Keep Garden content, filenames, photos and personal records out of analytics. Consider a follow-up invitation for engaged registered visitors who opted into email and have no known conversion. Include an easy opt-out.
 
 Explore reuse across SOLACE Network applications later. No implementation milestone assigned.
 
