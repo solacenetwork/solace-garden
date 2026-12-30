@@ -413,6 +413,16 @@ Curate a small subset of the full testing and online demo dataset. Aim for three
 
 Keep sample media optional so people starting fresh skip the download. Once loaded, samples should work offline without an account. Explore a **Remove Sample Data** action that preserves personal records and photos.
 
+## Post-V1 marketing concept — The Gardener’s Companions
+
+Explore whether a friendly illustrated guide could help gardeners feel at home when faced with many screens and options. The name, characters and art direction are tentative.
+
+Try a few sketches of **Trowley**, a garden trowel who introduces the app in the Welcome Wizard and occasionally returns in the Info Box with a relevant tip. Compare mockups with and without the character. Can gardeners spot what to do next more easily?
+
+Keep the illustration simple and understated, avoiding exaggerated cartoon or anime styling. Use a warm, respectful voice. Keep appearances optional and occasional, with no interruptions or required responses.
+
+If gardeners find Trowley helpful, explore companions such as **Rako** the rake and **Candi** the watering can.
+
 ## V2 candidate — Interactive Garden demo and conversion tracking
 
 Revisit alongside server-side account work. Let visitors explore several seasons of sample Gardens, photos, Notes and Tasks before installing. Reuse the curated 8J4A dataset. Give each visitor an isolated, editable copy so they can create, change and delete records without affecting other visitors or their own production data.
