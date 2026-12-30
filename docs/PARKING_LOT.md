@@ -395,9 +395,19 @@ Under **Settings → Image Preferences**, offer two radio buttons for the garden
 
 Switching back to the built-in camera option restores its controls.
 
-## V1.5 candidate — Optional sample Gardens for first-run onboarding
+## V1.5 candidate — First-run onboarding improvements
 
-Revisit alongside onboarding and marketing ideas after the core V1 app is complete. Offer **Start Fresh** or **Explore Sample Gardens** on first launch. Help people learn the installed app by exploring a few connected examples before entering their own data.
+Treat the current Welcome Wizard as a placeholder for V1. Revisit it alongside marketing ideas after the core app is complete.
+
+### Welcome Wizard
+
+Aim for **Get started in five minutes**. Within that time, a new user should be able to explore a Garden and do something useful, such as adding a Task. Keep the overview short enough to leave time for hands-on use. Let users skip it and revisit it later.
+
+Focus on one idea per screen. Show where to start, how Gardens connect to everyday activities, and how offline storage and backups work. Consider annotated UI closeups with brief instructions and illustrations (possibly AI-generated) for broader concepts. Avoid a feature-by-feature tutorial or a slideshow of screenshots with marketing copy.
+
+### Optional sample Gardens
+
+Near the end of the wizard, ask whether the user would like to try a few sample records. Offer **Yes, add sample data** and **No, start fresh**. Both choices lead to Home. Help people learn the installed app by exploring a few connected examples before entering their own data.
 
 Curate a small subset of the full testing and online demo dataset. Aim for three Gardens (one current, one planned and one previous), a few photos, Notes, Tasks, Wish List items and Journal entries. Keep Home approachable and give each section something useful to explore. Reserve the full collection for testing and the V2 demo.
 
