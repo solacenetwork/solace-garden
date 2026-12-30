@@ -395,6 +395,14 @@ Under **Settings → Image Preferences**, offer two radio buttons for the garden
 
 Switching back to the built-in camera option restores its controls.
 
+## V1.5 candidate — Optional sample Gardens for first-run onboarding
+
+Revisit alongside onboarding and marketing ideas after the core V1 app is complete. Offer **Start Fresh** or **Explore Sample Gardens** on first launch. Help people learn the installed app by exploring a few connected examples before entering their own data.
+
+Curate a small subset of the full testing and online demo dataset. Aim for three Gardens (one current, one planned and one previous), a few photos, Notes, Tasks, Wish List items and Journal entries. Keep Home approachable and give each section something useful to explore. Reserve the full collection for testing and the V2 demo.
+
+Keep sample media optional so people starting fresh skip the download. Once loaded, samples should work offline without an account. Explore a **Remove Sample Data** action that preserves personal records and photos.
+
 ## V2 candidate — Interactive Garden demo and conversion tracking
 
 Revisit alongside server-side account work. Let visitors explore several seasons of sample Gardens, photos, Notes and Tasks before installing. Reuse the curated 8J4A dataset. Give each visitor an isolated, editable copy so they can create, change and delete records without affecting other visitors or their own production data.
