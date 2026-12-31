@@ -4,6 +4,14 @@ vi.mock('bootstrap/js/dist/dialog.js', () => ({ default: class Dialog {} }));
 vi.mock('bootstrap/js/dist/carousel.js', () => ({ default: class Carousel {} }));
 vi.mock('bootstrap/js/dist/tab.js', () => ({ default: class Tab {} }));
 
+import { useContext, useEffect, useRef, useState } from 'preact/hooks';
+import { thumbnailViewport } from '../../components/thumbnailViewport.js';
+
+vi.mock('preact/hooks', async importOriginal => ({
+	...await importOriginal(),
+	useContext: vi.fn(), useEffect: vi.fn(), useRef: vi.fn(), useState: vi.fn(),
+}));
+
 import { DevPerformanceFooter } from '../../dev/DevPerformanceFooter.jsx';
 import { PhotoThumbnail } from '../../components/PhotoSelection.jsx';
 import { CardCarousel } from '../../components/CardCarousel.jsx';
@@ -39,6 +47,53 @@ const garden = {
 };
 
 describe('Garden read-only views', () => {
+	it('observes draft, saved and expanded visuals together and keeps missing covers as placeholders', async () => {
+		let update;
+		const targets = [];
+		vi.stubGlobal('IntersectionObserver', class {
+			constructor(callback) { update = callback; }
+			observe(target) { targets.push(target); }
+			unobserve() {}
+			disconnect() {}
+		});
+		const getGridThumbnail = vi.fn(async () => null);
+		const viewport = thumbnailViewport({ getGridThumbnail });
+		const stops = [];
+		const show = vi.fn();
+		useContext.mockReturnValue(viewport);
+		useRef.mockImplementation(() => ({ current: {} }));
+		useState.mockReturnValue([null, show]);
+		useEffect.mockImplementation(effect => stops.push(effect()));
+		try {
+			const cover = id => ({ ...garden, id, thumbnailMediaId: id });
+			const tree = GardensOverviewView({ state: {
+				status: 'ready', drafts: [{ ...cover('draft'), label: 'Draft' }],
+				current: [cover('current'), garden], planned: [cover('planned')], previous: [cover('previous')],
+			} });
+			const visuals = nodes(tree).filter(node => node.props?.class === 'garden-card__visual');
+			expect(visuals).toHaveLength(5);
+			expect(targets).toHaveLength(4);
+			nodes(GardenSectionView({ expanded: true, items: [cover('expanded')], placeholder: 'cover.svg' }));
+			expect(targets).toHaveLength(5);
+			expect(getGridThumbnail).not.toHaveBeenCalled();
+			update(targets.map(target => ({ target, isIntersecting: true })));
+			expect(getGridThumbnail.mock.calls.flat()).toEqual(['draft', 'current', 'planned', 'previous']);
+			await Promise.resolve();
+			expect(getGridThumbnail).toHaveBeenLastCalledWith('expanded');
+			await Promise.resolve();
+			expect(show).toHaveBeenCalledTimes(5);
+			expect(show).toHaveBeenCalledWith(false);
+			useState.mockReturnValue([false, show]);
+			useEffect.mockImplementation(() => {});
+			const missing = nodes(GardenSectionView({ expanded: true, items: [cover('missing')], placeholder: 'cover.svg' }));
+			expect(missing.find(node => node.type === 'img').props).toMatchObject({ src: 'cover.svg', alt: '' });
+		} finally {
+			stops.forEach(stop => stop());
+			vi.unstubAllGlobals();
+			for (const hook of [useContext, useEffect, useRef, useState]) hook.mockReset();
+		}
+	});
+
 	it('shows all four categories in order and distinct saved-Garden links for duplicate labels', () => {
 		const second = { ...garden, id: 'another-id', href: '/gardens/another-id' };
 		const tree = GardensOverviewView({ state: { status: 'ready', drafts: [], current: [garden], planned: [second], previous: [] } });

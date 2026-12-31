@@ -1,6 +1,8 @@
 import { performanceEnabled, DevPerformanceFooter } from '../../dev/DevPerformanceFooter.jsx';
 import { useLocation } from 'preact-iso';
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { createContext } from 'preact';
+import { thumbnailViewport } from '../../components/thumbnailViewport.js';
+import { useContext, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { CardCarousel } from '../../components/CardCarousel.jsx';
 import { GardenIdentityBadge } from '../../components/GardenIdentity.jsx';
 import { PhotoThumbnail } from '../../components/PhotoSelection.jsx';
@@ -59,9 +61,13 @@ function ReadState({ state, onRetry }) {
 	return null;
 }
 
-function GardenPhoto({ mediaId, src, alt = '' }) {
-	const placeholder = <img key={src} src={src} alt="" loading="lazy" decoding="async"
+function gardenPlaceholder(src) {
+	return <img key={src} src={src} alt="" loading="lazy" decoding="async"
 		onError={({ currentTarget }) => { currentTarget.hidden = true; }} />;
+}
+
+function GardenPhoto({ mediaId, src, alt = '' }) {
+	const placeholder = gardenPlaceholder(src);
 	return (
 		<>
 			{mediaId ? <PhotoThumbnail mediaId={mediaId} alt={alt} fallback={placeholder} /> : placeholder}
@@ -70,11 +76,45 @@ function GardenPhoto({ mediaId, src, alt = '' }) {
 	);
 }
 
-function GardenCardVisual({ src, garden = null }) {
+const HubViewport = createContext(null);
+
+function HubThumbnails({ children }) {
+	const { media } = useStorage();
+	// Expand nested carousel scrollports horizontally as well as the page viewport.
+	const viewport = useMemo(() => typeof IntersectionObserver === 'undefined'
+		? null : thumbnailViewport(media, { scrollMargin: '0px 180px' }), [media]);
+	return <HubViewport.Provider value={viewport}>{children}</HubViewport.Provider>;
+}
+
+function HubPhoto({ garden, src }) {
+	const viewport = useContext(HubViewport);
+	const element = useRef(null);
+	const [url, show] = useState(null);
+	useEffect(() => {
+		if (!viewport) return;
+		return viewport.observe(element.current, garden.thumbnailMediaId, show);
+	}, [viewport, garden.thumbnailMediaId]);
+
+	if (!viewport) return <CardVisual garden={garden} src={src} />;
+	return <CardVisual garden={garden} visualRef={element}>
+		{url ? <img key={url} src={url} alt="" decoding="async"
+			onError={() => viewport.failed(element.current, url)} /> : gardenPlaceholder(src)}
+		{import.meta.env.DEV && performanceEnabled && url === null && <span hidden data-dev-photo-pending />}
+	</CardVisual>;
+}
+
+function GardenCardVisual({ src, garden }) {
+	return garden?.thumbnailMediaId
+		? <HubPhoto key={garden.thumbnailMediaId} garden={garden} src={src} />
+		: <CardVisual garden={garden} src={src} />;
+}
+
+function CardVisual({ src, garden, visualRef, children }) {
 	return (
 		<>
-			<span class="garden-card__visual">
-				<GardenPhoto mediaId={garden?.thumbnailMediaId} src={src} />
+			<span class="garden-card__visual" ref={visualRef}>
+				{children ?? gardenPlaceholder(src)}
+				<i class="garden-card__fallback bi bi-flower1" aria-hidden="true"></i>
 				{garden?.isClosed && (
 					<span class="garden-card__lock" role="img" aria-label="Locked">
 						<i class="bi bi-lock-fill" aria-hidden="true"></i>
@@ -422,7 +462,11 @@ export function Gardens() {
 	const load = useMemo(() => () => loadGardenOverview(readers), [readers]);
 	const [state, retry] = useGardenRead(load);
 	const { discardDraft, discardingId, draftError } = useGardenDraftDiscard(readers.drafts, retry);
-	return <GardensOverviewView state={state} onRetry={retry} onDiscard={discardDraft} discardingId={discardingId} draftError={draftError} />;
+	return (
+		<HubThumbnails>
+			<GardensOverviewView state={state} onRetry={retry} onDiscard={discardDraft} discardingId={discardingId} draftError={draftError} />
+		</HubThumbnails>
+	);
 }
 
 export function GardenDrafts() {
@@ -432,13 +476,15 @@ export function GardenDrafts() {
 	const [state, retry] = useGardenRead(load);
 	const { discardDraft, discardingId, draftError } = useGardenDraftDiscard(readers.drafts, retry);
 	return (
-		<GardenDraftsView
-			state={state}
-			onRetry={retry}
-			onDiscard={discardDraft}
-			discardingId={discardingId}
-			draftError={draftError}
-		/>
+		<HubThumbnails>
+			<GardenDraftsView
+				state={state}
+				onRetry={retry}
+				onDiscard={discardDraft}
+				discardingId={discardingId}
+				draftError={draftError}
+			/>
+		</HubThumbnails>
 	);
 }
 

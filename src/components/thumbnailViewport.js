@@ -1,5 +1,5 @@
-// One observer per grid or rail. Queue elements only, never Blobs.
-export function thumbnailViewport(media) {
+// One observer per collection. Queue elements only, never Blobs.
+export function thumbnailViewport(media, options = {}) {
 	const tiles = new Map();
 	const queued = new Set();
 	let reads = 0;
@@ -54,7 +54,7 @@ export function thumbnailViewport(media) {
 		observe(element, id, show) {
 			const tile = { id, show };
 			tiles.set(element, tile);
-			observer ??= new IntersectionObserver(update, { rootMargin: '180px' });
+			observer ??= new IntersectionObserver(update, { rootMargin: '180px', ...options });
 			observer.observe(element);
 			return () => {
 				observer.unobserve(element);
