@@ -21,6 +21,8 @@ During final polish, consider a visual design pass on populated desktop and mobi
 
 Give reviewers the same Gardens Hub screenshot without pointing out suspected problems. Compare their findings, then check whether it’s clear which carousel each arrow and **View All** control belongs to. Separate usability issues from aesthetic preferences and review proposed changes before implementation. Continue feature development in the meantime.
 
+After the independent review, test long Gardens Hub carousels at several widths. Compare single-card and full-page arrow navigation and investigate accidental heading selection at the end of a row ([UI-035](UI_ISSUES.md#ui-035--gardens-hub-carousel-navigation-and-text-selection)).
+
 #### 8T design research shortlist
 
 Revisit these candidates during 8T. No tools or design changes have been adopted.
