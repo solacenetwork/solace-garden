@@ -55,10 +55,11 @@ const COMMON_DRAFT_FIELDS = Object.freeze([
 	'id', 'kind', 'subjectId', 'isNew', 'createdAt', 'updatedAt',
 ]);
 
-export function parseArguments(argv, { allowProfile = false, allowForce = false } = {}) {
+export function parseArguments(argv, { allowProfile = false, allowForce = false, allowMedia = false } = {}) {
 	let fixtureFilename;
 	let profileName = null;
 	let force = false;
+	let withMedia = false;
 
 	for (let index = 0; index < argv.length; index += 1) {
 		const argument = argv[index];
@@ -68,6 +69,11 @@ export function parseArguments(argv, { allowProfile = false, allowForce = false 
 			}
 			profileName = argv[index + 1];
 			index += 1;
+			continue;
+		}
+		if (argument === '--with-media' && allowMedia) {
+			if (withMedia) throw new Error('Specify --with-media only once.');
+			withMedia = true;
 			continue;
 		}
 		if (argument === '--force' && allowForce) {
@@ -88,6 +94,7 @@ export function parseArguments(argv, { allowProfile = false, allowForce = false 
 	return {
 		profileName,
 		force,
+		withMedia,
 		fixturePath: resolveFixturePath(fixtureFilename ?? DEFAULT_FIXTURE_FILENAME),
 		profilePath: allowProfile ? resolveProfilePath(profileName) : undefined,
 	};

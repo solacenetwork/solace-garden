@@ -4,28 +4,7 @@ import { validateBackupDataset } from '../../src/services/backup/datasetValidati
 import { initializeDexieStorage } from '../../src/storage/dexie/initializeDexieStorage.js';
 import fixture from '../fixtures/sample-data.json';
 import { readAndValidateFixture, resolveFixturePath, validateStorageState } from './fixture-state.mjs';
-
-function loadDatabase(factory, database) {
-	return new Promise((resolve, reject) => {
-		const request = factory.open(database.name, database.version);
-		request.onupgradeneeded = () => {
-			for (const store of database.stores) {
-				const table = request.result.createObjectStore(store.name, {
-					keyPath: store.keyPath, autoIncrement: store.autoIncrement,
-				});
-				for (const index of store.indexes) {
-					table.createIndex(index.name, index.keyPathArray ?? index.keyPath, index);
-				}
-				for (const row of store.records) table.add(row.value);
-			}
-		};
-		request.onerror = () => reject(request.error);
-		request.onsuccess = () => {
-			request.result.close();
-			resolve();
-		};
-	});
-}
+import { loadDatabase } from './load-database.test-helper.js';
 
 it('loads the canonical snapshot through ordinary startup with its original Garden and verified empty Media', async () => {
 	const snapshot = await readAndValidateFixture(resolveFixturePath('sample-data.json'));

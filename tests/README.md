@@ -103,6 +103,22 @@ and compares restored store counts with the snapshot. Interactive changes in
 that context disappear when the utility closes and never change the source
 fixture or an authoring profile.
 
+### Optional sample photos
+
+Run `node tests/scripts/restore-fixture.mjs --with-media` to inspect the base
+fixture with the photos from `tests/fixtures/sample-media.json` and the WebPs
+in `tests/fixtures/sample-media/`. The base snapshot still requires empty
+`mediaData`. The utility checks the files before launch, verifies the base
+restore, decodes the images and adds the original bytes as WebP Blobs. It
+reloads Garden and compares persisted bytes, metadata, covers, tags and
+associations with the expected records.
+
+Use `--with-media --profile media-review` for a dry run. Adding `--force`
+replaces that dedicated profile after the disposable trial succeeds. Keep
+media review separate from capture because capture requires empty binary storage.
+
+### Dedicated profile restoration
+
 To continue authoring from an existing fixture, use a dedicated named profile:
 
 ```bash

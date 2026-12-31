@@ -1,3 +1,5 @@
+import { readMediaFixture } from './media-fixture.mjs';
+import { mediaStorage } from './media-storage.mjs';
 import { chromium } from '@playwright/test';
 import { lstat, realpath } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
@@ -11,13 +13,16 @@ import {
 	waitForEnter,
 } from './fixture-state.mjs';
 
-const { fixturePath, profilePath, profileName, force } = parseArguments(process.argv.slice(2), {
+const { fixturePath, profilePath, profileName, force, withMedia } = parseArguments(process.argv.slice(2), {
 	allowProfile: true,
 	allowForce: true,
+	allowMedia: true,
 });
 const expected = await readAndValidateFixture(fixturePath);
 console.log(`Validated fixture: ${displayPath(fixturePath)}`);
 printSummary(expected.summary, expected.warnings);
+const plan = withMedia ? await readMediaFixture(expected) : null;
+if (plan) console.log(`Validated sample media files: ${plan.summary}.`);
 
 async function statIfPresent(path) {
 	try { return await lstat(path); }
@@ -48,15 +53,19 @@ async function inspectProfile(path) {
 	return Boolean(target);
 }
 
-async function verify(context, { strict = false } = {}) {
-	const page = context.pages()[0] ?? await context.newPage();
-	await page.goto(APP_ORIGIN);
+async function waitForApplication(page) {
 	if (new URL(page.url()).origin !== APP_ORIGIN) throw new Error('Unexpected application origin.');
 	const readiness = await Promise.race([
 		page.locator('.app-shell').waitFor({ state: 'visible' }).then(() => 'ready'),
 		page.locator('.storage-recovery').waitFor({ state: 'visible' }).then(() => 'recovery'),
 	]);
 	if (readiness !== 'ready') throw new Error('Application storage initialization did not complete successfully after restoration.');
+}
+
+async function verify(context, { strict = false } = {}) {
+	const page = context.pages()[0] ?? await context.newPage();
+	await page.goto(APP_ORIGIN);
+	await waitForApplication(page);
 	const restored = validateStorageState(await context.storageState({ indexedDB: true }));
 	if (restored.activeDatabaseName !== expected.activeDatabaseName) {
 		throw new Error(`Restored active database is ${restored.activeDatabaseName}; expected ${expected.activeDatabaseName}.`);
@@ -70,11 +79,18 @@ async function verify(context, { strict = false } = {}) {
 	);
 	if (discrepancies.length > 0) {
 		const message = `Restored record counts differ after application startup: ${discrepancies.map(([name, count]) => `${name} expected ${count}, restored ${restored.summary.recordCounts[name]}`).join('; ')}.`;
-		if (strict) throw new Error(message);
+		if (strict || plan) throw new Error(message);
 		console.warn(`Warning: ${message}`);
 	}
 	printSummary(restored.summary, restored.warnings);
 	if (discrepancies.length === 0) console.log('Restored record counts match the captured snapshot.');
+	if (plan) {
+		await page.evaluate(mediaStorage, { plan, apply: true });
+		await page.reload();
+		await waitForApplication(page);
+		await page.evaluate(mediaStorage, { plan, apply: false });
+		console.log(`Verified persisted media after reload: ${plan.summary}.`);
+	}
 }
 
 if (profileName === null) {
@@ -127,6 +143,7 @@ if (profileName === null) {
 			await context.close();
 		}
 		console.log(`Fixture restored into persistent profile: ${displayPath(profilePath)}`);
-		console.log('Chromium closed. Use capture-fixture.mjs with the same --profile to continue authoring.');
+		if (plan) console.log('Chromium closed. Profiles containing media cannot be captured as base fixtures.');
+		else console.log('Chromium closed. Use capture-fixture.mjs with the same --profile to continue authoring.');
 	}
 }
