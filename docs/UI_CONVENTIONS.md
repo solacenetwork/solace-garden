@@ -21,6 +21,15 @@ During final polish, consider a visual design pass on populated desktop and mobi
 
 Give reviewers the same Gardens Hub screenshot without pointing out suspected problems. Compare their findings, then check whether it’s clear which carousel each arrow and **View All** control belongs to. Separate usability issues from aesthetic preferences and review proposed changes before implementation. Continue feature development in the meantime.
 
+#### 8T design research shortlist
+
+Revisit these candidates during 8T. No tools or design changes have been adopted.
+
+- **Design and critique tools on GitHub** — [Impeccable](https://github.com/pbakaus/impeccable), [Interface Design](https://github.com/Dammyjay93/interface-design), [UX/UI Principles agent skills](https://github.com/uxuiprinciples/agent-skills), [AI Web Design](https://github.com/jasenf/ai-web-design)
+- **AI UX Playground · visual design** — [UI Design directory](https://aiuxplayground.com/skills/category/ui-design), [Frontend Design](https://aiuxplayground.com/skills/frontend-design), [Better UI](https://aiuxplayground.com/skills/better-ui)
+- **AI UX Playground · evaluation** — [Design Critique](https://aiuxplayground.com/skills/design-critique), [Usability Testing](https://aiuxplayground.com/skills/usability-testing), [Better Accessibility](https://aiuxplayground.com/skills/better-accessibility), [Accessibility Expert](https://aiuxplayground.com/skills/accessibility-expert)
+- **Brand and visual direction** — [DESIGN.md Registry](https://getdesign.md/registry), Anthropic’s [Brand Guidelines](https://github.com/anthropics/skills/blob/main/skills/brand-guidelines/SKILL.md) and [Frontend Design](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md)
+
 ## Functional naming and terminology
 
 **Approved principle (November 23, 2026):** Names in the UI and source code should accurately describe what an element **does** and which responsibility it owns. Prefer consistent, unambiguous terminology over historical names that no longer match behavior. This helps gardeners understand controls and helps current and future developers understand the application.
