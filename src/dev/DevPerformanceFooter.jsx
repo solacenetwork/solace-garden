@@ -1,8 +1,9 @@
 import { createContext } from 'preact';
 import { useContext, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useLocation } from 'preact-iso';
+import { performanceEnabled, startRetrievals } from './thumbnailRetrievals.js';
 
-export const performanceEnabled = import.meta.env.DEV && import.meta.env.VITE_DEV_PERFORMANCE === '1';
+export { performanceEnabled };
 const Navigation = performanceEnabled && createContext(null);
 
 export function PerformanceNavigation({ children }) {
@@ -98,15 +99,30 @@ export function DevPerformanceFooter({ page, selector }) {
 	const footer = useRef(null);
 	const [content, setContent] = useState(null);
 	const [photos, setPhotos] = useState(null);
+	const [reads, setReads] = useState(null);
 	useLayoutEffect(() => {
 		setPhotos(null);
 		setContent(Math.round(performance.now() - navigation.start));
-		return measureThumbnails(footer.current.parentElement, selector, navigation.start, setPhotos);
+		setReads(null);
+		// Both tile loaders start in passive effects, after this layout effect.
+		const retrievals = startRetrievals(setReads);
+		const stop = measureThumbnails(footer.current.parentElement, selector, navigation.start, result => {
+			retrievals.freeze();
+			setPhotos(result);
+		});
+		return () => {
+			retrievals.cancel();
+			stop();
+		};
 	}, [navigation, selector]);
 
 	const completion = !photos ? 'pending' : photos.incomplete ? 'incomplete' :
 		photos.count ? `${photos.elapsed} ms` : 'N/A';
+	const average = !reads || reads.pending ? 'pending' :
+		reads.requests ? `${reads.average.toFixed(1)} ms` : 'N/A';
 	return <footer ref={footer} aria-label="Development performance">
 		<small>{page} · {navigation.type} · Initial content {content} ms · Thumbnails {completion} · Measured {photos?.count ?? '…'}</small>
+		<br />
+		<small>Thumbnail requests {reads?.requests ?? '…'} · Unique UUIDs {reads?.unique ?? '…'} · Peak concurrent {reads?.peak ?? '…'} · Average retrieval {average}</small>
 	</footer>;
 }

@@ -37,7 +37,7 @@ for (const extension of ['woff', 'woff2']) {
 }
 
 const scripts = assets.filter(name => name.endsWith('.js')).map(name => read('assets/' + name)).join('\n');
-assert.doesNotMatch(scripts, /Development performance|data-dev-photo-pending|DevPerformanceFooter|VITE_DEV_PERFORMANCE/);
+assert.doesNotMatch(scripts, /Development performance|data-dev-photo-pending|DevPerformanceFooter|VITE_DEV_PERFORMANCE|Thumbnail requests|Average retrieval|trackRetrieval|startRetrievals/);
 assert.doesNotMatch(scripts, /mediafixture|Sample media fixture|sample-media\.json|pexels-romakaiuk-4912037/i);
 for (const [, src] of scripts.matchAll(/["'`](\/assets\/(?:branding|img\/garden\/placeholders)\/[^"'`]+)["'`]/g)) {
 	verify(src);

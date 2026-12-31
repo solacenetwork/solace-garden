@@ -1,3 +1,4 @@
+import { performanceEnabled, trackRetrieval } from '../dev/thumbnailRetrievals.js';
 import { watchPhotos } from './photoCollection.js';
 import { prepareCapture } from './photoProcessing.js';
 import { createUUID } from '../utils/uuid.js';
@@ -183,7 +184,7 @@ export function createMediaService(run, collectionId, now = () => new Date().toI
 		}, prepare);
 	}
 
-	return Object.freeze({
+	const service = {
 		photoUsage(ids) {
 			ids?.forEach(id => validateRecordId(id));
 			return run('read', async storage => photoUsage(await storage.photoBytes(ids)));
@@ -314,5 +315,10 @@ export function createMediaService(run, collectionId, now = () => new Date().toI
 				return { status: 'unavailable', reason: cause?.code ?? 'MEDIA_UNAVAILABLE' };
 			}
 		},
-	});
+	};
+	if (import.meta.env.DEV && performanceEnabled) {
+		service.getThumbnail = trackRetrieval(service.getThumbnail);
+		service.getGridThumbnail = trackRetrieval(service.getGridThumbnail);
+	}
+	return Object.freeze(service);
 }
