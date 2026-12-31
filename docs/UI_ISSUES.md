@@ -324,6 +324,10 @@ Optional UI-specific improvements to otherwise functional UI. Non-UI stuff belon
 
 **Observed in desktop Vivaldi, December 31, 2026.** Advancing one card at a time encourages repeated clicks on long rows. With 39 cards and six visible, reaching the end takes 33 clicks. Rapidly clicking the Draft Gardens right arrow through the end intermittently selected the **Current Gardens** heading as the arrow became disabled. The screenshot shows text selection. A keyboard focus change and the cause remain unconfirmed.
 
+**Keyboard navigation (separate observation).** Click the Draft Gardens right arrow once, then use ArrowRight to reach the end. Use ArrowLeft to move back several cards and ArrowRight to advance again. In `carousel-nav.webm` (about 7.7–8.9 seconds), the left button retains its focus ring while the carousel advances toward the last card. The ring can read as a direction cue.
+
+During 8T, check focus at both ends and after reversing direction. Verify which button Enter or Space activates. Preserve visible, predictable keyboard focus and evaluate separate feedback for movement if needed.
+
 **Review proposal.** Try moving both arrows by the number of fully visible cards at the current desktop or tablet width. Stop at the last full view without leaving empty space. The 39-card example would take six clicks. Preserve touch swiping, keyboard access and **View All**. Check that the controls clearly belong to their own row.
 
 **Verify.** Compare slow and rapid clicks at the end of the row. Check selection and keyboard focus separately. Keep intentional text selection available.
