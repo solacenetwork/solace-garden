@@ -52,10 +52,7 @@ export const pwaOptions = {
       'assets/img/garden/placeholders/no-image.svg',
       'assets/img/garden/placeholders/veggies.svg',
       'assets/data/welcome-slides.json',
-      'assets/temp/stock-images/placeholder-active.jpg',
-      'assets/temp/stock-images/placeholder-planned.jpg',
-      'assets/temp/stock-images/placeholder-archived.jpg',
-      'assets/temp/stock-images/placeholder-draft.jpg',
+      'assets/img/welcome/*.jpg',
     ],
     globIgnores: [
       'assets/plantdb/**/*',
