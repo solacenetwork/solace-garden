@@ -395,6 +395,48 @@ Under **Settings → Image Preferences**, offer two radio buttons for the garden
 
 Switching back to the built-in camera option restores its controls.
 
+## V1.5 candidate — First-run onboarding improvements
+
+Treat the current Welcome Wizard as a placeholder for V1. Revisit it alongside marketing ideas after the core app is complete.
+
+### Welcome Wizard
+
+Aim for **Get started in five minutes**. Within that time, a new user should be able to explore a Garden and do something useful, such as adding a Task. Keep the overview short enough to leave time for hands-on use. Let users skip it and revisit it later.
+
+Focus on one idea per screen. Show where to start, how Gardens connect to everyday activities, and how offline storage and backups work. Consider annotated UI closeups with brief instructions and illustrations (possibly AI-generated) for broader concepts. Avoid a feature-by-feature tutorial or a slideshow of screenshots with marketing copy.
+
+### Optional sample Gardens
+
+Near the end of the wizard, ask whether the user would like to try a few sample records. Offer **Yes, add sample data** and **No, start fresh**. Both choices lead to Home. Help people learn the installed app by exploring a few connected examples before entering their own data.
+
+Curate a small subset of the full testing and online demo dataset. Aim for three Gardens (one current, one planned and one previous), a few photos, Notes, Tasks, Wish List items and Journal entries. Keep Home approachable and give each section something useful to explore. Reserve the full collection for testing and the V2 demo.
+
+Keep sample media optional so people starting fresh skip the download. Once loaded, samples should work offline without an account. Explore a **Remove Sample Data** action that preserves personal records and photos.
+
+## Post-V1 marketing concept — The Gardener’s Companions
+
+Explore whether a friendly illustrated guide could help gardeners feel at home when faced with many screens and options. The name, characters and art direction are tentative.
+
+Try a few sketches of **Trowley**, a garden trowel who introduces the app in the Welcome Wizard and occasionally returns in the Info Box with a relevant tip. Compare mockups with and without the character. Can gardeners spot what to do next more easily?
+
+Keep the illustration simple and understated, avoiding exaggerated cartoon or anime styling. Use a warm, respectful voice. Keep appearances optional and occasional, with no interruptions or required responses.
+
+If gardeners find Trowley helpful, explore companions such as **Rako** the rake and **Candi** the watering can.
+
+## V2 candidate — Interactive Garden demo and conversion tracking
+
+Revisit alongside server-side account work. Let visitors explore several seasons of sample Gardens, photos, Notes and Tasks before installing. Reuse the curated 8J4A dataset. Give each visitor an isolated, editable copy so they can create, change and delete records without affecting other visitors or their own production data.
+
+Offer immediate **Try as Guest** access. Invite visitors to create a free account, explain any benefits and keep registration optional. Clearly label the demo, explain that changes are temporary and offer **Reset Demo** and **Get SOLACE Garden**. Keep the demo online only, with no offline PWA or demo installation flow. Explain that the full app works offline first, requires no account and keeps Garden data on the device by default. Disclose demo analytics separately.
+
+Always start with a populated collection. Allow individual edits and deletions. Omit blank collection creation, bulk deletion, Factory Reset and backup/restore. **Reset Demo** and expired sessions return visitors to the original sample data.
+
+Use a rolling inactivity timeout (30 minutes proposed). Active use renews the session with no fixed overall time limit. Before expiry, warn that temporary changes will be lost and offer **Continue Demo** to renew the full interval. Background requests alone should never count as activity. Leave hosting, storage and implementation details open.
+
+Use first-party, demo-only analytics to evaluate active use, page visits, return visits and progression to the production app. Record route names only for page views. Exclude raw URLs, UUIDs, query strings, fragments and user-generated page titles. Distinguish a click from a confirmed installation where measurable. Keep Garden content, filenames, photos and personal records out of analytics. Consider a follow-up invitation for engaged registered visitors who opted into email and have no known conversion. Include an easy opt-out.
+
+Explore reuse across SOLACE Network applications later. No implementation milestone assigned.
+
 ## V2 candidate — Guided support diagnostics
 
 **Parked December 27, 2026.** Give gardeners a short troubleshooting wizard in About or Help. A support code opens the relevant test directly. Keep developer tools and destructive operations inaccessible. Explain what the test records and ask permission before starting.

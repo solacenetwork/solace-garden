@@ -61,6 +61,15 @@ Confirmed issues with an agreed correction.
 **Expected:** Left-align list entries with consistent spacing after each bullet. Wrapped lines should align with the start of the filename. Keep the surrounding summary layout unchanged.  
 **Priority:** Minor visual issue
 
+### UI-034 — Make inline photo errors stand out from helper text
+
+**Target milestone:** 8T  
+**Location:** Previous Gardens → Garlic (completed, unlocked) → Edit Garden → Garden Image → Choose photo  
+**Observed:** Selecting an oversized JPEG left the thumbnail unchanged. The tester retried several times before noticing “Choose a smaller photo.” Both the error and the Media Library note use `form-text`, so the error looks like routine guidance.  
+**Expected:** Show a readable, high-contrast red error near the picker. Use a second cue such as semibold text or an error icon so the message stands out without relying on color alone. Preserve `role="alert"` and keep ordinary guidance visually secondary. Verify on desktop and mobile that the rejection is clear on the first attempt and a valid retry clears the error.  
+**Related:** UI-025, [shared photo selection](../src/components/PhotoSelection.jsx)  
+**Priority:** Confirmed usability issue
+
 ## To Investigate	
 Reproducible issues where the cause or solution is unknown.
 
