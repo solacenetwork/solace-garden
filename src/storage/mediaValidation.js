@@ -92,7 +92,7 @@ export function validateTagRecord(record) {
 	if (typeof record.isSystem !== 'boolean') invalid('isSystem', 'Expected a boolean.');
 }
 
-function validateWebP(blob, field) {
+export function validateWebP(blob, field) {
 	if (!(blob instanceof Blob) || blob.type !== 'image/webp' || !blob.size) invalid(field, 'Expected a nonempty WebP blob.');
 }
 
@@ -101,8 +101,9 @@ export async function hashDisplayBlob(displayBlob) {
 	return bytesToHex(sha256(new Uint8Array(await displayBlob.arrayBuffer())));
 }
 
-export function validateMediaDataRecord(record, { collectionId, mediaId } = {}) {
-	validateFields(record, ['id', 'collectionId', 'originalFilename', 'photoDate', 'importedAt', 'displayBlob', 'thumbBlob']);
+// Reads may have only one rendition. Writes and audits require both below.
+export function validateMediaDataIdentity(record, { collectionId, mediaId } = {}) {
+	validateFields(record, ['id', 'collectionId', 'originalFilename', 'photoDate', 'importedAt'], ['displayBlob', 'thumbBlob']);
 	validateRecordId(record.collectionId, 'collectionId');
 	if (collectionId !== undefined && record.collectionId !== collectionId) invalid('collectionId', 'Wrong collection.');
 	if (mediaId !== undefined && record.id !== mediaId) invalid('id', 'Wrong media ID.');
@@ -110,6 +111,10 @@ export function validateMediaDataRecord(record, { collectionId, mediaId } = {}) 
 		invalid('originalFilename', 'Expected a filename.');
 	}
 	photoYear(record.photoDate);
+}
+
+export function validateMediaDataRecord(record, options) {
+	validateMediaDataIdentity(record, options);
 	validateWebP(record.displayBlob, 'displayBlob');
 	validateWebP(record.thumbBlob, 'thumbBlob');
 }

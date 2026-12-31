@@ -6,7 +6,8 @@ import { checkCapacity, pairBytes, photoUsage, setPhotoLimit } from './photoStor
 import { operations } from './operations.js';
 import { ValidationError } from '../storage/errors.js';
 import {
-	hashDisplayBlob, validateGardenMediaRecord, validateMediaDataRecord, validateMediaRecord,
+	hashDisplayBlob, validateGardenMediaRecord, validateMediaDataIdentity, validateMediaDataRecord,
+	validateMediaRecord, validateWebP,
 } from '../storage/mediaValidation.js';
 import { validateRecordId, validateUtcTimestamp } from '../storage/validation.js';
 
@@ -38,11 +39,33 @@ export function validatePrepared({ metadata, pair, associations }, collectionId)
 	}
 }
 
-export async function verifyPair(metadata, pair, collectionId) {
-	validateMediaDataRecord(pair, { collectionId, mediaId: metadata.id });
+async function verifyDisplay(metadata, pair) {
 	if (await hashDisplayBlob(pair.displayBlob) !== metadata.contentHash) {
 		throw new ValidationError('MEDIA_HASH_MISMATCH', 'Display image does not match the photo metadata.');
 	}
+}
+
+export async function verifyPair(metadata, pair, collectionId) {
+	validateMediaDataRecord(pair, { collectionId, mediaId: metadata.id });
+	await verifyDisplay(metadata, pair);
+}
+
+function photoReadStatus(id, metadata, pair, collectionId) {
+	if (!metadata) return 'missing';
+	validateMediaRecord(metadata);
+	if (metadata.id !== id) throw conflict();
+	if (metadata.status === 'deleted') return 'deleted';
+	if (!pair) return 'missing';
+	validateMediaDataIdentity(pair, { collectionId, mediaId: id });
+	return 'available';
+}
+
+function thumbnail(id, metadata, pair, collectionId) {
+	const status = photoReadStatus(id, metadata, pair, collectionId);
+	if (status !== 'available') return { status };
+	if (pair.thumbBlob == null) return { status: 'missing' };
+	validateWebP(pair.thumbBlob, 'thumbBlob');
+	return { status, blob: pair.thumbBlob };
 }
 
 export async function requireIdenticalPair(existing, pair) {
@@ -174,17 +197,20 @@ export function createMediaService(run, collectionId, now = () => new Date().toI
 				let bytes = 0;
 				for (const id of selected) {
 					const { metadata, pair } = await storage.readPhoto(id);
-					if (!pair || metadata?.status !== 'active') {
-						if (selected.length === 1) return { bytes: null, gardens: await storage.linkedGardens(id) };
-						return { bytes: null };
+					const available = photoReadStatus(id, metadata, pair, collectionId) === 'available';
+					const complete = available && pair.displayBlob != null && pair.thumbBlob != null;
+					if (complete) {
+						validateWebP(pair.displayBlob, 'displayBlob');
+						validateWebP(pair.thumbBlob, 'thumbBlob');
+						bytes += pairBytes(pair);
 					}
-					validateMediaRecord(metadata);
-					validateMediaDataRecord(pair, { collectionId, mediaId: id });
-					bytes += pairBytes(pair);
 					if (selected.length === 1) {
-						await verifyPair(metadata, pair, collectionId);
-						return { bytes, preview: pair.displayBlob, gardens: await storage.linkedGardens(id) };
+						const gardens = await storage.linkedGardens(id);
+						if (!available || pair.displayBlob == null) return { bytes: null, gardens };
+						await verifyDisplay(metadata, pair);
+						return { bytes: complete ? bytes : null, preview: pair.displayBlob, gardens };
 					}
+					if (!complete) return { bytes: null };
 				}
 				return { bytes };
 			});
@@ -193,25 +219,31 @@ export function createMediaService(run, collectionId, now = () => new Date().toI
 			validateRecordId(id);
 			return run('read', async storage => {
 				const { metadata, pair } = await storage.readPhoto(id);
-				return await classify(id, metadata, pair, collectionId) === 'available' ? pair.displayBlob : null;
+				try {
+					if (photoReadStatus(id, metadata, pair, collectionId) !== 'available' || pair.displayBlob == null) return null;
+					await verifyDisplay(metadata, pair);
+					return pair.displayBlob;
+				} catch {
+					return null;
+				}
 			});
 		},
 		getGridThumbnail(id) {
 			validateRecordId(id);
 			return run('read', async storage => {
 				const { metadata, pair } = await storage.readPhoto(id);
-				if (!pair || metadata?.status !== 'active') return null;
-				validateMediaRecord(metadata);
-				validateMediaDataRecord(pair, { collectionId, mediaId: id });
-				return pair.thumbBlob;
+				return thumbnail(id, metadata, pair, collectionId).blob ?? null;
 			});
 		},
 		getThumbnail(id) {
 			validateRecordId(id);
 			return run('read', async storage => {
 				const { metadata, pair } = await storage.readPhoto(id);
-				const status = await classify(id, metadata, pair, collectionId);
-				return status === 'available' ? { status, blob: pair.thumbBlob } : { status };
+				try {
+					return thumbnail(id, metadata, pair, collectionId);
+				} catch {
+					return { status: 'invalid' };
+				}
 			});
 		},
 		importPhotos: (files, { onStart } = {}) => importBatch(files, undefined, onStart),

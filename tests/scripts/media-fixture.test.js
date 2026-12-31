@@ -5,7 +5,7 @@ import fixture from '../fixtures/sample-data.json';
 import manifest from '../fixtures/sample-media.json';
 import { APP_ORIGIN, parseArguments, validateStorageState } from './fixture-state.mjs';
 import { loadDatabase } from './load-database.test-helper.js';
-import { planMedia, readMediaFixture } from './media-fixture.mjs';
+import { missingSimulation, planMedia, readMediaFixture } from './media-fixture.mjs';
 import { mediaStorage } from './media-storage.mjs';
 
 const base = validateStorageState(fixture);
@@ -106,4 +106,34 @@ it('blocks failed decoding and compensates for aborted Garden writes before retr
 	put.mockRestore();
 	await mediaStorage({ plan, apply: true });
 	await mediaStorage({ plan, apply: false });
+});
+
+it('limits missing media to one explicit isolated restore scenario', () => {
+	for (const args of [
+		['--missing', 'both'], ['--with-media', '--missing'], ['--with-media', '--missing', 'all'],
+		...[['--profile', 'review'], ['--force'], ['--profile', 'review', '--force'], ['--missing', 'display']]
+			.map(extra => ['--with-media', '--missing', 'thumbnail', ...extra]),
+	]) expect(() => parseArguments(args, options)).toThrow(/--missing/);
+	expect(() => parseArguments(['--missing', 'display'], { allowProfile: true })).toThrow(/Unknown/);
+	expect(parseArguments(['--with-media'], options).missing).toBeNull();
+});
+
+it.each([
+	['thumbnail', ['thumbBlob']],
+	['display', ['displayBlob']],
+	['both', ['thumbBlob', 'displayBlob']],
+])('removes only the Sunflowers %s and verifies all other persisted data', async (mode, fields) => {
+	const { missing } = parseArguments(['--with-media', '--missing', mode], options);
+	const plan = await setup();
+	const simulation = missingSimulation(plan, missing);
+	expect(simulation).toMatchObject({ id: '8faddc14-44f6-4eb6-bae2-a8b684882e72', fields });
+	expect(simulation.summary).toContain('Sunflowers');
+	await mediaStorage({ plan, apply: true });
+	await mediaStorage({ plan, apply: false });
+	await expect(mediaStorage({ plan, simulation, apply: false })).rejects.toThrow(/Expected missing/);
+	await mediaStorage({ plan, simulation, apply: true });
+	await mediaStorage({ plan, simulation, apply: false });
+	await expect(mediaStorage({ plan, apply: false })).rejects.toThrow(/Invalid .*Blob/);
+	plan.next.gardens.find(row => row.name === 'Sunflowers').thumbnailMediaId = null;
+	expect(() => missingSimulation(plan, mode)).toThrow(/Sunflowers/);
 });

@@ -1009,3 +1009,56 @@ it('reads a verified Details preview and Garden names, counting each selected pa
 	expect(await session.media.getPhotoDetails(ids)).toEqual({ bytes: null });
 	expect(await session.media.getPhotoDetails([id])).toEqual({ bytes: null, gardens: details.gardens });
 });
+
+it.each([
+	['thumbnail', false, true],
+	['display', true, false],
+	['both', false, false],
+])('reads remaining WebPs independently with %s missing and never repairs the pair', async (_, hasThumb, hasDisplay) => {
+	const association = await link();
+	await save();
+	await garden.table('gardens').update(association.gardenId, { thumbnailMediaId: id });
+	const partial = await pair();
+	if (!hasThumb) delete partial.thumbBlob;
+	if (!hasDisplay) delete partial.displayBlob;
+	await images.table('mediaData').put(partial);
+
+	const grid = await session.media.getGridThumbnail(id);
+	const cover = await session.media.getThumbnail(id);
+	const display = await session.media.getPhotoDisplay(id);
+	const details = await session.media.getPhotoDetails([id]);
+	expect(await grid?.text()).toBe(hasThumb ? 'thumb' : undefined);
+	expect(cover.status).toBe(hasThumb ? 'available' : 'missing');
+	expect(await cover.blob?.text()).toBe(hasThumb ? 'thumb' : undefined);
+	expect(await display?.text()).toBe(hasDisplay ? 'display' : undefined);
+	expect(await details.preview?.text()).toBe(hasDisplay ? 'display' : undefined);
+	expect(details.bytes).toBeNull();
+	expect(details.gardens[0].id).toBe(association.gardenId);
+	expect((await report()).items).toEqual([{ id, status: 'invalid' }]);
+	await expect(save()).rejects.toThrow();
+	expect(await pair()).toEqual(partial);
+	expect(await photo()).toEqual(input.metadata);
+	expect(await links()).toEqual([association]);
+	expect((await garden.table('gardens').get(association.gardenId)).thumbnailMediaId).toBe(id);
+});
+
+it('requires ownership, valid display hashes and active metadata even for independent reads', async () => {
+	await save();
+	const partial = await pair();
+	delete partial.thumbBlob;
+	await images.table('mediaData').put({ ...partial, displayBlob: webp('changed') });
+	expect(await session.media.getPhotoDisplay(id)).toBeNull();
+	await images.table('mediaData').put({ ...partial, collectionId: uuid() });
+	expect(await session.media.getPhotoDisplay(id)).toBeNull();
+	delete partial.displayBlob;
+	partial.thumbBlob = input.pair.thumbBlob;
+	await images.table('mediaData').put({ ...partial, collectionId: uuid() });
+	expect(await session.media.getThumbnail(id)).toEqual({ status: 'invalid' });
+	await expect(session.media.getGridThumbnail(id)).rejects.toThrow();
+	await images.table('mediaData').put(partial);
+	await garden.table('media').update(id, { status: 'deleted', deletedAt: timestamp });
+	expect(await session.media.getThumbnail(id)).toEqual({ status: 'deleted' });
+	expect(await session.media.getGridThumbnail(id)).toBeNull();
+	await images.table('mediaData').put(input.pair);
+	expect(await session.media.getPhotoDisplay(id)).toBeNull();
+});

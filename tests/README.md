@@ -117,6 +117,34 @@ Use `--with-media --profile media-review` for a dry run. Adding `--force`
 replaces that dedicated profile after the disposable trial succeeds. Keep
 media review separate from capture because capture requires empty binary storage.
 
+### Simulate missing Sunflowers images
+
+Start Vite with `npm run dev`. Run one command at a time, then press Enter
+in the terminal to close the isolated Chromium session before the next check.
+
+```bash
+node tests/scripts/restore-fixture.mjs --with-media --missing thumbnail
+node tests/scripts/restore-fixture.mjs --with-media --missing display
+node tests/scripts/restore-fixture.mjs --with-media --missing both
+```
+
+Each run verifies the complete restore first. It then removes only the selected
+Blob fields from the Sunflowers cover photograph
+(`8faddc14-44f6-4eb6-bae2-a8b684882e72`) in the temporary database. The
+script checks the remaining bytes and records, reloads Garden and verifies
+them again. Look for the Garden and photo IDs in the terminal. Open the
+Gallery tile for `pexels-romakaiuk-4912037.jpg` even when it shows Unavailable.
+
+| Missing | Gallery tile and Sunflowers cover | Viewer |
+| --- | --- | --- |
+| Thumbnail | Placeholders | Display image |
+| Display | Thumbnails | Placeholder |
+| Both | Placeholders | Placeholder |
+
+`--missing` requires `--with-media` and rejects `--profile` and `--force`.
+Run `node tests/scripts/restore-fixture.mjs --with-media` for a fresh complete
+session. Reloading the simulated session does not regenerate images.
+
 ### Dedicated profile restoration
 
 To continue authoring from an existing fixture, use a dedicated named profile:

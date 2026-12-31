@@ -1,4 +1,4 @@
-import { readMediaFixture } from './media-fixture.mjs';
+import { missingSimulation, readMediaFixture } from './media-fixture.mjs';
 import { mediaStorage } from './media-storage.mjs';
 import { chromium } from '@playwright/test';
 import { lstat, realpath } from 'node:fs/promises';
@@ -13,7 +13,7 @@ import {
 	waitForEnter,
 } from './fixture-state.mjs';
 
-const { fixturePath, profilePath, profileName, force, withMedia } = parseArguments(process.argv.slice(2), {
+const { fixturePath, profilePath, profileName, force, withMedia, missing } = parseArguments(process.argv.slice(2), {
 	allowProfile: true,
 	allowForce: true,
 	allowMedia: true,
@@ -22,6 +22,7 @@ const expected = await readAndValidateFixture(fixturePath);
 console.log(`Validated fixture: ${displayPath(fixturePath)}`);
 printSummary(expected.summary, expected.warnings);
 const plan = withMedia ? await readMediaFixture(expected) : null;
+const simulation = missing ? missingSimulation(plan, missing) : null;
 if (plan) console.log(`Validated sample media files: ${plan.summary}.`);
 
 async function statIfPresent(path) {
@@ -91,6 +92,7 @@ async function verify(context, { strict = false } = {}) {
 		await page.evaluate(mediaStorage, { plan, apply: false });
 		console.log(`Verified persisted media after reload: ${plan.summary}.`);
 	}
+	return page;
 }
 
 if (profileName === null) {
@@ -100,7 +102,14 @@ if (profileName === null) {
 		const context = await browser.newContext({ storageState: expected.fixture, viewport: null });
 		context.on('dialog', (dialog) => console.log(`Browser dialog (${dialog.type()}): ${dialog.message()}`));
 		console.log('Fixture restored into an isolated Chromium context.');
-		await verify(context);
+		const page = await verify(context);
+		if (simulation) {
+			await page.evaluate(mediaStorage, { plan, simulation, apply: true });
+			await page.reload();
+			await waitForApplication(page);
+			await page.evaluate(mediaStorage, { plan, simulation, apply: false });
+			console.log(`Verified simulation after reload: ${simulation.summary}.`);
+		}
 		console.log('Inspect the Garden data in Chromium, then press Enter here to close.');
 		await waitForEnter();
 		await context.close();

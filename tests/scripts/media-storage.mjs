@@ -1,5 +1,5 @@
 // Runs in the page. Storage-state JSON cannot represent IndexedDB Blobs.
-export async function mediaStorage({ plan, apply }) {
+export async function mediaStorage({ plan, apply, simulation }) {
 	const { origin, control, garden, images, next, binaries } = plan;
 	if (location.origin !== origin) throw new Error('Unexpected media restoration origin.');
 
@@ -42,7 +42,7 @@ export async function mediaStorage({ plan, apply }) {
 								}
 							}
 							if (name === 'mediaData') stored = request.result;
-							if (--remaining === 0) write?.(tx);
+							if (--remaining === 0) write?.(tx, stored);
 						} catch (error) {
 							reject(error);
 							tx.abort();
@@ -62,7 +62,7 @@ export async function mediaStorage({ plan, apply }) {
 
 	await inspect(control, control.rows);
 	const populated = { ...images.rows, mediaData: binaries.map(item => item.fields) };
-	if (apply) {
+	if (apply && !simulation) {
 		await inspect(garden, garden.rows);
 		const pairs = [];
 		for (const { fields, display, thumbnail } of binaries) {
@@ -100,11 +100,26 @@ export async function mediaStorage({ plan, apply }) {
 	}
 
 	await inspect(garden, next);
+	if (simulation && apply) {
+		await inspect(images, populated, (tx, rows) => {
+			const target = rows.find(row => row.id === simulation.id);
+			if (!(target?.displayBlob instanceof Blob) || !(target.thumbBlob instanceof Blob)) {
+				throw new Error('Expected a complete Sunflowers cover before simulation.');
+			}
+			for (const key of simulation.fields) delete target[key];
+			tx.objectStore('mediaData').put(target);
+		});
+	}
 	const stored = await inspect(images, populated);
 	const byId = new Map(stored.map(row => [row.id, row]));
 	for (const { fields, display, thumbnail } of binaries) {
 		for (const [key, encoded] of [['displayBlob', display], ['thumbBlob', thumbnail]]) {
-			const blob = byId.get(fields.id)[key];
+			const row = byId.get(fields.id);
+			if (fields.id === simulation?.id && simulation.fields.includes(key)) {
+				if (Object.hasOwn(row, key)) throw new Error(`Expected missing ${key} for ${fields.id}.`);
+				continue;
+			}
+			const blob = row[key];
 			if (!(blob instanceof Blob) || blob.type !== 'image/webp') throw new Error(`Invalid ${key} for ${fields.id}.`);
 			const bytes = new Uint8Array(await blob.arrayBuffer());
 			const original = atob(encoded);

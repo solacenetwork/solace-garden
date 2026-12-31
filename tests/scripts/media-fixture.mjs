@@ -84,3 +84,18 @@ export async function readMediaFixture(base, read = readFile) {
 	const summary = `${binaries.length} photos and WebP pairs, ${manifest.covers.length - drafts} Garden covers, ${drafts} draft covers, ${manifest.tags.length} tags, ${manifest.gardenMedia.length} associations`;
 	return { ...plan, binaries, summary };
 }
+
+export function missingSimulation(plan, missing) {
+	const id = '8faddc14-44f6-4eb6-bae2-a8b684882e72';
+	const garden = plan.next.gardens.find(row => row.name === 'Sunflowers' && row.thumbnailMediaId === id);
+	const photo = plan.next.media.find(row => row.id === id);
+	if (!garden || !photo || !plan.binaries.some(row => row.fields.id === id)) {
+		throw new Error(`Expected the Sunflowers Garden cover photograph ${id}.`);
+	}
+	const fields = { thumbnail: ['thumbBlob'], display: ['displayBlob'], both: ['thumbBlob', 'displayBlob'] }[missing];
+	if (!Array.isArray(fields)) throw new Error('Invalid missing media simulation.');
+	return {
+		id, fields,
+		summary: `Missing ${missing} — ${garden.name} (${garden.id}), ${photo.originalFilename} (${id})`,
+	};
+}

@@ -60,6 +60,7 @@ export function parseArguments(argv, { allowProfile = false, allowForce = false,
 	let profileName = null;
 	let force = false;
 	let withMedia = false;
+	let missing = null;
 
 	for (let index = 0; index < argv.length; index += 1) {
 		const argument = argv[index];
@@ -69,6 +70,14 @@ export function parseArguments(argv, { allowProfile = false, allowForce = false,
 			}
 			profileName = argv[index + 1];
 			index += 1;
+			continue;
+		}
+		if (argument === '--missing' && allowMedia) {
+			if (missing !== null) throw new Error('Specify --missing only once.');
+			missing = argv[++index];
+			if (!['thumbnail', 'display', 'both'].includes(missing)) {
+				throw new Error('--missing requires thumbnail, display or both.');
+			}
 			continue;
 		}
 		if (argument === '--with-media' && allowMedia) {
@@ -90,11 +99,16 @@ export function parseArguments(argv, { allowProfile = false, allowForce = false,
 		fixtureFilename = argument;
 	}
 
+	if (missing && !withMedia) throw new Error('--missing requires --with-media.');
+	if (missing && (profileName !== null || force)) {
+		throw new Error('--missing requires isolated Chromium without --profile or --force.');
+	}
 	if (force && profileName === null) throw new Error('--force requires --profile.');
 	return {
 		profileName,
 		force,
 		withMedia,
+		missing,
 		fixturePath: resolveFixturePath(fixtureFilename ?? DEFAULT_FIXTURE_FILENAME),
 		profilePath: allowProfile ? resolveProfilePath(profileName) : undefined,
 	};
