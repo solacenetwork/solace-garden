@@ -1,3 +1,4 @@
+import { performanceEnabled, DevPerformanceFooter } from '../dev/DevPerformanceFooter.jsx';
 import { openPhotoViewer } from './photoViewer.js';
 import { galleryView } from '../services/photoCollection.js';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -20,6 +21,7 @@ function Tile({ viewport, record, checked, toggle, open }) {
 			</label>}
 			{open && <button type="button" class="photo-open" aria-label={`View ${alt}`}
 				onClick={event => open(record.id, event.currentTarget)} />}
+			{import.meta.env.DEV && performanceEnabled && url === null && <span hidden data-dev-photo-pending />}
 			{url ? <img src={url} alt={alt} decoding="async" onError={() => viewport.failed(element.current, url)} />
 				: url === false && <span role="img" aria-label={`Photo unavailable — ${alt}`}>
 					<i class="bi bi-image" aria-hidden="true" /> Unavailable
@@ -63,7 +65,11 @@ export function PhotoCollection({ recent = false }) {
 		{state.items.map(({ record }) => <Tile key={record.id} record={record} viewport={viewport}
 			open={(id, trigger) => view(state.items, id, trigger)} />)}
 	</CardCarousel>;
-	return <GalleryGrid view={view} items={state.items} viewport={viewport} />;
+	return <>
+		<GalleryGrid view={view} items={state.items} viewport={viewport} />
+		{import.meta.env.DEV && performanceEnabled &&
+			<DevPerformanceFooter page="Gallery" selector=".photo-grid .photo-tile" />}
+	</>;
 }
 
 const orderKey = 'solace-garden.gallery-order';

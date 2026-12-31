@@ -4,6 +4,7 @@ vi.mock('bootstrap/js/dist/dialog.js', () => ({ default: class Dialog {} }));
 vi.mock('bootstrap/js/dist/carousel.js', () => ({ default: class Carousel {} }));
 vi.mock('bootstrap/js/dist/tab.js', () => ({ default: class Tab {} }));
 
+import { DevPerformanceFooter } from '../../dev/DevPerformanceFooter.jsx';
 import { PhotoThumbnail } from '../../components/PhotoSelection.jsx';
 import { CardCarousel } from '../../components/CardCarousel.jsx';
 import {
@@ -23,7 +24,7 @@ function nodes(node) {
 			onToggle: vi.fn(), onOverflowChange: vi.fn(),
 		}));
 	}
-	if (typeof node.type === 'function' && node.type !== CardCarousel && node.type !== PhotoThumbnail) return nodes(node.type(node.props));
+	if (typeof node.type === 'function' && ![CardCarousel, PhotoThumbnail, DevPerformanceFooter].includes(node.type)) return nodes(node.type(node.props));
 	return [node, ...nodes(node.props.children)];
 }
 function text(tree) {

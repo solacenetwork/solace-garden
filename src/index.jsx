@@ -1,3 +1,4 @@
+import { performanceEnabled, PerformanceNavigation } from './dev/DevPerformanceFooter.jsx';
 import { factoryResetStartup, restoreStartup } from './services/backup/restoreStartup.js';
 import { cameraRecorder, traceCamera } from './dev/camera/recorder.js';
 import { CapturePrototype } from './dev/camera/CapturePrototype.jsx';
@@ -132,7 +133,7 @@ export function App({ storage, onReady }) {
 				: <LocationProvider scope={gardenScope}>
 					<StorageProvider storage={storage}>
 						<InterfaceModeProvider>
-							<AppShell />
+							{import.meta.env.DEV && performanceEnabled ? <PerformanceNavigation><AppShell /></PerformanceNavigation> : <AppShell />}
 						</InterfaceModeProvider>
 					</StorageProvider>
 				</LocationProvider>}

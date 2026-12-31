@@ -1,3 +1,4 @@
+import { performanceEnabled } from '../dev/DevPerformanceFooter.jsx';
 import { CaptureDialog } from './CaptureDialog.jsx';
 import { traceCamera } from '../dev/camera/recorder.js';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -32,7 +33,10 @@ export function PhotoThumbnail(props) {
 		};
 	}, [media, mediaId]);
 
-	if (preview?.mediaId !== mediaId) return fallback ?? <span role="status">Loading photo…</span>;
+	if (preview?.mediaId !== mediaId) {
+		if (import.meta.env.DEV && performanceEnabled && fallback?.type === 'img') return <>{fallback}<span hidden data-dev-photo-pending /></>;
+		return fallback ?? <span role="status">Loading photo…</span>;
+	}
 	if (!preview.url) return fallback ?? <span role="status">
 		{preview.status === 'deleted' ? 'Photo deleted' : 'Photo unavailable'}
 	</span>;

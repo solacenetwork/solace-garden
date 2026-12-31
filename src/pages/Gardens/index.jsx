@@ -1,3 +1,4 @@
+import { performanceEnabled, DevPerformanceFooter } from '../../dev/DevPerformanceFooter.jsx';
 import { useLocation } from 'preact-iso';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { CardCarousel } from '../../components/CardCarousel.jsx';
@@ -261,6 +262,8 @@ export function GardensOverviewView({ state, onRetry, onDiscard = () => {}, disc
 					</>
 				)}
 			</div>
+			{import.meta.env.DEV && performanceEnabled && state.status === 'ready' &&
+				<DevPerformanceFooter page="Gardens Hub" selector=".garden-card__visual" />}
 		</section>
 	);
 }
