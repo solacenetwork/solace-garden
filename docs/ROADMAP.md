@@ -141,7 +141,7 @@ This roadmap tracks SOLACE Garden V1 implementation in small, testable slices, f
 
 See the [Gallery, Media Manager and Data Storage workflow and visual references](MEDIA_UI.md).
 
-**December 31, 2026 — 8J1 and [8J3 Gallery](TESTING_NOTES.md#8j3-gallery-acceptance) accepted. Import is implemented. [8J2E combined media acceptance](TESTING_NOTES.md#8j2e-combined-media-acceptance) accepted. 8J4A sample media fixtures accepted. 8J4A.1 instrumentation and baseline complete. 8J4A.2 Gardens Hub thumbnail optimization is in progress.** The [storage contract](TECH_SPEC.md#8j1-collection-and-media-identity) and [backup boundaries](TECH_SPEC.md#8j-backup-and-operation-boundaries) are agreed. Carry forward [real-browser checks](TESTING_NOTES.md#8j1f--integrated-acceptance) for import, restoration and integrated acceptance.
+**December 31, 2026 — 8J1 and [8J3 Gallery](TESTING_NOTES.md#8j3-gallery-acceptance) accepted. Import is implemented. [8J2E combined media acceptance](TESTING_NOTES.md#8j2e-combined-media-acceptance) accepted. 8J4A sample media fixtures accepted. 8J4A.1 instrumentation and baseline complete. 8J4A.2 Gardens Hub thumbnail optimization accepted.** The [storage contract](TECH_SPEC.md#8j1-collection-and-media-identity) and [backup boundaries](TECH_SPEC.md#8j-backup-and-operation-boundaries) are agreed. Carry forward [real-browser checks](TESTING_NOTES.md#8j1f--integrated-acceptance) for import, restoration and integrated acceptance.
 
 | Slice | Deliverable |
 | --- | --- |
@@ -167,7 +167,7 @@ See the [Gallery, Media Manager and Data Storage workflow and visual references]
 | 8J4 | Garden associations, thumbnails and layouts without duplicating photos. Complete deferred 8J4A Pass 3 through the GUI. Test unassociated Gallery photos, multiple photos per Garden and shared associations, then re-export and verify the expanded fixture. |
 | 8J4A | **Sample Media Dataset and Fixture Integration.** Accepted December 31, 2026. The read-only exporter and optional `--with-media` restore preserve 64 WebP pairs, 63 Garden covers and six draft covers, including shared photos. `sample-data.json` remains independently loadable. P4-01 through P4-04 passed in isolated Chromium. Missing thumbnails, display images or both produce independent placeholders while retaining metadata and cover references. Restoring the complete fixture brings both images back. Pass 3 moves to 8J4. |
 | 8J4A.1 | **Development Performance Instrumentation.** Implemented. Use a reusable, opt-in `<DevPerformanceFooter />` to Gardens Hub and Gallery before optimizing thumbnail loading. Show page name, navigation type (full load or SPA), elapsed milliseconds to initial content render and to completion of loading and decoding initially visible thumbnails, plus the number measured. Time both from navigation start and reset on navigation. Exclude offscreen images and placeholders. Use native browser APIs. Development only, excluded from both production builds. No dependencies, history, telemetry or dashboard. The second line reports request count, distinct media IDs, peak outstanding calls and mean retrieval time. |
-| 8J4A.2 | **Gardens Hub Thumbnail Loading Optimization.** In progress before 8J4. Adapt Gallery viewport loading for visible and nearby Hub cards with a shared four-read limit. Preserve carousel, expanded view and unavailable-photo behavior. Keep instrumentation unchanged and defer caching. Repeat the baseline below. |
+| 8J4A.2 | **Gardens Hub Thumbnail Loading Optimization.** Accepted December 31, 2026. Visible and nearby cards share a four-read queue across all Hub sections. Thumbnail caching remains deferred. |
 | 8J5 | Metadata editing, unlinking, confirmed deletion and tombstone protection. Tag UI belongs to 8M. |
 | 8J6 | Storage usage and budget controls. Add **Unassociated Images** review for verified same-collection pairs without metadata. Require explicit recovery or removal decisions. Exclude tombstone residuals and Gallery photos without Garden links. Scope Backup History and the Large Files and Duplicates filters. |
 | 8J7 | Separate Garden and Media backup workflows, cross-links and dedicated collection mismatch review. Validate and restore both formats. Before launch, rename `tests/fixtures/octet.sga` to `tests/fixtures/sample-data.sga` to match `sample-data.json`. Use `sample-media.sgma` for the future Media archive alongside `sample-media.json` and `sample-media/`. Update scripts, tests, development tools and documentation. Verify the renamed archive still restores the canonical sample data. No legacy filename alias is needed. Keep `/dev/octet` if it still serves a diagnostic purpose. |
@@ -182,7 +182,16 @@ See the [Gallery, Media Manager and Data Storage workflow and visual references]
 | Gardens Hub | SPA | 134 | 532 | 398 | 6 | 69 | 64 | 69 | 330.4 |
 | Gallery | SPA | 40 | 139 | 99 | 12 | 16 | 16 | 4 | 22.6 |
 
-Provisional Hub SPA goals for this viewport are at most 18 requests, mean retrieval below 50 ms and a gap below 150 ms. Verify the four-read limit across all sections.
+**8J4A.2 results after [d28caea](https://github.com/solacenetwork/solace-garden/commit/d28caea9fc6d01bcb176c84d7c800c698446df56).** PO-01 through PO-04 repeated the same 12 measurements.
+
+| Page | Navigation | Content | Thumbnails | Gap | Measured | Requests | Unique | Peak | Mean retrieval |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Gardens Hub | Reload | 553 | 712 | 159 | 6 | 12 | 12 | 4 | 39.3 |
+| Gallery | Reload | 431 | 535 | 104 | 12 | 16 | 16 | 4 | 25.9 |
+| Gardens Hub | SPA | 138 | 288 | 151 | 6 | 12 | 12 | 4 | 43.0 |
+| Gallery | SPA | 35 | 136 | 101 | 12 | 16 | 16 | 4 | 21.6 |
+
+Hub SPA requests fell from 69 to 12 and the mean content-to-thumbnail gap fell from 398 to 150.7 ms. The result was accepted just above the provisional 150 ms target. PO-05 passed for scrolling, carousels and expanded views. PO-06 confirmed that a missing Sunflowers thumbnail leaves placeholders in the Hub and Gallery while the full image still opens.
 
 Extend backup coverage alongside new records. Complete it within 8J before Journal integration. Defer collection switching, naming controls and interactive photo recovery. Use 8J1D failure handling and resolve inactive media ownership before enabling dependent workflows.
 
