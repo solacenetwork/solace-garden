@@ -326,6 +326,8 @@ Optional UI-specific improvements to otherwise functional UI. Non-UI stuff belon
 
 **Keyboard navigation (separate observation).** Click the Draft Gardens right arrow once, then use ArrowRight to reach the end. Use ArrowLeft to move back several cards and ArrowRight to advance again. In `carousel-nav.webm` (about 7.7–8.9 seconds), the left button retains its focus ring while the carousel advances toward the last card. The ring can read as a direction cue.
 
+**Preferred keyboard flow for 8T review.** Tab into the carousel without first clicking an arrow. Show focus on the active card. Left and Right Arrow move focus one card at a time, scrolling the focused card into view. Enter on the card opens that Garden or resumes that draft. Keep secondary actions such as **Discard** separately reachable by keyboard and allow Tab and Shift+Tab to leave the carousel without traversing every card. Evaluate paging with the arrow buttons separately from keyboard movement between cards.
+
 During 8T, check focus at both ends and after reversing direction. Verify which button Enter or Space activates. Preserve visible, predictable keyboard focus and evaluate separate feedback for movement if needed.
 
 **Review proposal.** Try moving both arrows by the number of fully visible cards at the current desktop or tablet width. Stop at the last full view without leaving empty space. The 39-card example would take six clicks. Preserve touch swiping, keyboard access and **View All**. Check that the controls clearly belong to their own row.
