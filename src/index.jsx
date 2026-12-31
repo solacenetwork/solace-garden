@@ -162,6 +162,12 @@ async function startApplication() {
 		return;
 	}
 
+	if (import.meta.env.DEV && globalThis.location?.pathname === '/dev/mediafixture') {
+		const { MediaFixture } = await import('./dev/mediafixture/MediaFixture.jsx');
+		render(<><ToolLink /><MediaFixture /></>, root);
+		return;
+	}
+
 	// Temporary download MIME experiment; never initialize or access Garden storage.
 	if (import.meta.env.DEV && globalThis.location?.pathname === '/dev/octet') {
 		async function downloadOctet() {

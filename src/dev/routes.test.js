@@ -12,7 +12,7 @@ describe('developer tool isolation', () => {
 		const paths = toolGroups.flatMap(([, tools]) => tools.map(([path]) => path));
 		expect(paths.sort()).toEqual([
 			'/dev/archivetest', '/dev/camera', '/dev/capture', '/dev/carousel', '/dev/hubtest',
-			'/dev/octet', '/dev/webptest', '/dev/wizard', '/src/dev/garden-types-preview.html',
+			'/dev/mediafixture', '/dev/octet', '/dev/webptest', '/dev/wizard', '/src/dev/garden-types-preview.html',
 		]);
 		expect(routeCatalog.some(({ path }) => path?.startsWith('/dev/'))).toBe(false);
 	});

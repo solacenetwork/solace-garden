@@ -22,7 +22,7 @@ function equalRecord(a, b) {
 			: a[key] === b[key]));
 }
 
-function validatePrepared({ metadata, pair, associations }, collectionId) {
+export function validatePrepared({ metadata, pair, associations }, collectionId) {
 	validateMediaRecord(metadata);
 	if (metadata.status !== 'active') throw conflict();
 	validateMediaDataRecord(pair, { collectionId, mediaId: metadata.id });

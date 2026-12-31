@@ -14,6 +14,7 @@ export const toolGroups = [
 	]],
 	...(import.meta.env.DEV ? [
 		['Archives', [
+			['/dev/mediafixture', 'Sample media fixture', 'Verify and export curated photos without changing storage.'],
 			[ARCHIVE_TEST_PATH, 'Archive test bench', 'Exercise archive operations with Garden storage.'],
 			['/dev/octet', 'Download test', 'Download the local SGA fixture as an octet stream.'],
 		]],
