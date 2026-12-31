@@ -317,6 +317,21 @@ Optional UI-specific improvements to otherwise functional UI. Non-UI stuff belon
 **Related:** GARDEN-V1-8J3C and the [Parking Lot proposal for contextual Wizard field help and external FAQ links](PARKING_LOT.md#future-wizard-ux-and-diagnostics-refinements-post-v1-candidates).  
 **Priority:** Nonblocking enhancement.
 
+### UI-035 — Gardens Hub carousel navigation and text selection
+
+**Target milestone:** 8T  
+**Priority:** Nonblocking usability review.
+
+**Observed in desktop Vivaldi, December 31, 2026.** Advancing one card at a time encourages repeated clicks on long rows. With 39 cards and six visible, reaching the end takes 33 clicks. Rapidly clicking the Draft Gardens right arrow through the end intermittently selected the **Current Gardens** heading as the arrow became disabled. The screenshot shows text selection. A keyboard focus change and the cause remain unconfirmed.
+
+**Review proposal.** Try moving both arrows by the number of fully visible cards at the current desktop or tablet width. Stop at the last full view without leaving empty space. The 39-card example would take six clicks. Preserve touch swiping, keyboard access and **View All**. Check that the controls clearly belong to their own row.
+
+**Verify.** Compare slow and rapid clicks at the end of the row. Check selection and keyboard focus separately. Keep intentional text selection available.
+
+See the [8T design review](UI_CONVENTIONS.md#independent-design-review-8t-candidate).
+
+---
+
 ## Resolved	
 Completed corrections with commit references and verification results.
 
