@@ -39,10 +39,12 @@ export function activePhotoEntries(rows, order = 'capture') {
 }
 
 // Subscribe before reading so a commit racing the initial snapshot cannot be lost.
-export function watchPhotos(run, listeners, notify, { order = 'capture', limit } = {}) {
+export function watchPhotos(run, listeners, notify, { order = 'capture', limit, ids } = {}) {
+	const scope = ids === undefined ? null : new Set(ids);
 	let items;
 	const pending = new Map();
 	function changed(record) {
+		if (scope && !scope.has(record.id)) return;
 		if (!items) {
 			pending.set(record.id, record);
 			return;
@@ -53,7 +55,7 @@ export function watchPhotos(run, listeners, notify, { order = 'capture', limit }
 		notify({ status: 'ready', items: items.slice(0, limit) });
 	}
 	listeners.add(changed);
-	run('read', storage => storage.listPhotos()).then(rows => {
+	run('read', storage => storage.listPhotos(scope ? [...scope] : undefined)).then(rows => {
 		if (!listeners.has(changed)) return;
 		const records = new Map(rows.map(row => [row.id, row]));
 		for (const [id, record] of pending) records.set(id, record);

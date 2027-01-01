@@ -35,7 +35,7 @@ export function Tile({ viewport, record, checked, toggle, open, pick }) {
 	);
 }
 
-export function usePhotoLibrary(media, recent = false, enabled = true) {
+export function usePhotoLibrary(media, recent = false, enabled = true, ids) {
 	const viewport = useMemo(() => thumbnailViewport(media), [media]);
 	const [state, setState] = useState({ status: 'loading' });
 	const [attempt, retry] = useState(0);
@@ -46,8 +46,8 @@ export function usePhotoLibrary(media, recent = false, enabled = true) {
 			setState({ status: 'unavailable' });
 			return;
 		}
-		return media.watchPhotos(setState, recent ? { order: 'import', limit: 12 } : {});
-	}, [media, recent, attempt, enabled]);
+		return media.watchPhotos(setState, recent ? { order: 'import', limit: 12 } : { ids });
+	}, [media, recent, attempt, enabled, ids]);
 
 	return { state, viewport, retry: () => retry(attempt + 1) };
 }
@@ -103,11 +103,12 @@ export function usePhotoViewer(media) {
 	};
 }
 
-export function PhotoCollection({ recent = false }) {
+export function PhotoCollection({ recent = false, ids }) {
 	const { media } = useStorage();
 	const view = usePhotoViewer(media);
-	const { state, viewport, retry } = usePhotoLibrary(media, recent);
+	const { state, viewport, retry } = usePhotoLibrary(media, recent, true, ids);
 	if (state.status !== 'ready') return <PhotoLoadStatus state={state} retry={retry} />;
+	if (ids && !state.items.length) return <p role="status">No photos have been added to this Garden.</p>;
 	if (recent && !state.items.length) return <p>No photos yet. Import photos in Gallery to get started.</p>;
 	if (recent) return <CardCarousel label="Recent photo imports">
 		{state.items.map(({ record }) => <Tile key={record.id} record={record} viewport={viewport}

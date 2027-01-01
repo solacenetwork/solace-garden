@@ -985,6 +985,26 @@ it('imports reviewed camera variants once and reuses the verified pair without d
 	expect(encode).not.toHaveBeenCalled();
 });
 
+it('restricts snapshots and live changes to active Garden photo IDs, including an empty scope', async () => {
+	await save();
+	await session.media.savePrepared(await prepared());
+	const scoped = vi.fn();
+	const empty = vi.fn();
+	const stop = session.media.watchPhotos(scoped, { ids: [id] });
+	const stopEmpty = session.media.watchPhotos(empty, { ids: [] });
+	await vi.waitFor(() => {
+		expect(scoped.mock.lastCall?.[0].items.map(item => item.record.id)).toEqual([id]);
+		expect(empty).toHaveBeenCalledWith({ status: 'ready', items: [] });
+	});
+	await session.media.savePrepared(await prepared());
+	expect(scoped).toHaveBeenCalledTimes(1);
+	await remove();
+	expect(scoped).toHaveBeenLastCalledWith({ status: 'ready', items: [] });
+	expect(empty).toHaveBeenCalledTimes(1);
+	stop();
+	stopEmpty();
+});
+
 it('streams committed photos once, independently of links and pair availability', async () => {
 	await link();
 	await link();

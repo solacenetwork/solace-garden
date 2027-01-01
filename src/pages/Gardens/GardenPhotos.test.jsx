@@ -61,6 +61,7 @@ it('adds only on confirmation and reloads the linked collection', async () => {
 	const gardens = setup([]);
 	render();
 	await vi.waitFor(() => expect(render()('p')?.children).toContain('No photos'));
+	expect(render()('a')).toBeUndefined();
 	render()('button').onClick();
 	expect(render()(MediaLibraryPicker)).toMatchObject({ open: true, multiple: true });
 	render()(MediaLibraryPicker).onCancel();
@@ -70,6 +71,7 @@ it('adds only on confirmation and reloads the linked collection', async () => {
 	expect(gardens.associatePhotos).toHaveBeenCalledWith(['g'], ['a', 'b'], expect.any(String));
 	render();
 	await vi.waitFor(() => expect(render()('h2').children.join('')).toBe('Photos (2)'));
+	expect(render()('a').href).toBe('/photos?garden=g');
 	expect(gardens.listPhotoAssociations).toHaveBeenLastCalledWith(['g']);
 });
 
@@ -78,6 +80,7 @@ it.each([{ isClosed: true }, { status: 'archived' }])('allows scoped viewing onl
 	render(garden);
 	await vi.waitFor(() => expect(render(garden)(Tile)).toBeDefined());
 	const find = render(garden);
+	expect(find('a')).toMatchObject({ href: '/photos?garden=g', children: 'View All' });
 	expect(find('button')).toBeUndefined();
 	expect(find(MediaLibraryPicker)).toBeUndefined();
 	find(Tile).open('a', 'trigger');

@@ -130,4 +130,10 @@ Only the nullable `thumbnailMediaId` belongs to the creation draft or pending Ed
 
 On editable Gardens, **Add Photos** opens the library picker for multiple selections. Confirming adds new links and refreshes the section in place. Selecting an existing link again is harmless. Existing links and the cover stay unchanged. Cancelling creates no links, and completed imports remain in Gallery. Locked and archived Gardens keep the carousel and viewer without the add action.
 
-**View All**, linking from Gallery, unlinking, deletion, cover editing in this section and Garden Layout integration are deferred.
+## View All Garden photographs (8J4D.2)
+
+When the carousel has photos, **View All** appears beside **Add Photos** and opens `/photos?garden=<uuid>`. Locked and archived Gardens retain **View All**. The Gallery reads the Garden from the URL on navigation, reload and history traversal. The **Gardens > [Garden name] > Photos** breadcrumb links back to the Hub and Garden Details. **Clear Garden filter** opens `/photos`.
+
+Only active photos explicitly linked through `gardenMedia` participate in sorting, year choices, selection, Details and viewer navigation. The Gallery keeps its viewport-based thumbnail loading. An empty Garden shows an empty message. A missing, invalid or unreadable Garden shows an alert and a way to clear the filter. Neither state displays unrelated photos.
+
+**Import Photos** continues to add photos to the ordinary Gallery without creating Garden links. Gallery-to-Garden actions are deferred to 8J4D.3. Unlinking, deletion, cover editing in this section and Garden Layout integration remain deferred.

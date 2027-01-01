@@ -52,9 +52,12 @@ export function GardenPhotos({ garden }) {
 	return <section class="garden-associations garden-photos" aria-labelledby="garden-photos-title">
 		<div class="garden-associations__header">
 			<h2 id="garden-photos-title">Photos{items && ` (${items.length})`}</h2>
-			{editable && <button class="btn-outline theme-primary" type="button"
-				aria-disabled={!items || action === 'saving'}
-				onClick={() => { if (items && action !== 'saving') setAction('picking'); }}>Add Photos</button>}
+			<div class="d-flex flex-wrap align-items-center gap-2">
+				{editable && <button class="btn-outline theme-primary" type="button"
+					aria-disabled={!items || action === 'saving'}
+					onClick={() => { if (items && action !== 'saving') setAction('picking'); }}>Add Photos</button>}
+				{items?.length > 0 && <a href={`/photos?garden=${garden.id}`}>View All</a>}
+			</div>
 		</div>
 		{action === 'saving' && <p role="status">Adding photos…</p>}
 		{action === 'error' && <p role="alert">Could not add photos. Check that the Garden is still editable and try again.</p>}
