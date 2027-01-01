@@ -368,6 +368,22 @@ See the [8T design review](UI_CONVENTIONS.md#independent-design-review-8t-candid
 
 ---
 
+### UI-038 — Explain bulk import problems before importing photos
+
+**Target milestone:** 8T  
+**Priority:** Nonblocking usability improvement.  
+**Related:** [UI-037](#ui-037--check-garden-eligibility-early-and-preserve-photo-selections-on-save-failure)
+
+**Observed on Android.** Only six of 100 selected files imported. The cause was unclear. Gardeners need to know which files were affected, why and what they can do next.
+
+**Proposed change.** In Gallery and the Media Library picker, check for detectable problems before processing a batch. Proceed automatically when all files pass. Otherwise pause before importing anything and show the total selected, the eligible count and the counts by reason. Expandable details should list affected filenames, known formats and practical next steps. Distinguish unsupported formats from unreadable files. Avoid guessing at permission or storage problems.
+
+Offer **Import 94 photos** (using the actual eligible count) with a clear explanation that the listed files will be skipped, **Choose different files** and **Cancel**. Preserve eligible selections where possible. If none qualify, disable import and explain how to choose supported files.
+
+**Verify.** Test valid, mixed and entirely ineligible batches. Include an S22 Motion Photo, HEIC and MP4 examples and an unreadable file. Base eligibility on the actual file. Confirm cancellation before import writes nothing. Keep progress and final results visible, distinguishing files skipped up front from later read, decode or save failures. Preserve successful imports and allow retry of failed files where browser access permits.
+
+---
+
 ## Resolved	
 Completed corrections with commit references and verification results.
 
