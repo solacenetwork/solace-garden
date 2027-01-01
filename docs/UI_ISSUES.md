@@ -395,6 +395,15 @@ Offer **Import 94 photos** (using the actual eligible count) with a clear explan
 
 ---
 
+### UI-040 — Review “Clear Garden filter” wording in Gallery
+
+**Target milestone:** 8T  
+**Priority:** Nonblocking copy review.
+
+**Observed during GV-03.** The link works as expected. Revisit “Clear Garden filter” so gardeners can tell that it shows the full photo library. Replacement wording TBD.
+
+---
+
 ## Resolved	
 Completed corrections with commit references and verification results.
 
