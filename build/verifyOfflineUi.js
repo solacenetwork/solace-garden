@@ -66,7 +66,9 @@ const output = [scripts, styles, manifest, ...readdirSync(dist, { recursive: tru
 for (const marker of ['getUserMedia', 'Take Photo', 'Use Photo', 'garden-camera', 'visibilitychange']) {
 	assert.ok(scripts.includes(marker), `Missing production behavior: ${marker}`);
 }
-for (const marker of ['/dev/camera', '/dev/capture', '/dev/webptest', 'Developer Tools', 'Diagnostic Build',
+const pickerChunks = assets.filter(name => /^MediaPickerPreview-.*\.js$/.test(name));
+assert.equal(pickerChunks.length, diagnostic ? 1 : 0, `Unexpected ${configuration} picker preview chunk count`);
+for (const marker of ['Media picker preview', 'Pick multiple', '/dev/camera', '/dev/capture', '/dev/webptest', 'Developer Tools', 'Diagnostic Build',
 	'solace-garden.camera-log', 'editor-mount', 'capture-request', 'draft-checkpoint', 'preview-loaded',
 	'camera-indicator', 'capture-prototype', 'WebP benchmark', 'solace-media-benchmark']) {
 	assert.equal(output.includes(marker), diagnostic, `Unexpected ${configuration} inclusion state: ${marker}`);
@@ -77,4 +79,4 @@ for (const selector of ['.camera-indicator', '.capture-prototype', '.webptest'])
 assert.doesNotMatch(output, /\/dev\/(?:archivetest|carousel|hubtest|wizard|octet|garden-types-preview)|ArchiveTest|CarouselPoc|HubTest|WizardPreview/);
 assert.doesNotMatch(output, /card-demo-|pexels-elle-hughes-2696064|pexels-sarah-chai-7262863/);
 if (!diagnostic) assert.doesNotMatch(output, /\/dev\/|DiagnosticReview|WebpTest|DeveloperTools|capture-denied|Track shutdown unconfirmed|camera-[\w-]+\.css|solace-media-benchmark|subtitleDirty/);
-console.log(`Verified ${configuration} tools, camera and offline assets.`);
+console.log(`Verified ${configuration} tools, picker preview, camera and offline assets.`);

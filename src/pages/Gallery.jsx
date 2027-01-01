@@ -4,7 +4,7 @@ import { useContext, useRef } from 'preact/hooks';
 import { PageHeader } from '../components/PageHeader.jsx';
 import { GalleryImportContext } from '../context/GalleryImportContext.js';
 
-const MediaPickerPreview = import.meta.env.DEV && lazy(() => import('../dev/MediaPickerPreview.jsx'));
+const MediaPickerPreview = __DIAGNOSTICS__ && lazy(() => import('../dev/MediaPickerPreview.jsx'));
 
 export function Gallery() {
 	const picker = useRef(null);
@@ -33,7 +33,7 @@ export function Gallery() {
 					</button>
 				</>}
 			/>
-			{import.meta.env.DEV && new URLSearchParams(location.search).get('picker') === '1' &&
+			{__DIAGNOSTICS__ && new URLSearchParams(location.search).get('picker') === '1' &&
 				<MediaPickerPreview />}
 			<PhotoCollection />
 		</section>

@@ -28,7 +28,7 @@ Use a large centered Dialog and `md-down:dialog-fullscreen` on mobile. Open on *
 - Reuse Gallery photo date and import date ordering, year groups, filtering and viewport-aware previews. Show placeholders for unavailable previews and offer Retry if loading fails.
 - Activate a thumbnail directly with a click, tap, Enter or Space. A pressed button, checkmark and outline identify selected photos. Single selection replaces the previous choice. Activating a selected photo clears it. Sorting and filtering preserve all choices, including hidden ones.
 - The footer counts all selected photos. **Clear Selection** clears even hidden choices. Enable the caller's confirmation action only for a nonempty selection. **Cancel**, Close, Escape and backdrop dismissal discard pending changes. Reopening starts from the caller's current IDs. Keep browsing inside the dialog without a viewer or navigation.
-- In development, open `/photos?picker=1` to try **Pick one** and **Pick multiple** against the active collection. Confirmed IDs stay in memory for this visit only.
+- In development or a diagnostic build, open `/photos?picker=1` to try **Pick one** and **Pick multiple** against the active collection. Confirmed IDs stay in memory for this visit only. Open `/photos` for the ordinary Gallery. Standard production builds exclude the preview.
 
 **Upload.** Drop files or use **Choose Photos** for one or more photos in either selection mode. **Take Photo** uses the existing camera preview, review and native fallback where supported. Only **Use Photo** submits a reviewed capture. All sources use [the shared import service](TECH_SPEC.md#8j2c-import-safeguards), including validation, storage limits and duplicate checks.
 
