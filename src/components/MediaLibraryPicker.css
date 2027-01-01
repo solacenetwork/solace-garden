@@ -1,0 +1,116 @@
+@media (min-width: 768px) {
+	.media-picker {
+		height: min(88dvh, 56rem);
+	}
+}
+
+.media-picker .dialog-body,
+.picker-library {
+	display: flex;
+	flex-direction: column;
+	gap: 0.875rem;
+	min-height: 0;
+}
+
+.picker-library {
+	flex: 1;
+}
+
+.picker-tools,
+.picker-count {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	gap: 0.75rem;
+}
+
+.picker-tools > label {
+	display: grid;
+	gap: 0.25rem;
+	grid-template-columns: auto 1fr;
+	align-items: center;
+	flex: 1 1 14rem;
+}
+
+.picker-tools small {
+	justify-self: end;
+}
+
+.picker-tools input {
+	grid-column: span 2;
+	min-width: 0;
+}
+
+.picker-count {
+	align-items: center;
+	margin-inline-end: auto;
+}
+
+.picker-grid {
+	flex: 1;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding: 0.25rem;
+}
+
+.photo-pick {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	display: flex;
+	align-items: start;
+	justify-content: end;
+	padding: 0.6rem;
+	background: transparent;
+	border: 0;
+	cursor: pointer;
+}
+
+.photo-pick:disabled {
+	cursor: default;
+}
+
+.photo-pick i {
+	display: grid;
+	place-items: center;
+	width: 1.75rem;
+	height: 1.75rem;
+	color: var(--sg-color-primary);
+	background: white;
+	border-radius: 50%;
+	font-size: 1.5rem;
+}
+
+.photo-pick:focus-visible {
+	outline: 3px solid var(--sg-color-focus);
+	outline-offset: -6px;
+	box-shadow: inset 0 0 0 8px white;
+}
+
+@media (max-width: 575px) {
+	.media-picker {
+		--bs-dialog-padding: 0.75rem;
+		--bs-dialog-header-padding: 0.25rem 0.75rem;
+		--bs-dialog-footer-padding: 0.75rem;
+	}
+
+	.picker-count,
+	.picker-tools .photo-filters {
+		width: 100%;
+		justify-content: space-between;
+	}
+
+	.picker-tools .photo-filters label {
+		flex: 1;
+		min-width: 0;
+	}
+}
+
+/* On short screens let the toolbar scroll with the tiles. */
+@media (max-height: 34rem) {
+	.picker-library,
+	.picker-grid {
+		flex: none;
+		overflow: visible;
+	}
+}

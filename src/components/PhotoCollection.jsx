@@ -9,13 +9,18 @@ import { AppDrawer } from './AppDrawer.jsx';
 import { PhotoDetails } from './PhotoDetails.jsx';
 import './PhotoCollection.css';
 
-function Tile({ viewport, record, checked, toggle, open }) {
+export function Tile({ viewport, record, checked, toggle, open, pick }) {
 	const element = useRef(null);
 	const [url, show] = useState(null);
 	const alt = record.title || record.originalFilename || 'Garden photo';
 	useEffect(() => viewport.observe(element.current, record.id, show), [viewport, record.id]);
 	return (
 		<div class={checked ? 'photo-tile photo-tile--selected' : 'photo-tile'} ref={element}>
+			{pick && <button type="button" class="photo-pick" aria-pressed={checked}
+				aria-label={url === false ? `Unavailable — ${alt}` : alt}
+				disabled={url === false && !checked} onClick={() => pick(record.id)}>
+				{checked && <i class="bi bi-check-circle-fill" aria-hidden="true" />}
+			</button>}
 			{toggle && <label class="photo-check">
 				<input type="checkbox" aria-label={`Select ${alt}`} checked={checked} onChange={() => toggle(record.id)} />
 			</label>}
@@ -26,6 +31,62 @@ function Tile({ viewport, record, checked, toggle, open }) {
 				: url === false && <span role="img" aria-label={`Photo unavailable — ${alt}`}>
 					<i class="bi bi-image" aria-hidden="true" /> Unavailable
 				</span>}
+		</div>
+	);
+}
+
+export function usePhotoLibrary(media, recent = false, enabled = true) {
+	const viewport = useMemo(() => thumbnailViewport(media), [media]);
+	const [state, setState] = useState({ status: 'loading' });
+	const [attempt, retry] = useState(0);
+	useEffect(() => {
+		setState({ status: 'loading' });
+		if (!enabled) return;
+		if (!media?.watchPhotos || typeof IntersectionObserver === 'undefined') {
+			setState({ status: 'unavailable' });
+			return;
+		}
+		return media.watchPhotos(setState, recent ? { order: 'import', limit: 12 } : {});
+	}, [media, recent, attempt, enabled]);
+
+	return { state, viewport, retry: () => retry(attempt + 1) };
+}
+
+export function PhotoLoadStatus({ state, retry }) {
+	if (state.status === 'loading') return <p role="status">Loading photos…</p>;
+	if (state.status !== 'ready') return (
+		<div role="alert">
+			<p>{state.status === 'unavailable' ? 'Photo storage or previews are unavailable.' : 'Could not load photos.'}</p>
+			<button type="button" class="btn-outline theme-primary" onClick={retry}>Retry</button>
+		</div>
+	);
+	return null;
+}
+
+export function groupPhotos(items) {
+	const groups = new Map();
+	for (const item of items) {
+		if (!groups.has(item.year)) groups.set(item.year, []);
+		groups.get(item.year).push(item);
+	}
+	return groups;
+}
+
+export function photoFilters({ order, activeYear, years, changeOrder, changeYear }) {
+	return (
+		<div class="photo-filters">
+			<label>Sort by
+				<select class="form-control" value={order} onChange={changeOrder}>
+					<option value="capture">Photo date</option>
+					<option value="import">Import date</option>
+				</select>
+			</label>
+			<label>Year
+				<select class="form-control" value={activeYear} onChange={changeYear}>
+					<option value="">All years</option>
+					{years.map(value => <option key={value} value={value}>{value}</option>)}
+				</select>
+			</label>
 		</div>
 	);
 }
@@ -41,25 +102,8 @@ export function PhotoCollection({ recent = false }) {
 		if (viewer.current) return;
 		viewer.current = openPhotoViewer(media, items, id, trigger, () => { viewer.current = null; });
 	}
-	const viewport = useMemo(() => thumbnailViewport(media), [media]);
-	const [state, setState] = useState({ status: 'loading' });
-	const [attempt, retry] = useState(0);
-	useEffect(() => {
-		setState({ status: 'loading' });
-		if (!media?.watchPhotos || typeof IntersectionObserver === 'undefined') {
-			setState({ status: 'unavailable' });
-			return;
-		}
-		return media.watchPhotos(setState, recent ? { order: 'import', limit: 12 } : {});
-	}, [media, recent, attempt]);
-
-	if (state.status === 'loading') return <p role="status">Loading photos…</p>;
-	if (state.status !== 'ready') return (
-		<div role="alert">
-			<p>{state.status === 'unavailable' ? 'Photo storage or previews are unavailable.' : 'Could not load photos.'}</p>
-			<button type="button" class="btn-outline theme-primary" onClick={() => retry(attempt + 1)}>Retry</button>
-		</div>
-	);
+	const { state, viewport, retry } = usePhotoLibrary(media, recent);
+	if (state.status !== 'ready') return <PhotoLoadStatus state={state} retry={retry} />;
 	if (recent && !state.items.length) return <p>No photos yet. Import photos in Gallery to get started.</p>;
 	if (recent) return <CardCarousel label="Recent photo imports">
 		{state.items.map(({ record }) => <Tile key={record.id} record={record} viewport={viewport}
@@ -129,12 +173,6 @@ export function GalleryGrid({ items: entries, viewport, view }) {
 	const toggle = id => setSelection(current => togglePhoto(current, id));
 	const clear = () => setSelection(new Set());
 	const details = <PhotoDetails key={activeYear} filtered={!!activeYear} items={items} selected={selected} />;
-	const groups = new Map();
-	for (const item of items) {
-		if (!groups.has(item.year)) groups.set(item.year, []);
-		groups.get(item.year).push(item);
-	}
-
 	return <>
 		<div class="photo-tools">
 			<div class="photo-selection">
@@ -146,20 +184,7 @@ export function GalleryGrid({ items: entries, viewport, view }) {
 					<span role="status">{selected.length} selected</span>
 				</>}
 			</div>
-			<div class="photo-filters">
-				<label>Sort by
-					<select class="form-control" value={order} onChange={changeOrder}>
-						<option value="capture">Photo date</option>
-						<option value="import">Import date</option>
-					</select>
-				</label>
-				<label>Year
-					<select class="form-control" value={activeYear} onChange={changeYear}>
-						<option value="">All years</option>
-						{years.map(value => <option key={value} value={value}>{value}</option>)}
-					</select>
-				</label>
-			</div>
+			{photoFilters({ order, activeYear, years, changeOrder, changeYear })}
 			{desktop ? <button type="button" class="btn-outline theme-primary" aria-expanded={expanded}
 				aria-controls="photo-details" onClick={togglePanel}>
 				{expanded ? 'Hide Details' : 'Show Details'}
@@ -171,7 +196,7 @@ export function GalleryGrid({ items: entries, viewport, view }) {
 		<div class={desktop && expanded ? 'photo-layout' : ''}>
 			<div class={selection ? 'photo-selecting' : ''}>
 				{!items.length && <p>No photos yet. Import photos in Gallery to get started.</p>}
-				{Array.from(groups, ([year, photos]) => (
+				{Array.from(groupPhotos(items), ([year, photos]) => (
 					<section key={year} aria-labelledby={`photos-${year}`}>
 						<h2 id={`photos-${year}`}>{year}</h2>
 						<div class="photo-grid">{photos.map(({ record }) =>

@@ -1,7 +1,10 @@
+import { lazy } from 'preact-iso';
 import { PhotoCollection } from '../components/PhotoCollection.jsx';
 import { useContext, useRef } from 'preact/hooks';
 import { PageHeader } from '../components/PageHeader.jsx';
 import { GalleryImportContext } from '../context/GalleryImportContext.js';
+
+const MediaPickerPreview = import.meta.env.DEV && lazy(() => import('../dev/MediaPickerPreview.jsx'));
 
 export function Gallery() {
 	const picker = useRef(null);
@@ -30,6 +33,8 @@ export function Gallery() {
 					</button>
 				</>}
 			/>
+			{import.meta.env.DEV && new URLSearchParams(location.search).get('picker') === '1' &&
+				<MediaPickerPreview />}
 			<PhotoCollection />
 		</section>
 	);
