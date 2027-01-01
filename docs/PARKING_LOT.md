@@ -509,6 +509,14 @@ See [testing notes](TESTING_NOTES.md) for the local baseline. The following idea
 
 **Versioning distinction:** Application version, IndexedDB schema version, service-worker asset revisions and portable backup format version are independent. There is no need for an IndexedDB store dedicated to running-build identification or manual cache-version increments.
 
+### Future GitHub Actions deployment with manual approval
+
+Consider during the transition to 1.0.0-beta. On pushes to main, run tests and retain verified production and diagnostic artifacts with their source revision. Keep publication manual. Let the maintainer choose a successful run and trigger **Deploy Production** or **Deploy Diagnostic** without copying hashes or build metadata.
+
+Publish the exact verified artifact from that run, even if main has advanced. Check the source SHA, configuration and artifact integrity before synchronizing `solace-garden-www`. Stop if verification fails or the artifact has expired. Generate the destination commit message from the version, build ID, configuration, source SHA and workflow run link, then commit and push with narrowly scoped credentials.
+
+Retain local deployment commands as a fallback. Explore manual rollback to a previously published build separately.
+
 ### Future local release orchestration and deployment verification
 
 Keep build and deployment independently usable. Explore these additional local commands before considering CI/CD. Retain deliberate publication and a separate development environment.
