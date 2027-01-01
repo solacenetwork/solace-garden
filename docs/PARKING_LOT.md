@@ -647,6 +647,8 @@ Preserve the principle **automate the mechanics, not the decision to release**. 
 
 ## Starred items and views (V2/V3 candidate)
 
+Both `/starred` and `/favorites` open the same page and display the same list. Use `/starred` for in-app links and support `/favorites` as an alias.
+
 Place a star toggle next to eligible items and views. The star starts off (outlined). Activate it to star the item (filled), then activate it again to remove it from the list. Use **View starred items** to open the list. This wording distinguishes the app’s shortcuts from browser favorites.
 
 For example, starring “Tomato photos” could reopen `/photos?garden=<uuid>` directly. Reuse bookmarkable routes and preserve browser Back behavior. Only state represented in the URL is guaranteed by the link. Consider how to explain a starred item whose Garden has been deleted or is unavailable in the current collection.
