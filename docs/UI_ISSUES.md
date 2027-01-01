@@ -384,6 +384,17 @@ Offer **Import 94 photos** (using the actual eligible count) with a clear explan
 
 ---
 
+### UI-039 — Revisit explicit scrolling interaction coverage
+
+**Target milestone:** 8T  
+**Priority:** Nonblocking test coverage review.
+
+[Commit a84d1f5](https://github.com/solacenetwork/solace-garden/commit/a84d1f5378bae119cd5c0aaa7a661fb7c29761b4) switched the viewport tests to programmatic scrolling. They still check visibility and hit testing, but can pass even if the page blocks mouse-wheel input.
+
+**Verify.** Keep the existing layout checks. Review separate coverage for reaching and using bottom controls with the mouse wheel in Simple and Standard layouts on a short desktop viewport. Check keyboard and touch scrolling during accessibility and mobile review.
+
+---
+
 ## Resolved	
 Completed corrections with commit references and verification results.
 
