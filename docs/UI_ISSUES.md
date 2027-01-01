@@ -355,6 +355,19 @@ See the [8T design review](UI_CONVENTIONS.md#independent-design-review-8t-candid
 
 ---
 
+### UI-037 — Check Garden eligibility early and preserve photo selections on save failure
+
+**Target milestone:** 8T  
+**Priority:** Nonblocking usability improvement.
+
+**Observed during 8J4D.1 code review.** Garden Details closes the picker before saving associations. If saving fails, the gardener must repeat the selection.
+
+**Proposed change.** Before opening Add Photos, check for known blockers and explain any that prevent adding photos. Preserve existing locked and archived restrictions. Revalidate when saving. If the save fails, keep the pending selection available, explain what went wrong and let the gardener retry, adjust the selection or cancel.
+
+**Verify.** A known blocker prevents wasted selection work. Simulate a failed save after selecting photos across years, then retry without reselecting. Confirm each association is saved once and the cover stays unchanged.
+
+---
+
 ## Resolved	
 Completed corrections with commit references and verification results.
 
