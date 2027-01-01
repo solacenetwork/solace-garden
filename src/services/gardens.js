@@ -62,6 +62,11 @@ export function createGardensService(repository, {
 	const ordinary = creationOperations(GARDEN_CREATION_POLICIES.ORDINARY);
 	const advanced = creationOperations(GARDEN_CREATION_POLICIES.ADVANCED);
 	return Object.freeze({
+		associatePhotos(gardenIds, mediaIds) {
+			return repository.associatePhotos(gardenIds, mediaIds, now());
+		},
+		listPhotoAssociations(gardenIds) { return repository.listPhotoAssociations(gardenIds); },
+		listGardenAssociations(mediaIds) { return repository.listGardenAssociations(mediaIds); },
 		list() { return repository.list(); },
 		getById(id) { return repository.getById(id); },
 		getEditSnapshot(id) { return repository.getEditSnapshot(id); },

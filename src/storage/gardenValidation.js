@@ -20,6 +20,12 @@ export function gardenError(code, message, field = 'garden') {
 	return new ValidationError(code, message, { field });
 }
 
+export function requireEditableGarden(garden) {
+	if (garden.isClosed || garden.status === 'archived') {
+		throw gardenError('GARDEN_READ_ONLY', 'Closed or archived Gardens cannot be edited.');
+	}
+}
+
 export function validateGardenFields(record, allowed, { requireChanges = false } = {}) {
 	if (!record || Object.getPrototypeOf(record) !== Object.prototype) {
 		throw gardenError('INVALID_GARDEN', 'Garden input must be a plain record.');

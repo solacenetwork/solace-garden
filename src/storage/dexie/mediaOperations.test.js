@@ -154,15 +154,83 @@ it('rejects metadata conflicts, missing binaries and changes to completed associ
 	expect(await pair()).toBeUndefined();
 });
 
-it('resumes a photo draft and changes only the reference when replacing or removing the image', async () => {
+const gardenFields = { name: 'Garden', locationId: DEFAULT_LOCATION_ID };
+const gardenService = () => createGardensService(session.repositories.gardens);
+
+it('shares photos across Gardens and preserves link identities on overlapping retries', async () => {
+	await save();
+	const other = await prepared();
+	await session.media.savePrepared(other);
+	const gardens = gardenService();
+	const a = await gardens.create({ ...gardenFields, thumbnailMediaId: id });
+	const b = await gardens.create(gardenFields);
+	const ids = [a.id, b.id];
+	const photos = [id, other.metadata.id];
+	expect(await gardens.associatePhotos([...ids, a.id], [...photos, id])).toBe(3);
+	const before = await links();
+	expect(before).toHaveLength(4);
+	expect(await gardens.associatePhotos(ids, photos)).toBe(0);
+	await gardens.update(b.id, { thumbnailMediaId: id });
+	expect(await links()).toEqual(before);
+	expect(await gardens.listPhotoAssociations(ids)).toEqual(expect.arrayContaining(before));
+	expect((await gardens.listGardenAssociations([id])).map(link => link.gardenId).sort()).toEqual(ids.sort());
+	expect(await gardens.getById(a.id)).toEqual(a);
+	await gardens.removePermanently(a.id);
+	expect(await links()).toEqual(before.filter(link => link.gardenId === b.id));
+	expect(await photo()).toEqual(input.metadata);
+	expect(await pair()).toBeDefined();
+});
+
+it.each(['completed', 'archived'])('blocks links to locked %s Gardens through both write paths', async status => {
+	const gardens = gardenService();
+	const locked = await gardens.advanced.create({ ...gardenFields, status, isClosed: true });
+	const open = await gardens.create(gardenFields);
+	input.associations.push({ id: uuid(), gardenId: locked.id, mediaId: id, createdAt: timestamp });
+	await expect(save()).rejects.toMatchObject({ code: 'GARDEN_READ_ONLY' });
+	input.associations = [];
+	await save();
+	await expect(gardens.associatePhotos([open.id, locked.id], [id])).rejects.toMatchObject({ code: 'GARDEN_READ_ONLY' });
+	expect(await links()).toEqual([]);
+});
+
+it('rejects missing, deleted and foreign references atomically', async () => {
+	await save();
+	const gardens = gardenService();
+	const row = await gardens.create(gardenFields);
+	await expect(gardens.associatePhotos([row.id, uuid()], [id])).rejects.toMatchObject({ code: 'MISSING_GARDEN_ASSOCIATION' });
+	await expect(gardens.associatePhotos([row.id], [id, uuid()])).rejects.toMatchObject({ code: 'MISSING_MEDIA_REFERENCE' });
+	await remove();
+	await expect(gardens.update(row.id, { thumbnailMediaId: id })).rejects.toMatchObject({ code: 'MEDIA_DELETED' });
+	await expect(gardens.associatePhotos([row.id], [id])).rejects.toMatchObject({ code: 'MEDIA_DELETED' });
+	await garden.table('collection').toCollection().modify({ collectionId: uuid() });
+	await expect(gardens.associatePhotos([row.id], [id])).rejects.toMatchObject({ code: 'COLLECTION_MISMATCH' });
+	await expect(gardens.listPhotoAssociations([row.id])).rejects.toMatchObject({ code: 'COLLECTION_MISMATCH' });
+	expect(await gardens.getById(row.id)).toEqual(row);
+	expect(await links()).toEqual([]);
+});
+
+it('rolls back Garden creation and cover edits when a link cannot be stored', async () => {
+	await save();
+	const gardens = gardenService();
+	const row = await gardens.create(gardenFields);
+	failWrite('gardenMedia', 'add');
+	await expect(gardens.create({ ...gardenFields, thumbnailMediaId: id })).rejects.toMatchObject({ code: 'STORAGE_OPERATION_FAILED' });
+	await expect(gardens.update(row.id, { thumbnailMediaId: id })).rejects.toMatchObject({ code: 'STORAGE_OPERATION_FAILED' });
+	expect(await gardens.list()).toEqual([row]);
+	expect(await links()).toEqual([]);
+});
+
+it('links only committed covers and keeps both associations after replacement and removal', async () => {
 	await save();
 	const gardens = createGardensService(session.repositories.gardens);
 	const drafts = createGardenDraftsService(session.repositories.drafts);
 	const draft = await drafts.create();
 	await drafts.save({ ...draft, fields: { ...draft.fields, name: 'New', thumbnailMediaId: id } });
 	const resumed = await drafts.getById(draft.id);
+	expect(await links()).toEqual([]);
 	const row = await gardens.createFromDraft(gardenInputFromDraftFields(resumed.fields), draft.id);
 	expect(row.thumbnailMediaId).toBe(id);
+	expect(await links()).toMatchObject([{ gardenId: row.id, mediaId: id }]);
 	const preview = await session.media.getThumbnail(id);
 	expect(preview.status).toBe('available');
 	expect(await preview.blob.text()).toBe('thumb');
@@ -174,7 +242,8 @@ it('resumes a photo draft and changes only the reference when replacing or remov
 	expect((await gardens.getById(row.id)).thumbnailMediaId).toBeNull();
 	expect((await session.media.getThumbnail(id)).status).toBe('available');
 	expect((await session.media.getThumbnail(replacement.metadata.id)).status).toBe('available');
-	expect(await links()).toEqual([]);
+	expect((await gardens.listPhotoAssociations([row.id])).map(link => link.mediaId).sort())
+		.toEqual([id, replacement.metadata.id].sort());
 	await images.table('mediaData').delete(id);
 	expect(await session.media.getThumbnail(id)).toEqual({ status: 'missing' });
 });

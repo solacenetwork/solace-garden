@@ -288,7 +288,7 @@ async function initialize(options, access, locks) {
 
 	function createSession(collectionId, media) {
 		const repositories = Object.freeze({
-			gardens: createGardensRepository(gardenDatabase, { randomUUID }),
+			gardens: createGardensRepository(gardenDatabase, { randomUUID, collectionId }),
 			notes: createNotesRepository(gardenDatabase, { randomUUID }),
 			drafts: createDraftsRepository(gardenDatabase),
 			listItems: createListItemsRepository(gardenDatabase, { randomUUID }),

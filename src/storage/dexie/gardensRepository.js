@@ -1,10 +1,12 @@
+import { validateCollectionRecord } from '../collection.js';
+import { validateGardenMediaRecord, validateMediaRecord } from '../mediaValidation.js';
 import { validateDraftRecord } from '../draftValidation.js';
 import { createUUID } from '../../utils/uuid.js';
 import { StorageError, ValidationError } from '../errors.js';
 import { validateRecordId, validateUtcTimestamp } from '../validation.js';
 import { validateGardenTypeSelection } from '../gardenTypeValidation.js';
 import {
-	GARDEN_CREATION_POLICIES, GARDEN_EDITABLE_FIELDS, gardenError, validateGardenFields,
+	GARDEN_CREATION_POLICIES, GARDEN_EDITABLE_FIELDS, gardenError, requireEditableGarden, validateGardenFields,
 	validateGardenCreationPolicy, validateGardenRecord, validateGardenLifecycle,
 } from '../gardenValidation.js';
 import {
@@ -21,7 +23,7 @@ function copy(record) {
 }
 
 export function createGardensRepository(database, {
-	randomUUID = createUUID,
+	randomUUID = createUUID, collectionId,
 } = {}) {
 	const gardens = database.table('gardens');
 	const locations = database.table('locations');
@@ -55,12 +57,63 @@ export function createGardensRepository(database, {
 	}
 
 	function checkBase(existing, baseUpdatedAt) {
-		if (existing && (existing.isClosed || existing.status === 'archived')) {
-			throw gardenError('GARDEN_READ_ONLY', 'Closed or archived Gardens cannot be edited.');
-		}
+		if (existing) requireEditableGarden(existing);
 		if (!existing || existing.updatedAt !== baseUpdatedAt) {
 			throw gardenError('GARDEN_EDIT_CONFLICT', 'This Garden changed or was deleted. Reload before editing again.');
 		}
+	}
+
+	const collection = database.table('collection');
+	const associationTables = [collection, gardens, media, gardenMedia];
+
+	function distinctIds(values, field) {
+		if (!Array.isArray(values)) throw gardenError('INVALID_ASSOCIATIONS', 'Expected an array of IDs.', field);
+		const ids = [...new Set(values)];
+		for (const id of ids) validateRecordId(id, field);
+		return ids;
+	}
+
+	async function checkCollection() {
+		const rows = await collection.limit(2).toArray();
+		if (rows.length !== 1 || rows[0].collectionId !== collectionId) {
+			throw gardenError('COLLECTION_MISMATCH', 'Garden collection changed.');
+		}
+		validateCollectionRecord(rows[0]);
+	}
+
+	async function addAssociations(gardenIds, mediaIds, createdAt) {
+		await checkCollection();
+		for (const photo of await media.bulkGet(mediaIds)) {
+			if (!photo) throw gardenError('MISSING_MEDIA_REFERENCE', 'Garden photo metadata is missing.', 'mediaId');
+			validateMediaRecord(photo);
+			if (photo.status !== 'active') throw gardenError('MEDIA_DELETED', 'Photo was permanently deleted.', 'mediaId');
+		}
+		const pairs = gardenIds.flatMap(gardenId => mediaIds.map(mediaId => [gardenId, mediaId]));
+		const existing = await gardenMedia.where('[gardenId+mediaId]').anyOf(pairs).toArray();
+		const seen = new Set();
+		for (const link of existing) {
+			validateGardenMediaRecord(link);
+			seen.add(link.gardenId + link.mediaId);
+		}
+		const additions = [];
+		for (const [gardenId, mediaId] of pairs) {
+			if (seen.has(gardenId + mediaId)) continue;
+			const link = { id: randomUUID(), gardenId, mediaId, createdAt };
+			validateGardenMediaRecord(link);
+			additions.push(link);
+		}
+		if (additions.length) await gardenMedia.bulkAdd(additions);
+		return additions.length;
+	}
+
+	async function listAssociations(field, values) {
+		const ids = distinctIds(values, field);
+		return run('list Garden photo associations', () => database.transaction('r', collection, gardenMedia, async () => {
+			await checkCollection();
+			const links = await gardenMedia.where(field).anyOf(ids).toArray();
+			for (const link of links) validateGardenMediaRecord(link);
+			return links;
+		}));
 	}
 
 	async function checkReferences(record) {
@@ -85,6 +138,9 @@ export function createGardensRepository(database, {
 	async function persistCreate(garden) {
 		await checkReferences(garden);
 		await gardens.add(garden);
+		if (garden.thumbnailMediaId) {
+			await addAssociations([garden.id], [garden.thumbnailMediaId], garden.createdAt);
+		}
 		return copy(garden);
 	}
 	async function prepareTemplate(garden, request) {
@@ -124,6 +180,21 @@ export function createGardensRepository(database, {
 		}));
 	}
 	return Object.freeze({
+		async associatePhotos(gardenIds, mediaIds, createdAt) {
+			const targets = distinctIds(gardenIds, 'gardenId');
+			const photos = distinctIds(mediaIds, 'mediaId');
+			validateUtcTimestamp(createdAt, 'createdAt');
+			return run('associate Garden photos', () => database.transaction('rw', associationTables, async () => {
+				for (const row of await gardens.bulkGet(targets)) {
+					if (!row) throw gardenError('MISSING_GARDEN_ASSOCIATION', 'Garden is unavailable.', 'gardenId');
+					validateGardenRecord(row);
+					requireEditableGarden(row);
+				}
+				return addAssociations(targets, photos, createdAt);
+			}));
+		},
+		listPhotoAssociations(ids) { return listAssociations('gardenId', ids); },
+		listGardenAssociations(ids) { return listAssociations('mediaId', ids); },
 		async list() {
 			return run('list Gardens', async () => (await gardens.toArray()).map(copy));
 		},
@@ -140,7 +211,7 @@ export function createGardensRepository(database, {
 		},
 		async create(record, { creationPolicy } = {}) {
 			const garden = prepareCreate(record, creationPolicy);
-			return run('create Garden', () => database.transaction('rw', gardens, locations, types, media, async () => {
+			return run('create Garden', () => database.transaction('rw', ...associationTables, locations, types, async () => {
 				return persistCreate(garden);
 			}));
 		},
@@ -148,7 +219,7 @@ export function createGardensRepository(database, {
 			validateRecordId(draftId, 'draftId');
 			const garden = prepareCreate(record, creationPolicy);
 			return run('create Garden from draft', () => database.transaction(
-				'rw', gardens, locations, types, media, drafts, templates, async () => {
+				'rw', ...associationTables, locations, types, drafts, templates, async () => {
 					const draft = await drafts.get(draftId);
 					if (!draft) {
 						throw gardenError('GARDEN_DRAFT_NOT_FOUND', 'This Garden draft is no longer available.', 'draftId');
@@ -192,7 +263,7 @@ export function createGardensRepository(database, {
 			validateGardenFields(changes, [...GARDEN_EDITABLE_FIELDS, 'updatedAt'], { requireChanges: true });
 			const patch = { ...changes, ...(Object.hasOwn(changes, 'typeIds') && Array.isArray(changes.typeIds)
 				? { typeIds: [...changes.typeIds] } : {}) };
-			return run('update Garden', () => database.transaction('rw', gardens, locations, types, media, drafts, async () => {
+			return run('update Garden', () => database.transaction('rw', ...associationTables, locations, types, drafts, async () => {
 				const existing = await gardens.get(id);
 				if (!existing) return false;
 				checkBase(existing, edit ? edit.baseUpdatedAt : existing.updatedAt);
@@ -207,6 +278,9 @@ export function createGardensRepository(database, {
 				validateGardenRecord(garden);
 				await checkReferences(garden);
 				await gardens.put(garden);
+				if (garden.thumbnailMediaId && garden.thumbnailMediaId !== existing.thumbnailMediaId) {
+					await addAssociations([id], [garden.thumbnailMediaId], garden.updatedAt);
+				}
 				return true;
 			}));
 		},

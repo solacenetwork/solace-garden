@@ -3,7 +3,7 @@ import { pairBytes } from '../../services/photoStorage.js';
 import { checkExistingPhoto, requireIdenticalPair, requireTombstone, verifyPair } from '../../services/media.js';
 import { validateCollectionRecord } from '../collection.js';
 import { ValidationError } from '../errors.js';
-import { validateGardenRecord } from '../gardenValidation.js';
+import { requireEditableGarden, validateGardenRecord } from '../gardenValidation.js';
 import { validateMediaRecord, validateTagRecord } from '../mediaValidation.js';
 import { withMediaAccess, withMediaPublication } from './applicationAccess.js';
 import { CONTROL_DATABASE_NAME } from './constants.js';
@@ -94,6 +94,7 @@ export function mediaOperations({ gardenDatabase: garden, collectionId, media, d
 					for (const row of await garden.table('gardens').bulkGet(associations.map(link => link.gardenId))) {
 						if (!row) throw new ValidationError('MISSING_GARDEN_ASSOCIATION', 'Garden is unavailable.');
 						validateGardenRecord(row);
+						if (!complete) requireEditableGarden(row);
 					}
 					checkOpen();
 					if (commit && !complete) {
