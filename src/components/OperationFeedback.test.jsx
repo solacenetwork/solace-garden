@@ -140,3 +140,22 @@ it('shows camera progress, cancellation and detailed failures inline without ope
 	expect(inline().find(node => node.type === 'details').props.open).toBe(true);
 	batch.dismiss();
 });
+
+it('shares desktop and compact dismissal while keeping import results independent', async () => {
+	vi.stubGlobal('requestAnimationFrame', vi.fn());
+	const batch = createGalleryImport({ importPhotos: async () => ({ selected: 1, imported: 1, bytesAdded: 100, items: [] }) });
+	await batch.start(['photo']);
+	const view = compact => nodes(GalleryImportFeedback({ batch, compact }));
+	batch.reportAssociation(2, 3, 4);
+	expect(text(view(true))).toContain('Photos selected2Gardens selected3New associations4Existing associations skipped2');
+	expect(text(view(false))).not.toContain('already associated');
+	view(false).findLast(n => n.type === 'button' && n.props.children === 'Dismiss').props.onClick();
+	expect(text(view(false))).toContain('Import finished');
+	batch.reportAssociation(2, 3, 0);
+	expect(text(view(true))).toContain('All selected photographs are already associated');
+	button(view(true), 'Dismiss').props.onClick();
+	close.mock.calls.at(-1)[0]();
+	expect(batch.association.value).toBeNull();
+	expect(batch.current.value.summary.imported).toBe(1);
+	vi.unstubAllGlobals();
+});

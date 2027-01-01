@@ -56,6 +56,10 @@ export function gardenGroup(garden) {
 	if (garden.status === 'planned') return 'planned';
 }
 
+export function sortGardens(items) {
+	return [...items].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt) || a.id.localeCompare(b.id));
+}
+
 export function groupGardenRecords(items) {
 	const groups = { current: [], planned: [], previous: [] };
 	for (const item of items) {
@@ -68,9 +72,7 @@ export function groupGardenRecords(items) {
 export async function loadGardenOverview({ gardens, locations, drafts }) {
 	try {
 		const [records, sites, unfinished] = await Promise.all([gardens.list(), locations.list(), drafts.list()]);
-		const items = [...records].sort((a, b) =>
-			b.updatedAt.localeCompare(a.updatedAt) || a.id.localeCompare(b.id),
-		).map((record) => gardenView(record, sites));
+		const items = sortGardens(records).map((record) => gardenView(record, sites));
 		const groups = groupGardenRecords(items);
 		return {
 			status: 'ready',

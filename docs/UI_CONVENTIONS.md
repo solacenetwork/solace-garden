@@ -287,6 +287,12 @@ Use the Info Box below expanded desktop navigation. Where the sidebar is collaps
 
 Batch photo import is the first use. Show one progress indicator across pages, including Gallery. Show counts and cancellation in the desktop box. Tapping the bar opens an `AppDrawer` with progress and cancellation. Keep active feedback visible through cancellation or completion, then offer a dismissible summary with access to details. Leave rotating information and promotions for V2.
 
+### Shared operation summaries
+
+Use [OperationFeedback](../src/components/OperationFeedback.jsx) for Gallery import and Add to Gardens results. Show the completion label and a short result on desktop. The compact Info Bar opens the same details drawer as **View Details**. Use a definition list for labeled totals and plain language for a result that needs explanation, including a successful operation with no changes.
+
+Closing the drawer keeps the summary available. **Dismiss** clears that result after the drawer closes or directly from the desktop Info Box. Restore focus to the originating action when available, otherwise to the app brand. Keep active import progress visible. Retain the latest result of each kind independently so dismissing one can reveal the other. Keep retryable errors in the dialog with the user's choices intact.
+
 ## Selection and contextual details
 
 **Approved direction for 8J and similar workspaces.** Keep the grid visible beside a collapsible Details panel when space permits. On narrow screens, expose the same information through the [contextual drawer](#contextual-drawer). Keep full editing workflows separate.

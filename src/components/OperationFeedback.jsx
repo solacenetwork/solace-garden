@@ -27,7 +27,7 @@ const reasons = {
 function ImportSummary({ summary }) {
 	const { selected, imported, duplicate, unsupported, failed, unprocessed, bytesAdded, stopReason, warning, items } = summary;
 	return (
-		<div class="import-summary">
+		<div class="operation-summary">
 			{reasons[stopReason] && <p>{reasons[stopReason]}</p>}
 			<dl>
 				<dt>Selected</dt><dd>{selected}</dd>
@@ -61,8 +61,30 @@ function Progress({ label, operation, selected }) {
 	);
 }
 
+function dismissAndFocus(dismiss, target) {
+	dismiss();
+	requestAnimationFrame(() => (document.getElementById(target) ?? document.querySelector('.garden-brand'))?.focus({ preventScroll: true }));
+}
+
 export function GalleryImportFeedback({ batch, compact = false, inline = false }) {
 	const entry = batch.current.value;
+	// Keep import progress visible and preserve either result until separately dismissed.
+	const result = !inline && batch.association?.value;
+	if (result && (!entry || entry.summary || entry.interrupted)) {
+		const { photos, gardens, added, skipped } = result;
+		return <OperationFeedback compact={compact} title="Add to Gardens" label="Add to Gardens finished"
+			counts={`${added} new associations`} dismiss={() => dismissAndFocus(batch.dismissAssociation, 'add-to-gardens')}>
+			<div class="operation-summary">
+				{!added && <p>All selected photographs are already associated with every selected Garden.</p>}
+				<dl>
+					<dt>Photos selected</dt><dd>{photos}</dd>
+					<dt>Gardens selected</dt><dd>{gardens}</dd>
+					<dt>New associations</dt><dd>{added}</dd>
+					<dt>Existing associations skipped</dt><dd>{skipped}</dd>
+				</dl>
+			</div>
+		</OperationFeedback>;
+	}
 	if (!entry) return compact || inline ? null : <div class="info-box-idle">SOLACE<br />Garden</div>;
 
 	const { summary, interrupted, operation, selected } = entry;
@@ -80,10 +102,7 @@ export function GalleryImportFeedback({ batch, compact = false, inline = false }
 			<ImportSummary summary={summary} />
 		</details>;
 	}
-	const dismiss = () => {
-		batch.dismiss();
-		requestAnimationFrame(() => (document.getElementById('import-photos') ?? document.querySelector('.garden-brand'))?.focus({ preventScroll: true }));
-	};
+	const dismiss = () => dismissAndFocus(batch.dismiss, 'import-photos');
 
 	return (
 		<OperationFeedback compact={compact} title="Photo import" label={label} progress={progress}

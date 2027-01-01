@@ -4,6 +4,8 @@ import { operations } from './operations.js';
 // The shell owns one batch. Detailed results never enter shared operation records.
 export function createGalleryImport(media) {
 	const batch = signal(null);
+	const association = signal(null);
+	const importFirst = signal(false);
 	const canStart = computed(() => {
 		const entry = batch.value;
 		return typeof media?.importPhotos === 'function' && (!entry || Boolean(entry.summary || entry.interrupted));
@@ -18,6 +20,7 @@ export function createGalleryImport(media) {
 	async function start(files, { capture = false } = {}) {
 		if (!files.length || !canStart.peek()) return;
 		dismiss();
+		importFirst.value = true;
 		const selected = files.length;
 		batch.value = { selected };
 		let id;
@@ -44,5 +47,13 @@ export function createGalleryImport(media) {
 		batch.value = null;
 	}
 
-	return { current, canStart, start, dismiss };
+	return {
+		current, canStart, start, dismiss,
+		association: computed(() => importFirst.value && batch.value ? null : association.value),
+		reportAssociation(photos, gardens, added) {
+			importFirst.value = false;
+			association.value = { photos, gardens, added, skipped: photos * gardens - added };
+		},
+		dismissAssociation() { association.value = null; },
+	};
 }

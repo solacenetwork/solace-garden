@@ -1,3 +1,4 @@
+import { AddToGardensDialog } from './AddToGardensDialog.jsx';
 import { performanceEnabled, DevPerformanceFooter } from '../dev/DevPerformanceFooter.jsx';
 import { openPhotoViewer } from './photoViewer.js';
 import { galleryView } from '../services/photoCollection.js';
@@ -138,6 +139,8 @@ export function GalleryGrid({ items: entries, viewport, view, gardenFiltered = f
 	});
 	const [year, setYear] = useState('');
 	const { items, years, activeYear } = useMemo(() => galleryView(entries, order, year), [entries, order, year]);
+	const [adding, setAdding] = useState(false);
+	const [revision, setRevision] = useState(0);
 	const [selection, setSelection] = useState(null);
 	const [expanded, setExpanded] = useState(() => {
 		try { return localStorage.getItem(panelKey) !== 'false'; }
@@ -177,8 +180,13 @@ export function GalleryGrid({ items: entries, viewport, view, gardenFiltered = f
 
 	const toggle = id => setSelection(current => togglePhoto(current, id));
 	const clear = () => setSelection(new Set());
-	const details = <PhotoDetails key={activeYear} filtered={gardenFiltered || !!activeYear} items={items} selected={selected} />;
+	const details = <PhotoDetails key={`${activeYear}:${revision}`} filtered={gardenFiltered || !!activeYear} items={items} selected={selected} />;
 	return <>
+		<AddToGardensDialog open={adding} selected={selected} onDismiss={() => setAdding(false)}
+			onSaved={() => {
+				setRevision(value => value + 1);
+				setAdding(false);
+			}} />
 		<div class="photo-tools">
 			<div class="photo-selection">
 				<button type="button" class="btn-outline theme-primary" onClick={() => setSelection(selection ? null : new Set())}>
@@ -186,6 +194,8 @@ export function GalleryGrid({ items: entries, viewport, view, gardenFiltered = f
 				</button>
 				{selection && <>
 					{selected.length > 0 && <button type="button" class="btn-outline theme-primary" onClick={clear}>Clear Selection</button>}
+					{selected.length > 0 && <button id="add-to-gardens" type="button" class="btn-solid theme-primary"
+						aria-haspopup="dialog" onClick={() => setAdding(true)}>Add to Gardens</button>}
 					<span role="status">{selected.length} selected</span>
 				</>}
 			</div>

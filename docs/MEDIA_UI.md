@@ -49,7 +49,7 @@ Plan picker reuse for Templates, Plant Groups and Journal as their features are 
 
 **8J3A implemented.** Gallery groups active photos by effective capture year, including photos without Garden links. Missing thumbnails retain their square. Home previews up to 12 recent imports and links to Gallery. Both views update on each committed import.
 
-**8J3B implemented.** Choose **Select** on any device or use a checkbox revealed on hover or keyboard focus. In selection mode every thumbnail toggles its checkbox. The green border and checkmark identify selected photos. The toolbar shows **Done**, **Clear Selection**, then the count. Hide **Clear Selection** at zero. Clearing keeps selection mode active. **Done** clears and exits. New imports leave existing selections intact.
+**8J3B implemented.** Choose **Select** on any device or use a checkbox revealed on hover or keyboard focus. In selection mode every thumbnail toggles its checkbox. The green border and checkmark identify selected photos. The toolbar shows **Done**, **Clear Selection**, **Add to Gardens**, then the count. Hide **Clear Selection** and **Add to Gardens** at zero. Clearing keeps selection mode active. **Done** clears and exits. New imports leave existing selections intact.
 
 From 64rem up, **Hide Details** and **Show Details** label the same toggle beside the grid. Desktop thumbnails scale with the viewport between 10rem and 12rem. Toggling Details reflows the left-aligned grid without resizing the squares or changing the gaps. The panel starts expanded and saves visibility per browser. On smaller screens **Details** opens the shared drawer. Selection controls stay in the toolbar on both layouts. Localize capture dates and ranges without shifting days, preserve EXIF clock values and show import timestamps in local time. The table below describes the full design. Current Details are read-only. Storage counts include both optimized files, and the selection range follows the grid’s effective dates. Media backup status is unavailable until tracking ships. Storage and backup links and management actions remain deferred.
 
@@ -136,4 +136,10 @@ When the carousel has photos, **View All** appears beside **Add Photos** and ope
 
 Only active photos explicitly linked through `gardenMedia` participate in sorting, year choices, selection, Details and viewer navigation. The Gallery keeps its viewport-based thumbnail loading. An empty Garden shows an empty message. A missing, invalid or unreadable Garden shows an alert and a way to clear the filter. Neither state displays unrelated photos.
 
-**Import Photos** continues to add photos to the ordinary Gallery without creating Garden links. Gallery-to-Garden actions are deferred to 8J4D.3. Unlinking, deletion, cover editing in this section and Garden Layout integration remain deferred.
+**Import Photos** continues to add photos to the ordinary Gallery without creating Garden links. Unlinking, deletion, cover editing in this section and Garden Layout integration remain deferred.
+
+## Add to Gardens from Gallery (8J4D.3)
+
+Select one or more photos in Gallery or a Garden-filtered Gallery and choose **Add to Gardens**. Check saved Gardens under **Current Gardens**, **Planned Gardens** or **Previous Gardens** in Hub order. Unlocked completed Gardens are eligible. Drafts, locked Gardens and archived Gardens are excluded. Filtering by Garden name keeps hidden choices selected. The dialog shows overall selection totals without per-Garden association counts.
+
+Confirming adds every selected photo to every checked Garden in one transaction. Existing links are skipped and covers stay unchanged. Cancel leaves the photos selected and writes nothing. A failed save keeps both selections for retry. Success keeps the Gallery selection and filters, refreshes Details and reports **Photos selected**, **Gardens selected**, **New associations** and **Existing associations skipped** in the [shared operation summary](UI_CONVENTIONS.md#shared-operation-summaries). If nothing was added, all selected photos were already associated with every checked Garden.

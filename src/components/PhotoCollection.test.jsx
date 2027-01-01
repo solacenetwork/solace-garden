@@ -3,6 +3,7 @@ import { GalleryGrid } from './PhotoCollection.jsx';
 import { PhotoDetails } from './PhotoDetails.jsx';
 import { AppDrawer } from './AppDrawer.jsx';
 
+vi.mock('./Dialog.jsx', () => ({ Dialog: () => null }));
 vi.mock('./AppDrawer.jsx', () => ({ AppDrawer: () => null }));
 vi.mock('./CardCarousel.jsx', () => ({ CardCarousel: () => null }));
 const hooks = vi.hoisted(() => ({ slots: [], index: 0 }));
@@ -77,7 +78,7 @@ it('keeps checked IDs through imports and distinguishes clearing from leaving se
 	imported.tile('b').toggle('b');
 	expect(render('b', 'a').details.selected).toHaveLength(2);
 	const multiple = render('b', 'a');
-	expect(multiple.controls).toEqual(['Done', 'Clear Selection', '2 selected', 'Hide Details']);
+	expect(multiple.controls).toEqual(['Done', 'Clear Selection', 'Add to Gardens', '2 selected', 'Hide Details']);
 	expect(multiple.button('Clear Selection').class).toBe(multiple.button('Done').class);
 	multiple.button('Clear Selection').onClick();
 	expect(render('b', 'a').controls).toEqual(['Done', '0 selected', 'Hide Details']);
