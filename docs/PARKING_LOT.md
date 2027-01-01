@@ -242,6 +242,10 @@ Consider **Settings → Data Storage** to answer “How much space does my Garde
 
 Provider support, pricing and automatic scheduling remain open. This proposal covers archive backups separately from live synchronization.
 
+### Photo storage by Garden (V2 candidate)
+
+Explore a Storage Manager chart showing how much of the photo library each Garden uses. For a pie chart, consider separate slices for shared and unassociated photographs so each stored photo contributes to the total only once. Provide a text breakdown and explain how shared photos count in individual Garden totals. Removing a link alone frees no photo storage.
+
 ### Media cleanup filters (December 17, 2026)
 
 Consider two filters inspired by Samsung’s **Manage storage** screen. Show a size summary for each and let gardeners review thumbnails and linked Gardens before confirming any cleanup.
