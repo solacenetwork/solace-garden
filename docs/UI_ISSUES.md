@@ -400,7 +400,9 @@ Offer **Import 94 photos** (using the actual eligible count) with a clear explan
 **Target milestone:** 8T  
 **Priority:** Nonblocking copy review.
 
-**Observed during GV-03.** The link works as expected. Revisit “Clear Garden filter” so gardeners can tell that it shows the full photo library. Replacement wording TBD.
+**Observed during GV-03.** The link works as expected. “Garden” can mean the app, a garden in general or the specific Garden being viewed. “Clear Garden filter” leaves readers asking which Garden it refers to. Review whether the link clearly communicates that it shows the full photo library.
+
+**Candidate labels.** “Clear local filter” and “View entire Gallery”. Final wording TBD.
 
 ---
 
