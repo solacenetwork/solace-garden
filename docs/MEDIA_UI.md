@@ -122,4 +122,12 @@ In creation and editing, **Take Photo** requests an in-app preview when supporte
 
 When in-app capture is unavailable, **Take Photo** opens native capture if supported. If a request or capture fails, offer **Retry**, **Use Device Camera** where supported and **Choose Photo**. File selection remains available on the form.
 
-Only the nullable `thumbnailMediaId` belongs to the creation draft or pending Edit Garden form. **Save Changes** applies all edits together. **Cancel** drops pending edits. Creating a Garden with a cover or saving a new cover automatically associates that Gallery photo with the Garden. Drafts and cancelled edits create no links. Replacing or removing a cover keeps all previously associated photos in the Garden and Gallery. Associating other photos leaves the cover unchanged. Gallery selection for Gardens and Garden Layout remain separate work.
+Only the nullable `thumbnailMediaId` belongs to the creation draft or pending Edit Garden form. **Save Changes** applies all edits together. **Cancel** drops pending edits. Creating a Garden with a cover or saving a new cover automatically associates that Gallery photo with the Garden. Drafts and cancelled edits create no links. Replacing or removing a cover keeps all previously associated photos in the Garden and Gallery. Associating other photos leaves the cover unchanged. Garden Layout and choosing a cover from Gallery remain separate work.
+
+## Garden Details photos (8J4D.1)
+
+**Photos** appears above **Associated items**. The count and horizontal carousel include active photos explicitly linked through `gardenMedia`, in Gallery photo-date order. The cover field alone never adds an entry. A Garden with no links shows a zero count and an empty message. Thumbnails load near the viewport. Missing binaries retain their place and show the shared unavailable state. Opening a thumbnail limits viewer navigation to this Garden’s collection.
+
+On editable Gardens, **Add Photos** opens the library picker for multiple selections. Confirming adds new links and refreshes the section in place. Selecting an existing link again is harmless. Existing links and the cover stay unchanged. Cancelling creates no links, and completed imports remain in Gallery. Locked and archived Gardens keep the carousel and viewer without the add action.
+
+**View All**, linking from Gallery, unlinking, deletion, cover editing in this section and Garden Layout integration are deferred.

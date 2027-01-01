@@ -1,3 +1,4 @@
+vi.mock('./GardenPhotos.jsx', () => ({ GardenPhotos: () => null }));
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('bootstrap/js/dist/dialog.js', () => ({ default: class Dialog {} }));
@@ -19,6 +20,7 @@ import {
 	discardGardenDraft, GardenDraftsView, GardensOverviewView, GardenDetailView,
 	GardenSection, GardenSectionView,
 } from './index.jsx';
+import { GardenPhotos } from './GardenPhotos.jsx';
 import { GardenDeletionDialog } from './GardenDeletion.jsx';
 
 // Inspect the rendered view tree without a browser or additional DOM dependency.
@@ -32,7 +34,7 @@ function nodes(node) {
 			onToggle: vi.fn(), onOverflowChange: vi.fn(),
 		}));
 	}
-	if (typeof node.type === 'function' && ![CardCarousel, PhotoThumbnail, DevPerformanceFooter].includes(node.type)) return nodes(node.type(node.props));
+	if (typeof node.type === 'function' && ![GardenPhotos, CardCarousel, PhotoThumbnail, DevPerformanceFooter].includes(node.type)) return nodes(node.type(node.props));
 	return [node, ...nodes(node.props.children)];
 }
 function text(tree) {
@@ -355,6 +357,10 @@ describe('Garden read-only views', () => {
 		expect(text(tree)).not.toContain(garden.id);
 		expect(nodes(tree).some((node) => node.type === 'form')).toBe(false);
 		expect(text(tree)).toContain('Associated items');
+		const all = nodes(tree);
+		const photos = all.find(node => node.type === GardenPhotos);
+		expect(photos.props.garden).toBe(garden);
+		expect(all.indexOf(photos)).toBeLessThan(all.indexOf('Associated items'));
 		expect(nodes(tree)).toContain(saveTemplate);
 		expect(text(tree)).toContain('No Notes are associated with this Garden.');
 	});

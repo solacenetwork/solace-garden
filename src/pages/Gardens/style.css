@@ -1190,3 +1190,8 @@
 	height: 3.5rem;
 	object-fit: contain;
 }
+
+.garden-photos .garden-associations__header {
+	flex-wrap: wrap;
+	margin-block-end: 1rem;
+}

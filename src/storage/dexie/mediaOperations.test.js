@@ -156,6 +156,13 @@ it('rejects metadata conflicts, missing binaries and changes to completed associ
 
 const gardenFields = { name: 'Garden', locationId: DEFAULT_LOCATION_ID };
 const gardenService = () => createGardensService(session.repositories.gardens);
+it('reads only requested photo entries once, even without their binaries', async () => {
+	await save();
+	await session.media.savePrepared(await prepared());
+	await images.table('mediaData').delete(id);
+	expect(await session.media.listPhotoEntries([])).toEqual([]);
+	expect(await session.media.listPhotoEntries([id, id])).toMatchObject([{ record: { id } }]);
+});
 
 it('shares photos across Gardens and preserves link identities on overlapping retries', async () => {
 	await save();

@@ -1,3 +1,4 @@
+vi.mock('./GardenPhotos.jsx', () => ({ GardenPhotos: () => null }));
 import Dexie from 'dexie';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

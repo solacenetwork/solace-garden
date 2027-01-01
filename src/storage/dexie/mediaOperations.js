@@ -122,9 +122,9 @@ export function mediaOperations({ gardenDatabase: garden, collectionId, media, d
 						}
 					}
 				},
-				async listPhotos() {
+				async listPhotos(ids) {
 					await checkOwnership();
-					const rows = await photos.toArray();
+					const rows = ids ? (await photos.bulkGet(ids)).filter(Boolean) : await photos.toArray();
 					await checkOwnership();
 					return rows;
 				},

@@ -1,5 +1,5 @@
 import { performanceEnabled, trackRetrieval } from '../dev/thumbnailRetrievals.js';
-import { watchPhotos } from './photoCollection.js';
+import { activePhotoEntries, watchPhotos } from './photoCollection.js';
 import { prepareCapture } from './photoProcessing.js';
 import { createUUID } from '../utils/uuid.js';
 import { importPhotos } from './photoImport.js';
@@ -191,6 +191,11 @@ export function createMediaService(run, collectionId, now = () => new Date().toI
 		},
 		setPhotoLimit: limitMB => run('write', storage => setPhotoLimit(storage, limitMB)),
 		watchPhotos: (notify, options) => watchPhotos(run, listeners, notify, options),
+		listPhotoEntries(ids) {
+			const selected = [...new Set(ids)];
+			selected.forEach(id => validateRecordId(id));
+			return run('read', async storage => activePhotoEntries(await storage.listPhotos(selected)));
+		},
 		getPhotoDetails(ids) {
 			const selected = [...new Set(ids)];
 			selected.forEach(id => validateRecordId(id));

@@ -91,17 +91,21 @@ export function photoFilters({ order, activeYear, years, changeOrder, changeYear
 	);
 }
 
-export function PhotoCollection({ recent = false }) {
-	const { media } = useStorage();
+export function usePhotoViewer(media) {
 	const viewer = useRef(null);
 	useEffect(() => () => {
 		viewer.current?.();
 		viewer.current = null;
 	}, [media]);
-	function view(items, id, trigger) {
+	return function view(items, id, trigger) {
 		if (viewer.current) return;
 		viewer.current = openPhotoViewer(media, items, id, trigger, () => { viewer.current = null; });
-	}
+	};
+}
+
+export function PhotoCollection({ recent = false }) {
+	const { media } = useStorage();
+	const view = usePhotoViewer(media);
 	const { state, viewport, retry } = usePhotoLibrary(media, recent);
 	if (state.status !== 'ready') return <PhotoLoadStatus state={state} retry={retry} />;
 	if (recent && !state.items.length) return <p>No photos yet. Import photos in Gallery to get started.</p>;

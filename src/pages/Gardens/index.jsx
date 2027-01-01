@@ -12,6 +12,7 @@ import { formatDateOnly } from '../../utils/formatDateTime.js';
 import {
 	createGardenReaders, gardenGroup, loadGardenDetail, loadGardenDrafts, loadGardenOverview,
 } from './viewModel.js';
+import { GardenPhotos } from './GardenPhotos.jsx';
 import { GardenLifecycle } from './GardenLifecycle.jsx';
 import { GardenDeletion } from './GardenDeletion.jsx';
 import { GardenSaveTemplate } from './GardenSaveTemplate.jsx';
@@ -415,6 +416,7 @@ export function GardenDetailView({ state, onRetry, lifecycle = null, deletion = 
 								<p>{garden.notes}</p>
 							</section>
 						)}
+						<GardenPhotos key={garden.id} garden={garden} />
 						<AssociatedRecords associations={state.associations ?? { notes: [], tasks: [], wishlist: [] }} onRefresh={onRetry} />
 						{deletion}
 					</div>

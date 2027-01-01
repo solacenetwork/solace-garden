@@ -33,6 +33,11 @@ export function galleryView(entries, order, year) {
 	};
 }
 
+export function activePhotoEntries(rows, order = 'capture') {
+	return Array.from(rows).filter(row => row.status === 'active')
+		.map(row => entry(row, order)).sort(newest);
+}
+
 // Subscribe before reading so a commit racing the initial snapshot cannot be lost.
 export function watchPhotos(run, listeners, notify, { order = 'capture', limit } = {}) {
 	let items;
@@ -53,8 +58,7 @@ export function watchPhotos(run, listeners, notify, { order = 'capture', limit }
 		const records = new Map(rows.map(row => [row.id, row]));
 		for (const [id, record] of pending) records.set(id, record);
 		pending.clear();
-		items = Array.from(records.values()).filter(row => row.status === 'active')
-			.map(row => entry(row, order)).sort(newest);
+		items = activePhotoEntries(records.values(), order);
 		notify({ status: 'ready', items: items.slice(0, limit) });
 	}).catch(error => {
 		if (listeners.delete(changed)) notify({ status: error.code === 'MEDIA_UNAVAILABLE' ? 'unavailable' : 'error' });
