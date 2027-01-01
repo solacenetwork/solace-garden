@@ -645,6 +645,12 @@ Preserve the principle **automate the mechanics, not the decision to release**. 
 
 **Status:** Card/detail presentation resolved (UI-015). No stored name limit was adopted. The unapproved idea of a generous limit (around 200 characters) remains optional; if explicitly adopted, use the same shared domain validation and input maxlength across all editors. Preserve full accessible display of saved names. Alpha obsolete records are disposable; released data requires deliberate preservation. Do not reopen the accepted three-line title/two-line subtitle clamp or impose a new limit merely for visual layout.
 
+## Favorites for frequently visited views (V2/V3 candidate)
+
+Let gardeners save a view they return to often and open it directly from an in-app Favorites list. For example, “Tomato photos” could reopen `/photos?garden=<uuid>` without going through Gardens, Tomato and View All.
+
+Reuse bookmarkable routes and preserve browser Back behavior. Only state represented in the URL is guaranteed by the link. Consider how to explain a favorite whose Garden has been deleted or is unavailable in the current collection.
+
 ## Future alternatives: Gardens Hub navigation
 
 **Status:** Current Hub and draft separation are accepted and recorded in UI_CONVENTIONS.md. The following alternatives were not selected and remain unassigned, not reasons to reopen the redesign.
