@@ -123,3 +123,20 @@ it('blocks imports without photo storage', async () => {
 	await batch.start(['photo.jpg']);
 	expect(batch.current.value).toBeNull();
 });
+
+it('shows camera progress, cancellation and detailed failures inline without opening a drawer', async () => {
+	const { createMediaService } = await import('../services/media.js');
+	const gate = Promise.withResolvers();
+	const batch = createGalleryImport(createMediaService(() => gate.promise, 'collection'));
+	const running = batch.start([{ capturedAt: '2026-01-01' }], { capture: true });
+	const inline = () => nodes(GalleryImportFeedback({ batch, inline: true }));
+	expect(text(inline())).toContain('Importing 0 of 1');
+	button(inline(), 'Cancel import').props.onClick();
+	expect(text(inline())).toContain('Cancelling');
+	gate.reject(Object.assign(new Error(), { code: 'MEDIA_BUSY' }));
+	const result = await running;
+	expect(result.stopReason).toBe('busy');
+	expect(text(inline())).toContain('Photo storage is busy');
+	expect(inline().find(node => node.type === 'details').props.open).toBe(true);
+	batch.dismiss();
+});

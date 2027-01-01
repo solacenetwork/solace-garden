@@ -21,16 +21,23 @@ Keep Gallery as the navigation destination. Reuse its grid, filters and selectio
 
 ## Reusable Media Picker
 
-**8J4C.1 · Media Library.** Keep `MediaLibraryPicker` mounted inside the storage provider. Control it with `open`, `multiple` (default false), `initialMediaIds`, `title` and `confirmLabel`. Close it in both `onConfirm(ids)` and `onCancel()`. The caller owns the returned IDs and decides when to save them. The picker makes no association writes.
+**8J4C.1–2 · Media Library and Upload.** Keep `MediaLibraryPicker` mounted inside the application’s storage and Gallery import providers. Control it with `open`, `multiple` (default false), `initialMediaIds`, `title` and `confirmLabel`. Close it in both `onConfirm(ids)` and `onCancel()`. The caller owns the returned IDs and decides when to save them. The picker makes no association writes.
 
-Use a large centered Dialog and `md-down:dialog-fullscreen` on mobile. Open on **Media Library**. **Upload** stays disabled until 8J4C.2. Show disabled **Search photos** with **Coming soon** until 8M. Keep the title, Close and footer reachable while browsing the scrollable grid.
+Use a large centered Dialog and `md-down:dialog-fullscreen` on mobile. Open on **Media Library**. Switch between **Media Library** and **Upload** with the tabs, arrow keys, Home or End. **Upload a new photo** beneath the grid also opens Upload, even in an empty library. Switching tabs preserves pending choices. Show disabled **Search photos** with **Coming soon** until 8M. Keep the title, Close and footer reachable while browsing the scrollable grid.
 
 - Reuse Gallery photo date and import date ordering, year groups, filtering and viewport-aware previews. Show placeholders for unavailable previews and offer Retry if loading fails.
 - Activate a thumbnail directly with a click, tap, Enter or Space. A pressed button, checkmark and outline identify selected photos. Single selection replaces the previous choice. Activating a selected photo clears it. Sorting and filtering preserve all choices, including hidden ones.
 - The footer counts all selected photos. **Clear Selection** clears even hidden choices. Enable the caller's confirmation action only for a nonempty selection. **Cancel**, Close, Escape and backdrop dismissal discard pending changes. Reopening starts from the caller's current IDs. Keep browsing inside the dialog without a viewer or navigation.
 - In development, open `/photos?picker=1` to try **Pick one** and **Pick multiple** against the active collection. Confirmed IDs stay in memory for this visit only.
 
-**Future integrations.** Upload will use native file selection and [the shared import service](TECH_SPEC.md#8j2c-import-safeguards). Offer camera capture where supported.
+**Upload.** Drop files or use **Choose Photos** for one or more photos in either selection mode. **Take Photo** uses the existing camera preview, review and native fallback where supported. Only **Use Photo** submits a reviewed capture. All sources use [the shared import service](TECH_SPEC.md#8j2c-import-safeguards), including validation, storage limits and duplicate checks.
+
+- Show progress and **Cancel import** within the dialog. Expand **Details** for skipped files, failures and storage feedback. A failed batch with no usable photos stays on Upload for retry.
+- Return to Media Library after importing photos, clear the year filter and show **Just imported** first regardless of capture date. Show verified duplicates under **Already in your library** for manual selection. Changing sort or year restores normal grouping.
+- Multiple selection adds successful imports to pending choices. Single selection picks the sole new import automatically. With several new photos, retain the previous choice until the user selects one. Verified duplicates do not change selection automatically.
+- Cancelling an import stops remaining work at a safe boundary. Closing the picker also requests cancellation of its own running batch. Completed imports remain in the library. Only explicit confirmation returns IDs.
+
+**Future integrations.**
 
 - In Garden creation and Details editing, choose or replace a single cover. Removing it restores the placeholder. For Garden photos, support multiple selection, a thumbnail strip and **View All** filtered to that Garden. Unlinking leaves the library photo intact.
 - A verified duplicate can be selected using its existing ID. Cancelling an editor discards pending link changes. Completed imports remain in the library. Keep permanent deletion in Media Manager.

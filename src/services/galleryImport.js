@@ -15,20 +15,22 @@ export function createGalleryImport(media) {
 		return { ...entry, operation };
 	});
 
-	async function start(files) {
+	async function start(files, { capture = false } = {}) {
 		if (!files.length || !canStart.peek()) return;
 		dismiss();
 		const selected = files.length;
 		batch.value = { selected };
 		let id;
 		try {
-			const summary = await media.importPhotos(files, {
-				onStart(operationId) {
-					id = operationId;
-					batch.value = { selected, id };
-				},
-			});
+			function onStart(operationId) {
+				id = operationId;
+				batch.value = { selected, id };
+			}
+			const summary = capture
+				? await media.importCapture(files[0], { onStart })
+				: await media.importPhotos(files, { onStart });
 			batch.value = { id, summary };
+			return summary;
 		} catch {
 			// Never infer counts or expose exception text after an unexpected interruption.
 			batch.value = { id, interrupted: true };

@@ -61,9 +61,9 @@ function Progress({ label, operation, selected }) {
 	);
 }
 
-export function GalleryImportFeedback({ batch, compact = false }) {
+export function GalleryImportFeedback({ batch, compact = false, inline = false }) {
 	const entry = batch.current.value;
-	if (!entry) return compact ? null : <div class="info-box-idle">SOLACE<br />Garden</div>;
+	if (!entry) return compact || inline ? null : <div class="info-box-idle">SOLACE<br />Garden</div>;
 
 	const { summary, interrupted, operation, selected } = entry;
 	const finished = summary || interrupted;
@@ -72,6 +72,14 @@ export function GalleryImportFeedback({ batch, compact = false }) {
 	const phase = operation?.status === 'cancelling' ? 'Cancelling' : 'Importing';
 	const label = finished ? outcome : `${phase} ${operation?.completed ?? 0} of ${selected}`;
 	const progress = <Progress label={label} operation={operation} selected={selected} />;
+	if (inline) {
+		if (!finished) return progress;
+		if (interrupted) return <p role="alert">Import interrupted. Completed imports remain saved.</p>;
+		return <details class="picker-results" open={!summary.imported && !summary.duplicate}>
+			<summary><span role="status">{outcome} · {summary.imported} of {summary.selected} imported</span> · Details</summary>
+			<ImportSummary summary={summary} />
+		</details>;
+	}
 	const dismiss = () => {
 		batch.dismiss();
 		requestAnimationFrame(() => (document.getElementById('import-photos') ?? document.querySelector('.garden-brand'))?.focus({ preventScroll: true }));

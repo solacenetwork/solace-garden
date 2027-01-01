@@ -248,8 +248,8 @@ export function createMediaService(run, collectionId, now = () => new Date().toI
 			});
 		},
 		importPhotos: (files, { onStart } = {}) => importBatch(files, undefined, onStart),
-		importCapture(photo) {
-			return importBatch([{ ...photo, name: `Camera-${photo.capturedAt}.webp` }], prepareCapture);
+		importCapture(photo, { onStart } = {}) {
+			return importBatch([{ ...photo, name: `Camera-${photo.capturedAt}.webp` }], prepareCapture, onStart);
 		},
 		async savePrepared({ metadata, pair, associations = [] }) {
 			return trackWrite('media-save', async operation => {
