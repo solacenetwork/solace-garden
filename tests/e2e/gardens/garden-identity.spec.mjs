@@ -380,6 +380,7 @@ test('Garden Image imports immediately and stages the reference until Save Chang
   await expect(preview).toBeVisible();
   await page.goto('/gardens');
   const card = page.locator(`a.garden-card[href="/gardens/${garden.id}"]`);
+  await card.scrollIntoViewIfNeeded();
   await expect(card.locator('img')).toHaveAttribute('src', /^blob:/);
   await expect(card.locator('.garden-identity-badge .bi-tree-fill')).toBeAttached();
   await page.setViewportSize({ width: 1280, height: 900 });

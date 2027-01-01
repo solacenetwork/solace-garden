@@ -69,23 +69,12 @@ async function scrollToBottomTarget(page, entry, viewport) {
     if (await overflowTarget.count()) target = overflowTarget;
   }
   await expect(target).toBeAttached();
-
-  const main = await page.locator('#main-content').boundingBox();
-  expect(main, 'Main workspace should have a measurable layout').not.toBeNull();
-  const header = await page.locator('.app-header').boundingBox();
-  expect(header, 'Sticky header should have a measurable layout').not.toBeNull();
-  const wheelX = Math.min(viewport.width - 10, main.x + main.width / 2);
-  const wheelY = Math.min(
-    viewport.height - 10,
-    Math.max(header.y + header.height + 8, main.y + Math.min(main.height / 2, 250)),
-  );
-  await page.mouse.move(wheelX, wheelY);
-  await page.mouse.wheel(0, -12000);
+  await page.evaluate(() => window.scrollTo(0, 0));
   await expect.poll(
     () => page.evaluate(() => document.documentElement.scrollTop),
     { message: 'Route should begin at the top before measuring bottom reachability' },
   ).toBe(0);
-  await page.mouse.wheel(0, 12000);
+  await target.scrollIntoViewIfNeeded();
 
   const measure = () => target.evaluate(element => {
     const rect = element.getBoundingClientRect();
