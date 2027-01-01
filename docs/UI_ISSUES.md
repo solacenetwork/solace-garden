@@ -342,6 +342,19 @@ See the [8T design review](UI_CONVENTIONS.md#independent-design-review-8t-candid
 
 ---
 
+### UI-036 — Simplify the Media Library picker Upload tab on phones
+
+**Target milestone:** 8T  
+**Priority:** Nonblocking enhancement.
+
+**Observed during MU-02 in Chrome on Android 16.** The large dashed drop zone and “Drop photos here” heading take up much of the phone screen. The two actions a gardener needs are **Choose Photos** and **Take Photo**.
+
+**Proposed change.** On phones, replace the drop zone with a compact **Add photos** section. Remove the dashed border, drop icon and extra spacing. Keep both actions prominent where camera capture is supported. Preserve the supported formats, duplicate handling and cancellation guidance. Retain desktop drag-and-drop.
+
+**Verify.** On a phone, check that file selection and camera capture remain easy to reach and that import feedback fits without horizontal scrolling. Confirm desktop drag-and-drop still works.
+
+---
+
 ## Resolved	
 Completed corrections with commit references and verification results.
 
