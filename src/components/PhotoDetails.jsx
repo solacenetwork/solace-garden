@@ -1,5 +1,6 @@
 import { formatDateOnly, formatDateRange, formatTime, formatTimestamp } from '../utils/formatDateTime.js';
-import { useEffect, useState } from 'preact/hooks';
+import { useContext, useEffect, useState } from 'preact/hooks';
+import { GalleryImportContext } from '../context/GalleryImportContext.js';
 import { useStorage } from '../context/StorageContext.jsx';
 import { formatStorage } from '../utils/formatStorage.js';
 
@@ -12,22 +13,32 @@ export function PhotoDetails({ items, selected, filtered }) {
 	return <DetailsContent key={ids.join(',')} filtered={filtered} ids={ids} items={items} selected={selected} />;
 }
 
+async function collectionUsage(media, items, filtered) {
+	if (!filtered) return { bytes: (await media.photoUsage()).usedBytes };
+	const ids = [...new Set(items.map(item => item.record.id))];
+	const [visible, library] = await Promise.all([media.photoUsage(ids), media.photoUsage()]);
+	return { bytes: visible.usedBytes, libraryBytes: library.usedBytes };
+}
+
 function DetailsContent({ filtered, ids, items, selected }) {
 	const { media } = useStorage();
 	const [data, setData] = useState(null);
 	const [failed, setFailed] = useState(false);
 	// Selection changes remount this content. Only collection totals depend on new imports.
 	const collection = ids.length ? null : items;
+	const batch = useContext(GalleryImportContext);
+	// Imports outside a Garden leave its grid unchanged but increase the library total.
+	const importing = collection && filtered && batch?.canStart.value === false;
 	useEffect(() => {
 		let active = true;
 		let url;
 		async function load() {
 			try {
-				const result = collection ? { bytes: (await media.photoUsage(filtered ? collection.map(item => item.record.id) : undefined)).usedBytes }
+				const result = collection ? await collectionUsage(media, collection, filtered)
 					: await media.getPhotoDetails(ids);
 				if (!active) return;
 				if (result.preview) url = URL.createObjectURL(result.preview);
-				setData({ bytes: result.bytes, gardens: result.gardens, url });
+				setData({ bytes: result.bytes, libraryBytes: result.libraryBytes, gardens: result.gardens, url });
 			} catch {
 				if (active) setData({ bytes: null });
 			}
@@ -38,12 +49,12 @@ function DetailsContent({ filtered, ids, items, selected }) {
 			clearTimeout(timer);
 			if (url) URL.revokeObjectURL(url);
 		};
-	}, [media, collection, filtered]);
+	}, [media, collection, filtered, importing]);
 
 	const size = !data ? 'Loading…' : data.bytes == null ? 'Unavailable' : formatStorage(data.bytes);
 	if (!ids.length) return <dl>
 		<dt>Photos</dt><dd>{items.length}</dd>
-		<dt>Storage used</dt><dd>{size}</dd>
+		<dt>Storage used</dt><dd>{size}{data?.libraryBytes != null && ` of ${formatStorage(data.libraryBytes)} library total`}</dd>
 		<dt>Years covered</dt><dd>{items.length ? yearRange(items.at(-1).year, items[0].year) : 'None'}</dd>
 		<dt>Media backup status</dt><dd>Unavailable</dd>
 	</dl>;

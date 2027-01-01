@@ -48,6 +48,24 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 });
 
+it.each([false, true])('passes Garden and year scope to Details (Garden filter %s)', gardenFiltered => {
+	const items = ['2026', '2025'].map(year => ({ year, record: { id: year } }));
+	function grid() {
+		hooks.index = 0;
+		const tree = nodes(GalleryGrid({ items, gardenFiltered }));
+		const drawer = tree.find(node => node.type === AppDrawer);
+		return {
+			details: drawer.props.children({ isOpen: true }).props,
+			year: tree.filter(node => node.type === 'select')[1].props,
+		};
+	}
+	expect(grid().details.filtered).toBe(gardenFiltered);
+	grid().year.onChange({ currentTarget: { value: '2025' } });
+	expect(grid().details).toMatchObject({ filtered: true, items: [items[1]] });
+	grid().year.onChange({ currentTarget: { value: '' } });
+	expect(grid().details.filtered).toBe(gardenFiltered);
+});
+
 it('keeps checked IDs through imports and distinguishes clearing from leaving selection', () => {
 	vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {} }));
 	const first = render('a').tile('a');

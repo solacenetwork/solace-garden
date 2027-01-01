@@ -115,7 +115,7 @@ export function PhotoCollection({ recent = false, ids }) {
 			open={(id, trigger) => view(state.items, id, trigger)} />)}
 	</CardCarousel>;
 	return <>
-		<GalleryGrid view={view} items={state.items} viewport={viewport} />
+		<GalleryGrid gardenFiltered={ids !== undefined} view={view} items={state.items} viewport={viewport} />
 		{import.meta.env.DEV && performanceEnabled &&
 			<DevPerformanceFooter page="Gallery" selector=".photo-grid .photo-tile" />}
 	</>;
@@ -131,7 +131,7 @@ function togglePhoto(selection, id) {
 	return next;
 }
 
-export function GalleryGrid({ items: entries, viewport, view }) {
+export function GalleryGrid({ items: entries, viewport, view, gardenFiltered = false }) {
 	const [order, setOrder] = useState(() => {
 		try { return localStorage.getItem(orderKey) === 'import' ? 'import' : 'capture'; }
 		catch { return 'capture'; }
@@ -177,7 +177,7 @@ export function GalleryGrid({ items: entries, viewport, view }) {
 
 	const toggle = id => setSelection(current => togglePhoto(current, id));
 	const clear = () => setSelection(new Set());
-	const details = <PhotoDetails key={activeYear} filtered={!!activeYear} items={items} selected={selected} />;
+	const details = <PhotoDetails key={activeYear} filtered={gardenFiltered || !!activeYear} items={items} selected={selected} />;
 	return <>
 		<div class="photo-tools">
 			<div class="photo-selection">
