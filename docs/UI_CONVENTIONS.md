@@ -23,6 +23,12 @@ Give reviewers the same Gardens Hub screenshot without pointing out suspected pr
 
 After the independent review, test long Gardens Hub carousels at several widths. Compare single-card and full-page arrow navigation and investigate accidental heading selection at the end of a row ([UI-035](UI_ISSUES.md#ui-035--gardens-hub-carousel-navigation-and-text-selection)).
 
+#### Heirloom design study (8T candidate)
+
+Use Ken’s collection of nineteenth- and early twentieth-century seed packets and catalogues to explore a visual direction for SOLACE Garden. Compare designs with the same populated Garden data on desktop and mobile. Try botanical borders around headings, restrained serif lettering and warm paper colors. Keep controls legible and leave room for the gardener’s own photographs.
+
+PlantDB is a candidate for original seed catalogue illustrations. Study the fine shading of the Copenhagen Market cabbage, the saturated stems and veins of Swiss chard and the simple silhouette of the Early Detroit tomato. Compare a few botanically accurate specimens at thumbnail and detail sizes. Keep labels separate from artwork. This is a design exploration for 8T, with no theme or asset replacement approved.
+
 #### 8T design research shortlist
 
 Revisit these candidates during 8T. No tools or design changes have been adopted.
