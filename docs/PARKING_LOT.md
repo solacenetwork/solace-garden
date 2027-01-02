@@ -679,6 +679,12 @@ A bookmarkable creation route such as `/gardens/new` could eventually accept opt
 
 **Status:** V1 uses an uploaded image as a garden map; an in-app layout editor is a tentative V2/V3 direction, not a committed milestone. This refines an earlier Garden Archive / Fabric.js prototype.
 
+**Design reference (January 2, 2027).** Consider [Garden Map Maker](https://gardenmapmaker.com/) as an external planning resource for the V1 educational page. For V2/V3, revisit these ideas separately from the initial freeform editor.
+
+- Show PlantDB details and companion planting guidance as the gardener selects a crop.
+- In a scaled view, show the space each plant needs and flag spacing or path access problems.
+- Keep the physical bed visible across seasons as crops change. Pair a map for a chosen date with a succession planting timeline that distinguishes planned and actual dates when a bed becomes available.
+
 ### Version boundary
 
 - **V1 — Image upload only:** The gardener draws a plan externally (on paper and photographs/scans it, or in MS Paint, GIMP, or another drawing app), then uploads a **JPG or PNG** as the Garden's reference map. Garden displays and retains the image. It does **not** interpret its shapes, associate drawn areas with plant groups, or require any built-in drawing tool. This is the current approach, not merely a placeholder for the future editor.
