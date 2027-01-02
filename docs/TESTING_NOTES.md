@@ -8,9 +8,11 @@
 **Quick command reference:** [tests/README.md](../tests/README.md).  
 **Related docs:** [UI_CONVENTIONS.md](UI_CONVENTIONS.md), [UI_ISSUES.md](UI_ISSUES.md), [ROADMAP.md](ROADMAP.md).
 
+**January 1, 2027.** See [8J4 acceptance through Cover Photo](#8j4-acceptance-through-cover-photo) for the latest media checks.
+
 ## 1. Purpose
 
-The developer runs routine Playwright checks locally by default to conserve Codex usage. Either Codex or Copilot can maintain and run the suite when assigned.
+The developer runs routine Playwright checks locally by default to conserve Codex usage. Codex or Copilot may run Playwright when needed to repair tests or investigate defects. Start with affected specs and run the full suite when justified.
 
 The suite is a development tool, not a replacement for manual UI acceptance. A green run establishes only the behavior and environments actually tested.
 
@@ -631,3 +633,12 @@ Accepted for alpha on December 29, 2026. All four primary workflows passed.
 - **INT-04 passed for contention.** Two desktop tabs attempted to import different batches of 25 files. Tab 1 imported all 25. Tab 2 reported “Photo storage is busy. Try again later.” All 25 files remained unprocessed and storage added was 0 B.
 
 Tab 2 closed before a retry, so cross-tab lock release after normal completion remains unverified. INT-03 exercised retry after cancellation. Storage pressure relied on existing automated coverage. No physical quota exhaustion test was reported.
+
+## 8J4 acceptance through Cover Photo
+
+**January 1, 2027.** Accepted through 8J4E.1. Garden Maps and expanded fixture acceptance remain pending.
+
+- 8J4B–C. Association behavior exercised through Garden and Gallery workflows. Picker selection, keyboard focus and responsive layout passed. MU-01–06 passed, including uploads, duplicate handling and Android camera capture.
+- 8J4D. GP-01–06, GV-01–03 and GA-01–03 passed. Verified Garden-scoped browsing, filtered storage totals and duplicate association reporting. The filtered sample had only 2026 photos with matching import and photo dates, limiting visible sort and year changes.
+- 8J4E/E.1. CP-01–03 passed for Quick Start draft recovery, replacement, removal and cancellation after import. CP-04 passed in Chromium emulation and on physical Android with diagnostic build `20270102-032902-9679ddc4`. Both camera paths worked. Both captures remained in Gallery and only the final cover was linked.
+- Reported verification for [8J4E.1](https://github.com/solacenetwork/solace-garden/commit/7f7ecdb80012b4694496e82572e5c7f7e6fcde2d) included 1,714 passing Vitest tests, both builds and both offline checks. Six stale Playwright failures were resolved in [two specs](https://github.com/solacenetwork/solace-garden/commit/734b63a325f01f3bb400950085d73258a0aefccc). Copilot reported 22/22 focused and 63/63 full. Revisit keyboard activation in the [8T accessibility group](#playwright-interaction-coverage).
