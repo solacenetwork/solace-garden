@@ -256,16 +256,22 @@ export function GardenVisualIdentity({
 				<details class="accordion-item" open={preference.image} onToggle={(event) => toggle('image', event.currentTarget.open)}>
 					<summary class="accordion-header">
 						<span class="garden-create__accordion-title">Cover Photo</span>
-						<span class="garden-create__accordion-preview">
-							{fields.thumbnailMediaId
-								? <PhotoThumbnail mediaId={fields.thumbnailMediaId} {...(__DIAGNOSTICS__ && { diagnose: true })} alt="Selected photo" className="garden-image-preview" />
-								: 'Choose image'}
+						<span class="garden-create__accordion-preview garden-cover-summary">
+							{fields.thumbnailMediaId ? 'Photo selected' : 'Choose photo'}
 						</span>
 						<i class="accordion-icon bi bi-chevron-down" aria-hidden="true"></i>
 					</summary>
 					<div class="accordion-body">
-						<PhotoSelection id={`${idPrefix}-image`} mediaId={fields.thumbnailMediaId} disabled={disabled}
-							onBeforeOpen={onBeforeOpen} onProcessing={onProcessing} onSelect={(id) => onChange('thumbnailMediaId', id)} />
+						<div class={fields.thumbnailMediaId ? 'garden-cover-layout' : undefined}>
+							<PhotoSelection id={`${idPrefix}-image`} mediaId={fields.thumbnailMediaId} disabled={disabled}
+								onBeforeOpen={onBeforeOpen} onProcessing={onProcessing} onSelect={(id) => onChange('thumbnailMediaId', id)} />
+							{fields.thumbnailMediaId && (
+								<div class="garden-cover-preview">
+									<PhotoThumbnail mediaId={fields.thumbnailMediaId} {...(__DIAGNOSTICS__ && { diagnose: true })}
+										alt="Selected photo" className="garden-image-preview" />
+								</div>
+							)}
+						</div>
 					</div>
 				</details>
 			</div>

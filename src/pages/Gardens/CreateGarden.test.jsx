@@ -229,7 +229,7 @@ describe('Quick Start Garden creation', () => {
 		})).toEqual([
 			'Icon Choose icon',
 			'Ring Color Choose color',
-			'Cover Photo Choose image',
+			'Cover Photo Choose photo',
 		]);
 		expect(identitySections.every((section) => nodes(section).some(
 			({ props }) => props.class === 'accordion-icon bi bi-chevron-down' && props['aria-hidden'] === 'true'

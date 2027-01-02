@@ -72,6 +72,24 @@ describe('Garden identity UI', () => {
 		expect(fallback.props.style['--garden-identity-color']).toBe('#6B7280');
 	});
 
+	it.each([null, 'cover-id'])('keeps the cover summary textual and the preview after the controls for %s', thumbnailMediaId => {
+		const tree = GardenVisualIdentity({ fields: { thumbnailMediaId }, idPrefix: 'test' });
+		const cover = tree.props.children[1].props.children.at(-1);
+		const [summary, body] = cover.props.children;
+		expect(nodes(summary).filter(value => typeof value === 'string')).toEqual([
+			'Cover Photo', thumbnailMediaId ? 'Photo selected' : 'Choose photo',
+		]);
+		const [controls, preview] = body.props.children.props.children;
+		expect(controls.type).toBe(PhotoSelection);
+		expect(controls.props.mediaId).toBe(thumbnailMediaId);
+		if (thumbnailMediaId) {
+			expect(preview.props.children.type).toBe(PhotoThumbnail);
+			expect(preview.props.children.props).toMatchObject({ mediaId: thumbnailMediaId, alt: 'Selected photo' });
+		} else {
+			expect(preview).toBeFalsy();
+		}
+	});
+
 	it('remembers independent disclosures without storing selections', () => {
 		const storage = { getItem: () => null, setItem: vi.fn() };
 		vi.stubGlobal('localStorage', storage);
