@@ -77,8 +77,8 @@ function imageReadStatus(id, metadata, pair, collectionId, kind = 'photo') {
 	return 'available';
 }
 
-function thumbnail(id, metadata, pair, collectionId) {
-	const status = imageReadStatus(id, metadata, pair, collectionId);
+function thumbnail(id, metadata, pair, collectionId, kind) {
+	const status = imageReadStatus(id, metadata, pair, collectionId, kind);
 	if (status !== 'available') return { status };
 	if (pair.thumbBlob == null) return { status: 'missing' };
 	validateWebP(pair.thumbBlob, 'thumbBlob');
@@ -211,13 +211,27 @@ export function createMediaService(run, collectionId, now = () => new Date().toI
 	function getDisplay(id, kind) {
 		validateRecordId(id);
 		return run('read', async storage => {
-			const { metadata, pair } = await storage.readPhoto(id);
+			const { metadata, pair } = await storage.readPhoto(id, kind);
 			try {
 				if (imageReadStatus(id, metadata, pair, collectionId, kind) !== 'available' || pair.displayBlob == null) return null;
 				await verifyDisplay(metadata, pair);
 				return pair.displayBlob;
 			} catch {
 				return null;
+			}
+		});
+	}
+
+	function readThumbnail(id, kind, grid) {
+		validateRecordId(id);
+		return run('read', async storage => {
+			const { metadata, pair } = await storage.readPhoto(id, kind);
+			try {
+				const result = thumbnail(id, metadata, pair, collectionId, kind);
+				return grid ? result.blob ?? null : result;
+			} catch (error) {
+				if (grid) throw error;
+				return { status: 'invalid' };
 			}
 		});
 	}
@@ -274,24 +288,10 @@ export function createMediaService(run, collectionId, now = () => new Date().toI
 		},
 		getPhotoDisplay: id => getDisplay(id, 'photo'),
 		getMapDisplay: id => getDisplay(id, 'map'),
-		getGridThumbnail(id) {
-			validateRecordId(id);
-			return run('read', async storage => {
-				const { metadata, pair } = await storage.readPhoto(id);
-				return thumbnail(id, metadata, pair, collectionId).blob ?? null;
-			});
-		},
-		getThumbnail(id) {
-			validateRecordId(id);
-			return run('read', async storage => {
-				const { metadata, pair } = await storage.readPhoto(id);
-				try {
-					return thumbnail(id, metadata, pair, collectionId);
-				} catch {
-					return { status: 'invalid' };
-				}
-			});
-		},
+		getGridThumbnail: id => readThumbnail(id, 'photo', true),
+		getThumbnail: id => readThumbnail(id, 'photo', false),
+		getMapGridThumbnail: id => readThumbnail(id, 'map', true),
+		getMapThumbnail: id => readThumbnail(id, 'map', false),
 		importPhotos: (files, { onStart } = {}) => importBatch(files, undefined, onStart),
 		importCapture(photo, { onStart } = {}) {
 			return importBatch([{ ...photo, name: `Camera-${photo.capturedAt}.webp` }], prepareCapture, onStart);
@@ -362,8 +362,9 @@ export function createMediaService(run, collectionId, now = () => new Date().toI
 		},
 	};
 	if (import.meta.env.DEV && performanceEnabled) {
-		service.getThumbnail = trackRetrieval(service.getThumbnail);
-		service.getGridThumbnail = trackRetrieval(service.getGridThumbnail);
+		for (const method of ['getThumbnail', 'getGridThumbnail', 'getMapThumbnail', 'getMapGridThumbnail']) {
+			service[method] = trackRetrieval(service[method]);
+		}
 	}
 	return Object.freeze(service);
 }

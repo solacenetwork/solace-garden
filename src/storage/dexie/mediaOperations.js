@@ -172,10 +172,10 @@ export function mediaOperations({ gardenDatabase: garden, collectionId, media, d
 						return { id: row.id, name: row.name };
 					});
 				},
-				async readPhoto(id) {
+				async readPhoto(id, kind = 'photo') {
 					await checkOwnership();
 					const metadata = await photos.get(id);
-					const pair = metadata?.status === 'active' ? await pairs.get(id) : null;
+					const pair = metadata?.status === 'active' && metadata.kind === kind ? await pairs.get(id) : null;
 					await checkOwnership();
 					return { metadata, pair };
 				},

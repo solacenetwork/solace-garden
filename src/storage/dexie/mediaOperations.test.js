@@ -1258,3 +1258,53 @@ it('rolls back an unlink on failure and clears a template snapshot only on succe
 	await session.media.reclassify(id, 'photo');
 	expect((await templates.getById(template.id)).configuration.primaryMapId).toBeNull();
 });
+
+it.each(['photo', 'map'])('skips binary reads for wrong-kind, missing and deleted %s thumbnail requests', async kind => {
+	input.metadata.kind = kind;
+	await save();
+	const { getThumbnail, getGridThumbnail, getMapThumbnail, getMapGridThumbnail } = session.media;
+	const [detail, grid] = kind === 'map' ? [getThumbnail, getGridThumbnail] : [getMapThumbnail, getMapGridThumbnail];
+	const reads = vi.spyOn(IDBObjectStore.prototype, 'get');
+	expect(await detail(id)).toEqual({ status: 'missing' });
+	expect(await grid(id)).toBeNull();
+	expect(await getMapThumbnail(uuid())).toEqual({ status: 'missing' });
+	await garden.table('media').update(id, { status: 'deleted', deletedAt: timestamp });
+	if (kind === 'map') {
+		expect(await getMapThumbnail(id)).toEqual({ status: 'deleted' });
+		expect(await getMapGridThumbnail(id)).toBeNull();
+	}
+	expect(reads.mock.contexts.some(store => store.name === 'mediaData')).toBe(false);
+});
+
+it('reads stored map thumbnails without display bytes and leaves partial pairs untouched', async () => {
+	input.metadata.kind = 'map';
+	await save();
+	const data = images.table('mediaData');
+	const { getMapThumbnail, getMapGridThumbnail, getMapDisplay } = session.media;
+	const partial = await pair();
+	delete partial.displayBlob;
+	await data.put(partial);
+	const detail = await getMapThumbnail(id);
+	expect(detail.status).toBe('available');
+	expect(await detail.blob.text()).toBe('thumb');
+	expect(await (await getMapGridThumbnail(id)).text()).toBe('thumb');
+	expect(await getMapDisplay(id)).toBeNull();
+	expect(await pair()).toEqual(partial);
+	await data.put({ ...input.pair, thumbBlob: null });
+	expect(await getMapThumbnail(id)).toEqual({ status: 'missing' });
+	expect(await getMapGridThumbnail(id)).toBeNull();
+	expect(await (await getMapDisplay(id)).text()).toBe('display');
+	expect((await pair()).thumbBlob).toBeNull();
+	await data.delete(id);
+	expect(await getMapThumbnail(id)).toEqual({ status: 'missing' });
+	expect(await getMapGridThumbnail(id)).toBeNull();
+});
+
+it.each(['foreign collection', 'invalid WebP'])('rejects map thumbnails with %s', async fault => {
+	input.metadata.kind = 'map';
+	await save();
+	await images.table('mediaData').update(id, fault === 'foreign collection'
+		? { collectionId: uuid() } : { thumbBlob: new Blob(['bad']) });
+	expect(await session.media.getMapThumbnail(id)).toEqual({ status: 'invalid' });
+	await expect(session.media.getMapGridThumbnail(id)).rejects.toThrow();
+});
