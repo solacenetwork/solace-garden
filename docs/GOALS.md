@@ -103,7 +103,11 @@ Garden V1 consumes the bundled, read-only `public/assets/data/plants.json` refer
 
 ### 2.4 Garden Maps
 
-For V1, allow a gardener to attach and display an externally created **JPG or PNG** garden map (for example, a photograph of a paper sketch or a drawing made in GIMP). It is reference media only: Garden does not interpret shapes, recognize growing spaces, or link positions within the image to plant groups.
+**V1 · 8J4F — Garden Maps.** A Garden can have multiple reference maps. A map can show one vegetable bed, a set of containers or a larger growing space. A gardener can keep a spring planting plan and a fall plan for the same bed.
+
+The Garden Maps page explains what a map is, why to make one and how to create one. Show how to sketch a bed on graph paper, label rows and landmarks, photograph the sketch or draw it digitally. Optionally suggest using an external AI tool to clean up a sketch and checking the result against the actual bed.
+
+The gardener uploads the finished image (JPG or PNG) and associates it with a Garden. See [Garden Maps in Gallery](MEDIA_UI.md#garden-maps-8j4f) for browsing and open design questions. V1 displays the image as supplied. In-app drawing, AI generation, shape recognition and links between image positions and plant records are outside V1.
 
 A potential V2/V3 interactive editor would separately define reusable physical growing spaces and visually assign plants to them using simple labeled, colored rectangles/squares. These represent a garden plan **not to scale**. Measured-space calculations, collision rules, and enforced planting capacity are *not* part of that initial editor concept; see `PARKING_LOT.md`.
 
