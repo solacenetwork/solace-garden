@@ -1,4 +1,5 @@
 import { performanceEnabled } from '../dev/DevPerformanceFooter.jsx';
+import { MediaLibraryPicker } from './MediaLibraryPicker.jsx';
 import { CaptureDialog } from './CaptureDialog.jsx';
 import { traceCamera } from '../dev/camera/recorder.js';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -65,7 +66,8 @@ export function PhotoSelection({ id, mediaId, disabled, onSelect, onProcessing, 
 	const [processing, setProcessing] = useState(false);
 	const [error, setError] = useState('');
 	const pending = useRef(false);
-	const picker = useRef(null);
+	const [libraryOpen, setLibraryOpen] = useState(false);
+	const fallbackFile = useRef(null);
 	const camera = useRef(null);
 	const chooseButton = useRef(null);
 	const inApp = typeof navigator !== 'undefined' && typeof navigator.mediaDevices?.getUserMedia === 'function';
@@ -86,6 +88,19 @@ export function PhotoSelection({ id, mediaId, disabled, onSelect, onProcessing, 
 		onBeforeOpen?.();
 		if (__DIAGNOSTICS__) traceCamera(input === camera.current ? 'camera-open' : 'picker-open', { hasPhoto: Boolean(mediaId) });
 		input.click();
+	}
+
+	function openLibrary() {
+		if (blocked || libraryOpen) return;
+		onBeforeOpen?.();
+		setError('');
+		chooseButton.current?.focus({ preventScroll: true });
+		setLibraryOpen(true);
+	}
+
+	function confirmCover([id]) {
+		setLibraryOpen(false);
+		if (!blocked && id && id !== mediaId) onSelect(id);
 	}
 
 	function remove() {
@@ -140,21 +155,24 @@ export function PhotoSelection({ id, mediaId, disabled, onSelect, onProcessing, 
 
 	return (
 		<div class="form-field">
-			<input ref={picker} id={id} hidden type="file" accept="image/*" disabled={blocked} onChange={select}
+			<MediaLibraryPicker open={libraryOpen} multiple={false} initialMediaIds={mediaId ? [mediaId] : []}
+				title="Choose a cover" confirmLabel="Use photo"
+				onConfirm={confirmCover} onCancel={() => setLibraryOpen(false)} />
+			<input ref={fallbackFile} id={id} hidden type="file" accept="image/*" disabled={blocked} onChange={select}
 				onCancel={__DIAGNOSTICS__ ? () => traceCamera('picker-cancel') : undefined} />
 			{supportsCapture && (
 				<input ref={camera} id={`${id}-camera`} hidden type="file" accept="image/*" capture="environment"
 					disabled={blocked} onChange={select} onCancel={__DIAGNOSTICS__ ? () => traceCamera('camera-cancel') : undefined} />
 			)}
 			<div class="d-grid sm:d-flex flex-wrap gap-2">
-				<button ref={chooseButton} class="btn-outline" type="button" disabled={blocked} onClick={() => open(picker.current)}>
+				<button ref={chooseButton} class="btn-outline" type="button" disabled={blocked} onClick={openLibrary}>
 					<i class={mediaId ? 'bi bi-arrow-repeat' : 'bi bi-image'} aria-hidden="true"></i>
 					{mediaId ? 'Replace Photo' : 'Choose Photo'}
 				</button>
 				{inApp ? <CaptureDialog disabled={blocked} onBeforeOpen={onBeforeOpen}
 					onUse={photo => importPhoto(photo, 'capture')}
 					onNative={supportsCapture ? () => open(camera.current) : undefined}
-					onFile={() => open(picker.current)} /> : supportsCapture && (
+					onFile={() => open(fallbackFile.current)} /> : supportsCapture && (
 					<button class="btn-outline" type="button" disabled={blocked} onClick={() => open(camera.current)}>
 						<i class="bi bi-camera" aria-hidden="true"></i> Take Photo
 					</button>

@@ -255,7 +255,7 @@ export function GardenVisualIdentity({
 				</details>
 				<details class="accordion-item" open={preference.image} onToggle={(event) => toggle('image', event.currentTarget.open)}>
 					<summary class="accordion-header">
-						<span class="garden-create__accordion-title">Garden Image</span>
+						<span class="garden-create__accordion-title">Cover Photo</span>
 						<span class="garden-create__accordion-preview">
 							{fields.thumbnailMediaId
 								? <PhotoThumbnail mediaId={fields.thumbnailMediaId} {...(__DIAGNOSTICS__ && { diagnose: true })} alt="Selected photo" className="garden-image-preview" />

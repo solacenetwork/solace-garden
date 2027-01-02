@@ -49,7 +49,7 @@ export function createQuickStartSubmitter({
 			});
 		} catch (error) {
 			if (error?.field === 'thumbnailMediaId') {
-				onSaveError('The Garden Image is unavailable. Replace or remove it before creating the Garden.');
+				onSaveError('The cover photo is unavailable. Replace or remove it before creating the Garden.');
 			} else if (['name', 'subtitle', 'icon', 'color', 'status'].includes(error?.field)) {
 				const messages = {
 					name: 'Enter a Garden name.',

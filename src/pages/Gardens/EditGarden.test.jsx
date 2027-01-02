@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+vi.mock('../../components/MediaLibraryPicker.jsx', () => ({ MediaLibraryPicker: () => null }));
 vi.mock('bootstrap/js/dist/dialog.js', () => ({ default: class Dialog {} }));
 
 import { CharacterCounter } from '../../components/CharacterCounter.jsx';

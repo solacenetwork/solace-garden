@@ -588,7 +588,7 @@ Vitest covers container limits, batch accounting, cancellation, quota errors and
 
 ## 8J2D.2.7 camera acceptance
 
-**Complete — December 26, 2026.** CAP-01 through CAP-08 accepted for the [Garden Image camera](MANUAL_ACCEPTANCE.md#8j2d27-production-garden-image-camera). CAP-01–03 established prototype feasibility. CAP-04–08 exercised production build `0.0.4-alpha+20261224-174112-e7dda366`.
+**Complete — December 26, 2026.** CAP-01 through CAP-08 accepted for the [Cover Photo camera](MANUAL_ACCEPTANCE.md#8j2d27-production-cover-photo-camera). CAP-01–03 established prototype feasibility. CAP-04–08 exercised production build `0.0.4-alpha+20261224-174112-e7dda366`.
 
 - Galaxy S22 in Vivaldi — direct replacement and subtitle save, retake, cancellation, draft recovery, permission denial and retry, and file selection passed.
 - Native camera limitation on the S22 — one of three external camera attempts returned a photo. On the other two, Garden restarted before receiving the file. Both drafts recovered the edits made before launch. Prefer in-app capture. Choose Photo remains available when permission is blocked.

@@ -37,7 +37,7 @@ Use a large centered Dialog and `md-down:dialog-fullscreen` on mobile. Open on *
 - Multiple selection adds successful imports to pending choices. Single selection picks the sole new import automatically. With several new photos, retain the previous choice until the user selects one. Verified duplicates do not change selection automatically.
 - Cancelling an import stops remaining work at a safe boundary. Closing the picker also requests cancellation of its own running batch. Completed imports remain in the library. Only explicit confirmation returns IDs.
 
-**Future integrations.**
+**Integration guidance.**
 
 - In Garden creation and Details editing, choose or replace a single cover. Removing it restores the placeholder. For Garden photos, support multiple selection, a thumbnail strip and **View All** filtered to that Garden. Unlinking leaves the library photo intact.
 - A verified duplicate can be selected using its existing ID. Cancelling an editor discards pending link changes. Completed imports remain in the library. Keep permanent deletion in Media Manager.
@@ -114,15 +114,17 @@ These cropped examples illustrate layout and interaction. Use SOLACE terminology
 <img src="references/8j/storage.webp" width="340" alt="Usage bar, category sizes and a thumbnail strip with a review action">
 
 
-## Garden Image (8J2D.2)
+## Cover Photo (8J4E)
 
-Use **Choose Photo** or **Take Photo** where capture is supported. With a selection, **Replace Photo** and **Take Photo** both replace it directly. Cancelling the native picker keeps the current selection. **Remove Photo** clears the reference and returns focus to **Choose Photo**. File and native camera selections import immediately. All imports reuse a verified duplicate when available. Processing disables submission. An unsuccessful replacement keeps the previous selection. The Garden Image summary previews the thumbnail or identifies a deleted or unavailable photo. Hub cards fall back to the section illustration.
+Quick Start, Guided Wizard, Advanced Form, template creation, resumed drafts and Edit Garden share the **Cover Photo** accordion. **Choose Photo** opens **Choose a cover** in single-selection mode. **Replace Photo** preselects the current cover. Browse the library or use Upload for files, bulk import or camera capture. Only **Use photo** applies the selected UUID. Dismissing the picker preserves the prior cover and leaves completed imports in Gallery. Selecting an existing photo never imports another copy.
+
+**Remove Photo** clears the reference and returns focus to **Choose Photo**. The summary previews the thumbnail or identifies a deleted or unavailable photo. Hub cards fall back to the section illustration. The direct **Take Photo** shortcut applies a successful import or verified duplicate without opening the library. Processing a direct capture disables submission. An unsuccessful replacement keeps the previous selection.
 
 In creation and editing, **Take Photo** requests an in-app preview when supported. **Capture Photo** stops the camera and prepares a temporary review. **Retake** discards the review and requests a fresh stream. Only **Use Photo** imports it. Cancel or backgrounding discards the attempt. The centered preview fits the whole frame within 800 px and uses side controls on short landscape screens.
 
-When in-app capture is unavailable, **Take Photo** opens native capture if supported. If a request or capture fails, offer **Retry**, **Use Device Camera** where supported and **Choose Photo**. File selection remains available on the form.
+When in-app capture is unavailable, **Take Photo** opens native capture if supported. If a request or capture fails, offer **Retry**, **Use Device Camera** where supported and **Choose Photo**. The camera error dialog retains its native file chooser.
 
-Only the nullable `thumbnailMediaId` belongs to the creation draft or pending Edit Garden form. **Save Changes** applies all edits together. **Cancel** drops pending edits. Creating a Garden with a cover or saving a new cover automatically associates that Gallery photo with the Garden. Drafts and cancelled edits create no links. Replacing or removing a cover keeps all previously associated photos in the Garden and Gallery. Associating other photos leaves the cover unchanged. Garden Layout and choosing a cover from Gallery remain separate work.
+Only the nullable `thumbnailMediaId` belongs to the creation draft or pending Edit Garden form. **Save Changes** applies all edits together. **Cancel** drops pending edits. Creating a Garden with a cover or saving a new cover automatically associates that Gallery photo with the Garden. Drafts and cancelled edits create no links. Replacing or removing a cover keeps all previously associated photos in the Garden and Gallery. Associating other photos leaves the cover unchanged. Garden Layout remains separate.
 
 ## Garden Details photos (8J4D.1)
 

@@ -1,4 +1,5 @@
 vi.mock('./GardenPhotos.jsx', () => ({ GardenPhotos: () => null }));
+vi.mock('../../components/MediaLibraryPicker.jsx', () => ({ MediaLibraryPicker: () => null }));
 import Dexie from 'dexie';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

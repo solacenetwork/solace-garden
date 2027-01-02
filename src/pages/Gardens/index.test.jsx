@@ -1,4 +1,5 @@
 vi.mock('./GardenPhotos.jsx', () => ({ GardenPhotos: () => null }));
+vi.mock('../../components/MediaLibraryPicker.jsx', () => ({ MediaLibraryPicker: () => null }));
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('bootstrap/js/dist/dialog.js', () => ({ default: class Dialog {} }));

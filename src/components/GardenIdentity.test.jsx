@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+vi.mock('./MediaLibraryPicker.jsx', () => ({ MediaLibraryPicker: () => null }));
 vi.mock('bootstrap/js/dist/dialog.js', () => ({ default: class Dialog {} }));
 
 const harness = vi.hoisted(() => ({ slots: [], index: 0, pending: [] }));
@@ -26,6 +27,7 @@ vi.mock('preact/hooks', () => ({
 }));
 
 import { cameraRecorder } from '../dev/camera/recorder.js';
+import { MediaLibraryPicker } from './MediaLibraryPicker.jsx';
 import { CaptureDialog } from './CaptureDialog.jsx';
 import { PhotoSelection, PhotoThumbnail } from './PhotoSelection.jsx';
 import { GardenIdentityBadge } from './GardenIdentity.jsx';
@@ -47,7 +49,7 @@ function nodes(node) {
 	if (node === null || node === undefined || typeof node === 'boolean') return [];
 	if (Array.isArray(node)) return node.flatMap(nodes);
 	if (typeof node !== 'object') return [node];
-	if (node.type === CaptureDialog) return [node];
+	if (node.type === CaptureDialog || node.type === MediaLibraryPicker) return [node];
 	if (typeof node.type === 'function') return nodes(node.type(node.props));
 	return [node, ...nodes(node.props.children)];
 }
@@ -126,7 +128,37 @@ describe('Garden identity UI', () => {
 		}
 	});
 
+	it.each([null, 'old'])('stages only a confirmed library cover with initial ID %s', mediaId => {
+		const onSelect = vi.fn();
+		const onBeforeOpen = vi.fn();
+		function render() {
+			harness.index = 0;
+			const all = nodes(PhotoSelection({ mediaId, onSelect, onBeforeOpen }));
+			return {
+				trigger: all.find(node => node.type === 'button' && nodes(node).includes(mediaId ? 'Replace Photo' : 'Choose Photo')),
+				picker: all.find(node => node.type === MediaLibraryPicker).props,
+			};
+		}
+		const { trigger, picker } = render();
+		expect(picker.open).toBe(false);
+		trigger.props.onClick();
+		expect(onBeforeOpen).toHaveBeenCalledOnce();
+		expect(render().picker).toMatchObject({
+			open: true, multiple: false, title: 'Choose a cover', confirmLabel: 'Use photo',
+			initialMediaIds: mediaId ? [mediaId] : [],
+		});
+		render().picker.onCancel();
+		expect(render().picker.open).toBe(false);
+		expect(onSelect).not.toHaveBeenCalled();
+		render().trigger.props.onClick();
+		render().picker.onConfirm(['existing']);
+		expect(render().picker.open).toBe(false);
+		expect(onSelect.mock.calls).toEqual([['existing']]);
+		expect(media.importPhotos).not.toHaveBeenCalled();
+	});
+
 	it.each(['file', 'camera'])('replaces directly from the %s and keeps the selection on cancel or failure', async (source) => {
+		vi.stubGlobal('navigator', source === 'file' ? { mediaDevices: { getUserMedia: vi.fn() } } : {});
 		vi.stubGlobal('HTMLInputElement', class { get capture() { return ''; } });
 		try {
 			const onSelect = vi.fn();
@@ -138,7 +170,7 @@ describe('Garden identity UI', () => {
 			const button = (all, name) => all.find(node => node.type === 'button' && nodes(node).some(value => typeof value === 'string' && value.trim() === name));
 			const empty = render(null);
 			expect(button(empty, 'Choose Photo')).toBeDefined();
-			expect(button(empty, 'Take Photo')).toBeDefined();
+			if (source === 'camera') expect(button(empty, 'Take Photo')).toBeDefined();
 			expect(button(empty, 'Remove Photo')).toBeUndefined();
 			const all = render('old');
 			const inputs = all.filter(node => node.type === 'input');
@@ -150,9 +182,9 @@ describe('Garden identity UI', () => {
 			const [picker, camera] = inputs;
 			expect(camera.props.capture).toBe('environment');
 			const target = source === 'camera' ? camera : picker;
-			const action = button(all, source === 'camera' ? 'Take Photo' : 'Replace Photo');
-			expect(action.props.type).toBe('button');
-			action.props.onClick();
+			const launch = source === 'camera' ? button(all, 'Take Photo').props.onClick
+				: all.find(node => node.type === CaptureDialog).props.onFile;
+			launch();
 			expect(target.ref.current.click).toHaveBeenCalledOnce();
 			expect(onBeforeOpen).toHaveBeenCalledBefore(target.ref.current.click);
 			expect(target.ref.current.value).toBe('');
@@ -164,7 +196,7 @@ describe('Garden identity UI', () => {
 			await select();
 			expect(onSelect).not.toHaveBeenCalled();
 			media.importPhotos.mockResolvedValueOnce({ items: [{ status: 'imported', id: 'new' }] });
-			action.props.onClick();
+			launch();
 			const pending = select();
 			expect(render('old').filter(node => ['button', 'input'].includes(node.type)).every(node => node.props.disabled)).toBe(true);
 			await pending;

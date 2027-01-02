@@ -212,7 +212,7 @@ Close receives initial focus by default. To target a different control, give it 
 In editors such as Edit Garden, show which values differ from the saved record. Compare each field with its saved value, including when reopening pending edits. Clear the indicator when the gardener restores the original value or successfully saves the record. Saving a local draft leaves the indicator in place.
 
 - Consider a blue outline, subtle tint and pencil icon with an accessible “Modified” label. Keep text readable, preserve keyboard focus and give validation errors visual priority. Never rely on color alone.
-- Mark the Icon, Ring Color and Garden Image accordion headers independently so changes remain visible when collapsed. Replacing or removing the saved photograph counts as a change.
+- Mark the Icon, Ring Color and Cover Photo accordion headers independently so changes remain visible when collapsed. Replacing or removing the saved photograph counts as a change.
 - Pair the field indicators with a page-level “Unsaved changes” message. Where draft recovery exists, distinguish local draft saves, recovered edits and autosave failures from a successful Save Changes action.
 
 Revisit floating labels separately during 8T.
@@ -339,7 +339,7 @@ See the [Media and Data Storage workflow](MEDIA_UI.md) for the 8J application of
 
 ## Garden visual identity and Draft card conventions (implemented and accepted)
 
-- Place the shared **Visual Identity (optional)** section immediately after Garden name and Subtitle in Quick Start, Guided Wizard, Advanced Form, their template-based paths and Edit Garden. Keep a compact live badge visible above independent Bootstrap 6 Icon, Ring Color and Garden Image accordions. All three start closed, can open together, summarize the selection when collapsed and reset independently. Ring Color changes only the circular border. Garden Image changes only the card photograph. Preserve the badge and use the section illustration when no photo is available.
+- Place the shared **Visual Identity (optional)** section immediately after Garden name and Subtitle in Quick Start, Guided Wizard, Advanced Form, their template-based paths and Edit Garden. Keep a compact live badge visible above independent Bootstrap 6 Icon, Ring Color and Cover Photo accordions. All three start closed, can open together, summarize the selection when collapsed and reset independently. Ring Color changes only the circular border. Cover Photo changes only the card photograph. Preserve the badge and use the section illustration when no photo is available.
 - Keep accordion chevrons on the right in the same row as the title. Let the selection summary wrap within that row. Use two Ring Color columns on phones where space permits and one in narrower containers.
 - Creation uses draft autosave. Edit Garden offers **Custom Icon** to reveal validated Bootstrap icon-name entry. Keep the preview live and the validation message visible in the summary if the field is hidden.
 - Edit Garden uses one **Save Changes** action for all fields, including identity. Retain every entry on failure. Explicit **Cancel** discards all pending edits and returns to Garden details.

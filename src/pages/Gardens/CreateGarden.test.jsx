@@ -1,4 +1,5 @@
 import Dexie from 'dexie';
+vi.mock('../../components/MediaLibraryPicker.jsx', () => ({ MediaLibraryPicker: () => null }));
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('bootstrap/js/dist/dialog.js', () => ({ default: class Dialog {} }));
@@ -228,7 +229,7 @@ describe('Quick Start Garden creation', () => {
 		})).toEqual([
 			'Icon Choose icon',
 			'Ring Color Choose color',
-			'Garden Image Choose image',
+			'Cover Photo Choose image',
 		]);
 		expect(identitySections.every((section) => nodes(section).some(
 			({ props }) => props.class === 'accordion-icon bi bi-chevron-down' && props['aria-hidden'] === 'true'

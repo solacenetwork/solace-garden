@@ -186,7 +186,7 @@ Start CP-05. G IDs: GE-005, GE-006, GE-007, GE-008, RB-007, PL-001, RB-026, RB-0
 
 1. GE-005 directly Archived, lock forced, read-only. GE-006 Planned, custom #527C82, leave/reload draft then resume and finalize; saved custom icon invalid name blocked, valid bi-leaf-fill normalization, save/reload then restore brightness-high-fill. Verify non-curated sunrise against installed catalog if available (not required retained value); otherwise log not exercised. GE-007 exception: Advanced create Completed open, saved Edit exact embedded Notes, Archive confirm, read-only; optionally unarchive → Completed open, notes survive, rearchive. GE-008 direct Completed open; RB-007 direct Completed locked, unlock then Lock with blank Notes; restore.
 2. PL-001 Advanced reversed dates per G then correct, required name validation, Planned. RB-026 directly Completed locked; save TP-005 from detail. RB-052 Active with Save as Template, cancel/blank name then confirm TP-006; verify duplicate display names with distinct suggested names and IDs. OR-005 directly Archived, save TP-003. GE-002 Completed locked, save TP-007. CT-014 Active with blank subtitle/description/default identity, save TP-008. Locked/archived Template eligibility verified by actual UI; if unavailable, use supported unlock/unarchive then restore, record deviation.
-3. At Planned count 6 and appropriate Current/Previous crossings, run POP. Compare Template snapshot values to S, particularly TP-005/006; source identity and Notes excluded. Check Garden Image starts empty and Template snapshots exclude Media references.
+3. At Planned count 6 and appropriate Current/Previous crossings, run POP. Compare Template snapshot values to S, particularly TP-005/006; source identity and Notes excluded. Check Cover Photo starts empty and Template snapshots exclude Media references.
 
 Checkpoint CP-06: 29 saved (9/6/14; Home Current 15), 8 Templates TP-001–008, 6 embedded Notes, 3 Locations, no retained drafts.
 
@@ -311,10 +311,10 @@ Use the following as scenario-planning inputs, not approved new fields or a requ
 
 Review the relevant subset when each milestone is scoped, then prescribe exact new inputs and update the fixture only after the corresponding contract exists. Do not rebuild the entire dataset or rerun unrelated device checks for every feature.
 
-## 8J2D.2 Garden Image browser acceptance
+## 8J4E Cover Photo browser acceptance
 
-- In Quick Start, Wizard, Advanced and template-based creation, open all three identity panels, select a photo, wait for draft save, reload and resume. Verify independent disclosure preferences, badge, draft card and saved Hub card. Check a phone camera and desktop selection, cancellation, keyboard navigation and narrow widths.
-- Try an unsupported file and a failed replacement. Check feedback and the prior preview. Reimport the same photo and confirm verified ID reuse. Test offline after the application is cached.
+- In Quick Start, Wizard, Advanced and template-based creation, open Cover Photo → Choose Photo. In Choose a cover, select an existing photo and confirm with Use photo, wait for draft save, reload and resume. Verify independent disclosure preferences, badge, draft card and saved Hub card. Check a phone camera and desktop selection, cancellation, keyboard navigation and narrow widths.
+- Check Replace Photo preselects the current cover. Upload several photos, select another, then press Escape. Check focus returns to Replace Photo, the cover stays unchanged and the imports remain in Gallery. Try an unsupported file and a failed replacement. Check feedback and the prior preview. Reimport the same photo and confirm verified ID reuse. Test offline after the application is cached.
 - Edit the photo and details together. Confirm Cancel leaves the saved Garden unchanged and the import available. Save a replacement, then remove and save. Verify the section illustration returns and both photos remain. Check locked and archived Gardens, deleted metadata and missing photo binaries.
 
 ## 8J2D.2.1 Garden Details
@@ -323,7 +323,7 @@ Check a landscape and a portrait photo on desktop and phone. Verify the image fi
 
 ## 8J2D.2.2 Photo selection
 
-Check that only buttons appear, without native filename text. Use keyboard activation and verify phone stacking and desktop wrapping. On a capture-capable phone, use Take Photo twice without removing the first photo, then replace from the file picker and switch back to the camera. Check the thumbnail after each import. Cancel each method and try a broken file with a photo already selected. Confirm the prior photo remains. Remove Photo should restore Choose Photo and keyboard focus. Verify draft recovery, Edit Garden Cancel, retained library photos and disabled controls on locked Gardens.
+Check that only buttons appear, without native filename text. Use keyboard activation and verify phone stacking and desktop wrapping. On a capture-capable phone, use Take Photo twice without removing the first photo, then replace through Upload and Use photo and switch back to the camera. Check the thumbnail after each import. Cancel each method and try a broken file with a photo already selected. Confirm the prior photo remains. Remove Photo should restore Choose Photo and keyboard focus. Verify draft recovery, Edit Garden Cancel, retained library photos and disabled controls on locked Gardens.
 
 ## 8J2D.2.8 Build selection and developer tools
 
@@ -356,11 +356,11 @@ Use one Vivaldi tab on the Galaxy S22 over HTTPS. No DevTools required.
 4. Reopen and test **Cancel**, header Close, Android Back and navigating away while live. Check camera release each time. Reopen the route and confirm no photo persists after leaving.
 5. Tap **Stop & View Log**. Compare capture-live, capture-stopped (closed=true), capture-frame and capture-ready with visibility, pagehide and startup events. Report any unexpected app switch, restart, interruption or lingering camera use. Export JSON with browser version and observations, then clear the log.
 
-## 8J2D.2.7 Production Garden Image camera
+## 8J2D.2.7 Production Cover Photo camera
 
 Use the HTTPS production build on the Galaxy S22 in Vivaldi and in the installed app. Repeat on other supported phones and a desktop webcam. Record device, browser, build and mode. Use disposable Gardens and compare library counts before and after each test.
 
-1. In Quick Start, Wizard, Advanced and template creation, change another field and open Garden Image. Confirm permission is requested only on **Take Photo**. Allow it and verify the preferred rear camera where available. Check portrait and landscape, including rotation while live. On desktop check centering and the 800 px limit.
+1. In Quick Start, Wizard, Advanced and template creation, change another field and open Cover Photo. Confirm permission is requested only on **Take Photo**. Allow it and verify the preferred rear camera where available. Check portrait and landscape, including rotation while live. On desktop check centering and the 800 px limit.
 2. Frame text and all four corners of an object. **Capture Photo** should clear the camera indicator after any system delay and show processing followed by the full upright frame. Check proportions, reachable controls without scrolling, keyboard focus, screen reader feedback and absence of diagnostics. **Retake** and **Cancel** must leave library counts and the prior selection unchanged.
 3. **Use Photo** once. Confirm one import, thumbnail and autosave. Reload and resume the draft with the other field intact. Replace directly with another capture. Check the retained first photo. Repeat offline after caching the app.
 4. In Edit Garden, replace a saved image with other edits pending. Check draft recovery, **Cancel** restoring the saved Garden with imports retained, then **Save Changes** updating the Hub and detail. Confirm a duplicate file reuses its ID. Check locked and read-only Gardens cannot launch capture or change the selection.
