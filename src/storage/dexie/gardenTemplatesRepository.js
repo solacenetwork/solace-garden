@@ -62,8 +62,11 @@ export function createGardenTemplatesRepository(database, {
 						);
 					}
 					validateGardenRecord(garden);
-					if (garden.layoutMediaId !== null && !await database.table('media').get(garden.layoutMediaId)) {
-						throw templateError('MISSING_MEDIA_REFERENCE', 'Layout photo metadata is missing.', 'configuration.layoutMediaId');
+					if (garden.primaryMapId !== null) {
+						const map = await database.table('media').get(garden.primaryMapId);
+						if (map?.kind !== 'map' || map.status !== 'active') {
+							throw templateError('INVALID_PRIMARY_MAP', 'Primary map is unavailable.', 'configuration.primaryMapId');
+						}
 					}
 					if (!await locations.get(garden.locationId)) {
 						throw templateError(
@@ -82,7 +85,7 @@ export function createGardenTemplatesRepository(database, {
 							description: garden.description,
 							locationId: garden.locationId,
 							typeIds: [...garden.typeIds],
-							layoutMediaId: garden.layoutMediaId,
+							primaryMapId: garden.primaryMapId,
 						}, catalog),
 						createdAt: request.createdAt,
 						updatedAt: request.updatedAt,

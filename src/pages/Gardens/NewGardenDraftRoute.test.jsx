@@ -9,7 +9,7 @@ const TEMPLATE_CONFIGURATION = {
 	description: 'Copied details',
 	locationId: 'default-location',
 	typeIds: ['container'],
-	layoutMediaId: null,
+	primaryMapId: null,
 };
 
 const harness = vi.hoisted(() => ({

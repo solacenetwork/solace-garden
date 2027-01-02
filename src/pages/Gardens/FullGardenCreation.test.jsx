@@ -23,7 +23,7 @@ const template = {
 	name: 'Favorite',
 	configuration: {
 		name: 'Template Garden', description: null, locationId: DEFAULT_LOCATION_ID,
-		typeIds: ['indoor'], layoutMediaId: 'ignored-layout',
+		typeIds: ['indoor'], primaryMapId: 'ignored-layout',
 	},
 };
 

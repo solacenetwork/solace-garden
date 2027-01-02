@@ -26,7 +26,7 @@ function newGardenRecord(input, timestamp, creationPolicy = GARDEN_CREATION_POLI
 		icon: null, color: null, thumbnailMediaId: null,
 		...normalizeGardenFields({ name: input.name, locationId: input.locationId, ...input }),
 		status, isClosed,
-		layoutMediaId: null,
+		primaryMapId: null,
 		createdAt: timestamp, updatedAt: timestamp,
 	};
 	validateGardenDateOrder(record);
@@ -65,6 +65,13 @@ export function createGardensService(repository, {
 		associatePhotos(gardenIds, mediaIds) {
 			return repository.associatePhotos(gardenIds, mediaIds, now());
 		},
+		associateMaps(gardenIds, mediaIds) {
+			return repository.associateMaps(gardenIds, mediaIds, now());
+		},
+		listMapAssociations(gardenIds) { return repository.listMapAssociations(gardenIds); },
+		listMapGardenAssociations(mediaIds) { return repository.listMapGardenAssociations(mediaIds); },
+		setPrimaryMap(id, mediaId) { return repository.setPrimaryMap(id, mediaId, now()); },
+		removeMapAssociation(id, mediaId) { return repository.removeMapAssociation(id, mediaId, now()); },
 		listPhotoAssociations(gardenIds) { return repository.listPhotoAssociations(gardenIds); },
 		listGardenAssociations(mediaIds) { return repository.listGardenAssociations(mediaIds); },
 		list() { return repository.list(); },

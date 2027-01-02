@@ -1158,3 +1158,103 @@ it('requires ownership, valid display hashes and active metadata even for indepe
 	await images.table('mediaData').put(input.pair);
 	expect(await session.media.getPhotoDisplay(id)).toBeNull();
 });
+
+it('keeps shared maps separate from photos and changes only explicit primary designations', async () => {
+	const gardens = gardenService();
+	const a = await gardens.create(gardenFields);
+	const b = await gardens.create(gardenFields);
+	input.metadata.kind = 'map';
+	await save();
+	const second = await prepared();
+	second.metadata.kind = 'map';
+	await session.media.savePrepared(second);
+	const other = second.metadata.id;
+	expect(await session.media.listMapEntries()).toHaveLength(2);
+	expect(await (await session.media.getMapDisplay(id)).text()).toBe('display');
+	expect((await session.media.photoUsage([id])).usedBytes).toBe(0);
+	expect(await session.media.listPhotoEntries([id])).toEqual([]);
+	expect(await session.media.getPhotoDisplay(id)).toBeNull();
+	await expect(gardens.associatePhotos([a.id], [id])).rejects.toMatchObject({ code: 'MEDIA_KIND_MISMATCH' });
+	await expect(gardens.update(a.id, { thumbnailMediaId: id })).rejects.toMatchObject({ code: 'MEDIA_KIND_MISMATCH' });
+	await expect(gardens.setPrimaryMap(a.id, id)).rejects.toMatchObject({ code: 'INVALID_PRIMARY_MAP' });
+	await gardens.associateMaps([a.id, b.id], [id, other]);
+	expect(await gardens.getById(a.id)).toEqual(a);
+	expect(await gardens.listPhotoAssociations([a.id])).toEqual([]);
+	expect(await gardens.listGardenAssociations([id])).toEqual([]);
+	const before = await links();
+	await gardens.setPrimaryMap(a.id, id);
+	await gardens.setPrimaryMap(b.id, id);
+	await gardens.setPrimaryMap(a.id, other);
+	await gardens.setPrimaryMap(a.id, null);
+	expect(await links()).toEqual(before);
+	await gardens.setPrimaryMap(a.id, id);
+	await gardens.removeMapAssociation(a.id, id);
+	expect((await gardens.getById(a.id)).primaryMapId).toBeNull();
+	expect((await gardens.getById(b.id)).primaryMapId).toBe(id);
+	expect(await gardens.listMapAssociations([a.id])).toMatchObject([{ mediaId: other }]);
+	expect(await gardens.listMapGardenAssociations([id])).toMatchObject([{ gardenId: b.id }]);
+});
+
+it('rechecks cover, primary and lifecycle blockers and preserves the linked image in both directions', async () => {
+	await save();
+	const gardens = gardenService();
+	const a = await gardens.create({ ...gardenFields, subtitle: 'North', thumbnailMediaId: id });
+	const b = await gardens.create({ ...gardenFields, subtitle: 'South' });
+	await gardens.associatePhotos([b.id], [id]);
+	const before = await links();
+	expect(await session.media.reclassify(id, 'map')).toMatchObject({ allowed: false,
+		blockers: [{ name: a.name, subtitle: 'North', reasons: ['replace-cover'] }] });
+	await gardens.update(a.id, { thumbnailMediaId: null });
+	expect((await session.media.checkReclassification(id, 'map')).allowed).toBe(true);
+	await session.repositories.gardens.close(b.id, {}, { status: b.status, isClosed: false }, timestamp);
+	expect(await session.media.reclassify(id, 'map')).toMatchObject({ allowed: false,
+		blockers: [{ id: b.id, subtitle: 'South', reasons: ['unlock'] }] });
+	await session.repositories.gardens.reopen(b.id, { status: b.status, isClosed: true }, timestamp);
+	expect((await session.media.reclassify(id, 'map')).allowed).toBe(true);
+	await gardens.setPrimaryMap(a.id, id);
+	expect(await session.media.reclassify(id, 'photo')).toMatchObject({ allowed: false,
+		blockers: [{ id: a.id, reasons: ['replace-primary-map'] }] });
+	await gardens.setPrimaryMap(a.id, null);
+	expect((await session.media.reclassify(id, 'photo')).allowed).toBe(true);
+	expect(await photo()).toEqual({ ...input.metadata, updatedAt: expect.any(String) });
+	expect(await links()).toEqual(before);
+	expect(await (await pair()).displayBlob.text()).toBe('display');
+	await session.repositories.gardens.archive(a.id, { status: a.status, isClosed: false }, timestamp);
+	expect(await session.media.reclassify(id, 'map')).toMatchObject({ allowed: false,
+		blockers: [{ id: a.id, reasons: ['unarchive'] }] });
+});
+
+it('reports cross-kind imports without returning a selectable photo or writing another pair', async () => {
+	const file = importer(async () => ({ quota: 100000000, usage: 0 }));
+	const result = await session.media.importMaps([file]);
+	const existingId = result.items[0].id;
+	expect(await session.media.importPhotos([file])).toMatchObject({ failed: 1, imported: 0,
+		items: [{ reason: 'cross-kind-duplicate', existingId, existingKind: 'map' }] });
+	expect(await images.table('mediaData').count()).toBe(1);
+	expect(await session.media.listMapEntries()).toHaveLength(1);
+	await session.media.reclassify(existingId, 'photo');
+	expect((await session.media.importMaps([file])).items[0]).toMatchObject({ reason: 'cross-kind-duplicate', existingKind: 'photo' });
+});
+
+it('rolls back an unlink on failure and clears a template snapshot only on successful conversion', async () => {
+	const gardens = gardenService();
+	input.metadata.kind = 'map';
+	await save();
+	const row = await gardens.create(gardenFields);
+	await gardens.associateMaps([row.id], [id]);
+	await gardens.setPrimaryMap(row.id, id);
+	const templates = session.repositories.gardenTemplates;
+	const template = await templates.createFromGarden({
+		name: 'North', gardenId: row.id, createdAt: timestamp, updatedAt: timestamp,
+	});
+	expect(template.configuration.primaryMapId).toBe(id);
+	const failure = failWrite('gardens', 'put');
+	await expect(gardens.removeMapAssociation(row.id, id)).rejects.toThrow();
+	failure.mockRestore();
+	expect(await links()).toHaveLength(1);
+	expect((await gardens.getById(row.id)).primaryMapId).toBe(id);
+	await gardens.removeMapAssociation(row.id, id);
+	expect((await templates.getById(template.id)).configuration.primaryMapId).toBe(id);
+	await session.media.reclassify(id, 'photo');
+	expect((await templates.getById(template.id)).configuration.primaryMapId).toBeNull();
+});

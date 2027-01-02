@@ -8,7 +8,7 @@ export const GARDEN_EDITABLE_FIELDS = Object.freeze([
 	'name', 'subtitle', 'description', 'locationId', 'typeIds', 'startDate', 'endDate', 'notes',
 	'icon', 'color', 'thumbnailMediaId',
 ]);
-const RECORD_FIELDS = [...GARDEN_EDITABLE_FIELDS, 'layoutMediaId',
+const RECORD_FIELDS = [...GARDEN_EDITABLE_FIELDS, 'primaryMapId',
 	'id', 'status', 'isClosed', 'createdAt', 'updatedAt'];
 export const GARDEN_STATUSES = Object.freeze(['planned', 'active', 'completed', 'archived']);
 export const GARDEN_CREATION_POLICIES = Object.freeze({
@@ -135,7 +135,7 @@ export function validateGardenRecord(record) {
 	}
 	validateGardenDateOrder(record);
 	validateGardenLifecycle({ status: record.status, isClosed: record.isClosed });
-	if (record.layoutMediaId !== null) validateRecordId(record.layoutMediaId, 'layoutMediaId');
+	if (record.primaryMapId !== null) validateRecordId(record.primaryMapId, 'primaryMapId');
 	validateUtcTimestamp(record.createdAt, 'createdAt');
 	validateUtcTimestamp(record.updatedAt, 'updatedAt');
 }

@@ -534,7 +534,7 @@ describe('Recoverable Garden drafts', () => {
 			name: 'Kitchen Garden', subtitle: 'South', locationId: DEFAULT_LOCATION_ID,
 			typeIds: ['indoor', 'container'], status: 'planned', isClosed: false,
 			startDate: null, endDate: null, notes: null, icon: null, color: null,
-			thumbnailMediaId: null, layoutMediaId: null,
+			thumbnailMediaId: null, primaryMapId: null,
 		});
 		expect(garden.id).not.toBe(FIRST_DRAFT);
 		expect(garden).not.toHaveProperty('sourceTemplateId');

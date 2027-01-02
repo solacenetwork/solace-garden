@@ -46,7 +46,7 @@ export function validateMediaRecord(record) {
 		'id', 'kind', 'tagIds', 'photoDate', 'photoTime', 'photoDateSource', 'year', 'contentHash',
 		'status', 'deletedAt', 'createdAt', 'importedAt', 'updatedAt',
 	], ['title', 'description', 'originalFilename', 'originalWidth', 'originalHeight', 'originalSize']);
-	if (record.kind !== 'photo') invalid('kind', 'Expected photo metadata.');
+	if (!['photo', 'map'].includes(record.kind)) invalid('kind', 'Expected photo or map metadata.');
 	for (const field of ['title', 'description', 'originalFilename']) {
 		if (Object.hasOwn(record, field) && record[field] !== null && typeof record[field] !== 'string') {
 			invalid(field, 'Expected text or null.');

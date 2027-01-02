@@ -133,7 +133,7 @@ describe('backup dataset acceptance', () => {
 	it.each([
 		['gardens', 'subtitle', null],
 		['gardens', 'thumbnailMediaId', null],
-		['gardens', 'layoutMediaId', null],
+		['gardens', 'primaryMapId', null],
 		['gardens', 'icon', null],
 		['gardens', 'color', null],
 		['gardens', 'startDate', null],
@@ -178,7 +178,7 @@ describe('backup dataset acceptance', () => {
 		['color', 'red', 'INVALID_GARDEN_COLOR'],
 		['icon', 'bi-flower1', 'INVALID_GARDEN'],
 		['color', '#abcdef', 'INVALID_GARDEN'],
-		['layoutMediaId', MISSING_ID, 'MISSING_MEDIA_REFERENCE'],
+		['primaryMapId', MISSING_ID, 'MISSING_MEDIA_REFERENCE'],
 		['thumbnailMediaId', MISSING_ID, 'MISSING_MEDIA_REFERENCE'],
 		['startDate', '2025-02-29', 'INVALID_GARDEN_DATE'],
 		['status', 'inactive', 'INVALID_GARDEN_LIFECYCLE'],
@@ -226,7 +226,7 @@ describe('backup dataset acceptance', () => {
 	it('rejects invalid Template configuration and malformed draft records', () => {
 		const dataset = fixture();
 		const template = dataset.gardenTemplates[0];
-		template.configuration.layoutMediaId = MISSING_ID;
+		template.configuration.primaryMapId = MISSING_ID;
 		const draft = dataset.drafts.find(({ kind }) => kind === 'garden');
 		draft.fields.typeIds = [null];
 		expect(validateBackupDataset(dataset).errors).toEqual([

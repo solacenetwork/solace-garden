@@ -12,6 +12,21 @@ import {
 } from '../storage/mediaValidation.js';
 import { validateRecordId, validateUtcTimestamp } from '../storage/validation.js';
 
+export function reclassificationBlockers(id, gardens, linked) {
+	const blockers = [];
+	for (const garden of gardens) {
+		const reasons = [];
+		if (garden.thumbnailMediaId === id) reasons.push('replace-cover');
+		if (garden.primaryMapId === id) reasons.push('replace-primary-map');
+		if (linked.has(garden.id) || reasons.length) {
+			if (garden.status === 'archived') reasons.push('unarchive');
+			else if (garden.isClosed) reasons.push('unlock');
+		}
+		if (reasons.length) blockers.push({ id: garden.id, name: garden.name, subtitle: garden.subtitle, reasons });
+	}
+	return blockers;
+}
+
 function conflict() {
 	return new ValidationError('MEDIA_CONFLICT', 'The photo ID or association already belongs to different data.');
 }
@@ -51,9 +66,10 @@ export async function verifyPair(metadata, pair, collectionId) {
 	await verifyDisplay(metadata, pair);
 }
 
-function photoReadStatus(id, metadata, pair, collectionId) {
+function imageReadStatus(id, metadata, pair, collectionId, kind = 'photo') {
 	if (!metadata) return 'missing';
 	validateMediaRecord(metadata);
+	if (metadata.kind !== kind) return 'missing';
 	if (metadata.id !== id) throw conflict();
 	if (metadata.status === 'deleted') return 'deleted';
 	if (!pair) return 'missing';
@@ -62,7 +78,7 @@ function photoReadStatus(id, metadata, pair, collectionId) {
 }
 
 function thumbnail(id, metadata, pair, collectionId) {
-	const status = photoReadStatus(id, metadata, pair, collectionId);
+	const status = imageReadStatus(id, metadata, pair, collectionId);
 	if (status !== 'available') return { status };
 	if (pair.thumbBlob == null) return { status: 'missing' };
 	validateWebP(pair.thumbBlob, 'thumbBlob');
@@ -173,9 +189,9 @@ export function createMediaService(run, collectionId, now = () => new Date().toI
 		return result;
 	}
 
-	function importBatch(files, prepare, onStart) {
+	function importBatch(files, prepare, onStart, kind = 'photo') {
 		return importPhotos(files, {
-			run, collectionId, now, randomUUID, onStart,
+			run, collectionId, now, randomUUID, onStart, kind,
 			matches: async (record, pair) => await classify(record.id, record, pair, collectionId) === 'available',
 			save(storage, input, batch, operation) {
 				validatePrepared(input, collectionId);
@@ -184,13 +200,48 @@ export function createMediaService(run, collectionId, now = () => new Date().toI
 		}, prepare);
 	}
 
+	async function classification(id, kind, commit) {
+		validateRecordId(id);
+		if (!['photo', 'map'].includes(kind)) throw new ValidationError('INVALID_MEDIA_KIND', 'Choose photo or map.');
+		const result = await run(commit ? 'write' : 'read', storage => storage.classification(id, kind, commit, now));
+		if (commit && result.allowed) publish(result.record);
+		return result;
+	}
+
+	function getDisplay(id, kind) {
+		validateRecordId(id);
+		return run('read', async storage => {
+			const { metadata, pair } = await storage.readPhoto(id);
+			try {
+				if (imageReadStatus(id, metadata, pair, collectionId, kind) !== 'available' || pair.displayBlob == null) return null;
+				await verifyDisplay(metadata, pair);
+				return pair.displayBlob;
+			} catch {
+				return null;
+			}
+		});
+	}
+
 	const service = {
+		checkReclassification: (id, kind) => classification(id, kind, false),
+		reclassify: (id, kind) => classification(id, kind, true),
+		importMaps: (files, { onStart } = {}) => importBatch(files, undefined, onStart, 'map'),
+		watchMaps: (notify, options) => watchPhotos(run, listeners, notify, 'map', options),
+		listMapEntries(ids) {
+			const selected = ids === undefined ? undefined : [...new Set(ids)];
+			selected?.forEach(id => validateRecordId(id));
+			return run('read', async storage => activePhotoEntries(await storage.listPhotos(selected), 'capture', 'map'));
+		},
 		photoUsage(ids) {
 			ids?.forEach(id => validateRecordId(id));
-			return run('read', async storage => photoUsage(await storage.photoBytes(ids)));
+			return run('read', async storage => {
+				// Total capacity includes both kinds and residual pairs. Selections are photo-only.
+				const selected = ids && (await storage.listPhotos(ids)).filter(row => row.kind === 'photo').map(row => row.id);
+				return photoUsage(await storage.photoBytes(selected));
+			});
 		},
 		setPhotoLimit: limitMB => run('write', storage => setPhotoLimit(storage, limitMB)),
-		watchPhotos: (notify, options) => watchPhotos(run, listeners, notify, options),
+		watchPhotos: (notify, options) => watchPhotos(run, listeners, notify, 'photo', options),
 		listPhotoEntries(ids) {
 			const selected = [...new Set(ids)];
 			selected.forEach(id => validateRecordId(id));
@@ -203,7 +254,7 @@ export function createMediaService(run, collectionId, now = () => new Date().toI
 				let bytes = 0;
 				for (const id of selected) {
 					const { metadata, pair } = await storage.readPhoto(id);
-					const available = photoReadStatus(id, metadata, pair, collectionId) === 'available';
+					const available = imageReadStatus(id, metadata, pair, collectionId) === 'available';
 					const complete = available && pair.displayBlob != null && pair.thumbBlob != null;
 					if (complete) {
 						validateWebP(pair.displayBlob, 'displayBlob');
@@ -211,7 +262,7 @@ export function createMediaService(run, collectionId, now = () => new Date().toI
 						bytes += pairBytes(pair);
 					}
 					if (selected.length === 1) {
-						const gardens = await storage.linkedGardens(id);
+						const gardens = metadata?.kind === 'map' ? [] : await storage.linkedGardens(id);
 						if (!available || pair.displayBlob == null) return { bytes: null, gardens };
 						await verifyDisplay(metadata, pair);
 						return { bytes: complete ? bytes : null, preview: pair.displayBlob, gardens };
@@ -221,19 +272,8 @@ export function createMediaService(run, collectionId, now = () => new Date().toI
 				return { bytes };
 			});
 		},
-		getPhotoDisplay(id) {
-			validateRecordId(id);
-			return run('read', async storage => {
-				const { metadata, pair } = await storage.readPhoto(id);
-				try {
-					if (photoReadStatus(id, metadata, pair, collectionId) !== 'available' || pair.displayBlob == null) return null;
-					await verifyDisplay(metadata, pair);
-					return pair.displayBlob;
-				} catch {
-					return null;
-				}
-			});
-		},
+		getPhotoDisplay: id => getDisplay(id, 'photo'),
+		getMapDisplay: id => getDisplay(id, 'map'),
 		getGridThumbnail(id) {
 			validateRecordId(id);
 			return run('read', async storage => {

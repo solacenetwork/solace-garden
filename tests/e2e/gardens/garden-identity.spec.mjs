@@ -45,7 +45,7 @@ const gardens = [
   status: 'planned',
   isClosed: false,
   thumbnailMediaId: null,
-  layoutMediaId: null,
+  primaryMapId: null,
   createdAt: timestamp,
   updatedAt: timestamp,
   ...garden,

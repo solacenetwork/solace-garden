@@ -148,7 +148,7 @@ Confirming adds every selected photo to every checked Garden in one transaction.
 
 ## Garden Maps (8J4F)
 
-**Planned · January 1, 2027.** See [Garden Maps goals](GOALS.md#24-garden-maps) and the [data contract](TECH_SPEC.md#8j4f-garden-maps-contract).
+**Foundation implemented · UI planned.** See [Garden Maps goals](GOALS.md#24-garden-maps) and the [data contract](TECH_SPEC.md#8j4f-garden-maps-contract).
 
 | Gallery view | Scope |
 | --- | --- |
@@ -161,4 +161,8 @@ Use the View All breadcrumb and history pattern. Keep filtering, selection, coun
 
 Garden Details provides access to multiple maps. A gardener may designate one linked map as primary, change it or clear the designation. Show the primary first when present. Without a primary, opening the most recently associated map first is a proposed viewing order only. Locked and archived Gardens allow browsing.
 
-**Open for the UI pass.** Decide whether the shortcut opens a quick viewer or the filtered Gallery. Explore grouping by Garden type (Raised Beds, In-Ground, Containers and Hydroponic), including shared maps, custom types, multiple types and unclassified maps. Decide how to explain a duplicate found in the other media category.
+Use **Change to Garden Map** on a photo and **Change to Photo** on a map. Explain that the change applies everywhere and keeps the image, details and Garden links. If blocked, show each Garden by name and subtitle and explain what to do first. Replace its cover or primary map, unlock it or unarchive it as applicable. Refresh the list if eligibility changes during confirmation.
+
+An import matching an image in the other category leaves the library unchanged. Identify the existing category and offer the appropriate change action separately. Never select a map as a duplicate photo.
+
+**Open for the UI pass.** Decide whether the shortcut opens a quick viewer or the filtered Gallery. Explore grouping by Garden type (Raised Beds, In-Ground, Containers and Hydroponic), including shared maps, custom types, multiple types and unclassified maps. Finalize duplicate messaging and placement.

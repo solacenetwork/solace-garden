@@ -205,7 +205,7 @@ Filter matches text or Garden name, not subtitle alone. Filter results preserve 
 
 ## 6. Templates (9)
 
-Each snapshot stores source Name, Description, Location and Types (and null layoutMediaId). Snapshot is independent of source identity and subsequent edits. Do not enter snapshot fields separately; create from exact source Garden after prescribed configuration, or save during creation for TP-001 and TP-006. Suggested name below is exact, not Template display name.
+Each snapshot stores source Name, Description, Location and Types (and null primaryMapId). Snapshot is independent of source identity and subsequent edits. Do not enter snapshot fields separately; create from exact source Garden after prescribed configuration, or save during creation for TP-001 and TP-006. Suggested name below is exact, not Template display name.
 
 | ID | Template display name | Source | Suggested Garden name | Location | Types | Description |
 | --- | --- | --- | --- | --- | --- | --- |

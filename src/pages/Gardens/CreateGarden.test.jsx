@@ -308,7 +308,7 @@ describe('Quick Start Garden creation', () => {
 			icon: 'flower1',
 			color: '#287D46',
 			thumbnailMediaId: null,
-			layoutMediaId: null,
+			primaryMapId: null,
 			createdAt: CREATED,
 			updatedAt: CREATED,
 		});

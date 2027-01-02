@@ -68,13 +68,13 @@ describe('Garden Template foundation', () => {
 				description: 'Sunny vegetables',
 				locationId: DEFAULT_LOCATION_ID,
 				typeIds: ['outdoor', 'raised-bed'],
-				layoutMediaId: null,
+				primaryMapId: null,
 			},
 			createdAt: CREATED,
 			updatedAt: CREATED,
 		});
 		expect(Object.keys(template.configuration).sort()).toEqual([
-			'description', 'layoutMediaId', 'locationId', 'name', 'typeIds',
+			'description', 'locationId', 'name', 'primaryMapId', 'typeIds',
 		]);
 
 		template.configuration.name = 'Changed by caller';
@@ -87,7 +87,7 @@ describe('Garden Template foundation', () => {
 			description: 'Sunny vegetables',
 			locationId: DEFAULT_LOCATION_ID,
 			typeIds: ['outdoor', 'raised-bed'],
-			layoutMediaId: null,
+			primaryMapId: null,
 		});
 	});
 
@@ -222,7 +222,7 @@ describe('Garden Template foundation', () => {
 
 		await gardens.update(source.id, { locationId: DEFAULT_LOCATION_ID });
 		await locations.remove(custom.id);
-		const { layoutMediaId: _deferredMedia, ...creationFields } = resolved.configuration;
+		const { primaryMapId: _deferredMedia, ...creationFields } = resolved.configuration;
 		await expect(gardens.create(creationFields)).rejects.toMatchObject({
 			code: 'LOCATION_NOT_FOUND',
 			field: 'locationId',

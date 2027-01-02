@@ -39,7 +39,7 @@ describe('Garden data foundation', () => {
 			id: expect.stringMatching(/^[\da-f-]{36}$/), name: 'Tomatoes', subtitle: 'South Garden',
 			description: null, locationId: DEFAULT_LOCATION_ID, typeIds: [], status: 'planned',
 			isClosed: false, startDate: null, endDate: null, notes: null, icon: null, color: null,
-			thumbnailMediaId: null, layoutMediaId: null, createdAt: CREATED, updatedAt: CREATED,
+			thumbnailMediaId: null, primaryMapId: null, createdAt: CREATED, updatedAt: CREATED,
 		});
 		expect(second.id).not.toBe(first.id);
 		first.typeIds.push('outdoor');
@@ -174,7 +174,7 @@ describe('Garden data foundation', () => {
 		await gardens.update(created.id, { endDate: null });
 	});
 
-	it.each(['id', 'createdAt', 'updatedAt', 'layoutMediaId', 'unknown'])(
+	it.each(['id', 'createdAt', 'updatedAt', 'primaryMapId', 'unknown'])(
 		'rejects caller-managed field %s', async (field) => {
 			const created = await gardens.create(input);
 			await expect(gardens.create({ ...input, [field]: 'override' })).rejects.toBeInstanceOf(ValidationError);

@@ -1,6 +1,6 @@
 import Dexie from 'dexie';
 import { pairBytes } from '../../services/photoStorage.js';
-import { checkExistingPhoto, requireIdenticalPair, requireTombstone, verifyPair } from '../../services/media.js';
+import { checkExistingPhoto, reclassificationBlockers, requireIdenticalPair, requireTombstone, verifyPair } from '../../services/media.js';
 import { validateCollectionRecord } from '../collection.js';
 import { ValidationError } from '../errors.js';
 import { requireEditableGarden, validateGardenRecord } from '../gardenValidation.js';
@@ -87,6 +87,10 @@ export function mediaOperations({ gardenDatabase: garden, collectionId, media, d
 					const linked = await links.where('mediaId').equals(metadata.id).toArray();
 					const occupied = await links.bulkGet(associations.map(link => link.id));
 					const complete = checkExistingPhoto(input, existing, linked, occupied);
+					if (!complete && await photos.where('contentHash').equals(metadata.contentHash)
+						.filter(row => row.status === 'active' && row.kind !== metadata.kind).first()) {
+						throw new ValidationError('CROSS_KIND_DUPLICATE', 'This image already exists in the other category.');
+					}
 					for (const tag of await garden.table('tags').bulkGet(metadata.tagIds)) {
 						if (!tag) throw new ValidationError('MISSING_TAG_REFERENCE', 'Photo tag is unavailable.');
 						validateTagRecord(tag);
@@ -108,17 +112,47 @@ export function mediaOperations({ gardenDatabase: garden, collectionId, media, d
 
 			return await work({
 				publish: action => withMediaPublication(locks, action),
-				async findDuplicate(hash, matches) {
+				async classification(id, kind, commit, now) {
+					await checkOwnership();
+					const templates = garden.table('gardenTemplates');
+					return garden.transaction(commit ? 'rw' : 'r', ['collection', 'gardens', 'media', 'gardenMedia', 'gardenTemplates'], async () => {
+						await checkCollection();
+						const record = await photos.get(id);
+						if (!record) throw new ValidationError('MEDIA_NOT_FOUND', 'Image is unavailable.');
+						validateMediaRecord(record);
+						if (record.status !== 'active' || record.kind === kind) {
+							throw new ValidationError('MEDIA_CONFLICT', 'Image changed. Reload before changing its category.');
+						}
+						const linked = new Set((await links.where('mediaId').equals(id).toArray()).map(link => link.gardenId));
+						const gardens = await garden.table('gardens').toArray();
+						const blockers = reclassificationBlockers(id, gardens, linked);
+						const allowed = blockers.length === 0;
+						if (!allowed || !commit) return { allowed, blockers };
+						const changed = { ...record, kind, updatedAt: now() };
+						validateMediaRecord(changed);
+						if (kind === 'photo') {
+							await templates.filter(row => row.configuration.primaryMapId === id).modify(row => {
+								row.configuration.primaryMapId = null;
+								row.updatedAt = changed.updatedAt;
+							});
+						}
+						await photos.put(changed);
+						checkOpen();
+						return { allowed, blockers, record: changed };
+					});
+				},
+				async findDuplicate(hash, matches, kind) {
 					await checkOwnership();
 					const ids = await photos.where('contentHash').equals(hash).primaryKeys();
 					for (const id of ids) {
 						const record = await photos.get(id);
 						if (record?.status !== 'active' || record.contentHash !== hash) continue;
+						if (record.kind !== kind) return record;
 						const pair = await pairs.get(id);
 						if (pair && pair.collectionId !== collectionId) throw unavailable();
 						if (await matches(record, pair)) {
 							await checkOwnership();
-							return id;
+							return record;
 						}
 					}
 				},
@@ -196,6 +230,7 @@ export function mediaOperations({ gardenDatabase: garden, collectionId, media, d
 						const record = await photos.get(id);
 						if (!record) throw new ValidationError('MEDIA_NOT_FOUND', 'No photo metadata for this ID.');
 						validateMediaRecord(record);
+						if (record.kind !== 'photo') throw new ValidationError('MEDIA_KIND_MISMATCH', 'Choose a photo.');
 						checkOpen();
 						if (record.status === 'deleted') return record;
 						const tombstone = { ...record, status: 'deleted', deletedAt, updatedAt: deletedAt };

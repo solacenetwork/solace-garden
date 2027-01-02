@@ -42,7 +42,7 @@ it('captures the canonical dataset detached, read-only, without opening or closi
 		const captured = await source.capture();
 		expect(transaction).toHaveBeenCalledExactlyOnceWith('r', stores, expect.any(Function));
 		const result = await exportBackup({ source, ...options });
-		expect(result.statistics).toMatchObject({ totalRecords: 240, payloadBytes: 105319, zipBytes: 107583 });
+		expect(result.statistics).toMatchObject({ totalRecords: 240, payloadBytes: 105185, zipBytes: 107449 });
 		expect(result.warnings).toMatchObject([{ code: 'STALE_TEMPLATE_LOCATION' }]);
 		expect(open).not.toHaveBeenCalled();
 		expect(await indexedDB.databases()).toHaveLength(1);

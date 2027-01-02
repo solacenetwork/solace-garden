@@ -82,7 +82,7 @@ gardensStore.records = gardens.map(({ id, name, status, isClosed, icon = null, c
     icon,
     color,
     thumbnailMediaId: null,
-    layoutMediaId: null,
+    primaryMapId: null,
     createdAt: timestamp,
     updatedAt: timestamp,
   },

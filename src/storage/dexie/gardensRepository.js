@@ -81,11 +81,12 @@ export function createGardensRepository(database, {
 		validateCollectionRecord(rows[0]);
 	}
 
-	async function addAssociations(gardenIds, mediaIds, createdAt) {
+	async function addAssociations(gardenIds, mediaIds, createdAt, kind = 'photo') {
 		await checkCollection();
 		for (const photo of await media.bulkGet(mediaIds)) {
 			if (!photo) throw gardenError('MISSING_MEDIA_REFERENCE', 'Garden photo metadata is missing.', 'mediaId');
 			validateMediaRecord(photo);
+			if (photo.kind !== kind) throw gardenError('MEDIA_KIND_MISMATCH', 'Choose a ' + kind + '.', 'mediaId');
 			if (photo.status !== 'active') throw gardenError('MEDIA_DELETED', 'Photo was permanently deleted.', 'mediaId');
 		}
 		const pairs = gardenIds.flatMap(gardenId => mediaIds.map(mediaId => [gardenId, mediaId]));
@@ -106,13 +107,14 @@ export function createGardensRepository(database, {
 		return additions.length;
 	}
 
-	async function listAssociations(field, values) {
+	async function listAssociations(field, values, kind = 'photo') {
 		const ids = distinctIds(values, field);
-		return run('list Garden photo associations', () => database.transaction('r', collection, gardenMedia, async () => {
+		return run('list Garden photo associations', () => database.transaction('r', collection, media, gardenMedia, async () => {
 			await checkCollection();
 			const links = await gardenMedia.where(field).anyOf(ids).toArray();
 			for (const link of links) validateGardenMediaRecord(link);
-			return links;
+			const rows = await media.bulkGet(links.map(link => link.mediaId));
+			return links.filter((_, index) => rows[index]?.kind === kind);
 		}));
 	}
 
@@ -121,15 +123,22 @@ export function createGardensRepository(database, {
 			throw gardenError('LOCATION_NOT_FOUND', 'Garden must reference an existing Location.', 'locationId');
 		}
 		validateGardenTypeSelection(record.typeIds, await types.toArray());
-		for (const field of ['thumbnailMediaId', 'layoutMediaId']) {
-			if (record[field] !== null && !await media.get(record[field])) {
-				throw gardenError('MISSING_MEDIA_REFERENCE', 'Garden photo metadata is missing.', field);
+		for (const field of ['thumbnailMediaId', 'primaryMapId']) {
+			if (record[field] === null) continue;
+			const image = await media.get(record[field]);
+			if (!image) throw gardenError('MISSING_MEDIA_REFERENCE', 'Garden image metadata is missing.', field);
+			validateMediaRecord(image);
+			if (field === 'thumbnailMediaId') {
+				if (image.kind !== 'photo') throw gardenError('MEDIA_KIND_MISMATCH', 'Choose a photo for the cover.', field);
+			} else if (image.kind !== 'map' || image.status !== 'active' ||
+				!await gardenMedia.get({ gardenId: record.id, mediaId: image.id })) {
+				throw gardenError('INVALID_PRIMARY_MAP', 'Choose a linked active map.', field);
 			}
 		}
 	}
 	function prepareCreate(record, creationPolicy = GARDEN_CREATION_POLICIES.ORDINARY) {
 		validateGardenFields(record, [...GARDEN_EDITABLE_FIELDS, 'status', 'isClosed',
-			'layoutMediaId', 'createdAt', 'updatedAt']);
+			'primaryMapId', 'createdAt', 'updatedAt']);
 		const garden = { ...record, typeIds: Array.isArray(record.typeIds) ? [...record.typeIds] : record.typeIds, id: randomUUID() };
 		validateGardenRecord(garden);
 		validateGardenCreationPolicy(garden, creationPolicy);
@@ -154,7 +163,7 @@ export function createGardensRepository(database, {
 				description: garden.description,
 				locationId: garden.locationId,
 				typeIds: [...garden.typeIds],
-				layoutMediaId: garden.layoutMediaId,
+				primaryMapId: garden.primaryMapId,
 			}, catalog),
 			createdAt: request.createdAt,
 			updatedAt: request.updatedAt,
@@ -179,20 +188,55 @@ export function createGardensRepository(database, {
 			return true;
 		}));
 	}
-	return Object.freeze({
-		async associatePhotos(gardenIds, mediaIds, createdAt) {
-			const targets = distinctIds(gardenIds, 'gardenId');
-			const photos = distinctIds(mediaIds, 'mediaId');
-			validateUtcTimestamp(createdAt, 'createdAt');
-			return run('associate Garden photos', () => database.transaction('rw', associationTables, async () => {
-				for (const row of await gardens.bulkGet(targets)) {
-					if (!row) throw gardenError('MISSING_GARDEN_ASSOCIATION', 'Garden is unavailable.', 'gardenId');
-					validateGardenRecord(row);
-					requireEditableGarden(row);
+	async function associate(gardenIds, mediaIds, createdAt, kind) {
+		const targets = distinctIds(gardenIds, 'gardenId');
+		const photos = distinctIds(mediaIds, 'mediaId');
+		validateUtcTimestamp(createdAt, 'createdAt');
+		return run('associate Garden images', () => database.transaction('rw', associationTables, async () => {
+			for (const row of await gardens.bulkGet(targets)) {
+				if (!row) throw gardenError('MISSING_GARDEN_ASSOCIATION', 'Garden is unavailable.', 'gardenId');
+				validateGardenRecord(row);
+				requireEditableGarden(row);
+			}
+			return addAssociations(targets, photos, createdAt, kind);
+		}));
+	}
+
+	async function changeMap(id, mediaId, time, unlink) {
+		validateRecordId(id);
+		if (unlink || mediaId !== null) validateRecordId(mediaId, 'mediaId');
+		validateUtcTimestamp(time, 'updatedAt');
+		return run('change Garden map', () => database.transaction('rw', associationTables, async () => {
+			await checkCollection();
+			const row = await gardens.get(id);
+			if (!row) throw gardenError('MISSING_GARDEN_ASSOCIATION', 'Garden is unavailable.', 'gardenId');
+			validateGardenRecord(row);
+			requireEditableGarden(row);
+			if (mediaId !== null) {
+				const map = await media.get(mediaId);
+				const link = await gardenMedia.get({ gardenId: id, mediaId });
+				if (map?.kind !== 'map' || map.status !== 'active' || !link) {
+					throw gardenError('INVALID_PRIMARY_MAP', 'Choose an active map linked to this Garden.', 'mediaId');
 				}
-				return addAssociations(targets, photos, createdAt);
-			}));
-		},
+				validateMediaRecord(map);
+				validateGardenMediaRecord(link);
+				if (unlink) await gardenMedia.delete(link.id);
+			}
+			const primaryMapId = unlink ? null : mediaId;
+			if ((!unlink || row.primaryMapId === mediaId) && row.primaryMapId !== primaryMapId) {
+				await gardens.update(id, { primaryMapId, updatedAt: nextTimestamp(row.updatedAt, time) });
+			}
+			return true;
+		}));
+	}
+
+	return Object.freeze({
+		associatePhotos(ids, images, time) { return associate(ids, images, time, 'photo'); },
+		associateMaps(ids, images, time) { return associate(ids, images, time, 'map'); },
+		listMapAssociations(ids) { return listAssociations('gardenId', ids, 'map'); },
+		listMapGardenAssociations(ids) { return listAssociations('mediaId', ids, 'map'); },
+		setPrimaryMap(id, mediaId, time) { return changeMap(id, mediaId, time, false); },
+		removeMapAssociation(id, mediaId, time) { return changeMap(id, mediaId, time, true); },
 		listPhotoAssociations(ids) { return listAssociations('gardenId', ids); },
 		listGardenAssociations(ids) { return listAssociations('mediaId', ids); },
 		async list() {

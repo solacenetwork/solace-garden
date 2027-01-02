@@ -33,13 +33,13 @@ export function galleryView(entries, order, year) {
 	};
 }
 
-export function activePhotoEntries(rows, order = 'capture') {
-	return Array.from(rows).filter(row => row.status === 'active')
+export function activePhotoEntries(rows, order = 'capture', kind = 'photo') {
+	return Array.from(rows).filter(row => row.status === 'active' && row.kind === kind)
 		.map(row => entry(row, order)).sort(newest);
 }
 
 // Subscribe before reading so a commit racing the initial snapshot cannot be lost.
-export function watchPhotos(run, listeners, notify, { order = 'capture', limit, ids } = {}) {
+export function watchPhotos(run, listeners, notify, kind, { order = 'capture', limit, ids } = {}) {
 	const scope = ids === undefined ? null : new Set(ids);
 	let items;
 	const pending = new Map();
@@ -50,7 +50,7 @@ export function watchPhotos(run, listeners, notify, { order = 'capture', limit, 
 			return;
 		}
 		items = items.filter(item => item.record.id !== record.id);
-		if (record.status === 'active') items.push(entry(record, order));
+		if (record.status === 'active' && record.kind === kind) items.push(entry(record, order));
 		items.sort(newest);
 		notify({ status: 'ready', items: items.slice(0, limit) });
 	}
@@ -60,7 +60,7 @@ export function watchPhotos(run, listeners, notify, { order = 'capture', limit, 
 		const records = new Map(rows.map(row => [row.id, row]));
 		for (const [id, record] of pending) records.set(id, record);
 		pending.clear();
-		items = activePhotoEntries(records.values(), order);
+		items = activePhotoEntries(records.values(), order, kind);
 		notify({ status: 'ready', items: items.slice(0, limit) });
 	}).catch(error => {
 		if (listeners.delete(changed)) notify({ status: error.code === 'MEDIA_UNAVAILABLE' ? 'unavailable' : 'error' });

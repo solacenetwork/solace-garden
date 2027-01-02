@@ -13,7 +13,7 @@ function stopReason(error) {
 	return 'storage-unavailable';
 }
 
-export async function importPhotos(files, { run, collectionId, now, randomUUID, matches, save, onStart }, prepare = preparePhoto) {
+export async function importPhotos(files, { run, collectionId, now, randomUUID, matches, save, onStart, kind }, prepare = preparePhoto) {
 	files = files instanceof Blob ? [files] : Array.from(files);
 	const selected = files.length;
 	const summary = {
@@ -30,13 +30,16 @@ export async function importPhotos(files, { run, collectionId, now, randomUUID, 
 		}
 		if (!prepared.pair.originalFilename?.trim()) return { status: 'failed', reason: 'invalid-filename' };
 		if (__DIAGNOSTICS__) traceCamera('duplicate-check');
-		const duplicate = await storage.findDuplicate(prepared.metadata.contentHash, matches);
+		const duplicate = await storage.findDuplicate(prepared.metadata.contentHash, matches, kind);
 		if (operation.cancellationRequested) return;
-		if (duplicate) return { status: 'duplicate', id: duplicate, reason: 'duplicate' };
+		if (duplicate && duplicate.kind !== kind) {
+			return { status: 'failed', reason: 'cross-kind-duplicate', existingId: duplicate.id, existingKind: duplicate.kind };
+		}
+		if (duplicate) return { status: 'duplicate', id: duplicate.id, reason: 'duplicate' };
 
 		const id = randomUUID();
 		const timestamp = now();
-		const metadata = createPhotoMetadata({ ...prepared.metadata, id, createdAt: timestamp, updatedAt: timestamp });
+		const metadata = createPhotoMetadata({ ...prepared.metadata, kind, id, createdAt: timestamp, updatedAt: timestamp });
 		const pair = { ...prepared.pair, id, collectionId };
 		if (__DIAGNOSTICS__) traceCamera('publish-start');
 		await storage.publish(() => save(storage, { metadata, pair, associations: [] }, batch, operation));

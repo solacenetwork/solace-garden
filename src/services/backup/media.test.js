@@ -27,24 +27,29 @@ function sample() {
 		photoDateSource: 'exif', contentHash: 'b'.repeat(64), importedAt: now, createdAt: now, updatedAt: now,
 	});
 	const deleted = { ...photo, id: createUUID(), status: 'deleted', deletedAt: now };
-	data.media.push(photo, deleted);
+	const map = { ...photo, kind: 'map', id: createUUID(), contentHash: 'c'.repeat(64) };
+	data.media.push(photo, deleted, map);
 	for (const item of data.gardens.slice(0, 2)) {
 		item.thumbnailMediaId = photo.id;
-		item.layoutMediaId = deleted.id;
-		data.gardenMedia.push({ id: createUUID(), mediaId: deleted.id, gardenId: item.id, createdAt: now });
+		item.primaryMapId = map.id;
+		data.gardenMedia.push({ id: createUUID(), mediaId: map.id, gardenId: item.id, createdAt: now });
 	}
-	data.gardenTemplates[0].configuration.layoutMediaId = deleted.id;
+	data.gardenTemplates[0].configuration.primaryMapId = map.id;
 	return data;
 }
 
 it.each([
+	['INVALID_PRIMARY_MAP', data => { data.gardenMedia.shift(); }],
+	['INVALID_PRIMARY_MAP', data => { data.media[2].kind = 'photo'; }],
+	['INVALID_PRIMARY_MAP', data => { Object.assign(data.media[2], { status: 'deleted', deletedAt: now }); }],
+	['MEDIA_KIND_MISMATCH', data => { data.gardens[0].thumbnailMediaId = data.media[2].id; }],
 	['DUPLICATE_TAG_NAME', data => data.tags.push({ ...data.tags[0], id: createUUID(), name: 'bLOOM' })],
 	['DUPLICATE_GARDEN_MEDIA', data => data.gardenMedia.push({ ...data.gardenMedia[0], id: createUUID() })],
 	['MISSING_GARDEN_ASSOCIATION', data => { data.gardenMedia[0].gardenId = createUUID(); }],
 	['MISSING_TAG_REFERENCE', data => { data.tags = []; }],
 	['MISSING_MEDIA_REFERENCE', data => { data.gardenMedia[0].mediaId = createUUID(); }],
 	['MISSING_MEDIA_REFERENCE', data => { data.gardens[0].thumbnailMediaId = createUUID(); }],
-	['MISSING_MEDIA_REFERENCE', data => { data.gardenTemplates[0].configuration.layoutMediaId = createUUID(); }],
+	['MISSING_MEDIA_REFERENCE', data => { data.gardenTemplates[0].configuration.primaryMapId = createUUID(); }],
 ])('rejects %s at validation and export', async (code, change) => {
 	const dataset = sample();
 	change(dataset);
@@ -107,7 +112,7 @@ it.each(['accept', 'media', 'gardenMedia', 'tags'])('checks staged metadata at r
 		await expect(db.table('gardenMedia').add({ ...dataset.gardenMedia[0], id: createUUID() })).rejects.toMatchObject({ name: 'ConstraintError' });
 		await session.repositories.gardens.removePermanently(dataset.gardens[0].id, now);
 		expect(await db.table('gardenMedia').toArray()).toEqual([dataset.gardenMedia[1]]);
-		expect(await db.table('media').count()).toBe(2);
+		expect(await db.table('media').count()).toBe(3);
 		expect(await db.table('tags').count()).toBe(1);
 		expect(validateBackupDataset((await session.backupSnapshotSource.capture()).dataset).valid).toBe(true);
 	} finally {

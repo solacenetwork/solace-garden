@@ -7,7 +7,7 @@ const TEMPLATE_FIELDS = Object.freeze([
 	'id', 'name', 'configuration', 'createdAt', 'updatedAt',
 ]);
 const CONFIGURATION_FIELDS = Object.freeze([
-	'name', 'description', 'locationId', 'typeIds', 'layoutMediaId',
+	'name', 'description', 'locationId', 'typeIds', 'primaryMapId',
 ]);
 const CREATION_FIELDS = Object.freeze([
 	'gardenId', 'name', 'createdAt', 'updatedAt',
@@ -105,15 +105,15 @@ export function normalizeTemplateConfiguration(configuration, gardenTypes) {
 		}
 	}
 	validateLocationId(configuration.locationId);
-	if (configuration.layoutMediaId !== null) {
-		validateRecordId(configuration.layoutMediaId, 'configuration.layoutMediaId');
+	if (configuration.primaryMapId !== null) {
+		validateRecordId(configuration.primaryMapId, 'configuration.primaryMapId');
 	}
 	return {
 		name: normalizeSuggestedName(configuration.name),
 		description: normalizeDescription(configuration.description),
 		locationId: configuration.locationId,
 		typeIds: validateGardenTypeSelection(configuration.typeIds, gardenTypes),
-		layoutMediaId: configuration.layoutMediaId,
+		primaryMapId: configuration.primaryMapId,
 	};
 }
 

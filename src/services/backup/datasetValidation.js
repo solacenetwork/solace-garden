@@ -94,30 +94,43 @@ export function validateBackupDataset(dataset) {
 	}
 	for (const { record, context } of checkedRecords.get('media') ?? []) {
 		for (const id of record.tagIds) checkReference(context, 'tags', id, 'tagIds', {
-			code: 'MISSING_TAG_REFERENCE', message: 'Photo tag must reference an existing definition.',
+			code: 'MISSING_TAG_REFERENCE', message: 'Image tag must reference an existing definition.',
 		});
 	}
 	// Tombstones remain valid targets. Binary availability is not an SGA invariant.
-	const missingMedia = { code: 'MISSING_MEDIA_REFERENCE', message: 'Photo reference requires existing metadata.' };
+	const missingMedia = { code: 'MISSING_MEDIA_REFERENCE', message: 'Image reference requires existing metadata.' };
 	const associations = new Set();
 	for (const { record, context } of checkedRecords.get('gardenMedia') ?? []) {
 		checkReference(context, 'gardens', record.gardenId, 'gardenId', {
-			code: 'MISSING_GARDEN_ASSOCIATION', message: 'Photo association must reference an existing Garden.',
+			code: 'MISSING_GARDEN_ASSOCIATION', message: 'Image association must reference an existing Garden.',
 		});
 		checkReference(context, 'media', record.mediaId, 'mediaId', missingMedia);
 		const key = record.gardenId + '/' + record.mediaId;
 		if (associations.has(key)) errors.push({
-			...context, code: 'DUPLICATE_GARDEN_MEDIA', field: 'mediaId', message: 'Photo is already linked to this Garden.',
+			...context, code: 'DUPLICATE_GARDEN_MEDIA', field: 'mediaId', message: 'Image is already linked to this Garden.',
 		});
 		associations.add(key);
+	}
+
+	const images = new Map((checkedRecords.get('media') ?? []).map(({ record }) => [record.id, record]));
+	function checkMap(context, id, field, gardenId) {
+		checkReference(context, 'media', id, field, missingMedia);
+		const map = images.get(id);
+		if (map && (map.kind !== 'map' || map.status !== 'active' ||
+			(gardenId && !associations.has(gardenId + '/' + id)))) {
+			errors.push({ ...context, code: 'INVALID_PRIMARY_MAP', field, referenceId: id,
+				message: 'Primary maps must be active maps linked to their Garden.' });
+		}
 	}
 
 	const missingType = {
 		code: 'MISSING_GARDEN_TYPE_REFERENCE', message: 'Selected Garden Type is missing from the catalog.',
 	};
 	for (const { record, context } of checkedRecords.get('gardens') ?? []) {
-		for (const field of ['thumbnailMediaId', 'layoutMediaId']) {
-			checkReference(context, 'media', record[field], field, missingMedia);
+		checkMap(context, record.primaryMapId, 'primaryMapId', record.id);
+		checkReference(context, 'media', record.thumbnailMediaId, 'thumbnailMediaId', missingMedia);
+		if (images.get(record.thumbnailMediaId)?.kind === 'map') {
+			errors.push({ ...context, code: 'MEDIA_KIND_MISMATCH', field: 'thumbnailMediaId', message: 'Covers require photos.' });
 		}
 		checkReference(context, 'locations', record.locationId, 'locationId', {
 			code: 'MISSING_GARDEN_LOCATION', message: 'Garden must reference an existing Location.',
@@ -125,7 +138,7 @@ export function validateBackupDataset(dataset) {
 		for (const typeId of record.typeIds) checkReference(context, 'gardenTypes', typeId, 'typeIds', missingType);
 	}
 	for (const { record: { configuration }, context } of checkedRecords.get('gardenTemplates') ?? []) {
-		checkReference(context, 'media', configuration.layoutMediaId, 'configuration.layoutMediaId', missingMedia);
+		checkMap(context, configuration.primaryMapId, 'configuration.primaryMapId');
 		checkReference(context, 'locations', configuration.locationId, 'configuration.locationId', {
 			code: 'STALE_TEMPLATE_LOCATION', message: 'Template refers to a Location that is no longer available.',
 		}, warnings);
@@ -163,6 +176,10 @@ export function validateBackupDataset(dataset) {
 			checkReference(context, 'media', record.fields.thumbnailMediaId, 'fields.thumbnailMediaId', {
 				code: 'UNAVAILABLE_DRAFT_IMAGE', message: 'Garden draft image is unavailable.',
 			}, warnings);
+			if (images.get(record.fields.thumbnailMediaId)?.kind === 'map') {
+				warnings.push({ ...context, code: 'UNAVAILABLE_DRAFT_IMAGE', field: 'fields.thumbnailMediaId',
+					message: 'Choose a new cover photo. The saved selection is now a map.' });
+			}
 			if (record.isNew) checkReference(context, 'gardenTemplates', record.sourceTemplateId, 'sourceTemplateId', {
 				code: 'STALE_DRAFT_TEMPLATE', message: 'Garden draft source Template is no longer available.',
 			}, warnings);
