@@ -10,9 +10,17 @@
 
 ## 1. Purpose
 
-Move routine, repeatable browser testing **out of Codex** and into locally executed Playwright tests. This saves Codex tokens for implementing features and fixing defects. Automated results should give Codex focused, reproducible failure reports instead of making it drive Chromium for every change.
+The developer runs routine Playwright checks locally by default to conserve Codex usage. Either Codex or Copilot can maintain and run the suite when assigned.
 
 The suite is a development tool, not a replacement for manual UI acceptance. A green run establishes only the behavior and environments actually tested.
+
+### Playwright interaction coverage
+
+Functional tests should follow ordinary user workflows. Click buttons and links, type into fields and scroll as needed. Use touch interactions for mobile workflows. Keep keyboard checks when the feature depends on them, such as shortcuts. A functional test does not need to repeat every step by keyboard or wait for an accessibility run.
+
+**8T plan.** Add a separately runnable Playwright accessibility group. Start with keyboard-only navigation, tab order, visible focus, dialog focus containment and restoration, accessible names, roles and states. Include the Cover Photo flow from opening the picker with Enter through returning focus after cancellation. Check live region updates in automation and verify what users actually hear with NVDA and Android TalkBack. Evaluate axe-core for automated scans.
+
+Keep the groups independently selectable for local runs and future GitHub Actions. Preserve existing keyboard regression coverage when reorganizing tests.
 
 ## 2. Accepted baseline — November 16, 2026
 
