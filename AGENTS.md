@@ -18,7 +18,7 @@
 ## Testing responsibilities
 
 - Codex should run focused and full **Vitest** tests as appropriate to its implementation changes, plus the production build when relevant.
-- **Playwright end-to-end testing is handled by the developer** (or eventually GitHub automation), not by Codex. Do not create, modify, or run Playwright/browser E2E tests as part of normal Codex milestones.
+- The developer handles routine Playwright runs by default. Codex and Copilot can write, update and run Playwright tests when assigned. Use ordinary desktop interactions, including clicks, for functional checks. Keep keyboard-specific assertions where they are part of the feature. See [Playwright interaction coverage](docs/TESTING_NOTES.md#playwright-interaction-coverage).
 - **Exception:** If a specific defect cannot reasonably be diagnosed without browser-level testing, Codex may use a narrowly scoped browser test for troubleshooting. Explain why it is necessary and keep it limited to the defect. Apply explicit timeouts, clean up any test-owned browsers and servers, and leave unrelated browser sessions untouched.
 - Report which Vitest/build checks ran and their results. State explicitly when Playwright was not run; do not imply E2E acceptance from unit tests alone.
 
