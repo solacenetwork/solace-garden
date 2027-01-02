@@ -272,6 +272,16 @@ Creation defaults `tagIds` to an empty array. Persisted assignments must be dist
 - Optional `deviceName` belongs to the local device. Restore retains it by default. Defer device and collection naming controls, filename customization and collection switching.
 - Garden owns `media`, `gardenMedia` and `tags`. Each media record starts with `tagIds: []`. Validate distinct references to existing definitions on write and restore. Preserve assignments even when photos are offline. Defer the predefined catalog, picker, management and filtering to 8M. Other record types can adopt tags separately.
 
+#### 8J4F Garden Maps contract
+
+**Approved January 1, 2027 · pending implementation.** This is the target contract for the next pass. Earlier record descriptions reflect the pre-8J4F implementation.
+
+- Extend the existing `media.kind` values to `photo` and `map`. Classification belongs to the media record, including when unlinked. The Gallery URL uses `type=map`. Reuse the existing image pipeline, binary storage and unique `gardenMedia` pairs. A Garden can have many maps and Gardens can share a map.
+- Rename `layoutMediaId` to `primaryMapId` across Garden and template contracts. A Garden's value is null or the ID of one active map linked to that Garden. Template references must never create a dangling primary on a new Garden. Keep photo covers independent and photo-only.
+- Only an explicit choice designates a primary. Adding the first map leaves it unset. Changing or clearing the designation preserves links. Removing the designated link clears the reference atomically without promoting another map. A shared map's other Gardens are unaffected. Locked and archived Gardens remain read-only.
+- Keep ordinary photo reads and writes scoped to photos. Preserve map identity, valid links and primary designations through backup and restore. Missing binary data alone does not invalidate a metadata link. Apply the alpha contract directly with existing stores, indexes and database versions.
+- Resolve cross-kind duplicate handling before enabling map uploads. Never silently reclassify an existing image or invalidate another Garden's references.
+
 #### 8J1B Media database ownership
 
 **Accepted design, December 20, 2026.** Provision Media storage during new collection initialization, before the first photo import. Generate an independent physical UUID. Store a singleton identity record containing the Media database UUID, collection UUID and creation time. Verify the new database before publishing its association.
