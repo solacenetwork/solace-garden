@@ -148,14 +148,17 @@ Confirming adds every selected photo to every checked Garden in one transaction.
 
 ## Garden Maps (8J4F)
 
-**Planned.** See [Garden Maps goals](GOALS.md#24-garden-maps). Give gardeners a Maps entry on Garden Details. Keep maps together in Gallery so planting plans are easy to find separately from everyday photographs.
+**Planned · January 1, 2027.** See [Garden Maps goals](GOALS.md#24-garden-maps) and the [data contract](TECH_SPEC.md#8j4f-garden-maps-contract).
 
-- `/photos?garden=<uuid>&type=map` opens that Garden’s maps. Follow the View All breadcrumb and browser history pattern. Keep viewer navigation within the result set. Empty or unavailable Gardens must never expose unrelated media.
-- Proposed library view `/photos?type=map` groups maps by Garden type, for example Raised Beds, In-Ground, Containers and Hydroponic.
+| Gallery view | Scope |
+| --- | --- |
+| `/photos` | Ordinary photographs |
+| `/photos?garden=<uuid>` | One Garden’s photographs |
+| `/photos?type=map` | All maps, including unlinked maps |
+| `/photos?garden=<uuid>&type=map` | One Garden’s maps |
 
-**Decide before implementation**
+Use the View All breadcrumb and history pattern. Keep filtering, selection, counts and viewer navigation within scope. Empty or unavailable Gardens must never expose unrelated media.
 
-- Should the Garden Details shortcut open the filtered page directly or offer quick viewing in the existing viewer with a separate View All link?
-- How should the library distinguish maps from photographs, including reused images and maps with no Garden links? Can several Gardens share a map?
-- Does a Garden need a primary map? A single layout reference alone cannot represent the full collection.
-- How should grouping handle custom, multiple or missing Garden types?
+Garden Details provides access to multiple maps. A gardener may designate one linked map as primary, change it or clear the designation. Show the primary first when present. Without a primary, opening the most recently associated map first is a proposed viewing order only. Locked and archived Gardens allow browsing.
+
+**Open for the UI pass.** Decide whether the shortcut opens a quick viewer or the filtered Gallery. Explore grouping by Garden type (Raised Beds, In-Ground, Containers and Hydroponic), including shared maps, custom types, multiple types and unclassified maps. Decide how to explain a duplicate found in the other media category.
