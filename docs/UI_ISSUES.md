@@ -420,6 +420,20 @@ Offer **Import 94 photos** (using the actual eligible count) with a clear explan
 
 ---
 
+### UI-042 — Distinguish clearing a primary map from unlinking it
+
+**Target milestone:** 8T  
+**Priority:** Nonblocking copy review.
+
+**Observed during GM-02 Part B.** The labels “Clear Primary Map” and “Unlink Map” make it hard to predict whether the map will stay in this Garden.
+
+- Clearing the primary designation keeps the map in this Garden.
+- Unlinking removes the map from this Garden and clears its primary designation here if applicable. The map remains in the library and in any other Gardens that use it.
+
+Review both labels together. Final wording TBD.
+
+---
+
 ## Resolved	
 Completed corrections with commit references and verification results.
 
