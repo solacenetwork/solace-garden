@@ -17,16 +17,17 @@ function nodes(node) {
 	return node?.props ? [node, ...nodes(node.props.children)] : [];
 }
 
-async function filtered(id, garden) {
-	hooks.query = { garden: id };
+async function filtered(id, garden, maps = false) {
+	hooks.query = { garden: id, type: maps ? 'map' : undefined };
 	hooks.scope = null;
 	const gardens = {
 		getById: vi.fn(async () => garden),
+		listMapAssociations: vi.fn(async () => [{ mediaId: 'plan' }]),
 		listPhotoAssociations: vi.fn(async () => [{ mediaId: 'linked' }]),
 	};
 	hooks.repositories = { gardens };
 	const route = Gallery();
-	expect(route.key).toBe(id);
+	expect(JSON.parse(route.key)).toEqual([id, maps]);
 	const render = () => {
 		const page = route.type(route.props);
 		return nodes(page.type(page.props));
@@ -58,4 +59,20 @@ it.each(['', 'missing'])('keeps unavailable Garden %s out of the ordinary librar
 	expect(tree.some(n => n.type === PhotoCollection)).toBe(false);
 	expect(tree.some(n => n.props.role === 'alert')).toBe(true);
 	expect(tree.find(n => n.type === 'a').props.href).toBe('/photos');
+});
+
+it('retains category and Garden independently across navigation and map imports', async () => {
+	const tree = await filtered('g', { id: 'g', name: 'Herbs' }, true);
+	expect(tree.find(n => n.type === PhotoCollection).props).toMatchObject({ maps: true, ids: ['plan'] });
+	expect(hooks.repositories.gardens.listPhotoAssociations).not.toHaveBeenCalled();
+	expect(tree.filter(n => n.type === 'a').map(n => n.props.href))
+		.toEqual(['/photos?type=map', '/photos?garden=g', '/photos?garden=g&type=map']);
+	const header = tree.find(n => n.type === PageHeader).props;
+	nodes(header.actions).find(n => n.type === 'input').props.onChange({ currentTarget: { files: ['plan'] } });
+	expect(hooks.batch.start).toHaveBeenCalledWith(['plan'], { maps: true });
+	hooks.query = { type: 'map' };
+	const route = Gallery();
+	expect(nodes(route.type(route.props)).find(n => n.type === PhotoCollection).props)
+		.toMatchObject({ maps: true, ids: undefined });
+	expect((await filtered('', null, true)).some(n => n.type === PhotoCollection)).toBe(false);
 });

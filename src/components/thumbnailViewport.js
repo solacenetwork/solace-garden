@@ -14,7 +14,7 @@ export function thumbnailViewport(media, options = {}) {
 	async function load(tile, request) {
 		reads++;
 		try {
-			const blob = await media.getGridThumbnail(tile.id);
+			const blob = await (options.maps ? media.getMapGridThumbnail(tile.id) : media.getGridThumbnail(tile.id));
 			if (tile.request !== request) return;
 			tile.url = blob && URL.createObjectURL(blob);
 			tile.show(tile.url || false);

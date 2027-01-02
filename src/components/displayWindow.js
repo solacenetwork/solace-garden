@@ -7,7 +7,7 @@ export function displayWindow(media, records, update) {
 	async function load(index, slot) {
 		reads++;
 		try {
-			const blob = await media.getPhotoDisplay(records[index].id);
+			const blob = await (records[index].kind === 'map' ? media.getMapDisplay(records[index].id) : media.getPhotoDisplay(records[index].id));
 			if (slots.get(index) !== slot) return;
 			slot.url = blob && URL.createObjectURL(blob);
 		} catch {

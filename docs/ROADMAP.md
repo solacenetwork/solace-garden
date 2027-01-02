@@ -164,7 +164,7 @@ See the [Gallery, Media Manager and Data Storage workflow and visual references]
 | 8J3C.1 | Gallery toolbar layout, Photo date or Import date ordering and year filtering. |
 | 8J3C.2 | lightGallery viewer. Advanced filters, search and tag controls follow in 8M. Contextual help follows in 8T. |
 | 8J2E | [Combined media acceptance](TESTING_NOTES.md#8j2e-combined-media-acceptance) completed December 29, 2026. All four primary workflows passed. |
-| 8J4 | **Garden associations, thumbnails and Garden Maps.** In progress. [Accepted through 8J4E.1](TESTING_NOTES.md#8j4-acceptance-through-cover-photo) on January 1, 2027. Next up is 8J4F.1. |
+| 8J4 | **Garden associations, thumbnails and Garden Maps.** In progress. [Accepted through 8J4E.1](TESTING_NOTES.md#8j4-acceptance-through-cover-photo) on January 1, 2027. 8J4F.2 is ready for browser acceptance. |
 | 8J4A | **Sample Media Dataset and Fixture Integration.** Accepted December 31, 2026. The read-only exporter and optional `--with-media` restore preserve 64 WebP pairs, 63 Garden covers and six draft covers, including shared photos. `sample-data.json` remains independently loadable. P4-01 through P4-04 passed in isolated Chromium. Missing thumbnails, display images or both produce independent placeholders while retaining metadata and cover references. Restoring the complete fixture brings both images back. Pass 3 moves to 8J4. |
 | 8J4A.1 | **Development Performance Instrumentation.** Implemented. Use a reusable, opt-in `<DevPerformanceFooter />` to Gardens Hub and Gallery before optimizing thumbnail loading. Show page name, navigation type (full load or SPA), elapsed milliseconds to initial content render and to completion of loading and decoding initially visible thumbnails, plus the number measured. Time both from navigation start and reset on navigation. Exclude offscreen images and placeholders. Use native browser APIs. Development only, excluded from both production builds. No dependencies, history, telemetry or dashboard. The second line reports request count, distinct media IDs, peak outstanding calls and mean retrieval time. |
 | 8J4A.2 | **Gardens Hub Thumbnail Loading Optimization.** Accepted December 31, 2026. Visible and nearby cards share a four-read queue across all Hub sections. Thumbnail caching remains deferred. |
@@ -172,8 +172,8 @@ See the [Gallery, Media Manager and Data Storage workflow and visual references]
 | 8J4C | Accepted. Media Library picker, upload and camera capture. |
 | 8J4D | Accepted. Garden Details photographs, View All, scoped storage and Add to Gardens. |
 | 8J4E | Accepted including 8J4E.1. Cover Photo picker and responsive accordion preview. |
-| 8J4F.1 | **Next · [Garden Maps foundation](TECH_SPEC.md#8j4f-garden-maps-contract).** Shared media classification, many-to-many links and one optional primary map per Garden. |
-| 8J4F.2 | [Garden Details and Gallery](MEDIA_UI.md#garden-maps-8j4f). Add, browse and designate maps separately from photographs. |
+| 8J4F.1 | **Implemented · [Garden Maps foundation](TECH_SPEC.md#8j4f-garden-maps-contract).** Shared media classification, many-to-many links and one optional primary map per Garden. |
+| 8J4F.2 | Implemented · [Garden Details and Gallery](MEDIA_UI.md#garden-maps-8j4f). Add, browse and designate maps separately from photographs. |
 | 8J4F.3 | [Garden Maps guide](GOALS.md#24-garden-maps). Explain why and how to create and upload a reference image. |
 | 8J4G | Complete deferred 8J4A Pass 3 through the GUI. Verify cover associations, unassociated photos, multiple and shared photos and varied dates. Re-export and verify the expanded fixture. |
 | 8J5 | Metadata editing, unlinking, confirmed deletion and tombstone protection. Tag UI belongs to 8M. |

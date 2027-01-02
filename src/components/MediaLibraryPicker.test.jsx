@@ -232,3 +232,18 @@ it('routes files, drops and reviewed camera photos through the upload handler', 
 	camera.props.onUse('reviewed');
 	expect(onImport).toHaveBeenLastCalledWith(['reviewed'], { capture: true });
 });
+
+it('imports maps without selecting a conflicting photograph', async () => {
+	hooks.media.watchMaps = vi.fn(callback => { notify = callback; return unsubscribe; });
+	hooks.media.importMaps = vi.fn(async () => ({
+		imported: 0, duplicate: 0, failed: 1,
+		items: [{ status: 'failed', reason: 'cross-kind-duplicate', existingKind: 'photo', existingId: 'a' }],
+	}));
+	render({ maps: true, multiple: true, confirmLabel: 'Add Maps' });
+	notify({ status: 'ready', items: [] });
+	await upload().onImport(['plan.png']);
+	expect(hooks.media.watchPhotos).not.toHaveBeenCalled();
+	expect(hooks.media.importMaps).toHaveBeenCalledOnce();
+	expect(hooks.media.importPhotos).not.toHaveBeenCalled();
+	expect(render().button('Add Maps').disabled).toBe(true);
+});

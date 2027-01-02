@@ -1178,6 +1178,11 @@ it('keeps shared maps separate from photos and changes only explicit primary des
 	await expect(gardens.update(a.id, { thumbnailMediaId: id })).rejects.toMatchObject({ code: 'MEDIA_KIND_MISMATCH' });
 	await expect(gardens.setPrimaryMap(a.id, id)).rejects.toMatchObject({ code: 'INVALID_PRIMARY_MAP' });
 	await gardens.associateMaps([a.id, b.id], [id, other]);
+	const detail = await session.media.getPhotoDetails([id], 'map');
+	expect(detail.gardens.map(g => g.id).sort()).toEqual([a.id, b.id].sort());
+	expect(await detail.preview.text()).toBe('display');
+	expect((await session.media.photoUsage([id], 'map')).usedBytes).toBe(detail.bytes);
+	expect(await session.media.getPhotoDetails([id])).toEqual({ bytes: null, gardens: [] });
 	expect(await gardens.getById(a.id)).toEqual(a);
 	expect(await gardens.listPhotoAssociations([a.id])).toEqual([]);
 	expect(await gardens.listGardenAssociations([id])).toEqual([]);

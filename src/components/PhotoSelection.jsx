@@ -1,3 +1,4 @@
+import { ChangeMediaKind } from './ChangeMediaKind.jsx';
 import { performanceEnabled } from '../dev/DevPerformanceFooter.jsx';
 import { MediaLibraryPicker } from './MediaLibraryPicker.jsx';
 import { CaptureDialog } from './CaptureDialog.jsx';
@@ -139,7 +140,10 @@ export function PhotoSelection({ id, mediaId, disabled, onSelect, onProcessing, 
 				onSelect(item.id);
 				if (__DIAGNOSTICS__) traceCamera('reference-assigned', { samePhoto: mediaId === item.id, replacing: Boolean(mediaId) });
 			} else {
-				setError(importErrors[item?.reason ?? result.stopReason] ?? 'Could not import this photo. Try another photo.');
+				if (item?.reason === 'cross-kind-duplicate') {
+					setError(<>Already in your library as a Garden Map. Your Cover Photo was not changed.
+						<ChangeMediaKind key={item.existingId} id={item.existingId} maps /></>);
+				} else setError(importErrors[item?.reason ?? result.stopReason] ?? 'Could not import this photo. Try another photo.');
 			}
 		} catch {
 			if (__DIAGNOSTICS__) traceCamera(pending.current ? 'import-failed' : 'result-abandoned');
@@ -185,7 +189,7 @@ export function PhotoSelection({ id, mediaId, disabled, onSelect, onProcessing, 
 			</div>
 			<p class="form-text">Imported photos stay in the Media Library even if you remove the image or cancel.</p>
 			{processing && <p role="status">Processing photo…</p>}
-			{error && <p role="alert" class="form-text">{error}</p>}
+			{error && <div role="alert" class="form-text">{error}</div>}
 		</div>
 	);
 }

@@ -96,10 +96,10 @@ export function createGardenDraftsService(repository, {
 			return requireGardenDraft(await repository.getById(id));
 		},
 
-		async list() {
+		async list({ includeEditRecoveries = false } = {}) {
 			return (await repository.listByKind('garden'))
-				.filter(record => record.isNew)
-				.map(requireGardenDraft)
+				.filter(record => record.isNew || (includeEditRecoveries && record.previousThumbnailMediaId))
+				.map(record => record.isNew ? requireGardenDraft(record) : record)
 				.sort((first, second) => second.updatedAt.localeCompare(first.updatedAt));
 		},
 

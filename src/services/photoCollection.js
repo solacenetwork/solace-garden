@@ -20,6 +20,12 @@ function newest(a, b) {
 		a.record.id.localeCompare(b.record.id);
 }
 
+export function primaryFirst(items, primaryMapId) {
+	const index = primaryMapId ? items.findIndex(item => item.record.id === primaryMapId) : -1;
+	if (index <= 0) return items;
+	return [items[index], ...items.slice(0, index), ...items.slice(index + 1)];
+}
+
 // Gallery receives validated, capture-ordered entries from the live subscription.
 export function galleryView(entries, order, year) {
 	const ordered = order === 'import'

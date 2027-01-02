@@ -274,7 +274,7 @@ Creation defaults `tagIds` to an empty array. Persisted assignments must be dist
 
 #### 8J4F Garden Maps contract
 
-**GARDEN-V1-8J4F.1 foundation implemented.** Gallery routes and controls remain planned.
+**GARDEN-V1-8J4F.2 implemented.** See [Garden Maps in Gallery](MEDIA_UI.md#garden-maps-8j4f) for routes and controls. Scoped usage and Details reads accept an explicit map kind and default to photographs. The shared storage budget covers both. Reclassification notifies the live collections and refreshes Garden association snapshots that may gain a link in the destination view.
 
 - Extend the existing `media.kind` values to `photo` and `map`. Classification belongs to the media record, including when unlinked. The Gallery URL uses `type=map`. Reuse the existing image pipeline, binary storage and unique `gardenMedia` pairs. A Garden can have many maps and Gardens can share a map.
 - Gardens and template configurations require `primaryMapId`. A Garden's value is null or the ID of one active map linked to that Garden. A snapshot can retain an active map ID. Creation from a template always starts without a primary. Keep photo covers independent and photo-only.

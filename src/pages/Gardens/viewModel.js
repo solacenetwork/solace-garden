@@ -71,13 +71,14 @@ export function groupGardenRecords(items) {
 
 export async function loadGardenOverview({ gardens, locations, drafts }) {
 	try {
-		const [records, sites, unfinished] = await Promise.all([gardens.list(), locations.list(), drafts.list()]);
+		const [records, sites, unfinished] = await Promise.all([gardens.list(), locations.list(), drafts.list({ includeEditRecoveries: true })]);
 		const items = sortGardens(records).map((record) => gardenView(record, sites));
 		const groups = groupGardenRecords(items);
 		return {
 			status: 'ready',
 			...groups,
-			drafts: unfinished.map(gardenDraftView),
+			drafts: unfinished.filter(draft => draft.isNew).map(gardenDraftView),
+			recoveries: unfinished.filter(draft => draft.previousThumbnailMediaId),
 		};
 	} catch {
 		return { status: 'error' };

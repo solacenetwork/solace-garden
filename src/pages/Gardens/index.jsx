@@ -1,3 +1,4 @@
+import { MediaReferenceRecovery } from '../../components/MediaReferenceRecovery.jsx';
 import { performanceEnabled, DevPerformanceFooter } from '../../dev/DevPerformanceFooter.jsx';
 import { useLocation } from 'preact-iso';
 import { createContext } from 'preact';
@@ -296,6 +297,10 @@ export function GardensOverviewView({ state, onRetry, onDiscard = () => {}, disc
 			<div class="page-content">
 				{state.status !== 'ready' ? <ReadState state={state} onRetry={onRetry} /> : (
 					<>
+						{state.recoveries?.map(draft => <section key={draft.id}>
+							<h2>{draft.isNew ? 'New Garden draft' : 'Edit Garden draft'} — {draft.fields.name || 'Untitled Garden'}</h2>
+							<MediaReferenceRecovery type="draft" id={draft.id} previous={draft.previousThumbnailMediaId} onSaved={onRetry} />
+						</section>)}
 						<GardenDraftSection drafts={state.drafts} onDiscard={onDiscard} discardingId={discardingId} error={draftError} />
 						<GardenSection title="Current Gardens" id="current-gardens" items={state.current} emptyMessage="No active Gardens." placeholder={GARDEN_CARD_PLACEHOLDERS.current} />
 						<GardenSection title="Planned Gardens" id="planned-gardens" items={state.planned} emptyMessage="No planned Gardens." placeholder={GARDEN_CARD_PLACEHOLDERS.planned} />
@@ -417,6 +422,7 @@ export function GardenDetailView({ state, onRetry, lifecycle = null, deletion = 
 							</section>
 						)}
 						<GardenPhotos key={garden.id} garden={garden} />
+						<GardenPhotos key={garden.id + '-maps'} garden={garden} maps />
 						<AssociatedRecords associations={state.associations ?? { notes: [], tasks: [], wishlist: [] }} onRefresh={onRetry} />
 						{deletion}
 					</div>

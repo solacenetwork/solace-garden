@@ -89,7 +89,7 @@ describe('Garden browsing data', () => {
 			typeNames: [], startDate: null, endDate: null, notes: null, description: null,
 		} });
 		expect(await loadGardenOverview({ ...readers, gardens: { list: async () => [] } })).toEqual({
-			status: 'ready', current: [], planned: [], previous: [], drafts: [],
+			status: 'ready', current: [], planned: [], previous: [], drafts: [], recoveries: [],
 		});
 	});
 

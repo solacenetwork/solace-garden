@@ -178,10 +178,10 @@ async function savePhoto(storage, input, operation, batch) {
 
 export function createMediaService(run, collectionId, now = () => new Date().toISOString(), randomUUID = createUUID) {
 	const listeners = new Set();
-	function publish(record) {
+	function publish(record, reclassified = false) {
 		for (const listener of listeners) {
 			// A failed view must never change the outcome of a durable write.
-			try { listener(structuredClone(record)); } catch (error) { console.error(error); }
+			try { listener(structuredClone(record), reclassified); } catch (error) { console.error(error); }
 		}
 	}
 	async function save(storage, input, operation, batch) {
@@ -205,7 +205,7 @@ export function createMediaService(run, collectionId, now = () => new Date().toI
 		validateRecordId(id);
 		if (!['photo', 'map'].includes(kind)) throw new ValidationError('INVALID_MEDIA_KIND', 'Choose photo or map.');
 		const result = await run(commit ? 'write' : 'read', storage => storage.classification(id, kind, commit, now));
-		if (commit && result.allowed) publish(result.record);
+		if (commit && result.allowed) publish(result.record, true);
 		return result;
 	}
 
@@ -247,6 +247,12 @@ export function createMediaService(run, collectionId, now = () => new Date().toI
 	}
 
 	const service = {
+		// A kind change can bring an existing link into a previously empty Garden scope.
+		onReclassification(notify) {
+			const listener = (record, changed) => { if (changed) notify(record); };
+			listeners.add(listener);
+			return () => listeners.delete(listener);
+		},
 		checkReferenceRecovery: (type, id) => referenceRecovery(type, id, 'check'),
 		restoreReference: (type, id, mediaId) => referenceRecovery(type, id, 'restore', mediaId),
 		replaceReference: (type, id, mediaId, replacementId) =>
@@ -261,11 +267,11 @@ export function createMediaService(run, collectionId, now = () => new Date().toI
 			selected?.forEach(id => validateRecordId(id));
 			return run('read', async storage => activePhotoEntries(await storage.listPhotos(selected), 'capture', 'map'));
 		},
-		photoUsage(ids) {
+		photoUsage(ids, kind = 'photo') {
 			ids?.forEach(id => validateRecordId(id));
 			return run('read', async storage => {
-				// Total capacity includes both kinds and residual pairs. Selections are photo-only.
-				const selected = ids && (await storage.listPhotos(ids)).filter(row => row.kind === 'photo').map(row => row.id);
+				// Total capacity includes both kinds and residual pairs. Selections stay within one category.
+				const selected = ids && (await storage.listPhotos(ids)).filter(row => row.kind === kind).map(row => row.id);
 				return photoUsage(await storage.photoBytes(selected));
 			});
 		},
@@ -276,14 +282,14 @@ export function createMediaService(run, collectionId, now = () => new Date().toI
 			selected.forEach(id => validateRecordId(id));
 			return run('read', async storage => activePhotoEntries(await storage.listPhotos(selected)));
 		},
-		getPhotoDetails(ids) {
+		getPhotoDetails(ids, kind = 'photo') {
 			const selected = [...new Set(ids)];
 			selected.forEach(id => validateRecordId(id));
 			return run('read', async storage => {
 				let bytes = 0;
 				for (const id of selected) {
-					const { metadata, pair } = await storage.readPhoto(id);
-					const available = imageReadStatus(id, metadata, pair, collectionId) === 'available';
+					const { metadata, pair } = await storage.readPhoto(id, kind);
+					const available = imageReadStatus(id, metadata, pair, collectionId, kind) === 'available';
 					const complete = available && pair.displayBlob != null && pair.thumbBlob != null;
 					if (complete) {
 						validateWebP(pair.displayBlob, 'displayBlob');
@@ -291,7 +297,7 @@ export function createMediaService(run, collectionId, now = () => new Date().toI
 						bytes += pairBytes(pair);
 					}
 					if (selected.length === 1) {
-						const gardens = metadata?.kind === 'map' ? [] : await storage.linkedGardens(id);
+						const gardens = metadata?.kind && metadata.kind !== kind ? [] : await storage.linkedGardens(id);
 						if (!available || pair.displayBlob == null) return { bytes: null, gardens };
 						await verifyDisplay(metadata, pair);
 						return { bytes: complete ? bytes : null, preview: pair.displayBlob, gardens };

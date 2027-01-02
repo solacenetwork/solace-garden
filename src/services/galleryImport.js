@@ -17,26 +17,27 @@ export function createGalleryImport(media) {
 		return { ...entry, operation };
 	});
 
-	async function start(files, { capture = false } = {}) {
+	async function start(files, { capture = false, maps = false } = {}) {
 		if (!files.length || !canStart.peek()) return;
 		dismiss();
 		importFirst.value = true;
 		const selected = files.length;
-		batch.value = { selected };
+		batch.value = { maps, selected };
 		let id;
 		try {
 			function onStart(operationId) {
 				id = operationId;
-				batch.value = { selected, id };
+				batch.value = { maps, selected, id };
 			}
 			const summary = capture
 				? await media.importCapture(files[0], { onStart })
+				: maps ? await media.importMaps(files, { onStart })
 				: await media.importPhotos(files, { onStart });
-			batch.value = { id, summary };
+			batch.value = { maps, id, summary };
 			return summary;
 		} catch {
 			// Never infer counts or expose exception text after an unexpected interruption.
-			batch.value = { id, interrupted: true };
+			batch.value = { maps, id, interrupted: true };
 		}
 	}
 
@@ -50,9 +51,9 @@ export function createGalleryImport(media) {
 	return {
 		current, canStart, start, dismiss,
 		association: computed(() => importFirst.value && batch.value ? null : association.value),
-		reportAssociation(photos, gardens, added) {
+		reportAssociation(photos, gardens, added, maps = false) {
 			importFirst.value = false;
-			association.value = { photos, gardens, added, skipped: photos * gardens - added };
+			association.value = { maps, photos, gardens, added, skipped: photos * gardens - added };
 		},
 		dismissAssociation() { association.value = null; },
 	};

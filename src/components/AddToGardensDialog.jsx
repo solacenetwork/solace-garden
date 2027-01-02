@@ -8,7 +8,7 @@ import './AddToGardensDialog.css';
 
 const headings = { current: 'Current Gardens', planned: 'Planned Gardens', previous: 'Previous Gardens' };
 
-export function AddToGardensDialog({ open, selected, onDismiss, onSaved }) {
+export function AddToGardensDialog({ open, maps = false, selected, onDismiss, onSaved }) {
 	const { repositories } = useStorage();
 	const feedback = useContext(GalleryImportContext);
 	const filter = useRef(null);
@@ -46,15 +46,17 @@ export function AddToGardensDialog({ open, selected, onDismiss, onSaved }) {
 		const photos = selected.map(item => item.record.id);
 		let added;
 		try {
-			added = await createGardensService(repositories.gardens).associatePhotos(ids, photos);
+			const service = createGardensService(repositories.gardens);
+			added = await (maps ? service.associateMaps(ids, photos) : service.associatePhotos(ids, photos));
 		} catch {
-			setError('Could not add photos. Try again, or reopen this dialog to refresh available Gardens.');
+			setError(`Could not add ${maps ? 'maps' : 'photos'}. Try again, or reopen this dialog to refresh available Gardens.`);
 			return;
 		} finally {
 			pending.current = false;
 			setSaving(false);
 		}
-		feedback.reportAssociation(photos.length, ids.length, added);
+		if (maps) feedback.reportAssociation(photos.length, ids.length, added, true);
+		else feedback.reportAssociation(photos.length, ids.length, added);
 		onSaved();
 	}
 
@@ -70,12 +72,12 @@ export function AddToGardensDialog({ open, selected, onDismiss, onSaved }) {
 			<button type="button" class="btn-solid theme-primary" disabled={saving || !ids.length || !selected.length}
 				onClick={save}>{saving ? 'Adding…' : 'Add to Gardens'}</button>
 		</>}>
-		<p>Each selected photo will be added to every checked Garden. Existing associations will be skipped.</p>
+		<p>Each selected {maps ? 'map' : 'photo'} will be added to every checked Garden. Existing associations will be skipped.</p>
 		<label>Find a Garden
 			<input ref={filter} autofocus type="search" class="form-control" value={query} disabled={saving}
 				onInput={event => setQuery(event.currentTarget.value)} />
 		</label>
-		<p role="status">{selected.length} photos selected · {ids.length} Gardens selected</p>
+		<p role="status">{selected.length} {maps ? 'maps' : 'photos'} selected · {ids.length} Gardens selected</p>
 		{!gardens && !error && <p role="status">Loading Gardens…</p>}
 		{gardens && !matches.length && <p role="status">{gardens.length ? 'No matching Gardens.' : 'No editable Gardens available.'}</p>}
 		{Object.entries(groups).map(([group, records]) => records.length > 0 && (

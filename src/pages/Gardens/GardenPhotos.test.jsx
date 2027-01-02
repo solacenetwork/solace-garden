@@ -32,9 +32,9 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 });
 
-function render(garden = {}) {
+function render(garden = {}, maps = false) {
 	hooks.index = 0;
-	const tree = GardenPhotos({ garden: { id: 'g', ...garden } });
+	const tree = GardenPhotos({ maps, garden: { id: 'g', ...garden } });
 	const nodes = [];
 	function visit(node) {
 		if (Array.isArray(node)) return node.forEach(visit);
@@ -85,4 +85,22 @@ it.each([{ isClosed: true }, { status: 'archived' }])('allows scoped viewing onl
 	expect(find(MediaLibraryPicker)).toBeUndefined();
 	find(Tile).open('a', 'trigger');
 	expect(hooks.view).toHaveBeenCalledWith([{ record: { id: 'a' } }], 'a', 'trigger');
+});
+
+it('opens Garden Maps primary first and adds picker choices through map links only', async () => {
+	const gardens = setup(['a', 'b']);
+	gardens.listMapAssociations = gardens.listPhotoAssociations;
+	gardens.associateMaps = vi.fn();
+	hooks.storage.media.listMapEntries = hooks.storage.media.listPhotoEntries;
+	const maps = () => render({ primaryMapId: 'b' }, true);
+	maps();
+	await vi.waitFor(() => expect(maps()(Tile)?.record.id).toBe('b'));
+	expect(maps()('a').href).toBe('/photos?garden=g&type=map');
+	maps()(Tile).open('b', 'trigger');
+	expect(hooks.view.mock.lastCall[0].map(item => item.record.id)).toEqual(['b', 'a']);
+	maps()('button').onClick();
+	expect(maps()(MediaLibraryPicker).maps).toBe(true);
+	await maps()(MediaLibraryPicker).onConfirm(['c']);
+	expect(gardens.associateMaps).toHaveBeenCalledWith(['g'], ['c'], expect.any(String));
+	expect(gardens.associatePhotos).not.toHaveBeenCalled();
 });

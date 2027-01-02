@@ -164,3 +164,16 @@
 	outline: 3px solid var(--sg-color-focus);
 	outline-offset: -4px;
 }
+
+.photo-tile[data-kind="map"] img {
+	object-fit: contain;
+	padding: 0.25rem;
+}
+
+.photo-selection {
+	overflow-wrap: anywhere;
+}
+
+.photo-selection > div {
+	max-width: 100%;
+}

@@ -148,7 +148,7 @@ Confirming adds every selected photo to every checked Garden in one transaction.
 
 ## Garden Maps (8J4F)
 
-**Foundation implemented · UI planned.** See [Garden Maps goals](GOALS.md#24-garden-maps) and the [data contract](TECH_SPEC.md#8j4f-garden-maps-contract).
+**8J4F.2 implemented · browser acceptance pending.** See [Garden Maps goals](GOALS.md#24-garden-maps) and the [data contract](TECH_SPEC.md#8j4f-garden-maps-contract).
 
 | Gallery view | Scope |
 | --- | --- |
@@ -159,12 +159,14 @@ Confirming adds every selected photo to every checked Garden in one transaction.
 
 Use the View All breadcrumb and history pattern. Keep filtering, selection, counts and viewer navigation within scope. Empty or unavailable Gardens must never expose unrelated media.
 
-Garden Details provides access to multiple maps. A gardener may designate one linked map as primary, change it or clear the designation. Show the primary first when present. Without a primary, opening the most recently associated map first is a proposed viewing order only. Locked and archived Gardens allow browsing.
+Garden Details provides access to multiple maps. A gardener may designate one linked map as primary, change it or clear the designation. Show the primary first when present. With no primary, use the current Gallery sort order. Garden Details uses the default photo-date order. Locked and archived Gardens allow browsing.
 
 Use **Change to Garden Map** on a photo and **Change to Photo** on a map. Explain that the change applies everywhere and keeps the image, details and Garden links. If blocked, show each Garden by name and subtitle and explain what to do first. Replace its cover or primary map, unlock it or unarchive it as applicable. Refresh the list if eligibility changes during confirmation.
 
-**Reference recovery (UI deferred).** If a change removes a template’s primary map or a Garden draft’s cover, retain the previous selection. Offer restoration only when that image is active and has the required category again. Let the gardener dismiss it or choose a replacement. Keep later selections intact. Locked and archived Gardens remain read-only. Deliberate changes have no undo in V1. See [Media reference recovery](TECH_SPEC.md#8j4f12-media-reference-recovery).
+**Reference recovery.** Open Gardens for new and edit draft recovery, or Templates for primary map recovery. If a change removes a template’s primary map or a Garden draft’s cover, retain the previous selection. Offer restoration only when that image is active and has the required category again. Let the gardener dismiss it or choose a replacement. Keep later selections intact. Locked and archived Gardens remain read-only. Deliberate changes have no undo in V1. See [Media reference recovery](TECH_SPEC.md#8j4f12-media-reference-recovery).
 
 An import matching an image in the other category leaves the library unchanged. Identify the existing category and offer the appropriate change action separately. Never select a map as a duplicate photo.
 
-**Open for the UI pass.** Decide whether the shortcut opens a quick viewer or the filtered Gallery. Explore grouping by Garden type (Raised Beds, In-Ground, Containers and Hydroponic), including shared maps, custom types, multiple types and unclassified maps. Finalize duplicate messaging and placement.
+**Workflow.** Switch between **Photos** and **Garden Maps** without losing the Garden filter. **Clear Garden filter** keeps the category. **Import Garden Maps** adds library images only. From Garden Details, **Add Maps** opens the map-only picker for existing images or uploads. Confirm to link them. **View All Garden Maps** opens the filtered Gallery even when empty. Select several maps for **Add to Gardens** or one linked map to set, change or clear the primary and unlink it. Confirming unlink keeps the library image and other Gardens’ links. A primary gets its own first group when visible in the year filter. Keep the entire image visible in square tiles, Details and the initial viewer fit.
+
+**Category changes.** Select one image in Gallery or open the failed import’s Details to start a separate change. Review the consequences and confirm. A cross-category match never creates a link or selects a cover. Garden-type grouping, educational content, sample expansion, interactive editing and general undo remain deferred.

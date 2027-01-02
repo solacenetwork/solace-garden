@@ -1,3 +1,4 @@
+import { MediaReferenceRecovery } from '../../components/MediaReferenceRecovery.jsx';
 import Dialog from 'bootstrap/js/dist/dialog.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { PageHeader } from '../../components/PageHeader.jsx';
@@ -144,6 +145,8 @@ export function TemplatesPageView({ state, message = '', onRetry, onRequestDelet
 								<div><dt>Garden Types</dt><dd>{template.typeNames.length ? template.typeNames.join(', ') : 'No types selected'}</dd></div>
 							</dl>
 							{template.configuration.description && <p class="template-card__description">{template.configuration.description}</p>}
+							{template.previousPrimaryMapId && <MediaReferenceRecovery type="template" id={template.id}
+								previous={template.previousPrimaryMapId} onSaved={onRetry} />}
 							<div class="template-card__create-actions" role="group" aria-label={`Create a Garden from this Template ${template.name}`}>
 								<h3>Create a Garden from this Template</h3>
 								<div>

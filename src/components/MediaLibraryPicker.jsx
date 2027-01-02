@@ -28,11 +28,11 @@ function libraryGroups(items, summary) {
 }
 
 export function MediaLibraryPicker({
-	open = false, multiple = false, initialMediaIds = empty, title = 'Choose photos',
+	maps = false, open = false, multiple = false, initialMediaIds = empty, title = 'Choose photos',
 	confirmLabel = 'Choose', onConfirm, onCancel,
 }) {
 	const { media } = useStorage();
-	const { state, viewport, retry } = usePhotoLibrary(media, false, open);
+	const { state, viewport, retry } = usePhotoLibrary(media, false, open, undefined, maps);
 	const [selection, setSelection] = useState(new Set());
 	const [order, setOrder] = useState('capture');
 	const [year, setYear] = useState('');
@@ -101,7 +101,7 @@ export function MediaLibraryPicker({
 	async function importFiles(files, options) {
 		if (!files.length || !batch?.canStart.peek() || pending.current) return;
 		focusTab.current = true;
-		const result = batch.start(files, options);
+		const result = batch.start(files, maps ? { maps } : options);
 		const request = { id: batch.current.peek()?.id };
 		pending.current = request;
 		setShowResult(true);
@@ -143,7 +143,7 @@ export function MediaLibraryPicker({
 	return <Dialog open={open} title={title} className="media-picker dialog-xl md-down:dialog-fullscreen"
 		onDismiss={onCancel} footer={footer}>
 		{open && <>
-			<div ref={tabs} class="nav nav-tabs" role="tablist" aria-label="Photo source"
+			<div ref={tabs} class="nav nav-tabs" role="tablist" aria-label={maps ? 'Map source' : 'Photo source'}
 				onKeyDown={event => {
 					if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
 					event.preventDefault();
@@ -159,24 +159,24 @@ export function MediaLibraryPicker({
 			{(busy || showResult) && <GalleryImportFeedback batch={batch} inline />}
 			<div hidden={!upload} role="tabpanel" id={prefix + '-upload'} aria-labelledby={prefix + '-upload-tab'}>
 				{upload && <>
-					{!busy && !batch?.canStart.value && <p role="alert">Photo imports are unavailable.</p>}
-					<PickerUpload disabled={!batch?.canStart.value} onImport={importFiles} />
+					{!busy && !batch?.canStart.value && <p role="alert">{maps ? 'Map' : 'Photo'} imports are unavailable.</p>}
+					<PickerUpload maps={maps} disabled={!batch?.canStart.value} onImport={importFiles} />
 				</>}
 			</div>
 			<div hidden={upload} class="picker-library" role="tabpanel" id={prefix + '-library'} aria-labelledby={prefix + '-tab'}>
 				<div class="picker-tools">
-					<label>Search photos <small>Coming soon</small>
+					<label>Search {maps ? 'maps' : 'photos'} <small>Coming soon</small>
 						<input type="search" class="form-control" disabled />
 					</label>
-					{photoFilters({ order, activeYear, years,
+					{photoFilters({ maps, order, activeYear, years,
 						changeOrder: event => { setLatest(null); setOrder(event.currentTarget.value); },
 						changeYear: event => { setLatest(null); setYear(event.currentTarget.value); },
 					})}
 				</div>
-				<div class="picker-grid" ref={grid} tabIndex={0} role="region" aria-label="Library photos">
-					<PhotoLoadStatus state={state} retry={retry} />
-					{state.status === 'ready' && !entries.length && <p>No photos in your library yet.</p>}
-					{latest?.imported > 1 && !multiple && <p role="status">Choose one of the imported photos.</p>}
+				<div class="picker-grid" ref={grid} tabIndex={0} role="region" aria-label={maps ? 'Library maps' : 'Library photos'}>
+					<PhotoLoadStatus maps={maps} state={state} retry={retry} />
+					{state.status === 'ready' && !entries.length && <p>{maps ? 'No maps in your library yet.' : 'No photos in your library yet.'}</p>}
+					{latest?.imported > 1 && !multiple && <p role="status">Choose one of the imported {maps ? 'maps' : 'photos'}.</p>}
 					{Array.from(groups, ([value, photos], index) => (
 						<section key={value} aria-labelledby={prefix + index}>
 							<h3 id={prefix + index}>{value}</h3>
@@ -185,7 +185,7 @@ export function MediaLibraryPicker({
 									checked={selection.has(record.id)} pick={pick} />)}</div>
 						</section>
 					))}
-					<button type="button" class="btn-link theme-primary" onClick={() => switchTab(true)}>Upload a new photo</button>
+					<button type="button" class="btn-link theme-primary" onClick={() => switchTab(true)}>{maps ? 'Upload a new map' : 'Upload a new photo'}</button>
 				</div>
 			</div>
 		</>}

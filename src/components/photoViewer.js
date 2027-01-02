@@ -23,6 +23,9 @@ export function caption(record) {
 
 export function openPhotoViewer(media, items, id, trigger, closed) {
 	const records = items.map(item => item.record);
+	const maps = records[0]?.kind === 'map';
+	const imageLabel = maps ? 'Garden map' : 'Garden photo';
+	const missingLabel = maps ? 'Map unavailable' : 'Photo unavailable';
 	const host = document.createElement('div');
 	const rail = trigger.closest('.card-carousel__viewport');
 	const railPosition = rail?.scrollLeft;
@@ -56,7 +59,7 @@ export function openPhotoViewer(media, items, id, trigger, closed) {
 		if (!image) return;
 		if (url === null) image.removeAttribute('src');
 		else {
-			image.alt = url ? 'Garden photo' : 'Photo unavailable';
+			image.alt = url ? imageLabel : missingLabel;
 			image.src = src;
 		}
 	});
@@ -68,13 +71,13 @@ export function openPhotoViewer(media, items, id, trigger, closed) {
 		if (!image) return;
 		// Wait for the real source before v3 attaches load and zoom behavior.
 		if (gallery.galleryItems[index].src === pending) image.removeAttribute('src');
-		image.alt = gallery.galleryItems[index].src === unavailable ? 'Photo unavailable' : 'Garden photo';
+		image.alt = gallery.galleryItems[index].src === unavailable ? missingLabel : imageLabel;
 		image.addEventListener('error', error => {
 			if (!image.src.startsWith('blob:')) return;
 			// Prevent lightGallery replacing the entire slide with its error message.
 			error.stopImmediatePropagation();
 			image.src = unavailable;
-			image.alt = 'Photo unavailable';
+			image.alt = missingLabel;
 		}, true);
 	});
 

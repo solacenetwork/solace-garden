@@ -1,3 +1,4 @@
+import { ChangeMediaKind } from './ChangeMediaKind.jsx';
 import { formatStorage } from '../utils/formatStorage.js';
 import { operations } from '../services/operations.js';
 import { AppDrawer } from './AppDrawer.jsx';
@@ -24,7 +25,7 @@ const reasons = {
 	'storage-unavailable': 'Photo storage could not be read or written.',
 };
 
-function ImportSummary({ summary }) {
+function ImportSummary({ summary, maps }) {
 	const { selected, imported, duplicate, unsupported, failed, unprocessed, bytesAdded, stopReason, warning, items } = summary;
 	return (
 		<div class="operation-summary">
@@ -41,20 +42,23 @@ function ImportSummary({ summary }) {
 			{warning && <p>At least 80% of the photo storage limit is in use.</p>}
 			{stopReason && <p>Completed imports remain saved. You can reselect the files. Verified duplicates will be skipped.</p>}
 			{duplicate + unsupported + failed > 0 && <>
-				<h3>Skipped or failed photos</h3>
+				<h3>{maps ? 'Skipped or failed maps' : 'Skipped or failed photos'}</h3>
 				<ul>{items.map((item, index) => item.status !== 'imported' && (
-					<li key={index}><bdi>{item.name || 'Unnamed photo'}</bdi> — {reasons[item.reason] ?? 'Photo processing failed.'} {reasons[item.cause]}</li>
+					<li key={index}><bdi>{item.name || 'Unnamed photo'}</bdi> — {item.reason === 'cross-kind-duplicate'
+						? <>Already in your library as a {item.existingKind === 'map' ? 'Garden Map' : 'Photo'}. Nothing was imported.
+							<ChangeMediaKind key={item.existingId} id={item.existingId} maps={item.existingKind === 'map'} /></>
+						: <>{reasons[item.reason] ?? 'Photo processing failed.'} {reasons[item.cause]}</>}</li>
 				))}</ul>
 			</>}
 		</div>
 	);
 }
 
-function Progress({ label, operation, selected }) {
+function Progress({ maps, label, operation, selected }) {
 	return (
 		<div class="operation-progress">
 			<strong role="status">{label}</strong>
-			<progress aria-label="Photos processed" max={selected} value={operation?.completed ?? 0} />
+			<progress aria-label={maps ? 'Maps processed' : 'Photos processed'} max={selected} value={operation?.completed ?? 0} />
 			<button type="button" class="btn-outline" disabled={!operation?.cancellable}
 				onClick={() => operations.requestCancellation(operation.id)}>Cancel import</button>
 		</div>
@@ -75,9 +79,9 @@ export function GalleryImportFeedback({ batch, compact = false, inline = false }
 		return <OperationFeedback compact={compact} title="Add to Gardens" label="Add to Gardens finished"
 			counts={`${added} new associations`} dismiss={() => dismissAndFocus(batch.dismissAssociation, 'add-to-gardens')}>
 			<div class="operation-summary">
-				{!added && <p>All selected photographs are already associated with every selected Garden.</p>}
+				{!added && <p>All selected {result.maps ? 'maps' : 'photographs'} are already associated with every selected Garden.</p>}
 				<dl>
-					<dt>Photos selected</dt><dd>{photos}</dd>
+					<dt>{result.maps ? 'Maps selected' : 'Photos selected'}</dt><dd>{photos}</dd>
 					<dt>Gardens selected</dt><dd>{gardens}</dd>
 					<dt>New associations</dt><dd>{added}</dd>
 					<dt>Existing associations skipped</dt><dd>{skipped}</dd>
@@ -93,22 +97,22 @@ export function GalleryImportFeedback({ batch, compact = false, inline = false }
 		: summary?.stopReason ? 'Import stopped' : 'Import finished';
 	const phase = operation?.status === 'cancelling' ? 'Cancelling' : 'Importing';
 	const label = finished ? outcome : `${phase} ${operation?.completed ?? 0} of ${selected}`;
-	const progress = <Progress label={label} operation={operation} selected={selected} />;
+	const progress = <Progress maps={entry.maps} label={label} operation={operation} selected={selected} />;
 	if (inline) {
 		if (!finished) return progress;
 		if (interrupted) return <p role="alert">Import interrupted. Completed imports remain saved.</p>;
 		return <details class="picker-results" open={!summary.imported && !summary.duplicate}>
 			<summary><span role="status">{outcome} · {summary.imported} of {summary.selected} imported</span> · Details</summary>
-			<ImportSummary summary={summary} />
+			<ImportSummary maps={entry.maps} summary={summary} />
 		</details>;
 	}
 	const dismiss = () => dismissAndFocus(batch.dismiss, 'import-photos');
 
 	return (
-		<OperationFeedback compact={compact} title="Photo import" label={label} progress={progress}
+		<OperationFeedback compact={compact} title={entry.maps ? 'Garden Map import' : 'Photo import'} label={label} progress={progress}
 			dismiss={finished ? dismiss : null}
 			counts={summary && `${summary.imported} of ${summary.selected} imported`}>
-			{summary ? <ImportSummary summary={summary} /> : <p>Results are unavailable. Completed imports remain saved.</p>}
+			{summary ? <ImportSummary maps={entry.maps} summary={summary} /> : <p>Results are unavailable. Completed imports remain saved.</p>}
 		</OperationFeedback>
 	);
 }
