@@ -80,6 +80,15 @@ async function expand(page, title) {
   await expect(details).toHaveJSProperty('open', true);
 }
 
+async function uploadPhoto(page, dialog, file) {
+  await dialog.getByRole('tab', { name: 'Upload', exact: true }).click();
+  const opened = page.waitForEvent('filechooser');
+  await dialog.getByRole('button', { name: 'Choose Photos', exact: true }).click();
+  const picker = await opened;
+  expect(picker.isMultiple()).toBe(true);
+  await picker.setFiles(file);
+}
+
 async function expectIdentity(page, { color, icon }) {
   const badge = identity(page).locator('.garden-identity-badge');
   await expect.poll(() => badge.evaluate(element => (
@@ -130,7 +139,7 @@ test('Visual Identity panels expand independently and remember only disclosure s
   const color = panel(page, 'Ring Color');
   await expect(icon).toHaveJSProperty('open', false);
   await expect(color).toHaveJSProperty('open', false);
-  await expand(page, 'Garden Image');
+  await expand(page, 'Cover Photo');
   await expand(page, 'Icon');
   await expand(page, 'Ring Color');
   await choice(page, flower).click();
@@ -143,7 +152,7 @@ test('Visual Identity panels expand independently and remember only disclosure s
   await expect(icon).toHaveJSProperty('open', false);
   await expect(color).toHaveJSProperty('open', true);
   await expect(color.locator('summary')).toContainText('Forest');
-  await expect(panel(page, 'Garden Image')).toHaveJSProperty('open', true);
+  await expect(panel(page, 'Cover Photo')).toHaveJSProperty('open', true);
 });
 
 test('unfinished identity and details survive reload and navigation until saved', async ({ page }) => {
@@ -288,7 +297,7 @@ test('mobile palettes fit two colors per row and keep chevrons aligned and savin
   expect(second.x).toBeGreaterThan(first.x);
   expect(third.y).toBeGreaterThan(first.y);
   expect(third.x).toBe(first.x);
-  for (const title of ['Icon', 'Ring Color', 'Garden Image']) {
+  for (const title of ['Icon', 'Ring Color', 'Cover Photo']) {
     const summary = panel(page, title).locator('summary');
     await expect(summary.locator('.accordion-icon')).toBeVisible();
     const alignment = await summary.evaluate(element => {
@@ -339,43 +348,79 @@ test('mobile palettes fit two colors per row and keep chevrons aligned and savin
   await finish(page, 'Save Changes', { ...garden, icon: '9-circle-fill', color: '#C99A27' });
 });
 
-test('Garden Image imports immediately and stages the reference until Save Changes', async ({ page }) => {
+test('Cover Photo selection stages the reference until Save Changes', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, 'mediaDevices', { value: undefined }));
   await openGardenEditor(page);
-  await expand(page, 'Garden Image');
-  const image = panel(page, 'Garden Image');
-  async function selectPhoto(action, file) {
+  const cover = panel(page, 'Cover Photo');
+  const summary = cover.locator('summary');
+  await expect(summary.locator('.garden-create__accordion-title')).toHaveText('Cover Photo');
+  await expect(summary.locator('.garden-cover-summary')).toHaveText('Choose photo');
+  await expand(page, 'Cover Photo');
+  const preview = cover.getByAltText('Selected photo');
+  const dialog = page.getByRole('dialog', { name: 'Choose a cover' });
+  const firstPhoto = 'public/assets/icons/android-chrome-192x192.png';
+  const secondPhoto = 'public/assets/icons/favicon-32x32.png';
+
+  async function selectCameraPhoto(file) {
     const opened = page.waitForEvent('filechooser');
-    await choice(page, action).click();
+    await choice(page, 'Take Photo').click();
     const picker = await opened;
     expect(picker.isMultiple()).toBe(false);
-    expect(await picker.element().getAttribute('capture')).toBe(action === 'Take Photo' ? 'environment' : null);
+    expect(await picker.element().getAttribute('capture')).toBe('environment');
     await picker.setFiles(file);
   }
-  await expect(image.locator('input[type=file]:visible')).toHaveCount(0);
-  const preview = image.getByAltText('Selected photo');
-  const photo = 'public/assets/icons/android-chrome-192x192.png';
-  await selectPhoto('Choose Photo', photo);
+
+  await expect(preview).toHaveCount(0);
+  await choice(page, 'Choose Photo').click();
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Use photo', exact: true })).toBeDisabled();
+  await uploadPhoto(page, dialog, firstPhoto);
+  await expect(dialog.getByRole('tab', { name: 'Media Library', exact: true })).toHaveAttribute('aria-selected', 'true');
+  const firstTile = dialog.getByRole('button', { name: 'android-chrome-192x192.png', exact: true });
+  await expect(firstTile).toHaveAttribute('aria-pressed', 'true');
+  await dialog.getByRole('button', { name: 'Use photo', exact: true }).click();
   await expect(preview).toBeVisible();
+  await expect(summary.locator('.garden-cover-summary')).toHaveText('Photo selected');
+  await expect(cover.locator('.garden-cover-preview').getByAltText('Selected photo')).toBeVisible();
+  await expect(dialog).toBeHidden();
   await finish(page, 'Cancel', garden);
   await expect(preview).toHaveCount(0);
-  await selectPhoto('Choose Photo', photo);
+
+  await expect(panel(page, 'Cover Photo').locator('summary .garden-cover-summary')).toHaveText('Choose photo');
+  await choice(page, 'Choose Photo').click();
+  await expect(dialog).toBeVisible();
+  const libraryPhoto = dialog.getByRole('button', { name: 'android-chrome-192x192.png', exact: true });
+  await expect(libraryPhoto).toBeVisible();
+  await libraryPhoto.click();
+  await expect(libraryPhoto).toHaveAttribute('aria-pressed', 'true');
+  await dialog.getByRole('button', { name: 'Use photo', exact: true }).click();
   await expect(preview).toBeVisible();
   const original = await preview.getAttribute('src');
-  await selectPhoto('Replace Photo', 'public/assets/icons/favicon-32x32.png');
+  await choice(page, 'Replace Photo').click();
+  await expect(dialog).toBeVisible();
+  await uploadPhoto(page, dialog, secondPhoto);
+  await expect(dialog.getByRole('tab', { name: 'Media Library', exact: true })).toHaveAttribute('aria-selected', 'true');
+  const secondTile = dialog.getByRole('button', { name: 'favicon-32x32.png', exact: true });
+  await expect(secondTile).toHaveAttribute('aria-pressed', 'true');
+  await dialog.getByRole('button', { name: 'Use photo', exact: true }).click();
   await expect(preview).toBeVisible();
   await expect(preview).not.toHaveAttribute('src', original);
+
+  const replaced = await preview.getAttribute('src');
+  await choice(page, 'Replace Photo').click();
+  await expect(dialog).toBeVisible();
+  await uploadPhoto(page, dialog, { name: 'broken.png', mimeType: 'image/png', buffer: Buffer.from('invalid') });
+  await expect(dialog.locator('.picker-results')).toContainText('broken.png');
+  await expect(dialog.locator('.picker-results')).toContainText('Unsupported file format.');
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await expect(preview).toHaveAttribute('src', replaced);
+
   if (await page.evaluate(() => 'capture' in HTMLInputElement.prototype)) {
-    const replaced = await preview.getAttribute('src');
-    await selectPhoto('Take Photo', photo);
+    await selectCameraPhoto(firstPhoto);
     await expect(preview).toBeVisible();
     await expect(preview).not.toHaveAttribute('src', replaced);
   }
-  const selected = await preview.getAttribute('src');
-  await selectPhoto('Replace Photo', { name: 'broken.png', mimeType: 'image/png', buffer: Buffer.from('invalid') });
-  await expect(image.getByRole('alert')).toBeVisible();
-  await expect(preview).toHaveAttribute('src', selected);
-  await expect(preview).toBeVisible();
   await finish(page, 'Save Changes', garden);
   await expect(preview).toBeVisible();
   await page.goto('/gardens');
@@ -437,10 +482,10 @@ test('camera reviews before selection, releases tracks and offers fallback after
     } });
   });
   await openGardenEditor(page, garden, { width: 390, height: 844 });
-  await expand(page, 'Garden Image');
+  await expand(page, 'Cover Photo');
   const dialog = page.getByRole('dialog', { name: 'In-app camera' });
   const action = name => dialog.getByRole('button', { name, exact: true });
-  const preview = panel(page, 'Garden Image').getByAltText('Selected photo');
+  const preview = panel(page, 'Cover Photo').getByAltText('Selected photo');
   await choice(page, 'Take Photo').click();
   for (const [width, height] of [[390, 844], [844, 390]]) {
     await page.setViewportSize({ width, height });

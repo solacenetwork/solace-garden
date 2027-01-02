@@ -25,6 +25,15 @@ async function waitForDraftEstablished(page) {
   await expect(page).toHaveURL(/\/gardens\/new\/wizard\/[0-9a-f-]{36}\?step=identity$/i);
 }
 
+async function uploadPhoto(page, dialog, file) {
+  await dialog.getByRole('tab', { name: 'Upload', exact: true }).click();
+  const opened = page.waitForEvent('filechooser');
+  await dialog.getByRole('button', { name: 'Choose Photos', exact: true }).click();
+  const picker = await opened;
+  expect(picker.isMultiple()).toBe(true);
+  await picker.setFiles(file);
+}
+
 async function readDraftData(page, { gardenId, draftId }) {
   return page.evaluate(async ({ gardenId, draftId }) => {
     const databaseInfo = (await indexedDB.databases())
@@ -80,23 +89,28 @@ test('renders five organized steps, validates Continue, and supports Back and br
   await expect(colorDetails.locator('summary')).toBeVisible();
   await expect(iconDetails).not.toHaveAttribute('open', '');
   await expect(colorDetails).not.toHaveAttribute('open', '');
-  const imageDetails = identity.locator('details').filter({ has: page.getByText('Garden Image', { exact: true }) });
-  await expect(imageDetails).toHaveJSProperty('open', false);
-  await imageDetails.locator('summary').click();
-  await expect(imageDetails.getByRole('button', { name: 'Choose Photo' })).toBeEnabled();
-  await expect(imageDetails.getByRole('button', { name: 'Remove Photo' })).toHaveCount(0);
-  const file = imageDetails.locator('input[type=file]:not([capture])');
-  await expect(file).toBeHidden();
-  await expect(file).toBeEnabled();
-  await expect(file).toHaveJSProperty('multiple', false);
-  await expect(file).toHaveAttribute('accept', 'image/*');
+  const coverDetails = identity.locator('details').filter({ has: page.getByText('Cover Photo', { exact: true }) });
+  await expect(coverDetails).toHaveJSProperty('open', false);
+  const coverSummary = coverDetails.locator('summary');
+  await expect(coverSummary.locator('.garden-create__accordion-title')).toHaveText('Cover Photo');
+  await expect(coverSummary.locator('.garden-cover-summary')).toHaveText('Choose photo');
+  await coverSummary.click();
+  await expect(coverDetails.getByRole('button', { name: 'Choose Photo' })).toBeEnabled();
+  await expect(coverDetails.getByRole('button', { name: 'Remove Photo' })).toHaveCount(0);
+  await expect(coverDetails.getByAltText('Selected photo')).toHaveCount(0);
+  const coverPicker = page.getByRole('dialog', { name: 'Choose a cover' });
+  await coverDetails.getByRole('button', { name: 'Choose Photo' }).click();
+  await expect(coverPicker).toBeVisible();
+  await expect(coverPicker.getByRole('button', { name: 'Use photo', exact: true })).toBeDisabled();
+  await coverPicker.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(coverPicker).toBeHidden();
   if (await page.evaluate(() => !!navigator.mediaDevices?.getUserMedia || 'capture' in HTMLInputElement.prototype)) {
-    await expect(imageDetails.getByRole('button', { name: 'Take Photo' })).toBeEnabled();
+    await expect(coverDetails.getByRole('button', { name: 'Take Photo' })).toBeEnabled();
     if (await page.evaluate(() => 'capture' in HTMLInputElement.prototype)) {
-      await expect(imageDetails.locator('input[capture]')).toHaveAttribute('capture', 'environment');
+      await expect(coverDetails.locator('input[capture]')).toHaveAttribute('capture', 'environment');
     }
   } else {
-    await expect(imageDetails.getByRole('button', { name: 'Take Photo' })).toHaveCount(0);
+    await expect(coverDetails.getByRole('button', { name: 'Take Photo' })).toHaveCount(0);
   }
 
   await page.getByRole('button', { name: 'Continue' }).click();
@@ -328,18 +342,30 @@ test('confirms or cancels Template finalization and atomically persists the Gard
   });
 });
 
-test('an image alone starts a recoverable Wizard draft', async ({ page }) => {
+test('a Cover Photo alone starts a recoverable Wizard draft', async ({ page }) => {
   await openWizard(page);
-  await page.getByText('Garden Image', { exact: true }).click();
-  const picker = page.waitForEvent('filechooser');
-  await page.getByRole('button', { name: 'Choose Photo' }).press('Enter');
-  await (await picker).setFiles('public/assets/icons/android-chrome-192x192.png');
+  const identity = page.getByRole('region', { name: 'Visual Identity (optional)', exact: true });
+  const cover = identity.locator('details').filter({ has: page.getByText('Cover Photo', { exact: true }) });
+  await cover.locator('summary').click();
+  await cover.getByRole('button', { name: 'Choose Photo' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Choose a cover' });
+  await expect(dialog).toBeVisible();
+  await uploadPhoto(page, dialog, 'public/assets/icons/android-chrome-192x192.png');
+  await expect(dialog.getByRole('tab', { name: 'Media Library', exact: true })).toHaveAttribute('aria-selected', 'true');
+  await expect(dialog.getByRole('button', { name: 'android-chrome-192x192.png', exact: true }))
+    .toHaveAttribute('aria-pressed', 'true');
+  await dialog.getByRole('button', { name: 'Use photo', exact: true }).click();
+  await expect(cover.locator('summary .garden-cover-summary')).toHaveText('Photo selected');
+  await expect(cover.locator('.garden-cover-preview').getByAltText('Selected photo')).toBeVisible();
   await waitForDraftEstablished(page);
   const { drafts } = await readDraftData(page, { gardenId: null, draftId: null });
   expect(drafts[0].fields.thumbnailMediaId).toMatch(/^[0-9a-f-]{36}$/i);
   await page.reload();
   await expect(page.getByAltText('Selected photo')).toBeVisible();
+  await expect(cover.locator('summary .garden-cover-summary')).toHaveText('Photo selected');
   await page.getByRole('button', { name: 'Remove Photo' }).click();
+  await expect(cover.locator('summary .garden-cover-summary')).toHaveText('Choose photo');
+  await expect(cover.locator('.garden-cover-preview').getByAltText('Selected photo')).toHaveCount(0);
   await expect.poll(async () => {
     const data = await readDraftData(page, { gardenId: null, draftId: drafts[0].id });
     return data.draft?.fields.thumbnailMediaId;
