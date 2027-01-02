@@ -18,8 +18,8 @@ export function createGardenEditSession({ repository, garden, initialDraft, onSt
 				id: draft?.id ?? createUUID(), kind: 'garden', subjectId: id, isNew: false,
 				baseUpdatedAt, createdAt: draft?.createdAt ?? timestamp, updatedAt: timestamp, fields,
 			};
-			await repository.writeEdit(id, draft, next);
-			draft = next;
+			const saved = await repository.writeEdit(id, draft, next);
+			draft = saved ?? next;
 		},
 		onStatus(status, error) {
 			failure = error;

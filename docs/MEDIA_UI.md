@@ -163,6 +163,8 @@ Garden Details provides access to multiple maps. A gardener may designate one li
 
 Use **Change to Garden Map** on a photo and **Change to Photo** on a map. Explain that the change applies everywhere and keeps the image, details and Garden links. If blocked, show each Garden by name and subtitle and explain what to do first. Replace its cover or primary map, unlock it or unarchive it as applicable. Refresh the list if eligibility changes during confirmation.
 
+**Reference recovery (UI deferred).** If a change removes a template’s primary map or a Garden draft’s cover, retain the previous selection. Offer restoration only when that image is active and has the required category again. Let the gardener dismiss it or choose a replacement. Keep later selections intact. Locked and archived Gardens remain read-only. Deliberate changes have no undo in V1. See [Media reference recovery](TECH_SPEC.md#8j4f12-media-reference-recovery).
+
 An import matching an image in the other category leaves the library unchanged. Identify the existing category and offer the appropriate change action separately. Never select a map as a duplicate photo.
 
 **Open for the UI pass.** Decide whether the shortcut opens a quick viewer or the filtered Gallery. Explore grouping by Garden type (Raised Beds, In-Ground, Containers and Hydroponic), including shared maps, custom types, multiple types and unclassified maps. Finalize duplicate messaging and placement.

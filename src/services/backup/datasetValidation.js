@@ -137,7 +137,8 @@ export function validateBackupDataset(dataset) {
 		});
 		for (const typeId of record.typeIds) checkReference(context, 'gardenTypes', typeId, 'typeIds', missingType);
 	}
-	for (const { record: { configuration }, context } of checkedRecords.get('gardenTemplates') ?? []) {
+	for (const { record: { configuration, previousPrimaryMapId }, context } of checkedRecords.get('gardenTemplates') ?? []) {
+		if (previousPrimaryMapId) checkReference(context, 'media', previousPrimaryMapId, 'previousPrimaryMapId', missingMedia);
 		checkMap(context, configuration.primaryMapId, 'configuration.primaryMapId');
 		checkReference(context, 'locations', configuration.locationId, 'configuration.locationId', {
 			code: 'STALE_TEMPLATE_LOCATION', message: 'Template refers to a Location that is no longer available.',
@@ -172,6 +173,9 @@ export function validateBackupDataset(dataset) {
 					warnings.push({ ...context, code: 'STALE_GARDEN_EDIT_DRAFT', field: 'baseUpdatedAt',
 						message: 'The Garden changed since this draft was started.' });
 				}
+			}
+			if (record.previousThumbnailMediaId) {
+				checkReference(context, 'media', record.previousThumbnailMediaId, 'previousThumbnailMediaId', missingMedia);
 			}
 			checkReference(context, 'media', record.fields.thumbnailMediaId, 'fields.thumbnailMediaId', {
 				code: 'UNAVAILABLE_DRAFT_IMAGE', message: 'Garden draft image is unavailable.',

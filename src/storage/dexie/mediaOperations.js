@@ -1,4 +1,7 @@
 import Dexie from 'dexie';
+import { advanceReferenceRevision, recoveryEligibility, referenceFields } from '../../services/mediaReference.js';
+import { validateDraftRecord } from '../draftValidation.js';
+import { validateTemplateRecord } from '../templateValidation.js';
 import { pairBytes } from '../../services/photoStorage.js';
 import { checkExistingPhoto, reclassificationBlockers, requireIdenticalPair, requireTombstone, verifyPair } from '../../services/media.js';
 import { validateCollectionRecord } from '../collection.js';
@@ -112,10 +115,54 @@ export function mediaOperations({ gardenDatabase: garden, collectionId, media, d
 
 			return await work({
 				publish: action => withMediaPublication(locks, action),
+				async referenceRecovery(type, id, action, expectedId, replacementId, now) {
+					await checkOwnership();
+					const template = type === 'template';
+					const table = garden.table(template ? 'gardenTemplates' : 'drafts');
+					const { container, current, previous, kind } = referenceFields(type);
+					return garden.transaction(action === 'check' ? 'r' : 'rw',
+						['collection', 'gardens', 'media', table.name, 'gardenTypes'], async () => {
+							await checkCollection();
+							const row = await table.get(id);
+							if (!row || (!template && row.kind !== 'garden')) {
+								throw new ValidationError('REFERENCE_NOT_FOUND', 'Garden draft or template unavailable.');
+							}
+							const catalog = template && await garden.table('gardenTypes').toArray();
+							const validate = () => template ? validateTemplateRecord(row, catalog) : validateDraftRecord(row);
+							validate();
+							const owner = !template && !row.isNew ? await garden.table('gardens').get(row.subjectId) : null;
+							const readOnly = !template && !row.isNew && (!owner || owner.isClosed || owner.status === 'archived');
+							const image = row[previous] && await photos.get(row[previous]);
+							if (image) validateMediaRecord(image);
+							const state = recoveryEligibility(type, row, image, readOnly);
+							if (action === 'check') return state;
+							if (expectedId !== state.mediaId || !(action === 'restore' ? state.canRestore : state.canDismiss)) {
+								throw new ValidationError('RECOVERY_UNAVAILABLE', 'The selection changed or recovery is unavailable.');
+							}
+							if (action === 'replace') {
+								const replacement = await photos.get(replacementId);
+								if (replacement?.kind !== kind || replacement.status !== 'active') {
+									throw new ValidationError('INVALID_REPLACEMENT', 'Choose an active ' + kind + '.');
+								}
+								validateMediaRecord(replacement);
+								row[container][current] = replacementId;
+							} else if (action === 'restore') {
+								row[container][current] = expectedId;
+							}
+							delete row[previous];
+							advanceReferenceRevision(row, now());
+							validate();
+							await table.put(row);
+							checkOpen();
+							return row;
+						});
+				},
 				async classification(id, kind, commit, now) {
 					await checkOwnership();
-					const templates = garden.table('gardenTemplates');
-					return garden.transaction(commit ? 'rw' : 'r', ['collection', 'gardens', 'media', 'gardenMedia', 'gardenTemplates'], async () => {
+					const template = kind === 'photo';
+					const table = garden.table(template ? 'gardenTemplates' : 'drafts');
+					const { container, current, previous } = referenceFields(template ? 'template' : 'draft');
+					return garden.transaction(commit ? 'rw' : 'r', ['collection', 'gardens', 'media', 'gardenMedia', table.name, 'gardenTypes'], async () => {
 						await checkCollection();
 						const record = await photos.get(id);
 						if (!record) throw new ValidationError('MEDIA_NOT_FOUND', 'Image is unavailable.');
@@ -125,16 +172,25 @@ export function mediaOperations({ gardenDatabase: garden, collectionId, media, d
 						}
 						const linked = new Set((await links.where('mediaId').equals(id).toArray()).map(link => link.gardenId));
 						const gardens = await garden.table('gardens').toArray();
+						const affected = await table.filter(row =>
+							(template || row.kind === 'garden') && row[container][current] === id).toArray();
+						// An uncommitted cover need not have a gardenMedia link.
+						if (!template) {
+							for (const draft of affected) if (!draft.isNew) linked.add(draft.subjectId);
+						}
 						const blockers = reclassificationBlockers(id, gardens, linked);
 						const allowed = blockers.length === 0;
 						if (!allowed || !commit) return { allowed, blockers };
 						const changed = { ...record, kind, updatedAt: now() };
 						validateMediaRecord(changed);
-						if (kind === 'photo') {
-							await templates.filter(row => row.configuration.primaryMapId === id).modify(row => {
-								row.configuration.primaryMapId = null;
-								row.updatedAt = changed.updatedAt;
-							});
+						const catalog = template && affected.length ? await garden.table('gardenTypes').toArray() : null;
+						for (const row of affected) {
+							row[previous] = id;
+							row[container][current] = null;
+							advanceReferenceRevision(row, changed.updatedAt);
+							if (template) validateTemplateRecord(row, catalog);
+							else validateDraftRecord(row);
+							await table.put(row);
 						}
 						await photos.put(changed);
 						checkOpen();

@@ -35,10 +35,19 @@ function sample() {
 		data.gardenMedia.push({ id: createUUID(), mediaId: map.id, gardenId: item.id, createdAt: now });
 	}
 	data.gardenTemplates[0].configuration.primaryMapId = map.id;
+	data.gardenTemplates[1].previousPrimaryMapId = photo.id;
+	for (const draft of data.drafts.filter(row => row.kind === 'garden').slice(-2)) {
+		draft.previousThumbnailMediaId = map.id;
+	}
 	return data;
 }
 
 it.each([
+	['MISSING_MEDIA_REFERENCE', data => { data.gardenTemplates[1].previousPrimaryMapId = createUUID(); }],
+	['MISSING_MEDIA_REFERENCE', data => { data.drafts.find(row => row.previousThumbnailMediaId).previousThumbnailMediaId = createUUID(); }],
+	['INVALID_RECORD_ID', data => { data.gardenTemplates[1].previousPrimaryMapId = 'bad'; }],
+	['REFERENCE_OCCUPIED', data => { data.gardenTemplates[0].previousPrimaryMapId = data.media[0].id; }],
+	['REFERENCE_OCCUPIED', data => { data.drafts.find(row => row.previousThumbnailMediaId).fields.thumbnailMediaId = data.media[0].id; }],
 	['INVALID_PRIMARY_MAP', data => { data.gardenMedia.shift(); }],
 	['INVALID_PRIMARY_MAP', data => { data.media[2].kind = 'photo'; }],
 	['INVALID_PRIMARY_MAP', data => { Object.assign(data.media[2], { status: 'deleted', deletedAt: now }); }],

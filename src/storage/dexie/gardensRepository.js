@@ -1,3 +1,4 @@
+import { prepareDraftWrite } from './draftsRepository.js';
 import { validateCollectionRecord } from '../collection.js';
 import { validateGardenMediaRecord, validateMediaRecord } from '../mediaValidation.js';
 import { validateDraftRecord } from '../draftValidation.js';
@@ -54,6 +55,7 @@ export function createGardensRepository(database, {
 			current?.baseUpdatedAt !== expected?.baseUpdatedAt) {
 			throw gardenError('GARDEN_DRAFT_CONFLICT', 'Unfinished edits changed in another tab. Reload before editing again.');
 		}
+		return current;
 	}
 
 	function checkBase(existing, baseUpdatedAt) {
@@ -291,15 +293,17 @@ export function createGardensRepository(database, {
 					throw gardenError('INVALID_GARDEN_EDIT', 'Invalid Garden edit revision.');
 				}
 			}
-			return run('checkpoint Garden edit', () => database.transaction('rw', gardens, drafts, async () => {
-				await checkEdit(id, expected);
+			return run('checkpoint Garden edit', () => database.transaction('rw', gardens, drafts, media, async () => {
+				const stored = await checkEdit(id, expected);
 				if (!draft) {
 					if (expected) await drafts.delete(expected.id);
 					return;
 				}
 				checkBase(await gardens.get(id), draft.baseUpdatedAt);
-				if (expected) await drafts.put(draft);
-				else await drafts.add(draft);
+				const saved = await prepareDraftWrite(database, draft, stored);
+				if (expected) await drafts.put(saved);
+				else await drafts.add(saved);
+				return saved;
 			}));
 		},
 		async update(id, changes, edit) {

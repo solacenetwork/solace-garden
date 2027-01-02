@@ -1,4 +1,4 @@
-import { createGardenDraftsService, gardenInputFromDraftFields } from '../../services/gardenDrafts.js';
+import { EMPTY_GARDEN_DRAFT_FIELDS, createGardenDraftsService, gardenInputFromDraftFields } from '../../services/gardenDrafts.js';
 import { operations } from '../../services/operations.js';
 import { IDBFactory, IDBKeyRange, IDBObjectStore } from 'fake-indexeddb';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -1236,7 +1236,7 @@ it('reports cross-kind imports without returning a selectable photo or writing a
 	expect((await session.media.importMaps([file])).items[0]).toMatchObject({ reason: 'cross-kind-duplicate', existingKind: 'photo' });
 });
 
-it('rolls back an unlink on failure and clears a template snapshot only on successful conversion', async () => {
+it('rolls back failed unlinking and explicitly recovers the template map without changing its source Garden', async () => {
 	const gardens = gardenService();
 	input.metadata.kind = 'map';
 	await save();
@@ -1256,7 +1256,34 @@ it('rolls back an unlink on failure and clears a template snapshot only on succe
 	await gardens.removeMapAssociation(row.id, id);
 	expect((await templates.getById(template.id)).configuration.primaryMapId).toBe(id);
 	await session.media.reclassify(id, 'photo');
+	expect(await templates.getById(template.id)).toMatchObject({
+		configuration: { primaryMapId: null }, previousPrimaryMapId: id,
+	});
+	expect(await session.media.checkReferenceRecovery('template', template.id)).toEqual({
+		mediaId: id, canRestore: false, canDismiss: true, reason: 'wrong-kind',
+	});
+	await expect(session.media.restoreReference('template', template.id, id)).rejects.toMatchObject({ code: 'RECOVERY_UNAVAILABLE' });
+	await session.media.reclassify(id, 'map');
 	expect((await templates.getById(template.id)).configuration.primaryMapId).toBeNull();
+	const restored = await session.media.restoreReference('template', template.id, id);
+	expect(restored.configuration.primaryMapId).toBe(id);
+	expect(restored).not.toHaveProperty('previousPrimaryMapId');
+	expect((await gardens.getById(row.id)).primaryMapId).toBeNull();
+	expect(await links()).toEqual([]);
+	await session.media.reclassify(id, 'photo');
+	await expect(session.media.replaceReference('template', template.id, id, id))
+		.rejects.toMatchObject({ code: 'INVALID_REPLACEMENT' });
+	const replacement = await prepared();
+	replacement.metadata.kind = 'map';
+	replacement.pair.displayBlob = webp('second map');
+	replacement.metadata.contentHash = await hashDisplayBlob(replacement.pair.displayBlob);
+	await session.media.savePrepared(replacement);
+	const chosen = await session.media.replaceReference('template', template.id, id, replacement.metadata.id);
+	expect(chosen.configuration.primaryMapId).toBe(replacement.metadata.id);
+	expect(chosen).not.toHaveProperty('previousPrimaryMapId');
+	await session.media.reclassify(id, 'map');
+	await expect(session.media.restoreReference('template', template.id, id)).rejects.toMatchObject({ code: 'RECOVERY_UNAVAILABLE' });
+	expect(await templates.getById(template.id)).toEqual(chosen);
 });
 
 it.each(['photo', 'map'])('skips binary reads for wrong-kind, missing and deleted %s thumbnail requests', async kind => {
@@ -1307,4 +1334,92 @@ it.each(['foreign collection', 'invalid WebP'])('rejects map thumbnails with %s'
 		? { collectionId: uuid() } : { thumbBlob: new Blob(['bad']) });
 	expect(await session.media.getMapThumbnail(id)).toEqual({ status: 'invalid' });
 	await expect(session.media.getMapGridThumbnail(id)).rejects.toThrow();
+});
+
+async function draftWithCover() {
+	const drafts = createGardenDraftsService(session.repositories.drafts);
+	const draft = await drafts.create({ initialFields: { ...EMPTY_GARDEN_DRAFT_FIELDS, thumbnailMediaId: id } });
+	return { draft, drafts };
+}
+
+it('invalidates all draft covers atomically and preserves recovery across unrelated saves', async () => {
+	await save();
+	const { drafts, draft } = await draftWithCover();
+	const other = (await draftWithCover()).draft;
+	const failure = failWrite('media', 'put');
+	await expect(session.media.reclassify(id, 'map')).rejects.toThrow();
+	failure.mockRestore();
+	expect(await drafts.getById(draft.id)).toEqual(draft);
+	expect(await drafts.getById(other.id)).toEqual(other);
+	expect(await photo()).toEqual(input.metadata);
+	await session.media.reclassify(id, 'map');
+	const invalidated = await drafts.getById(draft.id);
+	expect(invalidated).toMatchObject({ fields: { thumbnailMediaId: null }, previousThumbnailMediaId: id });
+	await expect(drafts.save(draft)).rejects.toMatchObject({ code: 'MEDIA_KIND_MISMATCH' });
+	const saved = await drafts.save({ id: draft.id, fields: { ...invalidated.fields, name: 'Updated' } });
+	expect(saved.previousThumbnailMediaId).toBe(id);
+	await session.media.dismissReference('draft', other.id, id);
+	await session.media.reclassify(id, 'photo');
+	expect(await session.media.checkReferenceRecovery('draft', draft.id)).toMatchObject({ canRestore: true, mediaId: id });
+	expect(await session.media.checkReferenceRecovery('draft', other.id)).toMatchObject({ canRestore: false, reason: 'no-reference' });
+	await images.table('mediaData').delete(id);
+	const restored = await session.media.restoreReference('draft', draft.id, id);
+	expect(restored.fields).toEqual({ ...draft.fields, name: 'Updated' });
+	expect(restored).not.toHaveProperty('previousThumbnailMediaId');
+	await expect(drafts.save({ ...saved, expectedCover: null })).rejects.toMatchObject({ code: 'GARDEN_DRAFT_CONFLICT' });
+	expect(await drafts.getById(draft.id)).toEqual(restored);
+	expect(await links()).toEqual([]);
+});
+
+it('forgets displaced media after replacement and rejects stale recovery actions', async () => {
+	await save();
+	const replacement = await prepared();
+	await session.media.savePrepared(replacement);
+	const { drafts, draft } = await draftWithCover();
+	await session.media.reclassify(id, 'map');
+	await session.media.reclassify(id, 'photo');
+	const saved = await drafts.save({ id: draft.id, fields: { ...draft.fields, thumbnailMediaId: replacement.metadata.id } });
+	expect(saved).not.toHaveProperty('previousThumbnailMediaId');
+	await expect(session.media.restoreReference('draft', draft.id, id)).rejects.toMatchObject({ code: 'RECOVERY_UNAVAILABLE' });
+	expect(await drafts.getById(draft.id)).toEqual(saved);
+	await session.media.reclassify(replacement.metadata.id, 'map');
+	await expect(session.media.dismissReference('draft', draft.id, id)).rejects.toMatchObject({ code: 'RECOVERY_UNAVAILABLE' });
+	expect((await drafts.getById(draft.id)).previousThumbnailMediaId).toBe(replacement.metadata.id);
+});
+
+it('allows dismissal but never restores a deleted image', async () => {
+	await save();
+	const { draft } = await draftWithCover();
+	await session.media.reclassify(id, 'map');
+	await session.media.reclassify(id, 'photo');
+	await remove();
+	expect(await session.media.checkReferenceRecovery('draft', draft.id)).toMatchObject({ canRestore: false, reason: 'deleted' });
+	await expect(session.media.restoreReference('draft', draft.id, id)).rejects.toMatchObject({ code: 'RECOVERY_UNAVAILABLE' });
+	expect(await session.media.dismissReference('draft', draft.id, id)).not.toHaveProperty('previousThumbnailMediaId');
+});
+
+it('advances edit revisions and protects locked Garden drafts without a media link', async () => {
+	await save();
+	const owner = await gardenService().create(gardenFields);
+	const { status, isClosed, saveAsTemplate, ...fields } = EMPTY_GARDEN_DRAFT_FIELDS;
+	const { gardens, drafts } = session.repositories;
+	const draft = { id: uuid(), kind: 'garden', isNew: false, subjectId: owner.id, baseUpdatedAt: owner.updatedAt,
+		createdAt: timestamp, updatedAt: timestamp, fields: { ...fields, notes: 'Edit', thumbnailMediaId: id } };
+	await gardens.writeEdit(owner.id, null, draft);
+	const lifecycle = { status: owner.status, isClosed: false };
+	await gardens.close(owner.id, {}, lifecycle, timestamp);
+	expect(await session.media.reclassify(id, 'map')).toMatchObject({ allowed: false, blockers: [{ id: owner.id }] });
+	expect(await drafts.getById(draft.id)).toEqual(draft);
+	await gardens.reopen(owner.id, { ...lifecycle, isClosed: true }, timestamp);
+	await session.media.reclassify(id, 'map');
+	await expect(gardens.writeEdit(owner.id, draft, null)).rejects.toMatchObject({ code: 'GARDEN_DRAFT_CONFLICT' });
+	const current = await drafts.getById(draft.id);
+	expect(current.previousThumbnailMediaId).toBe(id);
+	expect(current.baseUpdatedAt).toBe(owner.updatedAt);
+	await session.media.reclassify(id, 'photo');
+	await gardens.close(owner.id, {}, { status: owner.status, isClosed: false }, timestamp);
+	expect(await session.media.checkReferenceRecovery('draft', draft.id)).toMatchObject({ canRestore: false, canDismiss: false });
+	await expect(session.media.restoreReference('draft', draft.id, id)).rejects.toMatchObject({ code: 'RECOVERY_UNAVAILABLE' });
+	await expect(session.media.dismissReference('draft', draft.id, id)).rejects.toMatchObject({ code: 'RECOVERY_UNAVAILABLE' });
+	expect(await drafts.getById(draft.id)).toEqual(current);
 });

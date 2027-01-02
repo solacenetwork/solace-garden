@@ -1,3 +1,4 @@
+import { validatePreviousReference } from '../services/mediaReference.js';
 import { ValidationError } from './errors.js';
 import { GARDEN_TYPE_DEFINITIONS, validateGardenTypeSelection } from './gardenTypeValidation.js';
 import { validateLocationId } from './locationValidation.js';
@@ -120,7 +121,7 @@ export function normalizeTemplateConfiguration(configuration, gardenTypes) {
 export function validateTemplateRecord(record, gardenTypes = GARDEN_TYPE_DEFINITIONS) {
 	validatePlainRecord(
 		record,
-		TEMPLATE_FIELDS,
+		[...TEMPLATE_FIELDS, 'previousPrimaryMapId'],
 		'INVALID_TEMPLATE',
 		'Template must be a plain record.',
 		'template',
@@ -149,6 +150,7 @@ export function validateTemplateRecord(record, gardenTypes = GARDEN_TYPE_DEFINIT
 			'configuration',
 		);
 	}
+	validatePreviousReference(record, 'template');
 	validateUtcTimestamp(record.createdAt, 'createdAt');
 	validateUtcTimestamp(record.updatedAt, 'updatedAt');
 	return record;

@@ -1,3 +1,4 @@
+import { referenceFields } from './mediaReference.js';
 import { performanceEnabled, trackRetrieval } from '../dev/thumbnailRetrievals.js';
 import { activePhotoEntries, watchPhotos } from './photoCollection.js';
 import { prepareCapture } from './photoProcessing.js';
@@ -236,7 +237,21 @@ export function createMediaService(run, collectionId, now = () => new Date().toI
 		});
 	}
 
+	function referenceRecovery(type, id, action, expectedId, replacementId) {
+		referenceFields(type);
+		validateRecordId(id);
+		if (action !== 'check') validateRecordId(expectedId, 'mediaId');
+		if (action === 'replace') validateRecordId(replacementId, 'replacementId');
+		return run(action === 'check' ? 'read' : 'write', storage =>
+			storage.referenceRecovery(type, id, action, expectedId, replacementId, now));
+	}
+
 	const service = {
+		checkReferenceRecovery: (type, id) => referenceRecovery(type, id, 'check'),
+		restoreReference: (type, id, mediaId) => referenceRecovery(type, id, 'restore', mediaId),
+		replaceReference: (type, id, mediaId, replacementId) =>
+			referenceRecovery(type, id, 'replace', mediaId, replacementId),
+		dismissReference: (type, id, mediaId) => referenceRecovery(type, id, 'dismiss', mediaId),
 		checkReclassification: (id, kind) => classification(id, kind, false),
 		reclassify: (id, kind) => classification(id, kind, true),
 		importMaps: (files, { onStart } = {}) => importBatch(files, undefined, onStart, 'map'),

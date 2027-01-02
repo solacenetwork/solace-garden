@@ -1,3 +1,4 @@
+import { validatePreviousReference } from '../services/mediaReference.js';
 import { ValidationError } from './errors.js';
 import { GARDEN_EDITABLE_FIELDS, GARDEN_STATUSES } from './gardenValidation.js';
 import { validateRecordId, validateUtcTimestamp } from './validation.js';
@@ -53,7 +54,7 @@ export function validateDraftRecord(draft) {
 	}
 	const allowed = new Set([
 		'id', 'kind', 'subjectId', 'isNew', 'createdAt', 'updatedAt',
-		...(draft.kind === 'garden' ? ['fields', ...(draft.isNew ? GARDEN_DRAFT_CONTEXT_FIELDS : ['baseUpdatedAt'])] : ['text', 'gardenId']),
+		...(draft.kind === 'garden' ? ['fields', 'previousThumbnailMediaId', ...(draft.isNew ? GARDEN_DRAFT_CONTEXT_FIELDS : ['baseUpdatedAt'])] : ['text', 'gardenId']),
 	]);
 	const unsupported = Object.keys(draft).find((field) => !allowed.has(field));
 	if (unsupported) {
@@ -105,6 +106,7 @@ export function validateDraftRecord(draft) {
 			throw new ValidationError('INVALID_GARDEN_DRAFT_STEP', 'Quick Start and Advanced drafts cannot retain a Wizard step ID.', { field: 'currentStepId' });
 		}
 	}
+	if (draft.kind === 'garden') validatePreviousReference(draft, 'draft');
 	for (const field of ['createdAt', 'updatedAt']) {
 		validateUtcTimestamp(draft[field], field);
 	}

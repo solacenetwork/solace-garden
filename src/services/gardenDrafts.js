@@ -110,6 +110,7 @@ export function createGardenDraftsService(repository, {
 			preferredEditor,
 			currentStepId,
 			createdAt,
+			expectedCover,
 		}) {
 			return requireGardenDraft(await repository.saveExisting({
 				id,
@@ -126,7 +127,7 @@ export function createGardenDraftsService(repository, {
 						: {}),
 				createdAt: createdAt ?? now(),
 				updatedAt: now(),
-			}, 'garden'));
+			}, 'garden', expectedCover));
 		},
 
 		remove(id) {
@@ -191,6 +192,7 @@ export function createGardenDraftPersistence({
 				preferredEditor: nextPreferredEditor,
 				currentStepId: nextCurrentStepId,
 				createdAt: record.createdAt,
+				expectedCover: record.fields.thumbnailMediaId,
 			});
 			savedSourceTemplateId = record.sourceTemplateId;
 			savedPreferredEditor = record.preferredEditor;

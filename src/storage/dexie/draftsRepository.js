@@ -1,3 +1,4 @@
+import { preserveDraftRecovery } from '../../services/mediaReference.js';
 import { StorageError, ValidationError } from '../errors.js';
 import { validateRecordId } from '../validation.js';
 import { GARDEN_DRAFT_CONTEXT_FIELDS, validateDraftRecord } from '../draftValidation.js';
@@ -27,6 +28,15 @@ function preserveGardenDraftContext(draft, existing) {
 	return saved;
 }
 
+export async function prepareDraftWrite(database, draft, stored) {
+	const saved = preserveDraftRecovery(draft, stored);
+	if (saved.kind === 'garden' && saved.fields.thumbnailMediaId &&
+		(await database.table('media').get(saved.fields.thumbnailMediaId))?.kind === 'map') {
+		throw new ValidationError('MEDIA_KIND_MISMATCH', 'This cover is now a map. Reload the draft.');
+	}
+	return saved;
+}
+
 function validatedCopyRecord(record) {
 	if (!record) return null;
 	validateDraftRecord(record);
@@ -42,6 +52,7 @@ function storageFailure(operation, error) {
 
 export function createDraftsRepository(database) {
 	const table = database.table('drafts');
+	const writeTables = draft => draft.kind === 'garden' ? [table, 'media'] : [table];
 
 	return Object.freeze({
 		async getById(id) {
@@ -74,11 +85,13 @@ export function createDraftsRepository(database) {
 			validateDraftRecord(draft);
 			rejectGardenEdit(draft);
 			try {
-				await database.transaction('rw', table, async () => {
-					rejectGardenEdit(await table.get(draft.id));
-					await table.put(copyRecord(draft));
+				return await database.transaction('rw', writeTables(draft), async () => {
+					const stored = await table.get(draft.id);
+					rejectGardenEdit(stored);
+					const saved = await prepareDraftWrite(database, copyRecord(draft), stored);
+					await table.put(saved);
+					return copyRecord(saved);
 				});
-				return copyRecord(draft);
 			} catch (error) {
 				storageFailure('save draft', error);
 			}
@@ -88,7 +101,7 @@ export function createDraftsRepository(database) {
 			validateDraftRecord(draft);
 			rejectGardenEdit(draft);
 			try {
-				return await database.transaction('rw', table, async () => {
+				return await database.transaction('rw', writeTables(draft), async () => {
 					const existing = await table.get(draft.id);
 					rejectGardenEdit(existing);
 					if (existing && existing.kind !== expectedKind) {
@@ -98,8 +111,9 @@ export function createDraftsRepository(database) {
 						...draft,
 						...(existing ? { createdAt: existing.createdAt } : {}),
 					});
-					await table.put(saved);
-					return copyRecord(saved);
+					const prepared = await prepareDraftWrite(database, saved, existing);
+					await table.put(prepared);
+					return copyRecord(prepared);
 				});
 			} catch (error) {
 				storageFailure('save draft kind', error);
@@ -110,17 +124,20 @@ export function createDraftsRepository(database) {
 			validateDraftRecord(draft);
 			rejectGardenEdit(draft);
 			try {
-				await table.add(copyRecord(draft));
-				return copyRecord(draft);
+				return await database.transaction('rw', writeTables(draft), async () => {
+					const saved = await prepareDraftWrite(database, copyRecord(draft));
+					await table.add(saved);
+					return copyRecord(saved);
+				});
 			} catch (error) {
 				storageFailure('create draft', error);
 			}
 		},
 
-		async saveExisting(draft, expectedKind) {
+		async saveExisting(draft, expectedKind, expectedCover) {
 			validateRecordId(draft?.id, 'draftId');
 			try {
-				return await database.transaction('rw', table, async () => {
+				return await database.transaction('rw', writeTables(draft), async () => {
 					const existing = await table.get(draft.id);
 					rejectGardenEdit(existing);
 					if (!existing) {
@@ -135,8 +152,12 @@ export function createDraftsRepository(database) {
 					});
 					validateDraftRecord(saved);
 					rejectGardenEdit(saved);
-					await table.put(saved);
-					return copyRecord(saved);
+					if (expectedCover !== undefined && existing.fields.thumbnailMediaId !== expectedCover) {
+						throw new ValidationError('GARDEN_DRAFT_CONFLICT', 'The cover changed. Reload the draft.');
+					}
+					const prepared = await prepareDraftWrite(database, saved, existing);
+					await table.put(prepared);
+					return copyRecord(prepared);
 				});
 			} catch (error) {
 				storageFailure('save existing draft', error);

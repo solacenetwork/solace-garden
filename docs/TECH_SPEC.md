@@ -281,7 +281,23 @@ Creation defaults `tagIds` to an empty array. Persisted assignments must be dist
 - Only an explicit choice designates a primary. Adding the first map leaves it unset. Changing or clearing the designation preserves links. Removing the designated link clears the reference atomically without promoting another map. A shared map's other Gardens are unaffected. Locked and archived Gardens remain read-only.
 - Keep ordinary photo reads and writes scoped to photos. Preserve map identity, valid links and primary designations through backup and restore. Missing binary data alone does not invalidate a metadata link. Apply the alpha contract directly with existing stores, indexes and database versions.
 - Both imports use the same processing and storage budget. An active hash match in the other category returns a failed item with reason `cross-kind-duplicate`, `existingId` and `existingKind`, even when binaries are unavailable. Prepared writes check again before committing.
-- The media service exposes `checkReclassification(id, kind)` and `reclassify(id, kind)`. Both report `allowed` and all blocking Gardens with ID, name, subtitle and reasons. The write repeats the checks inside its transaction. Replace covers or primary designations first and unlock or unarchive every affected Garden. Only the kind and update timestamp change on the media record. Conversion to a photo clears matching template map references atomically. Draft cover selections that now reference maps need replacement before save.
+- The media service exposes `checkReclassification(id, kind)` and `reclassify(id, kind)`. Both report `allowed` and all blocking Gardens with ID, name, subtitle and reasons. The write repeats the checks inside its transaction. Replace covers or primary designations first and unlock or unarchive every affected Garden. Only the kind and update timestamp change on the media record. The same transaction handles affected templates and Garden drafts as described below.
+
+#### 8J4F.1.2 Media reference recovery
+
+When reclassification invalidates a selection, move its UUID to one optional top-level field on each affected record. Clear the current selection and advance the record revision in the same transaction as the classification change. No image, link or committed Garden changes as part of recovery.
+
+| Target | Cleared selection | Recovery field | Required kind for restoration |
+| --- | --- | --- | --- |
+| Garden template | `configuration.primaryMapId` | `previousPrimaryMapId` | `map` |
+| New or edit Garden draft | `fields.thumbnailMediaId` | `previousThumbnailMediaId` | `photo` |
+
+The media service accepts `type` values `template` and `draft`. The target ID identifies the template or draft itself.
+
+- `checkReferenceRecovery(type, id)` returns `mediaId`, `canRestore`, `canDismiss` and a nullable `reason`. Only active metadata of the required kind permits restoration. Missing image files do not change eligibility.
+- `restoreReference(type, id, mediaId)`, `dismissReference(type, id, mediaId)` and `replaceReference(type, id, mediaId, replacementId)` recheck the expected previous UUID, empty selection and editability within each write. Replacement requires an active image of the required kind. Each successful action returns the updated record and removes the recovery field. Changing classification back never restores a selection automatically.
+- An edit draft on a locked or archived Garden blocks invalidation even without a media link. The same restrictions apply to recovery actions. Edit revisions advance without rebasing the draft. Creation autosave checks its last known cover. Unrelated edits retain the previous UUID and an explicit replacement clears it.
+- SGA export and restore validate each optional UUID against media metadata, including tombstones and images of the other kind. Reject a previous UUID alongside a current selection. Omit the recovery field when empty. Ordinary removal and replacement create no history. General undo is deferred to V2.
 
 #### 8J1B Media database ownership
 
