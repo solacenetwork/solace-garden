@@ -295,6 +295,7 @@ Optional UI-specific improvements to otherwise functional UI. Non-UI stuff belon
 **Location:** Photo import details drawer after an import ends  
 **Observed:** “Close” and “Dismiss” sound interchangeable, but only “Dismiss” clears the summary.  
 **Expected:** Remove the footer “Close” button. Keep the upper-right X to close the drawer and retain the summary. Rename “Dismiss” to “Clear Summary” as the sole footer action. It clears the summary and closes the drawer without affecting imported photos.  
+**Scope update from GA-02:** The shared Add to Gardens report has the same Close/Dismiss ambiguity. Review both reports together. See UI-041 for sidebar discoverability.  
 **Related:** GARDEN-V1-8J3A.1 mobile acceptance  
 **Priority:** Nonblocking enhancement.
 
@@ -403,6 +404,17 @@ Offer **Import 94 photos** (using the actual eligible count) with a clear explan
 **Observed during GV-03.** The link works as expected. “Garden” can mean the app, a garden in general or the specific Garden being viewed. “Clear Garden filter” leaves readers asking which Garden it refers to. Review whether the link clearly communicates that it shows the full photo library.
 
 **Candidate labels.** “Clear local filter” and “View entire Gallery”. Final wording TBD.
+
+---
+
+### UI-041 — Make completion reports easier to notice
+
+**Target milestone:** 8T  
+**Priority:** Nonblocking usability review.
+
+**Observed during GA-02.** After Add to Gardens closed, the tester missed the desktop sidebar report even while looking for confirmation. They opened Garden Details to check whether the photos had been added.
+
+**Review.** Check whether users can tell the operation finished and find the report without leaving Gallery. Consider a brief accessible confirmation near the action while retaining the persistent report. Review shared import feedback and UI-031 alongside this issue.
 
 ---
 
