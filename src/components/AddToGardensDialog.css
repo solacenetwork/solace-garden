@@ -1,0 +1,20 @@
+.garden-choice > span {
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+}
+
+.garden-choice small {
+	display: block;
+	color: var(--sg-color-text-muted);
+}
+
+/* Bootstrap uses the inherited theme background for both checkbox states. */
+.garden-choice .check:not(:checked) {
+	background-color: var(--bs-check-bg);
+	border-color: var(--sg-color-text-muted);
+}
+
+.garden-choice .check:focus-visible {
+	outline: 3px solid var(--sg-color-primary);
+	outline-offset: 2px;
+}

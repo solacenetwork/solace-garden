@@ -4,6 +4,7 @@ import { useStorage } from '../context/StorageContext.jsx';
 import { groupGardenRecords, sortGardens } from '../pages/Gardens/viewModel.js';
 import { createGardensService } from '../services/gardens.js';
 import { Dialog } from './Dialog.jsx';
+import './AddToGardensDialog.css';
 
 const headings = { current: 'Current Gardens', planned: 'Planned Gardens', previous: 'Previous Gardens' };
 
@@ -58,7 +59,9 @@ export function AddToGardensDialog({ open, selected, onDismiss, onSaved }) {
 	}
 
 	const term = query.trim().toLocaleLowerCase();
-	const matches = gardens?.filter(garden => garden.name.toLocaleLowerCase().includes(term)) ?? [];
+	const matches = gardens?.filter(({ name, subtitle }) =>
+		name.toLocaleLowerCase().includes(term) || subtitle?.toLocaleLowerCase().includes(term)
+	) ?? [];
 	const groups = groupGardenRecords(matches);
 	return <Dialog open={open} title="Add to Gardens" className="md-down:dialog-fullscreen"
 		initialFocusRef={filter} onDismiss={cancel} footer={<>
@@ -68,7 +71,7 @@ export function AddToGardensDialog({ open, selected, onDismiss, onSaved }) {
 				onClick={save}>{saving ? 'Adding…' : 'Add to Gardens'}</button>
 		</>}>
 		<p>Each selected photo will be added to every checked Garden. Existing associations will be skipped.</p>
-		<label>Filter by Garden name
+		<label>Find a Garden
 			<input ref={filter} autofocus type="search" class="form-control" value={query} disabled={saving}
 				onInput={event => setQuery(event.currentTarget.value)} />
 		</label>
@@ -78,13 +81,16 @@ export function AddToGardensDialog({ open, selected, onDismiss, onSaved }) {
 		{Object.entries(groups).map(([group, records]) => records.length > 0 && (
 			<fieldset key={group} disabled={saving}>
 				<legend>{headings[group]}</legend>
-				{records.map(({ id, name }) => (
-					<label key={id} class="d-flex align-items-center gap-2 py-2" style={{ overflowWrap: 'anywhere' }}>
+				{records.map(({ id, name, subtitle }) => (
+					<label key={id} class="garden-choice d-flex align-items-center gap-2 py-2">
 						<input class="check" type="checkbox" checked={ids.includes(id)} onChange={event => {
 							const checked = event.currentTarget.checked;
 							setIds(current => checked ? [...current, id] : current.filter(value => value !== id));
 						}} />
-						{name}
+						<span>
+							<strong>{name}</strong>
+							{subtitle && <small>{subtitle}</small>}
+						</span>
 					</label>
 				))}
 			</fieldset>

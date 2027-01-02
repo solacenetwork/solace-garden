@@ -1,4 +1,4 @@
-import { expect, it, vi } from 'vitest';
+import { beforeEach, expect, it, vi } from 'vitest';
 import { AddToGardensDialog } from './AddToGardensDialog.jsx';
 
 const state = vi.hoisted(() => ({
@@ -28,12 +28,17 @@ function nodes(node) {
 	return node?.props ? [node, ...nodes(node.props.children)] : [];
 }
 
-it('keeps hidden choices, retries the entire batch and guards pending writes', async () => {
+beforeEach(() => {
+	state.slots = [];
+	vi.clearAllMocks();
+});
+
+function createDialog() {
 	const props = {
 		open: true, selected: ['a', 'b'].map(id => ({ record: { id } })),
 		onDismiss: vi.fn(), onSaved: vi.fn(),
 	};
-	function render() {
+	const render = function () {
 		state.index = 0;
 		const dialog = AddToGardensDialog(props);
 		const tree = nodes(dialog);
@@ -41,11 +46,40 @@ it('keeps hidden choices, retries the entire batch and guards pending writes', a
 		return {
 			cancel: cancel.props.onClick, save: save.props,
 			error: nodes(dialog.props.footer).find(n => n.props.role === 'alert'),
+			labels: tree.filter(n => n.type === 'label'),
 			groups: tree.filter(n => n.type === 'legend').map(n => n.props.children),
 			boxes: tree.filter(n => n.props.type === 'checkbox').map(n => n.props),
 			filter: value => tree.find(n => n.props.type === 'search').props.onInput({ currentTarget: { value } }),
 		};
-	}
+	};
+	return { render, props };
+}
+
+it('distinguishes same-name Gardens by subtitle and preserves hidden choices', async () => {
+	const { render } = createDialog();
+	state.gardens.list.mockResolvedValue(['North Bed', 'South Bed', null, undefined].map((subtitle, i) =>
+		({ id: String(i), status: 'active', name: 'Tomato', subtitle, updatedAt: '2026' })));
+	render();
+	await Promise.resolve();
+	const [search, ...choices] = render().labels;
+	expect(search.props.children[0]).toBe('Find a Garden');
+	expect(choices.map(label => {
+		const contents = nodes(label);
+		expect(contents.some(n => n.props.type === 'checkbox')).toBe(true);
+		expect(contents.find(n => n.type === 'strong').props.children).toBe('Tomato');
+		return contents.find(n => n.type === 'small')?.props.children;
+	})).toEqual(['North Bed', 'South Bed', undefined, undefined]);
+	render().filter('  SoUtH  ');
+	expect(render().boxes).toHaveLength(1);
+	render().boxes[0].onChange({ currentTarget: { checked: true } });
+	render().filter('north');
+	expect(render().boxes[0].checked).toBe(false);
+	render().filter('TOMATO');
+	expect(render().boxes.map(box => box.checked)).toEqual([false, true, false, false]);
+});
+
+it('keeps hidden choices, retries the entire batch and guards pending writes', async () => {
+	const { render, props } = createDialog();
 	state.gardens.list.mockResolvedValue(['planned', 'active', 'completed', 'archived', 'active'].map((status, i) =>
 		({ status, id: String(i), name: 'Garden ' + i, updatedAt: '2026', isClosed: i === 4 })));
 	render();
