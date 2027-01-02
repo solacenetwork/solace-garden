@@ -143,3 +143,17 @@ Only active photos explicitly linked through `gardenMedia` participate in sortin
 Select one or more photos in Gallery or a Garden-filtered Gallery and choose **Add to Gardens**. Check saved Gardens under **Current Gardens**, **Planned Gardens** or **Previous Gardens** in Hub order. Unlocked completed Gardens are eligible. Drafts, locked Gardens and archived Gardens are excluded. Each checkbox label includes the Garden name and its subtitle when present. **Find a Garden** matches either field case-insensitively and keeps hidden choices selected. The dialog shows overall selection totals without per-Garden association counts.
 
 Confirming adds every selected photo to every checked Garden in one transaction. Existing links are skipped and covers stay unchanged. Cancel leaves the photos selected and writes nothing. A failed save keeps both selections for retry. Success keeps the Gallery selection and filters, refreshes Details and reports **Photos selected**, **Gardens selected**, **New associations** and **Existing associations skipped** in the [shared operation summary](UI_CONVENTIONS.md#shared-operation-summaries). If nothing was added, all selected photos were already associated with every checked Garden.
+
+## Garden Maps (8J4F)
+
+**Planned.** See [Garden Maps goals](GOALS.md#24-garden-maps). Give gardeners a Maps entry on Garden Details. Keep maps together in Gallery so planting plans are easy to find separately from everyday photographs.
+
+- `/photos?garden=<uuid>&type=map` opens that Garden’s maps. Follow the View All breadcrumb and browser history pattern. Keep viewer navigation within the result set. Empty or unavailable Gardens must never expose unrelated media.
+- Proposed library view `/photos?type=map` groups maps by Garden type, for example Raised Beds, In-Ground, Containers and Hydroponic.
+
+**Decide before implementation**
+
+- Should the Garden Details shortcut open the filtered page directly or offer quick viewing in the existing viewer with a separate View All link?
+- How should the library distinguish maps from photographs, including reused images and maps with no Garden links? Can several Gardens share a map?
+- Does a Garden need a primary map? A single layout reference alone cannot represent the full collection.
+- How should grouping handle custom, multiple or missing Garden types?
