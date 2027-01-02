@@ -414,7 +414,9 @@ Offer **Import 94 photos** (using the actual eligible count) with a clear explan
 
 **Observed during GA-02.** After Add to Gardens closed, the tester missed the desktop sidebar report even while looking for confirmation. They opened Garden Details to check whether the photos had been added.
 
-**Review.** Check whether users can tell the operation finished and find the report without leaving Gallery. Consider a brief accessible confirmation near the action while retaining the persistent report. Review shared import feedback and UI-031 alongside this issue.
+**Proposed for 8T.** When Add to Gardens succeeds, use the [shared Alert](UI_CONVENTIONS.md#shared-alerts-and-flash-messages) at the top of Gallery, above the grid. Show a green success alert with a checkmark and plain-language confirmation such as “Photos added to 2 Gardens.” Keep the detailed sidebar report available. If all links already exist, explain that no changes were needed.
+
+**Verify.** Check that the confirmation is visible when the dialog closes, including when the gardener has scrolled down, and announced once without moving keyboard focus. Review alongside UI-025 (application-wide feedback) and UI-031 (summary actions).
 
 ---
 
